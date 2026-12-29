@@ -37,7 +37,7 @@ public final class TreeFeller {
         List<ItemStack> drops = new ArrayList<>();
         blocks.forEach((pos, state) -> Block.getDrops(state, level, pos, null, player, axe).forEach(stack -> addDrop(drops, stack)));
 
-        BlockPos base = tree.logs().stream().min(Comparator.comparingInt(BlockPos::getY)
+        BlockPos base = tree.logs().stream().min(Comparator.<BlockPos>comparingInt(pos -> pos.getY())
                 .thenComparingDouble(pos -> pos.distSqr(broken))).orElse(broken);
         int height = tree.logs().stream().mapToInt(BlockPos::getY).max().orElse(base.getY()) - base.getY() + 1;
         Direction direction = player.getDirection();

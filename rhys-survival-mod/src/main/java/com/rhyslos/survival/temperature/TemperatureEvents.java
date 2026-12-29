@@ -50,7 +50,7 @@ public final class TemperatureEvents {
     public static void update(ServerPlayer player) {
         BodyTemperature body = player.getData(ModAttachments.BODY_TEMPERATURE);
         float before = body.temperature;
-        boolean affected = SurvivalConfig.TEMPERATURE.get() && !player.isCreative() && !player.isSpectator() && player.isAlive();
+        boolean affected = SurvivalConfig.TEMPERATURE.get() && player.gameMode.isSurvival() && player.isAlive();
         if (affected) {
             float fire = warmthFromFire(player.level(), player.blockPosition());
             body.wetness = wetness(player, body.wetness, fire);

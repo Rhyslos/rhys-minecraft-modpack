@@ -4,6 +4,8 @@ Rhy's Library, the core mod that all the others run on. It handles all networkin
 
 See the [overview](../README.md) for how the mods fit together.
 
+Runs on Minecraft 1.21.1 with NeoForge.
+
 ## Rules
 
 - **Mods never need each other, only Rhylib.** If a mod wants something from another mod, it asks Rhylib whether that mod is installed, and has a fallback if it isn't.
@@ -53,6 +55,5 @@ Rhylib grows together with the first mod that needs each part.
 
 ## Still to decide
 
-- **Mod loader.** Minecraft 1.21.1 is decided. Claude suggests NeoForge, but it isn't settled.
 - **Who owns the shared materials.** If twine is in Rhylib, it exists even when only Magic and Combat is installed. That's simple, but makes Rhylib a bit bigger.
 - **What happens to old worlds** when a mod is added or removed later.

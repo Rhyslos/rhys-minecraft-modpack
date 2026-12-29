@@ -1,4 +1,4 @@
-# Blacksmithing
+# Rhy's Blacksmithing Mod
 
 Turn metal into a craft. Ore becomes nuggets, nuggets become ingots, and ingots are heated, shaped, cooled and assembled into gear across three tiers of equipment.
 

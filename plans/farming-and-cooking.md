@@ -1,4 +1,4 @@
-# Farming and cooking
+# Rhy's Farming and Cooking Mod
 
 Make farming something you tend, and give you a real kitchen to use the harvest in. Good months, bad months and rotting food make planning ahead worthwhile.
 

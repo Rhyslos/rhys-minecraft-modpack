@@ -11,6 +11,6 @@ public class Survival {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public Survival() {
-        LOGGER.info("Rhy's Survival loaded");
+        LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

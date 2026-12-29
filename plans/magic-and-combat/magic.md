@@ -2,7 +2,7 @@
 
 Add magic you research and discover instead of simply crafting: six types with their own way of playing, shrines, a workshop at home, spells you choose for your tome, alchemy, gems and a new kind of enchanting.
 
-Part of [Rhy's Magic and Combat mod](README.md), together with [Combat](combat.md). Runs on [Rhylib](../rhylib.md).
+Part of [Rhy's Magic and Combat Mod](README.md), together with [Combat](combat.md). Runs on [Rhylib](../rhylib.md).
 
 ## Design
 

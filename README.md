@@ -2,9 +2,9 @@
 
 A collection of mods that turn Minecraft into a slightly more hardcore survival experience with magic added, but never so hardcore that it becomes impossible to play. It should keep the light Minecraft feel.
 
-- **Version:** Minecraft Java Edition 1.21.1
+- **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** planning. No code yet.
+- **Status:** the project is set up. Rhylib and Rhy's Survival Mod load in the game, but don't add anything yet.
 
 ## The mods
 
@@ -13,12 +13,32 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Mod | What it does | Plan |
 | --- | --- | --- |
 | Rhylib | The core: networking and everything the mods share | [rhylib.md](plans/rhylib.md) |
-| Survival | Slower start, water, rotting food, temperature, leatherworking, sleep | [survival.md](plans/survival.md) |
-| Farming and cooking | Tended farms, harvest months, new crops, a kitchen and a brewery | [farming-and-cooking.md](plans/farming-and-cooking.md) |
-| Blacksmithing | Ore nuggets, bronze, steel and mithril, and three tiers of smithing | [blacksmithing.md](plans/blacksmithing.md) |
-| Rhy's Magic and Combat mod | New weapons, stamina, abilities, archery and smarter enemies, plus six types of magic, shrines, workshops, alchemy, gems and enchanting | [magic-and-combat](plans/magic-and-combat/README.md) |
-| Villagers | Jobs, trading, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
-| Music | A soundtrack that follows the biome | [music.md](plans/music.md) |
+| Rhy's Survival Mod | Slower start, water, rotting food, temperature, leatherworking, sleep | [survival.md](plans/survival.md) |
+| Rhy's Farming and Cooking Mod | Tended farms, harvest months, new crops, a kitchen and a brewery | [farming-and-cooking.md](plans/farming-and-cooking.md) |
+| Rhy's Blacksmithing Mod | Ore nuggets, bronze, steel and mithril, and three tiers of smithing | [blacksmithing.md](plans/blacksmithing.md) |
+| Rhy's Magic and Combat Mod | New weapons, stamina, abilities, archery and smarter enemies, plus six types of magic, shrines, workshops, alchemy, gems and enchanting | [magic-and-combat](plans/magic-and-combat/README.md) |
+| Rhy's Villagers Mod | Jobs, trading, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
+| Rhy's Music Mod | A soundtrack that follows the biome | [music.md](plans/music.md) |
+
+## Trying the mods
+
+1. Open the **Actions** tab on GitHub and click the newest build with a green check.
+2. Download **rhys-mods** at the bottom of the page and unzip it.
+3. Put the `.jar` files in the `mods` folder of a Minecraft 1.21.1 profile that runs NeoForge.
+
+Everyone on the server needs the same files.
+
+## What's where
+
+| Folder | What's in it |
+| --- | --- |
+| `plans` | The design of each mod |
+| `mods` | The code, with one folder per mod |
+| `gradle`, `licenses`, `.github` | Build setup |
+
+Every push builds all mods and starts a test server with them. To add a mod, give it a folder in `mods` and add its name in `settings.gradle`.
+
+Names shown to players are written like *Rhy's Survival Mod*. IDs can't have apostrophes or spaces, so the same mod is `rhys_survival` in the code.
 
 ## Art still to make
 

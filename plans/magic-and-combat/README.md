@@ -1,4 +1,4 @@
-# Rhy's Magic and Combat mod
+# Rhy's Magic and Combat Mod
 
 One mod for both ways of fighting: with weapons and with magic. They belong together because they're balanced against each other. Armour lowers your mana but resists magic, and fighters can use gems made by mages.
 

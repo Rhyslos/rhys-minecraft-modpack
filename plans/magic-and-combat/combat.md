@@ -2,7 +2,7 @@
 
 Make fighting without magic as deep as fighting with it: more weapon types, parrying and dodging, stamina, abilities you unlock through practice, better archery and smarter enemies.
 
-Part of [Rhy's Magic and Combat mod](README.md), together with [Magic](magic.md). Runs on [Rhylib](../rhylib.md).
+Part of [Rhy's Magic and Combat Mod](README.md), together with [Magic](magic.md). Runs on [Rhylib](../rhylib.md).
 
 ## Design
 

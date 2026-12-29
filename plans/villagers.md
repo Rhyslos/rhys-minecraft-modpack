@@ -1,4 +1,4 @@
-# Villagers
+# Rhy's Villagers Mod
 
 Turn villages into working societies. Villagers have jobs and tiers, sell what they really make, defend themselves, give quests that change the village, and are linked by roads.
 

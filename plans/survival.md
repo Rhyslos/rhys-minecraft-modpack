@@ -1,4 +1,4 @@
-# Survival
+# Rhy's Survival Mod
 
 Slow down the start of the game and make staying alive matter: tools you have to work for, water, food that rots, temperature, leatherworking and sleep. This is the most important mod to get in.
 

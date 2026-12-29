@@ -1,4 +1,4 @@
-# Music
+# Rhy's Music Mod
 
 A small mod that plays a soundtrack based on the type of biome you're in.
 

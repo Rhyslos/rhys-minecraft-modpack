@@ -113,6 +113,8 @@ public class WoodTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(helper.absoluteVec(BASE.getCenter().add(0, 0, -2)));
+        // Digging is five times slower in the air.
+        player.setOnGround(true);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(held));
         return player;
     }

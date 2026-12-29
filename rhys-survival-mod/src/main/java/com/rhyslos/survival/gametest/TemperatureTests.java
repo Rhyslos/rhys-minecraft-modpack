@@ -84,7 +84,7 @@ public class TemperatureTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", timeoutTicks = 200)
     public static void freezingHurtsAndStopsHealing(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
         BodyTemperature body = player.getData(ModAttachments.BODY_TEMPERATURE);
@@ -95,10 +95,14 @@ public class TemperatureTests {
         body.temperature = -95;
         player.heal(2);
         helper.assertTrue(player.getHealth() == 11, "freezing should stop healing, health is " + player.getHealth());
-        player.tickCount = 80;
-        player.invulnerableTime = 0;
-        TemperatureEvents.update(player);
-        helper.assertTrue(player.getHealth() < 11, "freezing should hurt");
-        helper.succeed();
+        // New players can't be hurt for the first three seconds.
+        helper.runAfterDelay(80, () -> {
+            body.temperature = -95;
+            player.setHealth(10);
+            player.tickCount = 160;
+            TemperatureEvents.update(player);
+            helper.assertTrue(player.getHealth() == 9, "freezing should cost half a heart, health is " + player.getHealth());
+            helper.succeed();
+        });
     }
 }

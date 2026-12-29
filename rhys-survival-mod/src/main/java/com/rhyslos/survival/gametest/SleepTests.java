@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,8 +36,11 @@ public class SleepTests {
 
     private static void checkBed(GameTestHelper helper, Block bed) {
         ServerPlayer player = player(helper, Items.AIR);
+        helper.setBlock(BASE, Blocks.AIR);
+        helper.setBlock(BASE.north(), Blocks.AIR);
         helper.setBlock(BASE, bed.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH).setValue(BedBlock.PART, BedPart.FOOT));
         helper.setBlock(BASE.north(), bed.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH).setValue(BedBlock.PART, BedPart.HEAD));
+        helper.assertBlockPresent(bed, BASE);
         use(helper, player, BASE);
         helper.assertTrue(player.getRespawnPosition() == null, "just using " + bed + " shouldn't set your spawn point");
         if (player.isSleeping()) {
@@ -65,7 +69,11 @@ public class SleepTests {
         helper.setBlock(new BlockPos(3, 4, 3), Blocks.GLOWSTONE);
         // Light needs a moment to spread.
         helper.runAfterDelay(10, () -> {
+            // Test servers have growth turned off, and 3 is the normal speed.
+            var speed = helper.getLevel().getGameRules().getRule(GameRules.RULE_RANDOMTICKING);
+            speed.set(3, helper.getLevel().getServer());
             SleepEvents.growCrops(helper.getLevel(), 12000);
+            speed.set(0, helper.getLevel().getServer());
             int grown = 0;
             for (int x = 1; x < 6; x++) {
                 for (int z = 1; z < 6; z++) {

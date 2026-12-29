@@ -2,7 +2,7 @@
 
 Make fighting without magic as deep as fighting with it: more weapon types, parrying and dodging, stamina, abilities you unlock through practice, better archery and smarter enemies.
 
-Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods fit together.
+Part of [Rhy's Magic and Combat mod](README.md), together with [Magic](magic.md). Runs on [Rhylib](../rhylib.md).
 
 ## Design
 
@@ -33,7 +33,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 ### Stamina
 
-XP is no longer a useful mechanic, since crafting works so differently. The XP bar becomes a stamina bar instead.
+XP is no longer a useful mechanic, since crafting works so differently. The XP bar becomes a stamina bar instead. Enchanting no longer uses XP, and gear is repaired by blacksmiths.
 
 ### Weapon proficiency
 
@@ -120,8 +120,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | --- | --- |
 | Survival | Bow strings and grips are made from normal string and leather. Quivers use normal leather and rabbit hide. |
 | Farming and cooking | Nothing changes. |
-| Blacksmithing | Weapons are made from normal Minecraft metals at normal stations. Bronze, steel and mithril versions are hidden. |
-| Magic | Normal enchanting still needs XP, so stamina can't take over the XP bar. It gets its own small bar instead. |
+| Blacksmithing | Weapons are made from normal Minecraft metals at normal stations. Bronze, steel and mithril versions are hidden. Anvils repair gear with materials only, without XP. |
 | Villagers | No guards or archers. Smarter enemies still work. |
 
 ## Assets

@@ -2,7 +2,7 @@
 
 Add magic you research and discover instead of simply crafting: six types with their own way of playing, shrines, a workshop at home, spells you choose for your tome, alchemy, gems and a new kind of enchanting.
 
-Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods fit together.
+Part of [Rhy's Magic and Combat mod](README.md), together with [Combat](combat.md). Runs on [Rhylib](../rhylib.md).
 
 ## Design
 
@@ -506,7 +506,6 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | Survival | No cold, heat or thirst, so spells about them are hidden: Warmth, Summon water, and the Warmth or cooling gem. Resin and candles use normal Minecraft items. |
 | Farming and cooking | Nurture and Water the fields help normal crops. Cold storage has nothing to slow down. |
 | Blacksmithing | Staffs and tomes use normal gold. Smelting touch melts raw ore. |
-| Combat | Armour still lowers mana and resists magic. Swift shot works on normal bows. |
 | Villagers | No mage villagers to trade with. Magical notes are found as normal loot. |
 
 ## Assets
@@ -589,5 +588,5 @@ A proposal from Claude. Each step should be playable before the next one starts.
 - **Late game for Air and Curses.** The table gives the End to Air, but Curses are the type tied to the End.
 - **Food in the frozen chest.** One place says it keeps food fresh, and Cold storage says it only slows rotting.
 - **Where Water, Curses and Blood are strongest** isn't decided.
-- **Vanilla enchanting:** the normal table, books, villager books and XP costs have to be switched off or replaced.
+- **Vanilla enchanting:** the normal table, books and villager books have to be switched off or replaced. XP is gone, since its bar is now stamina.
 - **The graveyard** is a small new structure that only this mod uses.

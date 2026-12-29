@@ -18,14 +18,14 @@ A proposal from Claude, based on what the plans share.
 | Part | What it does | Used by |
 | --- | --- | --- |
 | Networking | Keeps server and players in sync | All mods |
-| Player data | Saves thirst, mana, stamina, tiers and learned recipes per player | Survival, Farming and cooking, Magic, Combat |
-| Bars on screen | One system for thirst, temperature, mana and stamina, so they never overlap | Survival, Magic, Combat |
-| Base plus ingredients | The shared crafting system: pick a base, add ingredients, discover the result and learn the recipe | Farming and cooking, Magic |
-| Three tiers | Shared progress through three tiers | Magic, Combat, Villagers |
+| Player data | Saves thirst, mana, stamina, tiers and learned recipes per player | Survival, Farming and cooking, Magic and Combat |
+| Bars on screen | One system for thirst, temperature, mana and stamina, so they never overlap | Survival, Magic and Combat |
+| Base plus ingredients | The shared crafting system: pick a base, add ingredients, discover the result and learn the recipe | Farming and cooking, Magic and Combat |
+| Three tiers | Shared progress through three tiers | Magic and Combat, Villagers |
 | Stations | Tells you which station a recipe needs, and lets one mod add recipes to another mod's station | All mods with stations |
 | Calendar | The four months, their length and the day count | Farming and cooking, Survival, Villagers |
 | Catching up on time | Lets the world catch up on the hours skipped by sleeping | Survival, Farming and cooking, Blacksmithing |
-| Shared materials | Gears, the water wheel, twine, resin and other items that several mods need | Survival, Blacksmithing, Combat, Magic |
+| Shared materials | Gears, the water wheel, twine, resin and other items that several mods need | Survival, Blacksmithing, Magic and Combat |
 | Is it installed? | Checks which of the other mods are present | All mods |
 | Placeholders | Uses a real texture if there is one, and otherwise the placeholder | All mods |
 
@@ -49,10 +49,10 @@ Rhylib grows together with the first mod that needs each part.
 5. Stations, together with the woodcutting log
 6. The calendar and catching up on time, together with rotting food and farming
 7. Base plus ingredients, together with cooking
-8. Three tiers, together with Combat or Magic, whichever comes first
+8. Three tiers, together with weapon proficiency in Magic and Combat
 
 ## Still to decide
 
 - **Mod loader.** Minecraft 1.21.1 is decided. Claude suggests NeoForge, but it isn't settled.
-- **Who owns the shared materials.** If twine is in Rhylib, it exists even when only Combat is installed. That's simple, but makes Rhylib a bit bigger.
+- **Who owns the shared materials.** If twine is in Rhylib, it exists even when only Magic and Combat is installed. That's simple, but makes Rhylib a bit bigger.
 - **What happens to old worlds** when a mod is added or removed later.

@@ -25,6 +25,10 @@ The steps are the same at every tier: heat the metal, shape it, cool it in water
 - **Mid to advanced:** needs iron gears and a water wheel, the same parts the sawmill uses.
 - **Steel:** iron heated with charcoal or coal, so it doesn't need a new ore.
 
+#### Repairs
+
+Blacksmiths repair gear, and it costs no XP. It's done by players at the forge, or by a blacksmith villager if the Villagers mod is installed.
+
 #### Copper, tin and bronze
 
 - **Copper:** for simple things like a cooking pot, nails and a basic saw blade. Copper tools work, but wear out quickly.
@@ -56,8 +60,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | --- | --- |
 | Survival | There's no mallet, so ore nuggets come from normal pickaxes. Fur lining and the cooling inlay have no effect, so they're hidden. |
 | Farming and cooking | No copper watering can or cooking pots. |
-| Combat | Makes tools, normal swords and armour. No two-handed swords, axes, daggers, spears, or crossbow parts. |
-| Magic | Gold is only used for its normal things. Trim effects tied to mana are hidden. |
+| Magic and Combat | Makes tools, normal swords and armour. No two-handed swords, battle axes, daggers, spears or crossbow parts. Gold is only used for its normal things, and trim effects tied to mana are hidden. |
 | Villagers | No blacksmith villagers. Players do all the smithing. |
 
 ## Assets
@@ -110,5 +113,5 @@ A proposal from Claude. Each step should be playable before the next one starts.
 - **What each armour trim does.** The effects are still to be planned.
 - **Diamonds in gear:** diamond tools are gone, and diamonds are set into gear instead. What does that give you?
 - **Netherite** used to be made by upgrading diamond gear. What is it made from now?
-- **Repairs:** the XP bar becomes stamina in the Combat mod, so anvils need a way to repair without XP.
+- **Repair costs:** which materials a repair uses, and whether gear can be repaired forever.
 - **Gears and the water wheel** are shared with the Survival sawmill. They need one home, probably Rhylib.

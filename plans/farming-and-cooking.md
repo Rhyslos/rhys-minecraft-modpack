@@ -79,8 +79,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | --- | --- |
 | Survival | Food doesn't rot and there's no thirst, so the pantry only stores food. Watering uses a bucket or watering can instead of a waterskin. |
 | Blacksmithing | The watering can is made from normal copper ingots. |
-| Combat | Nothing changes. |
-| Magic | No water magic or Nurture. Everything is tended by hand. |
+| Magic and Combat | No water magic or Nurture. Everything is tended by hand. |
 | Villagers | No tavern or farmers to sell to. |
 
 ## Assets

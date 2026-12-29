@@ -116,8 +116,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | Survival | The tavern serves food and beds, but there's no thirst. |
 | Farming and cooking | Farmers grow normal crops. Prices don't change with the months. |
 | Blacksmithing | The blacksmith sells iron and diamond gear. A Grand Master sells netherite instead of mithril. |
-| Combat | Guards use normal swords and shields, and archers use normal bows. |
-| Magic | No mage villagers. |
+| Magic and Combat | Guards use normal swords and shields, and archers use normal bows. There are no mage villagers. |
 
 ## Assets
 

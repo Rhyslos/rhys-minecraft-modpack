@@ -55,9 +55,13 @@ jobs:
           grep -q 'textures/atlas/blocks.png-atlas' client.log
           ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_survival|rhylib|Crash'
 
+      # One folder with every .jar in it, ready to copy into a mods folder.
+      - name: Collect the mod files
+        run: mkdir builds && cp */build/libs/*.jar builds/ && ls builds
+
       - name: Save the mod files
         uses: actions/upload-artifact@v4
         with:
-          name: rhys-mods
-          path: '*/build/libs/*.jar'
+          name: builds
+          path: builds
           retention-days: 14

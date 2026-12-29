@@ -23,8 +23,8 @@ Every mod works on its own, and with some or all of the others. They all run on 
 ## Trying the mods
 
 1. Open the **Actions** tab on GitHub and click the newest build with a green check.
-2. Download **rhys-mods** at the bottom of the page and unzip it.
-3. Put the `.jar` files in the `mods` folder of a Minecraft 1.21.1 profile that runs NeoForge.
+2. Download **builds** at the bottom of the page and unzip it. All the mods are in that one folder.
+3. Copy all the `.jar` files into the `mods` folder of a Minecraft 1.21.1 profile that runs NeoForge.
 
 Everyone on the server needs the same files.
 

@@ -1,0 +1,8 @@
+{
+  "itemGroup.rhys_survival": "Rhy's Survival Mod",
+  "item.rhys_survival.flint_axe": "Flint Axe",
+  "block.rhys_survival.crude_planks": "Crude Planks",
+  "block.rhys_survival.woodcutting_log": "Woodcutting Log",
+  "entity.rhys_survival.falling_tree": "Falling Tree",
+  "message.rhys_survival.need_axe": "You need an axe to cut wood"
+}

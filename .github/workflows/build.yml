@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -32,25 +32,28 @@ jobs:
         working-directory: build-setup
         run: ./gradlew build
 
-      # Starts a real server with the mods, and shuts it down as soon as it's ready.
-      - name: Start a test server
+      # Plays the tests in the gametest folder on a real server. Fails if one of them fails.
+      - name: Test on a server
+        working-directory: build-setup
+        run: ./gradlew :rhys-survival-mod:runGameTestServer --console=plain
+
+      # Starts the game itself without a screen, to catch crashes, and missing textures and models.
+      - name: Test the game client
         working-directory: build-setup
         run: |
-          mkdir -p ../rhys-survival-mod/run
-          echo "eula=true" > ../rhys-survival-mod/run/eula.txt
-          ./gradlew :rhys-survival-mod:runServer --console=plain > server.log 2>&1 &
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :rhys-survival-mod:runClient --console=plain > client.log 2>&1 &
           gradle_pid=$!
           for i in $(seq 1 60); do
-            grep -Eq 'Done \([0-9.,]+s\)!' server.log && break
+            grep -q 'textures/atlas/blocks.png-atlas' client.log && sleep 15 && break
             kill -0 $gradle_pid 2>/dev/null || break
             sleep 5
           done
           kill $gradle_pid 2>/dev/null || true
           ./gradlew --stop > /dev/null
-          tail -n 60 server.log
-          grep -q "Rhylib loaded" server.log
-          grep -q "Rhy's Survival Mod loaded" server.log
-          grep -Eq 'Done \([0-9.,]+s\)!' server.log
+          grep -iE 'rhys_survival|rhylib|crash|exception' client.log | tail -n 40 || true
+          grep -q 'textures/atlas/blocks.png-atlas' client.log
+          ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_survival|rhylib|Crash'
 
       - name: Save the mod files
         uses: actions/upload-artifact@v4

@@ -1,0 +1,25 @@
+package com.rhyslos.survival.registry;
+
+import com.mojang.serialization.Codec;
+import com.rhyslos.survival.Survival;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.ArrayList;
+
+public final class ModAttachments {
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Survival.MOD_ID);
+
+    private static final Codec<LongOpenHashSet> POSITIONS = Codec.LONG.listOf()
+            .xmap(list -> new LongOpenHashSet(list), set -> new ArrayList<>(set));
+
+    /** The positions in a chunk where a player placed a log, so buildings are never treated as trees. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LongOpenHashSet>> PLACED_LOGS = ATTACHMENTS.register("placed_logs",
+            () -> AttachmentType.<LongOpenHashSet>builder(() -> new LongOpenHashSet()).serialize(POSITIONS).build());
+
+    private ModAttachments() {
+    }
+}

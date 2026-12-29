@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "tag": "minecraft:logs"
+    },
+    {
+      "item": "rhys_survival:flint_axe"
+    }
+  ],
+  "result": {
+    "id": "rhys_survival:woodcutting_log",
+    "count": 1
+  }
+}

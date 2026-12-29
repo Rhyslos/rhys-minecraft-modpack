@@ -43,6 +43,17 @@ subprojects {
     }
     sourceSets.main.resources.srcDir generateModMetadata
 
+    // Finished textures come first, and a placeholder is only used where there isn't one.
+    tasks.named('processResources', ProcessResources) {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        ['textures', 'placeholder-textures'].each { folder ->
+            from(project.file(folder)) {
+                into "assets/${modId}/textures"
+                exclude '**/*.md'
+            }
+        }
+    }
+
     neoForge {
         version = project.property('neo_version')
 
@@ -74,6 +85,13 @@ subprojects {
         // The mod compiles against Rhylib, and test runs load Rhylib as its own mod.
         dependencies {
             compileOnly project(':rhylib')
+        }
+        // Plays the mod's own tests on a server and stops.
+        neoForge.runs {
+            gameTestServer {
+                type = 'gameTestServer'
+                systemProperty 'neoforge.enabledGameTestNamespaces', modId
+            }
         }
         neoForge.mods {
             rhylib {

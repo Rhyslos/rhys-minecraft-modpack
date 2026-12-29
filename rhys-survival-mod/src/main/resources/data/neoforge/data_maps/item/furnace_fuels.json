@@ -1,0 +1,10 @@
+{
+  "values": {
+    "rhys_survival:crude_planks": {
+      "burn_time": 300
+    },
+    "rhys_survival:woodcutting_log": {
+      "burn_time": 300
+    }
+  }
+}

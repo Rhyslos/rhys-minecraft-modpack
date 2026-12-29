@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** the project is set up. Rhylib and Rhy's Survival Mod load in the game, but don't add anything yet.
+- **Status:** in development. Rhy's Survival Mod has the flint axe, falling trees, the woodcutting log and crude planks.
 
 ## The mods
 
@@ -35,11 +35,16 @@ Everyone on the server needs the same files.
 | `rhylib` | Rhylib |
 | `rhys-survival-mod` | Rhy's Survival Mod |
 | `plans` | The design of each mod |
+| `ART.md` | Which placeholder textures have been replaced |
 | `build-setup` | The tools that turn the code into mod files. You never need to open this. |
 
-The other mods get their own folder when we start on them. Every push that changes code builds all mods and starts a test server with them. The finished files are kept for 14 days.
+The other mods get their own folder when we start on them. Every push that changes code builds all mods, plays the tests on a server and starts the game to check for crashes. The finished files are kept for 14 days.
 
 Names shown to players are written like *Rhy's Survival Mod*. IDs can't have apostrophes or spaces, so the same mod is `rhys_survival` in the code.
+
+## Adding art
+
+Each mod has two texture folders: `placeholder-textures`, made by Claude, and `textures`, for the finished ones. Put a finished texture in `textures` with the same path and name as the placeholder, and it takes over. Placeholders have a pink corner in the game.
 
 ## Art still to make
 

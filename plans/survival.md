@@ -186,11 +186,21 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 | Bedroll | Carpet, 2x1 |
 | Grappling hook | Arrow, with a lead as the rope |
 
+## How it works in the game right now
+
+- **Flint axe:** 2 sticks and 1 flint, made in the inventory. Lasts for 64 uses, and each log in a felled tree counts as one.
+- **Finding sticks:** leaves have an extra 20% chance to drop a stick, since you need sticks before you can cut a tree.
+- **Trees:** the whole tree tips over away from you and drops its wood where it lands. Sneak to break only one log. Logs placed by players never fall.
+- **Woodcutting log:** any log and a flint axe. Place a log on top and break it with an axe to get 2 crude planks. Sneak to get the log back.
+- **Crude planks:** make a crafting table or sticks, and work as furnace fuel.
+- **Temporary:** 2 crude planks make 1 oak plank, so nothing is out of reach until the woodworking bench is in. Logs can't be crafted into planks by hand any more.
+- **Settings:** the planks per log, stick chance and falling trees can be changed in `rhys_survival-server.toml`.
+
 ## Suggested build order
 
 A proposal from Claude. Each step should be playable before the next one starts.
 
-1. Flint axe, falling trees, woodcutting log and crude planks
+1. ~~Flint axe, falling trees, woodcutting log and crude planks~~ (done)
 2. Mallet, stones and the shrunken crafting table
 3. Thirst, water sources, waterskin and clay pot
 4. Temperature, heat from fires and the bedroll

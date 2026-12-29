@@ -197,23 +197,35 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Stone mallet:** 2 stones and a stick, made in the inventory. Lasts for 120 blocks. It smashes natural stone into 2 or 3 stones, and mines everything a stone pickaxe could, so iron ore gives raw iron until the Blacksmithing mod adds nuggets.
 - **Cobblestone:** 4 stones. Placed cobblestone comes back whole.
 - **Pickaxes:** wooden and stone ones can't be crafted. Until the Blacksmithing mod is in, an iron pickaxe is the first.
+- **Grass fibre:** cut grass or ferns with flint, the flint axe, a sword or a hoe. 2 fibre make twine, 4 twine make cloth and 3 twine make rope.
+- **Resin:** each log of a felled tree has a 20% chance to drop some.
+- **Resin torch:** resin, cloth and a stick make 4 unlit torches. Light a placed one with flint and steel or a burning torch. Light a whole stack in your hand by clicking a fire with it, or by using it with a burning torch or flint and steel in the other hand.
+- **Small flint and steel:** an iron nugget and flint, lasts 10 uses. Gravel has an 8% chance to give an iron nugget.
+- **Temperature:** shown by a thermometer left of the hotbar. It changes slowly. Shivering halves healing, and freezing stops healing, slows you down and costs half a heart every 4 seconds.
+- **Cold:** snowy biomes, night, rain, water and high mountains. Leather warms you, metal armour makes it worse and slows you in snow, a roof helps, and campfires, furnaces and other big fires warm you within about 6 blocks.
+- **Heat:** the desert is hot by day, and warm clothes make it worse. For now it costs extra hunger, until thirst is in. The Nether boils you unless your armour has Fire Protection, or you have Fire Resistance.
+- **Beds:** using one only sleeps. Sneak and use it to set your spawn point. This goes for every bed, and the bedroll.
+- **Bedroll:** 3 rabbit hides and 3 twine.
+- **Sleeping:** crops and saplings near players grow as if the night had passed, and you wake up a bit hungry.
 - **Temporary:** 2 crude planks make 1 oak plank, so nothing is out of reach until the woodworking bench is in. Logs can't be crafted into planks by hand any more.
 - **Settings:** numbers like planks per log, stones per block and the drop chances can be changed in `rhys_survival-server.toml`.
 
-## Suggested build order
+## Build order
 
-A proposal from Claude. Each step should be playable before the next one starts.
+Each step ends with something you can play.
 
-1. ~~Flint axe, falling trees, woodcutting log and crude planks~~ (done)
-2. ~~Mallet, loose stones and flint, and no wooden or stone pickaxes~~ (done)
-3. Thirst, water sources, waterskin and clay pot
-4. Temperature, heat from fires and the bedroll
-5. First playtest with a friend: is the slower start fun?
-6. Twine, cloth, resin, torches and the small flint and steel
-7. Food freshness, salt and drying racks
-8. Hides, leather, fur and warm clothing
-9. Woodworking bench and the shrunken crafting table, then sawmill and water wheel. The crafting table can't shrink before there's another station to take over.
-10. Pouches, backpack and grappling hook
+1. ~~**Wood:** flint axe, falling trees, woodcutting log, crude planks~~ (done)
+2. ~~**Stone:** mallet, loose stones and flint, no wooden or stone pickaxes~~ (done)
+3. **Thirst:** water bar, safe and unsafe water, sickness, rain and snow, clay pot, salt from the sea, a simple waterskin
+4. ~~**Grass and light:** grass fibre, twine, cloth, rope, resin torches, small flint and steel~~ (done)
+5. ~~**Temperature and sleep:** cold, heat, getting wet, warm fires, bedroll, sleeping without moving your spawn point~~ (done)
+6. **First big playtest** with a friend, on a new world
+7. **Food:** fresh, stale and rotten food, variety, rock salt, food rack, smoking, salted barrel
+8. **Hides:** scraping, salting and drying hides, all the leathers and furs, both real waterskins
+9. **Clothing and bags:** fur clothing, lined boots, pouch, backpack
+10. **Woodworking bench:** proper planks, crude crate, the smaller crafting table, a hint when you use the wrong station
+11. **Sawmill:** gears, water wheel, automatic planks
+12. **Grappling hook:** throwing, climbing and leaving the rope first, then swinging
 
 ## Still to decide
 

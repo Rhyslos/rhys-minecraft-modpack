@@ -13,7 +13,8 @@ description='''${mod_description}'''
     modId="neoforge"
     type="required"
     versionRange="[${neo_version},)"
-    ordering="NONE"
+    # NeoForge has its own versions of some Minecraft recipes. Loading after it lets our changes win.
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]

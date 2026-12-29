@@ -1,0 +1,211 @@
+# Survival
+
+Slow down the start of the game and make staying alive matter: tools you have to work for, water, food that rots, temperature, leatherworking and sleep. This is the most important mod to get in.
+
+Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods fit together.
+
+## Design
+
+Survival is the most important part to get in. The difficulty is firm: running low makes you weaker first, and ignoring it for long enough kills you.
+
+### Early game
+
+The start is slower than normal Minecraft, but it shouldn't be annoying.
+
+1. **Flint axe:** crafted from sticks and flint, which comes from gravel. You need it to cut down trees instead of punching them.
+2. **Trees:** breaking a block of the tree makes the whole tree fall over.
+3. **Planks:** you craft a woodcutting log, place normal logs on top of it and chop them into crude planks. Crude planks are their own block, and you get fewer of them per log than proper planks. A sawmill could make this more automated later.
+4. **Stones:** digging enough gravel can give you a stone, which is an item and not a stone block.
+5. **Stone mallet (name not final):** crafted with a stone. It breaks stone blocks, which drop more stones instead of the block. Stones can be crafted into cobblestone.
+6. **Iron:** the mallet is also how you first get iron nuggets, which are smelted into ingots.
+7. **Blacksmithing:** ingots don't immediately give you armour and tools. There is a blacksmithing step in between.
+8. **Pickaxes:** there are no wooden or stone pickaxes. You use the mallet until you can make a copper pickaxe, which is the first tool that gives you whole stone blocks.
+
+#### Keeping the start smooth
+
+- Only natural trees fall over, so buildings made of logs are safe.
+- Loose flint and stones can be found on the ground, mostly near rivers and hills, in case there's no gravel nearby.
+- A flint axe should take a few minutes, and the mallet should be ready by the first evening.
+- The mallet drops 2 or 3 stones per block.
+
+#### From logs to planks
+
+| Station | What you need | Planks per log |
+| --- | --- | --- |
+| Woodcutting log | Flint axe | 2 crude planks |
+| Woodworking bench | Crude planks, stones and a metal saw blade | 4 proper planks |
+| Sawmill | The bench, metal gears and a water wheel in running water | 6 proper planks, cut automatically |
+
+Crude planks are enough for a crafting table, tool handles, campfires, a small crate and a simple shelter. Doors, full-size chests, barrels, boats, shields and nicer building blocks need proper planks.
+
+**Crafting table:** it can do far less than in normal Minecraft and is no longer the station for crafting everything. Woodworking gets its own bench, with a sawmill.
+
+| Station | What you make there |
+| --- | --- |
+| Inventory | Flint axe, sticks and other tiny things |
+| Crafting table | Crude basics such as the mallet, torches, campfires, a crate and a bedroll |
+| Woodworking bench | Furniture, storage, doors, boats, bows and shields |
+| Fletching table | The better arrows |
+| Forge | Metal tools, weapons and armour |
+
+The cooking oven is the last survival station. There should be around five or six in total. If you try a recipe in the wrong place, the game tells you which station it needs.
+
+#### Early materials and light
+
+- **Grass:** cutting tall grass with flint gives a material you can craft into twine, or maybe cloth.
+- **Early torch:** made from tree resin or sap, cloth and a stick. This torch has to be lit with flint and steel, or from a fire that's already burning. A burning torch in your offhand can light as many others as you like.
+- **Other torches:** charcoal and coal also work.
+- **Small flint and steel:** gravel has a chance to give an iron nugget, which lets you craft a flint and steel right away without a full ingot. It has much less durability than the normal one, maybe 10.
+
+### Leatherworking
+
+Leather protects and fur warms. Fur is great in snow, but in the desert it counts as warm clothing and drains your water.
+
+| Animal | Material | Used for |
+| --- | --- | --- |
+| Rabbit | Small pelt | Small waterskin (a drink or two), fur wraps or hood, boot lining, small pouch, bedroll with twine |
+| Cow, horse | Thick leather | Leather armour, straps, big waterskin |
+| Pig | Thin leather | Grips, pouches, book covers |
+| Sheep | Sheepskin | Warm lining, bedding |
+| Goat | Tough, light leather | Boots, backpacks |
+| Wolf, fox | Fur | Warm cloaks and hoods |
+| Polar bear | Heavy fur | The warmest clothing in the game |
+
+Fur wraps give almost no protection. Boot lining keeps you warm in snow and stops you sinking in. Pouches give a few extra inventory slots.
+
+Working a hide takes three steps:
+
+1. Scrape the raw hide with flint.
+2. Rub it with salt, or it rots like food does. Rabbit pelts skip this step.
+3. Hang it on a drying rack made from sticks and twine. It dries while you do other things.
+
+### Grappling hook
+
+An item you can throw by hand. It's also an arrow and bolt type, so bows and crossbows can shoot it further than you can toss it. When shot, it has enough power to embed itself in any wall.
+
+The rope is attached to the player first, so you can swing on it. You can choose to drop it, which detaches it from you and leaves it hanging for friends to use.
+
+- Made from an iron hook and rope, which is braided from twine.
+- When thrown by hand, it only grabs solid edges.
+- The length of your rope limits how far you can go.
+- While attached, you can climb up or let out rope, and it catches you if you slip.
+- You get the hook and rope back when you take it down.
+
+### Water
+
+Water is something you deal with occasionally, like food. It should never be a constant nuisance. How safe it is depends on where you get it.
+
+| Source | Safety |
+| --- | --- |
+| Flowing river | Perfectly safe, unless it's in a swampy biome |
+| Still water | 50/50 chance of sickness |
+| Swampy water | Guaranteed sickness |
+| Rain | Safe |
+| Melted snow | Safe |
+| Any boiled fresh water | Safe, even swampy water |
+
+- **Sickness:** gives the hunger effect, and maybe slowness.
+- **Storage:** water doesn't spoil.
+- **Rivers:** Minecraft's rivers don't really flow, so water in river biomes counts as flowing. Lakes and ponds count as still.
+- **Boiling:** a clay pot over a campfire works from day one. A copper pot comes later.
+- **Ocean water:** drinking it makes you thirstier. Boiling it gives you salt instead of drinking water. Later, an alchemy bench can give you both salt and water from it.
+- **Salt inland:** rock salt can be found in caves or dry biomes.
+- **Pace:** a full water bar lasts about as long as a full hunger bar. Sprinting, fighting and heat drain it faster, and standing around at home barely does.
+
+### Food
+
+- **Food and water values:** new food items give food and water depending on what they are.
+- **Variety:** varied food fills you more. Eating the same type fills you less over time, but not at a punishing rate.
+- **Freshness:** fresh food is better. Food left for a while feeds you less, and it can rot.
+- **Preserving:** salting, smoking and other preservation methods become important. There are two drying racks, one for food and one for pelts, and the food rack also gives you easy smoking early in the game. With a campfire under it, food gets smoked, which is faster and keeps it good for longer but uses fuel. Without a fire it air-dries, which is slow but free.
+- **Stages:** food goes from fresh to stale to rotten, and food in the same stage still stacks.
+- **Storage:** cellars and salted barrels slow rotting down a lot, so food lasts while someone is offline.
+
+### Temperature
+
+- **Wet or out at night:** rain, swimming and night-time cold count. Being wet at night makes you freeze, but not badly. The effect could be shivering that partly stops health regeneration.
+- **Cold biomes:** these are dangerous. Unlined metal armour is so bad in snow that it isn't worth wearing: it's heavy, you sink into the snow faster, and the cold metal makes you freeze. You wear leather instead, or line your armour with fur. Any armour can be lined, and mithril is especially good because it's light.
+- **Deserts:** warm clothing drains your water fast, and being completely parched eventually kills you. Armour with a cooling inlay cools you down instead.
+- **Nether:** armour needs a fire resistance enchantment so you don't boil.
+- **Fire sources:** campfires and other fires give off heat in a radius, which helps against the cold.
+
+### Sleep
+
+- **Spawn point:** every bed, including the bedroll, lets you choose between setting your spawn point and just sleeping. That way you can travel a lot without moving your spawn point.
+- **Bedroll:** made from rabbit pelts and twine, and easy to bring when you travel.
+- **Skipping the night:** sleeping still skips it, but the world catches up on those hours. Crops grow, soil dries, food ages and racks keep drying. You wake up a bit hungry and thirsty.
+
+## With and without the other mods
+
+Every mod has to work on its own. This is what changes when another mod is missing.
+
+| Missing mod | What happens |
+| --- | --- |
+| Blacksmithing | The woodworking bench and sawmill take plain iron parts instead of a saw blade and gears. The mallet drops raw ore instead of ore nuggets. |
+| Farming and cooking | Rotting, water values and preserving still work on all normal Minecraft food. |
+| Combat | The grappling hook can only be thrown by hand. Hides, sinew and string have fewer uses. |
+| Magic | The Nether check uses normal Fire Protection. Sea water gives salt when boiled, but never drinking water. |
+| Villagers | Nothing changes. |
+
+## Assets
+
+Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder textures for all of these, and Rhy replaces them over time.
+
+| Part | Textures | Drawn from scratch | 3D models | What to make |
+| --- | --- | --- | --- | --- |
+| First tools | 3 | 3 | 2 | Flint axe, mallet, stone item. Models: loose flint and loose stones on the ground |
+| Woodworking | 14 | 13 | 4 | Crude planks, crude crate, gear, 2 saw blades. Models: woodcutting log, woodworking bench, sawmill, water wheel |
+| Early materials | 5 | 5 | 0 | Grass fibre, twine, cloth, resin, rope |
+| Early torch and small flint and steel | 3 | 2 | 0 | Torch lit and unlit, small flint and steel |
+| Hides and leather | 12 | 6 | 0 | 6 raw hides and 6 finished materials |
+| Drying racks | 2 | 2 | 2 | Models: food rack, pelt rack |
+| Warm clothing | 12 | 12 | 2 | 8 item icons and 4 worn textures. Models: hood, cloak |
+| Pouch and backpack | 3 | 3 | 1 | 2 icons and 1 worn texture. Model: backpack |
+| Water | 7 | 5 | 2 | 2 waterskins full and empty, thirst bar. Models: clay pot, copper pot |
+| Preserving and rotting | 6 | 6 | 0 | Salt, rock salt, salted barrel, stale and rotten overlays |
+| Temperature | 3 | 3 | 0 | Temperature icons, freezing and heat screen effects |
+| Bedroll | 2 | 2 | 1 | Icon and block. Model: bedroll |
+| Grappling hook | 3 | 3 | 1 | Icon, hook, rope. Model: hook |
+| **Total** | **75** | **65** | **15** |  |
+
+### Stand-ins until the 3D models are ready
+
+Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
+
+| Needs a model | Stand-in |
+| --- | --- |
+| Loose flint and stones | Stone button |
+| Woodcutting log | Stripped log |
+| Woodworking bench | 2 crafting tables side by side |
+| Sawmill | Stonecutter, which already has a blade |
+| Water wheel | Plain block with a wheel texture |
+| Food rack and pelt rack | Open trapdoor |
+| Hood and cloak | Leather helmet and chestplate |
+| Backpack | Chestplate |
+| Clay pot | Decorated pot |
+| Copper pot | Cauldron |
+| Bedroll | Carpet, 2x1 |
+| Grappling hook | Arrow, with a lead as the rope |
+
+## Suggested build order
+
+A proposal from Claude. Each step should be playable before the next one starts.
+
+1. Flint axe, falling trees, woodcutting log and crude planks
+2. Mallet, stones and the shrunken crafting table
+3. Thirst, water sources, waterskin and clay pot
+4. Temperature, heat from fires and the bedroll
+5. First playtest with a friend: is the slower start fun?
+6. Twine, cloth, resin, torches and the small flint and steel
+7. Food freshness, salt and drying racks
+8. Hides, leather, fur and warm clothing
+9. Woodworking bench, then sawmill and water wheel
+10. Pouches, backpack and grappling hook
+
+## Still to decide
+
+- **Arrow shafts come too late.** The crude bow is an early weapon, but shafts are made at a woodworking station that needs a metal saw blade. Until then you'd only have sharpened sticks. Should the woodcutting log also make a few shafts?
+- **Number of stations.** The goal is five or six survival stations. Counting the woodcutting log, crafting table, woodworking bench, fletching table, forge, oven, racks, pantry and brewery, it's already more. Either raise the goal or count some as furniture.
+- **Pantry, cellar and salted barrel** all make food last longer. How do they differ?
+- **Cooling inlay and fur lining:** can one armour piece have both?
+- **Weapons on the woodworking bench:** bows and shields are listed there, but they belong to the Combat mod. Combat has to add them to this bench.

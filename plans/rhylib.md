@@ -1,0 +1,58 @@
+# Rhylib
+
+Rhy's Library, the core mod that all the others run on. It handles all networking and other shared implementation in one place, and adds almost nothing to the game by itself.
+
+See the [overview](../README.md) for how the mods fit together.
+
+## Rules
+
+- **Mods never need each other, only Rhylib.** If a mod wants something from another mod, it asks Rhylib whether that mod is installed, and has a fallback if it isn't.
+- **Rhylib stays small.** Something only moves in here when at least two mods use it.
+- **The server decides.** Thirst, mana, stamina, trades and spells are worked out on the server, and players' games only show the result.
+- **Balance lives in settings files.** Numbers like thirst speed or spell costs can be changed without touching code.
+
+## What goes in it
+
+A proposal from Claude, based on what the plans share.
+
+| Part | What it does | Used by |
+| --- | --- | --- |
+| Networking | Keeps server and players in sync | All mods |
+| Player data | Saves thirst, mana, stamina, tiers and learned recipes per player | Survival, Farming and cooking, Magic, Combat |
+| Bars on screen | One system for thirst, temperature, mana and stamina, so they never overlap | Survival, Magic, Combat |
+| Base plus ingredients | The shared crafting system: pick a base, add ingredients, discover the result and learn the recipe | Farming and cooking, Magic |
+| Three tiers | Shared progress through three tiers | Magic, Combat, Villagers |
+| Stations | Tells you which station a recipe needs, and lets one mod add recipes to another mod's station | All mods with stations |
+| Calendar | The four months, their length and the day count | Farming and cooking, Survival, Villagers |
+| Catching up on time | Lets the world catch up on the hours skipped by sleeping | Survival, Farming and cooking, Blacksmithing |
+| Shared materials | Gears, the water wheel, twine, resin and other items that several mods need | Survival, Blacksmithing, Combat, Magic |
+| Is it installed? | Checks which of the other mods are present | All mods |
+| Placeholders | Uses a real texture if there is one, and otherwise the placeholder | All mods |
+
+## Placeholder textures
+
+- Claude makes placeholder textures for everything, so the mods can be tested right away.
+- Placeholders are kept in their own folder, apart from the real textures, and are marked as AI placeholders.
+- A real texture replaces a placeholder by having the same name. No code has to change.
+- Every placeholder has the same small bright mark in one corner, so it's easy to spot in the game.
+- 3D models are made by Rhy. Until then, existing Minecraft shapes are used with a new texture. Each plan lists its stand-ins.
+- A small script counts how many placeholders are left in each mod.
+
+## Suggested build order
+
+Rhylib grows together with the first mod that needs each part.
+
+1. Empty Rhylib and one empty mod that runs on it, started on a server with two players
+2. Networking, player data and settings files
+3. Bars on screen, together with thirst in Survival
+4. Placeholders and the script that counts them
+5. Stations, together with the woodcutting log
+6. The calendar and catching up on time, together with rotting food and farming
+7. Base plus ingredients, together with cooking
+8. Three tiers, together with Combat or Magic, whichever comes first
+
+## Still to decide
+
+- **Mod loader.** Minecraft 1.21.1 is decided. Claude suggests NeoForge, but it isn't settled.
+- **Who owns the shared materials.** If twine is in Rhylib, it exists even when only Combat is installed. That's simple, but makes Rhylib a bit bigger.
+- **What happens to old worlds** when a mod is added or removed later.

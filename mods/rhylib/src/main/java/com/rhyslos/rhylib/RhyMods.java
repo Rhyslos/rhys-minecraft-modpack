@@ -1,0 +1,18 @@
+package com.rhyslos.rhylib;
+
+import net.neoforged.fml.ModList;
+
+/**
+ * Tells one mod whether another of Rhy's mods is installed, so it can fall back when it isn't.
+ * Mods only ever depend on Rhylib, never directly on each other.
+ */
+public final class RhyMods {
+    public static final String SURVIVAL = "rhys_survival";
+
+    private RhyMods() {
+    }
+
+    public static boolean isInstalled(String modId) {
+        return ModList.get().isLoaded(modId);
+    }
+}

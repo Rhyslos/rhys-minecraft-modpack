@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build all mods
+        run: ./gradlew build
+
+      # Starts a real server with the mods, then shuts it down again.
+      - name: Start a test server
+        run: |
+          mkdir -p mods/survival/run
+          echo "eula=true" > mods/survival/run/eula.txt
+          (sleep 5; echo stop) | timeout 600 ./gradlew :survival:runServer --console=plain 2>&1 | tee server.log
+          grep -q "Rhylib loaded" server.log
+          grep -q "Rhy's Survival loaded" server.log
+          grep -Eq 'Done \([0-9.,]+s\)!' server.log
+
+      - name: Save the mod files
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhys-mods
+          path: mods/*/build/libs/*.jar

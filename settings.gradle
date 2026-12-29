@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'rhys-minecraft-modpack'
+
+// One line per mod. Each one lives in its own folder under mods/.
+['rhylib', 'survival'].each { name ->
+    include name
+    project(":${name}").projectDir = file("mods/${name}")
+}

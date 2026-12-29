@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Rhy's Survival Mod has the flint axe, falling trees, the woodcutting log and crude planks.
+- **Status:** in development. Rhy's Survival Mod has the flint axe, falling trees, crude planks, the stone mallet, and loose stones and flint. Placeholder textures for every mod are ready.
 
 ## The mods
 
@@ -34,11 +34,12 @@ Everyone on the server needs the same files.
 | --- | --- |
 | `rhylib` | Rhylib |
 | `rhys-survival-mod` | Rhy's Survival Mod |
+| The other `rhys-...-mod` folders | Only placeholder textures so far |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |
 | `build-setup` | The tools that turn the code into mod files. You never need to open this. |
 
-The other mods get their own folder when we start on them. Every push that changes code builds all mods, plays the tests on a server and starts the game to check for crashes. The finished files are kept for 14 days.
+Every push that changes code builds all mods, plays the tests on a server and starts the game to check for crashes. The finished files are kept for 14 days.
 
 Names shown to players are written like *Rhy's Survival Mod*. IDs can't have apostrophes or spaces, so the same mod is `rhys_survival` in the code.
 

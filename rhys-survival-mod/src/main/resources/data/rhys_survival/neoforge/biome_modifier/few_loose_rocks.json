@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "rhys_survival:few_loose_stone",
+    "rhys_survival:few_loose_flint"
+  ],
+  "step": "vegetal_decoration"
+}

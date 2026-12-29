@@ -193,22 +193,26 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Trees:** the whole tree tips over away from you and drops its wood where it lands. Sneak to break only one log. Logs placed by players never fall.
 - **Woodcutting log:** any log and a flint axe. Place a log on top and break it with an axe to get 2 crude planks. Sneak to get the log back.
 - **Crude planks:** make a crafting table or sticks, and work as furnace fuel.
+- **Loose stones and flint:** lie on the ground all over the overworld, and more often by rivers, hills, mountains and beaches. Right-click to pick them up. Gravel also has a 25% chance to give a stone.
+- **Stone mallet:** 2 stones and a stick, made in the inventory. Lasts for 120 blocks. It smashes natural stone into 2 or 3 stones, and mines everything a stone pickaxe could, so iron ore gives raw iron until the Blacksmithing mod adds nuggets.
+- **Cobblestone:** 4 stones. Placed cobblestone comes back whole.
+- **Pickaxes:** wooden and stone ones can't be crafted. Until the Blacksmithing mod is in, an iron pickaxe is the first.
 - **Temporary:** 2 crude planks make 1 oak plank, so nothing is out of reach until the woodworking bench is in. Logs can't be crafted into planks by hand any more.
-- **Settings:** the planks per log, stick chance and falling trees can be changed in `rhys_survival-server.toml`.
+- **Settings:** numbers like planks per log, stones per block and the drop chances can be changed in `rhys_survival-server.toml`.
 
 ## Suggested build order
 
 A proposal from Claude. Each step should be playable before the next one starts.
 
 1. ~~Flint axe, falling trees, woodcutting log and crude planks~~ (done)
-2. Mallet, stones and the shrunken crafting table
+2. ~~Mallet, loose stones and flint, and no wooden or stone pickaxes~~ (done)
 3. Thirst, water sources, waterskin and clay pot
 4. Temperature, heat from fires and the bedroll
 5. First playtest with a friend: is the slower start fun?
 6. Twine, cloth, resin, torches and the small flint and steel
 7. Food freshness, salt and drying racks
 8. Hides, leather, fur and warm clothing
-9. Woodworking bench, then sawmill and water wheel
+9. Woodworking bench and the shrunken crafting table, then sawmill and water wheel. The crafting table can't shrink before there's another station to take over.
 10. Pouches, backpack and grappling hook
 
 ## Still to decide

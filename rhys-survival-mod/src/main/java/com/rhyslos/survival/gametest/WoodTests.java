@@ -9,25 +9,24 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static com.rhyslos.survival.gametest.TestHelp.BASE;
+import static com.rhyslos.survival.gametest.TestHelp.breakBlock;
+import static com.rhyslos.survival.gametest.TestHelp.count;
+import static com.rhyslos.survival.gametest.TestHelp.hasRecipe;
+import static com.rhyslos.survival.gametest.TestHelp.player;
 
 /** Played by a test server on every push. */
 @GameTestHolder(Survival.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class WoodTests {
-    private static final BlockPos BASE = new BlockPos(3, 1, 3);
-
     @GameTest(template = "empty")
     public static void treeFallsOver(GameTestHelper helper) {
         buildTree(helper);
@@ -90,10 +89,6 @@ public class WoodTests {
         helper.succeed();
     }
 
-    private static boolean hasRecipe(GameTestHelper helper, ResourceLocation id) {
-        return helper.getLevel().getRecipeManager().byKey(id).isPresent();
-    }
-
     private static void buildTree(GameTestHelper helper) {
         for (int y = 0; y < 5; y++) {
             helper.setBlock(BASE.above(y), Blocks.OAK_LOG);
@@ -106,25 +101,5 @@ public class WoodTests {
             helper.setBlock(log.east(), leaves);
             helper.setBlock(log.west(), leaves);
         }
-    }
-
-    @SuppressWarnings("removal")
-    private static ServerPlayer player(GameTestHelper helper, Item held) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
-        player.setPos(helper.absoluteVec(BASE.getCenter().add(0, 0, -2)));
-        // Digging is five times slower in the air.
-        player.setOnGround(true);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(held));
-        return player;
-    }
-
-    private static void breakBlock(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
-        player.gameMode.destroyBlock(helper.absolutePos(pos));
-    }
-
-    private static int count(GameTestHelper helper, Item item) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BASE)).inflate(8), entity -> entity.getItem().is(item))
-                .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
     }
 }

@@ -4,5 +4,8 @@
   "block.rhys_survival.crude_planks": "Crude Planks",
   "block.rhys_survival.woodcutting_log": "Woodcutting Log",
   "entity.rhys_survival.falling_tree": "Falling Tree",
-  "message.rhys_survival.need_axe": "You need an axe to cut wood"
+  "message.rhys_survival.need_axe": "You need an axe to cut wood",
+  "item.rhys_survival.stone_mallet": "Stone Mallet",
+  "block.rhys_survival.loose_stone": "Stone",
+  "block.rhys_survival.loose_flint": "Loose Flint"
 }

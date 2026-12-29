@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "rhys_survival:block/loose_stone"
+      },
+      {
+        "model": "rhys_survival:block/loose_stone",
+        "y": 90
+      },
+      {
+        "model": "rhys_survival:block/loose_stone",
+        "y": 180
+      },
+      {
+        "model": "rhys_survival:block/loose_stone",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 package com.rhyslos.survival.registry;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.stone.StoneMalletItem;
 import com.rhyslos.survival.wood.FlintAxeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,8 @@ public final class ModItems {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Survival.MOD_ID);
 
     public static final DeferredItem<FlintAxeItem> FLINT_AXE = ITEMS.register("flint_axe", FlintAxeItem::new);
+    public static final DeferredItem<StoneMalletItem> STONE_MALLET = ITEMS.register("stone_mallet", StoneMalletItem::new);
+    public static final DeferredItem<BlockItem> LOOSE_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.LOOSE_STONE);
     public static final DeferredItem<BlockItem> CRUDE_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.CRUDE_PLANKS);
     public static final DeferredItem<BlockItem> WOODCUTTING_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.WOODCUTTING_LOG);
 

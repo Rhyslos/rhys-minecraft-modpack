@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HHH",
+    "TTT"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "T": {
+      "item": "rhys_survival:twine"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:bedroll",
+    "count": 1
+  }
+}

@@ -1,6 +1,8 @@
 package com.rhyslos.rhylib;
 
 import com.mojang.logging.LogUtils;
+import com.rhyslos.rhylib.network.PlayerStats;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
@@ -10,7 +12,8 @@ public class Rhylib {
     public static final String MOD_ID = "rhylib";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public Rhylib() {
+    public Rhylib(IEventBus modBus) {
+        modBus.addListener(PlayerStats::register);
         LOGGER.info("Rhylib loaded");
     }
 }

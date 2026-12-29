@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_survival:resin"
+    },
+    {
+      "item": "rhys_survival:cloth"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "rhys_survival:unlit_resin_torch",
+    "count": 4
+  }
+}

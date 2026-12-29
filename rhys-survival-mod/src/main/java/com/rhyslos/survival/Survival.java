@@ -2,11 +2,14 @@ package com.rhyslos.survival;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.survival.light.PlantEvents;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
+import com.rhyslos.survival.sleep.SleepEvents;
 import com.rhyslos.survival.stone.StoneEvents;
+import com.rhyslos.survival.temperature.TemperatureEvents;
 import com.rhyslos.survival.wood.WoodEvents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -29,6 +32,9 @@ public class Survival {
         container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
+        NeoForge.EVENT_BUS.register(PlantEvents.class);
+        NeoForge.EVENT_BUS.register(TemperatureEvents.class);
+        NeoForge.EVENT_BUS.register(SleepEvents.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

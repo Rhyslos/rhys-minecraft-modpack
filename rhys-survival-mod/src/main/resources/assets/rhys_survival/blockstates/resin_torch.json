@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "rhys_survival:block/resin_torch"
+    },
+    "lit=false": {
+      "model": "rhys_survival:block/resin_torch_unlit"
+    }
+  }
+}

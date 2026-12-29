@@ -1,12 +1,16 @@
 package com.rhyslos.survival.registry;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.light.ResinTorchItem;
 import com.rhyslos.survival.stone.StoneMalletItem;
 import com.rhyslos.survival.wood.FlintAxeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.FlintAndSteelItem;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -20,6 +24,17 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LOOSE_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.LOOSE_STONE);
     public static final DeferredItem<BlockItem> CRUDE_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.CRUDE_PLANKS);
     public static final DeferredItem<BlockItem> WOODCUTTING_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.WOODCUTTING_LOG);
+
+    public static final DeferredItem<Item> GRASS_FIBRE = ITEMS.registerSimpleItem("grass_fibre");
+    public static final DeferredItem<Item> TWINE = ITEMS.registerSimpleItem("twine");
+    public static final DeferredItem<Item> ROPE = ITEMS.registerSimpleItem("rope");
+    public static final DeferredItem<Item> CLOTH = ITEMS.registerSimpleItem("cloth");
+    public static final DeferredItem<Item> RESIN = ITEMS.registerSimpleItem("resin");
+    public static final DeferredItem<ResinTorchItem> UNLIT_RESIN_TORCH = ITEMS.register("unlit_resin_torch", () -> new ResinTorchItem(false));
+    public static final DeferredItem<ResinTorchItem> RESIN_TORCH = ITEMS.register("resin_torch", () -> new ResinTorchItem(true));
+    public static final DeferredItem<FlintAndSteelItem> SMALL_FLINT_AND_STEEL = ITEMS.register("small_flint_and_steel",
+            () -> new FlintAndSteelItem(new Item.Properties().durability(10)));
+    public static final DeferredItem<BedItem> BEDROLL = ITEMS.register("bedroll", () -> new BedItem(ModBlocks.BEDROLL.get(), new Item.Properties().stacksTo(1)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_survival"))

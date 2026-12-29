@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_survival:grass_fibre"
+    },
+    {
+      "item": "rhys_survival:grass_fibre"
+    }
+  ],
+  "result": {
+    "id": "rhys_survival:twine",
+    "count": 1
+  }
+}

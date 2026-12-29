@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "T",
+    "T"
+  ],
+  "key": {
+    "T": {
+      "item": "rhys_survival:twine"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:rope",
+    "count": 1
+  }
+}

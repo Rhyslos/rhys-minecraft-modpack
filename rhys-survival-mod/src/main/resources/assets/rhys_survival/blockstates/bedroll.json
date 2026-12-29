@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rhys_survival:block/bedroll"
+    },
+    "facing=east": {
+      "model": "rhys_survival:block/bedroll",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rhys_survival:block/bedroll",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rhys_survival:block/bedroll",
+      "y": 270
+    }
+  }
+}

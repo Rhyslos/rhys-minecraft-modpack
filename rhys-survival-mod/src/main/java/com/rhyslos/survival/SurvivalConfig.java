@@ -29,6 +29,22 @@ public final class SurvivalConfig {
             .comment("The chance of finding a loose stone when digging gravel.")
             .defineInRange("stoneFromGravelChance", 0.25, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue GRASS_FIBRE_CHANCE = BUILDER
+            .comment("The chance of grass fibre when cutting grass with flint or a blade.")
+            .defineInRange("grassFibreChance", 0.6, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue NUGGET_FROM_GRAVEL_CHANCE = BUILDER
+            .comment("The chance of finding an iron nugget when digging gravel.")
+            .defineInRange("nuggetFromGravelChance", 0.08, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue RESIN_CHANCE = BUILDER
+            .comment("The chance of resin for each log of a felled tree.")
+            .defineInRange("resinPerLogChance", 0.2, 0.0, 1.0);
+    public static final ModConfigSpec.BooleanValue TEMPERATURE = BUILDER
+            .comment("Whether players can get cold and hot.")
+            .define("temperature", true);
+    public static final ModConfigSpec.IntValue HUNGER_FROM_SLEEP = BUILDER
+            .comment("How much hunger a night's sleep costs. 2 is one drumstick.")
+            .defineInRange("hungerFromSleep", 3, 0, 20);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SurvivalConfig() {

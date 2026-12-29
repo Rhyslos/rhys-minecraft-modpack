@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "rhys_survival:resin_torch",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "rhys_survival:resin_torch",
+              "properties": {
+                "lit": "true"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "rhys_survival:unlit_resin_torch",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "rhys_survival:resin_torch",
+              "properties": {
+                "lit": "false"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

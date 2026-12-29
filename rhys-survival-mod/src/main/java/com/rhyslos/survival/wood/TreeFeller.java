@@ -1,5 +1,7 @@
 package com.rhyslos.survival.wood;
 
+import com.rhyslos.survival.SurvivalConfig;
+import com.rhyslos.survival.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +38,12 @@ public final class TreeFeller {
 
         List<ItemStack> drops = new ArrayList<>();
         blocks.forEach((pos, state) -> Block.getDrops(state, level, pos, null, player, axe).forEach(stack -> addDrop(drops, stack)));
+
+        for (int i = 0; i < tree.logs().size(); i++) {
+            if (level.random.nextDouble() < SurvivalConfig.RESIN_CHANCE.get()) {
+                addDrop(drops, new ItemStack(ModItems.RESIN.get()));
+            }
+        }
 
         BlockPos base = tree.logs().stream().min(Comparator.<BlockPos>comparingInt(pos -> pos.getY())
                 .thenComparingDouble(pos -> pos.distSqr(broken))).orElse(broken);

@@ -1,0 +1,180 @@
+package com.rhyslos.survival.temperature;
+
+import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.survival.ModTags;
+import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.SurvivalConfig;
+import com.rhyslos.survival.light.Fire;
+import com.rhyslos.survival.registry.ModAttachments;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/** Keeps every player's temperature up to date, once a second, and applies what it does to them. */
+public final class TemperatureEvents {
+    public static final ResourceLocation STAT = ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "temperature");
+    public static final ResourceKey<DamageType> HEAT = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "heat"));
+    private static final ResourceLocation SLOWDOWN = ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "temperature_slowdown");
+    private static final ResourceLocation SNOW_SLOWDOWN = ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "heavy_armour_in_snow");
+    /** How many blocks away a fire can still be felt. */
+    private static final int FIRE_RANGE = 6;
+
+    private TemperatureEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+            update(player);
+        }
+    }
+
+    public static void update(ServerPlayer player) {
+        BodyTemperature body = player.getData(ModAttachments.BODY_TEMPERATURE);
+        float before = body.temperature;
+        boolean affected = SurvivalConfig.TEMPERATURE.get() && player.gameMode.isSurvival() && player.isAlive();
+        if (affected) {
+            float fire = warmthFromFire(player.level(), player.blockPosition());
+            body.wetness = wetness(player, body.wetness, fire);
+            body.temperature = Climate.step(before, Climate.target(surroundings(player, body.wetness, fire)));
+        } else {
+            body.temperature = 0;
+            body.wetness = 0;
+        }
+        applyEffects(player, before, body.temperature, affected);
+        PlayerStats.send(player, STAT, body.temperature);
+    }
+
+    private static Climate.Surroundings surroundings(ServerPlayer player, float wetness, float fire) {
+        Level level = player.level();
+        BlockPos pos = player.blockPosition();
+        var fireProtection = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FIRE_PROTECTION);
+        int warm = 0;
+        int metal = 0;
+        int fireProof = 0;
+        for (ItemStack armour : player.getArmorSlots()) {
+            if (armour.is(ModTags.WARM_CLOTHING)) {
+                warm++;
+            } else if (armour.getItem() instanceof ArmorItem) {
+                metal++;
+            }
+            if (armour.getEnchantmentLevel(fireProtection) > 0) {
+                fireProof++;
+            }
+        }
+        return new Climate.Surroundings(level.getBiome(pos).value().getBaseTemperature(), level.dimensionType().ultraWarm(), level.isNight(), level.canSeeSky(pos),
+                pos.getY(), wetness, fire, warm, metal, fireProof, player.hasEffect(MobEffects.FIRE_RESISTANCE));
+    }
+
+    private static float wetness(ServerPlayer player, float wetness, float fire) {
+        if (player.isInWater()) {
+            return 1;
+        }
+        if (player.isInWaterOrRain()) {
+            return Math.min(wetness + 0.04F, 1);
+        }
+        return Math.max(wetness - (fire > 0 ? 0.05F : 0.015F), 0);
+    }
+
+    /** From 0 to 60, depending on how close the nearest fire is. */
+    public static float warmthFromFire(Level level, BlockPos pos) {
+        double nearest = Double.MAX_VALUE;
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-FIRE_RANGE, -3, -FIRE_RANGE), pos.offset(FIRE_RANGE, 3, FIRE_RANGE))) {
+            double distance = near.distSqr(pos);
+            if (distance < nearest && Fire.warmsPlayers(level.getBlockState(near))) {
+                nearest = distance;
+            }
+        }
+        // Full warmth for the first two blocks, then less and less.
+        return Math.clamp((float) (60 * (1 - (Math.sqrt(nearest) - 2) / (FIRE_RANGE - 1))), 0, 60);
+    }
+
+    private static void applyEffects(ServerPlayer player, float before, float now, boolean affected) {
+        boolean freezing = now < Climate.FREEZING;
+        boolean burning = now > Climate.BURNING;
+        slow(player, SLOWDOWN, freezing || burning ? -0.15 : 0);
+        slow(player, SNOW_SLOWDOWN, affected && player.getBlockStateOn().is(BlockTags.SNOW) || affected && player.getInBlockState().is(BlockTags.SNOW) ? -0.08 * heavyPieces(player) : 0);
+        if (!affected) {
+            return;
+        }
+
+        if (now > Climate.HOT) {
+            // Thirst takes over from hunger here once it's in the mod.
+            player.causeFoodExhaustion((now - Climate.HOT) * 0.004F);
+        }
+        if ((freezing || burning) && player.tickCount % 80 == 0 && player.level().getDifficulty() != Difficulty.PEACEFUL) {
+            player.hurt(freezing ? player.damageSources().freeze() : heat(player), 1);
+        }
+
+        if (before >= Climate.COLD && now < Climate.COLD) {
+            tell(player, "cold");
+        } else if (before >= Climate.FREEZING && freezing) {
+            tell(player, "freezing");
+        } else if (before <= Climate.HOT && now > Climate.HOT) {
+            tell(player, "hot");
+        } else if (before <= Climate.BURNING && burning) {
+            tell(player, "burning");
+        }
+    }
+
+    private static int heavyPieces(ServerPlayer player) {
+        int pieces = 0;
+        for (ItemStack armour : player.getArmorSlots()) {
+            if (armour.getItem() instanceof ArmorItem && !armour.is(ModTags.WARM_CLOTHING)) {
+                pieces++;
+            }
+        }
+        return pieces;
+    }
+
+    private static void slow(ServerPlayer player, ResourceLocation id, double amount) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        if (amount == 0) {
+            speed.removeModifier(id);
+        } else {
+            speed.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    private static DamageSource heat(ServerPlayer player) {
+        return new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(HEAT));
+    }
+
+    private static void tell(ServerPlayer player, String state) {
+        player.displayClientMessage(Component.translatable("message.rhys_survival." + state), true);
+    }
+
+    /** Shivering slows down healing, and freezing stops it. */
+    @SubscribeEvent
+    public static void onHeal(LivingHealEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            float temperature = player.getData(ModAttachments.BODY_TEMPERATURE).temperature;
+            if (temperature < Climate.FREEZING) {
+                event.setCanceled(true);
+            } else if (temperature < Climate.COLD) {
+                event.setAmount(event.getAmount() * 0.5F);
+            }
+        }
+    }
+}

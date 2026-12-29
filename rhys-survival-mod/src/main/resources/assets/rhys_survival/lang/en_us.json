@@ -7,5 +7,22 @@
   "message.rhys_survival.need_axe": "You need an axe to cut wood",
   "item.rhys_survival.stone_mallet": "Stone Mallet",
   "block.rhys_survival.loose_stone": "Stone",
-  "block.rhys_survival.loose_flint": "Loose Flint"
+  "block.rhys_survival.loose_flint": "Loose Flint",
+  "item.rhys_survival.grass_fibre": "Grass Fibre",
+  "item.rhys_survival.twine": "Twine",
+  "item.rhys_survival.rope": "Rope",
+  "item.rhys_survival.cloth": "Cloth",
+  "item.rhys_survival.resin": "Resin",
+  "item.rhys_survival.unlit_resin_torch": "Unlit Resin Torch",
+  "item.rhys_survival.resin_torch": "Resin Torch",
+  "item.rhys_survival.small_flint_and_steel": "Small Flint and Steel",
+  "block.rhys_survival.resin_torch": "Resin Torch",
+  "block.rhys_survival.resin_wall_torch": "Resin Torch",
+  "block.rhys_survival.bedroll": "Bedroll",
+  "message.rhys_survival.cold": "You're shivering. Find a fire or warmer clothes.",
+  "message.rhys_survival.freezing": "You're freezing!",
+  "message.rhys_survival.hot": "It's hot. Warm clothes make it worse.",
+  "message.rhys_survival.burning": "You're boiling! Only Fire Protection helps here.",
+  "death.attack.rhys_survival.heat": "%1$s boiled in the heat",
+  "death.attack.rhys_survival.heat.player": "%1$s boiled in the heat while fighting %2$s"
 }

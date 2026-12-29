@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#rhys_survival:warms_players",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "rhys_survival:resin_torch",
+    "rhys_survival:resin_wall_torch"
+  ]
+}

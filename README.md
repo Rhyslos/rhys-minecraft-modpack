@@ -37,7 +37,7 @@ Everyone on the server needs the same files.
 | `plans` | The design of each mod |
 | `build-setup` | The tools that turn the code into mod files. You never need to open this. |
 
-The other mods get their own folder when we start on them. Every push builds all mods and starts a test server with them.
+The other mods get their own folder when we start on them. Every push that changes code builds all mods and starts a test server with them. The finished files are kept for 14 days.
 
 Names shown to players are written like *Rhy's Survival Mod*. IDs can't have apostrophes or spaces, so the same mod is `rhys_survival` in the code.
 

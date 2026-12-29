@@ -1,9 +1,15 @@
 name: Build
 
+# Only runs when code changes, not when plans or the README do, to save build minutes.
 on:
   push:
-  pull_request:
+    paths-ignore: ['plans/**', '**.md']
   workflow_dispatch:
+
+# A newer push stops the build of an older one.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -11,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -51,3 +57,4 @@ jobs:
         with:
           name: rhys-mods
           path: '*/build/libs/*.jar'
+          retention-days: 14

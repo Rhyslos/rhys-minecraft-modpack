@@ -32,11 +32,12 @@ Everyone on the server needs the same files.
 
 | Folder | What's in it |
 | --- | --- |
+| `rhylib` | Rhylib |
+| `rhys-survival-mod` | Rhy's Survival Mod |
 | `plans` | The design of each mod |
-| `mods` | The code, with one folder per mod |
-| `gradle`, `licenses`, `.github` | Build setup |
+| `build-setup` | The tools that turn the code into mod files. You never need to open this. |
 
-Every push builds all mods and starts a test server with them. To add a mod, give it a folder in `mods` and add its name in `settings.gradle`.
+The other mods get their own folder when we start on them. Every push builds all mods and starts a test server with them.
 
 Names shown to players are written like *Rhy's Survival Mod*. IDs can't have apostrophes or spaces, so the same mod is `rhys_survival` in the code.
 

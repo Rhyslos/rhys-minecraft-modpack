@@ -23,14 +23,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build all mods
+        working-directory: build-setup
         run: ./gradlew build
 
       # Starts a real server with the mods, and shuts it down as soon as it's ready.
       - name: Start a test server
+        working-directory: build-setup
         run: |
-          mkdir -p mods/survival/run
-          echo "eula=true" > mods/survival/run/eula.txt
-          ./gradlew :survival:runServer --console=plain > server.log 2>&1 &
+          mkdir -p ../rhys-survival-mod/run
+          echo "eula=true" > ../rhys-survival-mod/run/eula.txt
+          ./gradlew :rhys-survival-mod:runServer --console=plain > server.log 2>&1 &
           gradle_pid=$!
           for i in $(seq 1 60); do
             grep -Eq 'Done \([0-9.,]+s\)!' server.log && break
@@ -48,4 +50,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rhys-mods
-          path: mods/*/build/libs/*.jar
+          path: '*/build/libs/*.jar'

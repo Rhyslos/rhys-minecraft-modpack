@@ -1,4 +1,4 @@
-// Shared build setup for every mod. What differs per mod is in mods/<name>/gradle.properties.
+// Shared build setup for every mod. What differs per mod is in that mod's own gradle.properties.
 plugins {
     id 'net.neoforged.moddev' version '2.0.152' apply false
 }
@@ -16,7 +16,7 @@ subprojects {
 
     java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-    // Fills in gradle/templates/META-INF/neoforge.mods.toml for this mod.
+    // Fills in build-setup/gradle/templates/META-INF/neoforge.mods.toml for this mod.
     def metadata = [
             minecraft_version_range: property('minecraft_version_range'),
             neo_version            : property('neo_version'),

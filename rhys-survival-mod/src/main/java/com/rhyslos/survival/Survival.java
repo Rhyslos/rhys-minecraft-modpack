@@ -2,7 +2,16 @@ package com.rhyslos.survival;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.survival.registry.ModAttachments;
+import com.rhyslos.survival.registry.ModBlocks;
+import com.rhyslos.survival.registry.ModEntities;
+import com.rhyslos.survival.registry.ModItems;
+import com.rhyslos.survival.wood.WoodEvents;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 @Mod(Survival.MOD_ID)
@@ -10,7 +19,14 @@ public class Survival {
     public static final String MOD_ID = RhyMods.SURVIVAL;
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public Survival() {
+    public Survival(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModItems.TABS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
+        ModAttachments.ATTACHMENTS.register(modBus);
+        container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);
+        NeoForge.EVENT_BUS.register(WoodEvents.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

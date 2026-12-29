@@ -6,6 +6,7 @@ import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
+import com.rhyslos.survival.stone.StoneEvents;
 import com.rhyslos.survival.wood.WoodEvents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -27,6 +28,7 @@ public class Survival {
         ModAttachments.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);
         NeoForge.EVENT_BUS.register(WoodEvents.class);
+        NeoForge.EVENT_BUS.register(StoneEvents.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

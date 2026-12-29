@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_survival:has_many_loose_rocks",
+  "features": [
+    "rhys_survival:many_loose_stone",
+    "rhys_survival:many_loose_flint"
+  ],
+  "step": "vegetal_decoration"
+}

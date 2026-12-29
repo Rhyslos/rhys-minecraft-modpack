@@ -19,6 +19,16 @@ public final class SurvivalConfig {
             .comment("The chance of an extra stick when a player breaks leaves. You need sticks before you have an axe.")
             .defineInRange("stickFromLeavesChance", 0.2, 0.0, 1.0);
 
+    public static final ModConfigSpec.IntValue MIN_STONES = BUILDER
+            .comment("The fewest loose stones you get from smashing a stone block with a mallet.")
+            .defineInRange("minStonesPerBlock", 2, 1, 64);
+    public static final ModConfigSpec.IntValue MAX_STONES = BUILDER
+            .comment("The most loose stones you get from smashing a stone block with a mallet.")
+            .defineInRange("maxStonesPerBlock", 3, 1, 64);
+    public static final ModConfigSpec.DoubleValue STONE_FROM_GRAVEL_CHANCE = BUILDER
+            .comment("The chance of finding a loose stone when digging gravel.")
+            .defineInRange("stoneFromGravelChance", 0.25, 0.0, 1.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SurvivalConfig() {

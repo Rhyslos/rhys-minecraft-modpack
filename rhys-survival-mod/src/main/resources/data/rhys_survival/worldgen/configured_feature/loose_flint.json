@@ -1,7 +1,7 @@
 {
   "type": "minecraft:random_patch",
   "config": {
-    "tries": 12,
+    "tries": 3,
     "xz_spread": 6,
     "y_spread": 3,
     "feature": {
@@ -31,6 +31,15 @@
                 "state": {
                   "Name": "rhys_survival:loose_flint"
                 }
+              },
+              {
+                "type": "minecraft:matching_block_tag",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "tag": "rhys_survival:loose_flint_lies_on"
               }
             ]
           }

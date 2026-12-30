@@ -85,7 +85,7 @@ def survival():
     for n, c, k in (('freezing', '7fd0ff', 1), ('cold', '4f8fe0', 3), ('normal', '7dc25a', 5), ('hot', 'f0a030', 7), ('burning', 'e04828', 9)):
         t = Canvas(9, 14).rect(3, 1, 5, 9, 'e6e6e6').oval(2, 8, 6, 12, c).rect(4, 10 - k + 1, 4, 10, c)
         save(S, f'gui/sprites/hud/temperature_{n}', t.image())
-    for n, c in (('freezing', (190, 230, 255)), ('heat', (255, 120, 30))):
+    for n, c in (('heat', (255, 120, 30)),):
         im = Image.new('RGBA', (64, 64))
         for y in range(64):
             for x in range(64):

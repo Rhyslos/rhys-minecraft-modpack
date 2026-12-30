@@ -37,23 +37,38 @@ jobs:
         working-directory: build-setup
         run: ./gradlew :rhys-survival-mod:runGameTestServer --console=plain
 
-      # Starts the game itself without a screen, to catch crashes, and missing textures and models.
+      # Starts the game itself without a screen, plays a short scene and takes pictures of it.
+      # Fails if the game crashes, or if textures or models are missing.
       - name: Test the game client
         working-directory: build-setup
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :rhys-survival-mod:runClient --console=plain > client.log 2>&1 &
-          gradle_pid=$!
-          for i in $(seq 1 60); do
-            grep -q 'textures/atlas/blocks.png-atlas' client.log && sleep 15 && break
-            kill -0 $gradle_pid 2>/dev/null || break
-            sleep 5
-          done
-          kill $gradle_pid 2>/dev/null || true
-          ./gradlew --stop > /dev/null
+          mkdir -p ../rhys-survival-mod/run/scene
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nguiScale:2\ntutorialStep:none\nrenderDistance:6\nmaxFps:30\nsoundCategory_master:0.0\n' > ../rhys-survival-mod/run/scene/options.txt
+          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :rhys-survival-mod:runClientScene --console=plain > client.log 2>&1 || (tail -n 40 client.log; head -n 40 ../rhys-survival-mod/run/scene/crash-reports/*.txt; exit 1)
           grep -iE 'rhys_survival|rhylib|crash|exception' client.log | tail -n 40 || true
-          grep -q 'textures/atlas/blocks.png-atlas' client.log
+          ls ../rhys-survival-mod/run/scene/pictures
           ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_survival|rhylib|Crash'
+
+      # Small copies of the pictures in the log, because that's where Claude can see them.
+      - name: Show the pictures
+        run: |
+          pip install -q pillow
+          python3 - <<'EOF'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('rhys-survival-mod/run/scene/pictures/*.png')):
+              b = io.BytesIO()
+              Image.open(f).convert('RGB').resize((854, 480)).save(b, 'JPEG', quality=80)
+              print('PICTURE', os.path.basename(f), base64.b64encode(b.getvalue()).decode())
+          EOF
+
+      - name: Save the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: rhys-survival-mod/run/scene/pictures
+          retention-days: 14
 
       # One folder with every .jar in it, ready to copy into a mods folder.
       - name: Collect the mod files

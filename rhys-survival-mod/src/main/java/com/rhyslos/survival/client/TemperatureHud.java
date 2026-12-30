@@ -10,9 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
-/** A thermometer to the left of the hotbar, and a screen edge that freezes over or glows with heat. */
+/** A thermometer to the left of the hotbar, and a screen edge that glows with heat. */
 public final class TemperatureHud {
-    private static final ResourceLocation FREEZING_OVERLAY = texture("textures/misc/freezing_overlay.png");
     private static final ResourceLocation HEAT_OVERLAY = texture("textures/misc/heat_overlay.png");
 
     private TemperatureHud() {
@@ -26,7 +25,7 @@ public final class TemperatureHud {
         return PlayerStats.received(TemperatureEvents.STAT, 0);
     }
 
-    private static boolean hidden() {
+    static boolean hidden() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.options.hideGui || minecraft.player == null || minecraft.player.isCreative() || minecraft.player.isSpectator();
     }
@@ -40,12 +39,11 @@ public final class TemperatureHud {
         graphics.blitSprite(texture("hud/temperature_" + state), graphics.guiWidth() / 2 - 134, graphics.guiHeight() - 18, 9, 14);
     }
 
-    public static void renderOverlay(GuiGraphics graphics, DeltaTracker delta) {
+    public static void renderHeat(GuiGraphics graphics, DeltaTracker delta) {
         if (hidden()) {
             return;
         }
-        float now = temperature();
-        float strength = now < 0 ? (Climate.COLD - now) / 40 : (now - Climate.HOT - 10) / 40;
+        float strength = (temperature() - Climate.HOT - 10) / 40;
         if (strength <= 0) {
             return;
         }
@@ -53,7 +51,7 @@ public final class TemperatureHud {
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         graphics.setColor(1, 1, 1, Math.min(strength, 1));
-        graphics.blit(now < 0 ? FREEZING_OVERLAY : HEAT_OVERLAY, 0, 0, -90, 0, 0, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight());
+        graphics.blit(HEAT_OVERLAY, 0, 0, -90, 0, 0, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight());
         graphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);

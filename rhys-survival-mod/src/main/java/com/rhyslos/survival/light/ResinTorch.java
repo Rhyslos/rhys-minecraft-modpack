@@ -1,11 +1,13 @@
 package com.rhyslos.survival.light;
 
+import com.rhyslos.survival.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,16 +28,31 @@ public final class ResinTorch {
     private ResinTorch() {
     }
 
-    private static ItemInteractionResult light(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
-        if (state.getValue(LIT) || !Fire.canLight(stack)) {
+    private static ItemInteractionResult light(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
+        // A burning torch in the other hand works too, so you can hold more torches in this one.
+        InteractionHand lighter = Fire.canLight(player.getItemInHand(hand)) ? hand : Fire.other(hand);
+        if (state.getValue(LIT) || !Fire.canLight(player.getItemInHand(lighter))) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.9F);
         if (!level.isClientSide) {
             level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
-            Fire.useLighter(stack, player, hand);
+            Fire.useLighter(player, lighter);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Takes the torch off the wall or ground with an empty hand. If it's burning, it keeps burning. */
+    private static InteractionResult take(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(state.getValue(LIT) ? ModItems.RESIN_TORCH.get() : ModItems.UNLIT_RESIN_TORCH.get()));
+            level.removeBlock(pos, false);
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 1.2F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public static class Standing extends TorchBlock {
@@ -59,7 +76,12 @@ public final class ResinTorch {
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            return light(stack, state, level, pos, player, hand);
+            return light(state, level, pos, player, hand);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            return take(state, level, pos, player);
         }
     }
 
@@ -84,7 +106,12 @@ public final class ResinTorch {
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            return light(stack, state, level, pos, player, hand);
+            return light(state, level, pos, player, hand);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            return take(state, level, pos, player);
         }
     }
 }

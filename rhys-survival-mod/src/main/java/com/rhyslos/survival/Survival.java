@@ -2,8 +2,11 @@ package com.rhyslos.survival;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.light.PlantEvents;
+import com.rhyslos.survival.light.TorchEvents;
 import com.rhyslos.survival.registry.ModAttachments;
+import com.rhyslos.survival.registry.ModBlockEntities;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
@@ -25,16 +28,21 @@ public class Survival {
 
     public Survival(IEventBus modBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, SurvivalClientConfig.SPEC);
+        GroundItems.init();
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
         NeoForge.EVENT_BUS.register(PlantEvents.class);
         NeoForge.EVENT_BUS.register(TemperatureEvents.class);
         NeoForge.EVENT_BUS.register(SleepEvents.class);
+        NeoForge.EVENT_BUS.register(GroundItems.class);
+        NeoForge.EVENT_BUS.register(TorchEvents.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

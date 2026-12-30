@@ -671,7 +671,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-survival-mod
 
-**0 of 88** placeholder textures replaced.
+**0 of 87** placeholder textures replaced.
 
 - [ ] `block/bedroll.png`
 - [ ] `block/clay_pot.png`
@@ -751,7 +751,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/thick_leather.png`
 - [ ] `item/thin_leather.png`
 - [ ] `item/twine.png`
-- [ ] `misc/freezing_overlay.png`
 - [ ] `misc/heat_overlay.png`
 - [ ] `models/armor/bear_fur_layer_1.png`
 - [ ] `models/armor/bear_fur_layer_2.png`

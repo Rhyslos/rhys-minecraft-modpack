@@ -3,6 +3,8 @@ package com.rhyslos.survival.registry;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.light.ResinTorchItem;
 import com.rhyslos.survival.stone.StoneMalletItem;
+import com.rhyslos.survival.water.ClayPotItem;
+import com.rhyslos.survival.water.WaterskinItem;
 import com.rhyslos.survival.wood.FlintAxeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -35,6 +37,10 @@ public final class ModItems {
     public static final DeferredItem<FlintAndSteelItem> SMALL_FLINT_AND_STEEL = ITEMS.register("small_flint_and_steel",
             () -> new FlintAndSteelItem(new Item.Properties().durability(10)));
     public static final DeferredItem<BedItem> BEDROLL = ITEMS.register("bedroll", () -> new BedItem(ModBlocks.BEDROLL.get(), new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<ClayPotItem> CLAY_POT = ITEMS.register("clay_pot", ClayPotItem::new);
+    public static final DeferredItem<WaterskinItem> SMALL_WATERSKIN = ITEMS.register("small_waterskin", () -> new WaterskinItem(2));
+    public static final DeferredItem<Item> SALT = ITEMS.registerSimpleItem("salt");
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_survival"))

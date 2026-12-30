@@ -41,6 +41,24 @@ public final class SurvivalConfig {
     public static final ModConfigSpec.BooleanValue TEMPERATURE = BUILDER
             .comment("Whether players can get cold and hot.")
             .define("temperature", true);
+    public static final ModConfigSpec.BooleanValue THIRST = BUILDER
+            .comment("Whether players get thirsty.")
+            .define("thirst", true);
+    public static final ModConfigSpec.DoubleValue THIRST_SPEED = BUILDER
+            .comment("How fast players get thirsty. 2 is twice as fast.")
+            .defineInRange("thirstSpeed", 0.5, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue STILL_WATER_SICKNESS_CHANCE = BUILDER
+            .comment("The chance of getting sick each time you stop to drink from a lake or pond.")
+            .defineInRange("stillWaterSicknessChance", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue SICKNESS_SECONDS = BUILDER
+            .comment("How long bad water makes you sick. You're slow for the first half of it.")
+            .defineInRange("sicknessSeconds", 60, 1, 3600);
+    public static final ModConfigSpec.IntValue BOIL_SECONDS = BUILDER
+            .comment("How long a clay pot has to stand over a fire before it boils.")
+            .defineInRange("boilSeconds", 20, 1, 3600);
+    public static final ModConfigSpec.IntValue THIRST_FROM_SLEEP = BUILDER
+            .comment("How much water a night's sleep costs. 2 is one drop.")
+            .defineInRange("thirstFromSleep", 3, 0, 20);
     public static final ModConfigSpec.IntValue HUNGER_FROM_SLEEP = BUILDER
             .comment("How much hunger a night's sleep costs. 2 is one drumstick.")
             .defineInRange("hungerFromSleep", 3, 0, 20);

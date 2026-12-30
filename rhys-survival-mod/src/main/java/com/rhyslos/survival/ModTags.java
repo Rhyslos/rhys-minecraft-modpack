@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 
 /** Groups of blocks and items that can be changed with a data pack. */
@@ -19,7 +20,17 @@ public final class ModTags {
     /** Fires big enough to warm you. Torches are too small. */
     public static final TagKey<Block> WARMS_PLAYERS = block("warms_players");
 
+    /** Biomes where the water is perfectly safe. */
+    public static final TagKey<Biome> RUNNING_WATER = biome("has_running_water");
+    /** Biomes where it always makes you sick. */
+    public static final TagKey<Biome> SWAMPY_WATER = biome("has_swampy_water");
+    public static final TagKey<Biome> SEA_WATER = biome("has_sea_water");
+
     private ModTags() {
+    }
+
+    private static TagKey<Biome> biome(String name) {
+        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, name));
     }
 
     private static TagKey<Item> item(String name) {

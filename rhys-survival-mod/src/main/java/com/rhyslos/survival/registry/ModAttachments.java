@@ -3,6 +3,7 @@ package com.rhyslos.survival.registry;
 import com.mojang.serialization.Codec;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.temperature.BodyTemperature;
+import com.rhyslos.survival.water.Thirst;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -24,6 +25,10 @@ public final class ModAttachments {
     /** Not kept after death, so you come back comfortable and dry. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<BodyTemperature>> BODY_TEMPERATURE = ATTACHMENTS.register("body_temperature",
             () -> AttachmentType.<BodyTemperature>builder(() -> new BodyTemperature(0, 0)).serialize(BodyTemperature.CODEC).build());
+
+    /** Not kept after death either. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Thirst>> THIRST = ATTACHMENTS.register("thirst",
+            () -> AttachmentType.<Thirst>builder(() -> new Thirst(Thirst.MAX, 0)).serialize(Thirst.CODEC).build());
 
     private ModAttachments() {
     }

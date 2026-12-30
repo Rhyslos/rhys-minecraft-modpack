@@ -60,7 +60,7 @@ Everything is drawn in small sheets in `gui/map`:
 
 `gui/book.png` is the parchment, and `gui/frame.png` is the border and compass rose that lie on top of the map.
 
-The lettering is IM Fell English, a free font based on type from the 1600s. Its license is in the mod's folder.
+The lettering is IM Fell English, a free font based on type from the 1600s. Its license is inside the mod file.
 
 ## Still to decide
 

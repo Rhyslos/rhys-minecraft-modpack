@@ -308,7 +308,7 @@ def coast():
                 slope = max(math.hypot(water(u + e, v) - water(u - e, v), water(u, v + e) - water(u, v - e)) / (2 * e), .55)
                 far = 9 if bits in (0, 15) else abs(d) / slope
                 if d > 0:
-                    c, alpha = (150, 132, 98), 46
+                    c, alpha = (128, 116, 92), 84 + int(52 * max(0, 1 - far * 3))
                     # Lines out from the shore, long and short, that fade away.
                     row = int(v * 7)
                     reach = (.20, .33, .24, .38, .22, .30, .26)[row]

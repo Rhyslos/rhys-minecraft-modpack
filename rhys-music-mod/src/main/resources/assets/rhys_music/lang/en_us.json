@@ -29,7 +29,7 @@
   "screen.rhys_music.single": "One biome only",
   "screen.rhys_music.where": "%s plays in:",
   "screen.rhys_music.no_songs": "No songs yet",
-  "screen.rhys_music.problems": "%s files can't be played",
+  "screen.rhys_music.problems": "Can't be played: %s",
   "rhys_music.configuration.title": "Rhy's Music Mod",
   "place.rhys_music.raid": "Raids",
   "place.rhys_music.tavern": "Taverns",

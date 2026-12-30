@@ -84,11 +84,11 @@ public final class Buildings {
     private final Palette palette;
     private final Kind kind;
 
-    private Buildings(ServerLevel level, BlockPos origin, Kind kind) {
+    private Buildings(ServerLevel level, BlockPos origin, Kind kind, BlockPos village) {
         this.level = level;
         this.origin = origin;
         this.kind = kind;
-        this.palette = Palette.of(level.getBiome(origin));
+        this.palette = Palette.of(level.getBiome(village));
     }
 
     public static BoundingBox box(Kind kind, BlockPos origin) {
@@ -164,7 +164,12 @@ public final class Buildings {
 
     /** Puts up the building and returns the spot inside where its owner works. */
     public static BlockPos build(ServerLevel level, Kind kind, BlockPos origin) {
-        return new Buildings(level, origin, kind).build();
+        return build(level, kind, origin, origin);
+    }
+
+    /** @param village decides the style, so every building in a village matches */
+    public static BlockPos build(ServerLevel level, Kind kind, BlockPos origin, BlockPos village) {
+        return new Buildings(level, origin, kind, village).build();
     }
 
     private void set(int x, int y, int z, BlockState state) {

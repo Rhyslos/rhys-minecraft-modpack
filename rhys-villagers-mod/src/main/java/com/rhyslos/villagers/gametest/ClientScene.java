@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.gametest;
 
+import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.scene.Scene;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.client.DialogueScreen;
@@ -175,6 +176,33 @@ public final class ClientScene {
                 }
                 if (waited == 520) {
                     Scene.picture("53-crossroads");
+                    Scene.run("time set 14000");
+                    Scene.server(player -> view(player, village.center().offset(0, 0, 30), 25, 180, 40));
+                    next();
+                }
+            }
+            case 12 -> {
+                if (waited == 1600) {
+                    Scene.server(player -> {
+                        List<RhyVillager> people = village.villagers(player.serverLevel());
+                        LogUtils.getLogger().info("rhys_villagers: {} of {} are asleep", people.stream().filter(RhyVillager::isSleeping).count(), people.stream().filter(villager -> !villager.job().fights()).count());
+                        player.serverLevel().setDayTime(3000);
+                        village.startRaid(player.serverLevel());
+                        look(player, Kind.CHURCH);
+                    });
+                }
+                if (waited == 2100 || waited == 2500 || waited == 3300) {
+                    Scene.server(player -> {
+                        List<RhyVillager> people = village.villagers(player.serverLevel());
+                        BlockPos church = village.placeFor(Kind.CHURCH);
+                        LogUtils.getLogger().info("rhys_villagers: under attack {}, {} of {} are in the church", village.isUnderAttack(), people.stream().filter(villager -> !villager.job().fights() && villager.blockPosition().closerThan(church, 9)).count(),
+                                people.stream().filter(villager -> !villager.job().fights()).count());
+                    });
+                }
+                if (waited == 2100) {
+                    Scene.picture("54-raid");
+                }
+                if (waited == 3310) {
                     minecraft.stop();
                 }
             }

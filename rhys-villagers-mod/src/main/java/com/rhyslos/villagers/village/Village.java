@@ -224,7 +224,7 @@ public class Village {
     }
 
     public void buildAt(ServerLevel level, Kind kind, BlockPos spot) {
-        workplaces.put(kind, Buildings.build(level, kind, spot));
+        workplaces.put(kind, Buildings.build(level, kind, spot, center));
         buildings.put(kind, Buildings.box(kind, spot));
     }
 

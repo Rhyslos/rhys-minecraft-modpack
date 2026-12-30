@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -34,6 +35,9 @@ public class WoodTests {
     @GameTest(template = "empty")
     public static void treeFallsOver(GameTestHelper helper) {
         buildTree(helper);
+        // The top lands outside the test area, which might be in a chunk that isn't loaded.
+        ChunkPos landing = new ChunkPos(helper.absolutePos(BASE.south(6)));
+        helper.getLevel().setChunkForced(landing.x, landing.z, true);
         breakBlock(helper, player(helper, ModItems.FLINT_AXE.get()), BASE);
         for (int y = 0; y < 5; y++) {
             helper.assertBlockPresent(Blocks.AIR, BASE.above(y));

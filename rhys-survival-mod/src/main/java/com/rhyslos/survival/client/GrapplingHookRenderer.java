@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.grapple.GrapplingHook;
 import com.rhyslos.survival.registry.ModItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -43,7 +44,8 @@ public class GrapplingHookRenderer extends EntityRenderer<GrapplingHook> {
             end = new Vec3(0, -hook.length(), 0);
         } else if (hook.level().getEntity(hook.ownerId()) instanceof Player player) {
             // A little to the side, so it doesn't fill the view of whoever holds it.
-            float turn = (float) Math.toRadians(player.getPreciseBodyRotation(partialTick));
+            float turn = (float) Math.toRadians(player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                    ? player.getViewYRot(partialTick) : player.getPreciseBodyRotation(partialTick));
             end = player.getPosition(partialTick).add(-Math.cos(turn) * 0.35, 1.0, -Math.sin(turn) * 0.35).subtract(hook.getPosition(partialTick));
         } else {
             return;

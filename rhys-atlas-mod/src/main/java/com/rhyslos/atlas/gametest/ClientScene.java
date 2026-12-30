@@ -111,6 +111,10 @@ public final class ClientScene {
             }
             case 135 -> {
                 Scene.picture("74-every-kind");
+                ((AtlasScreen) minecraft.screen).look(-100_000, -100_000, 4);
+            }
+            case 140 -> {
+                Scene.picture("75-sea");
                 minecraft.stop();
             }
             default -> {
@@ -121,6 +125,12 @@ public final class ClientScene {
     /** A made-up land far away with every kind of tile next to each other. */
     private static void everyKind(ServerPlayer player) {
         var map = AtlasStore.map(player.server, AtlasItem.id(player.getInventory().getItem(0))).in(OVERWORLD);
+        for (int x = -30; x <= 30; x++) {
+            for (int z = -20; z <= 20; z++) {
+                boolean land = Math.hypot(x - 14, z + 6) < 6 + 2 * Math.sin(x * 0.9 + z) || Math.hypot(x + 22, z - 12) < 9;
+                map.draw(new ChunkPos(-6250 + x, -6250 + z), land ? Math.hypot(x - 14, z + 6) < 3 ? MapTile.MOUNTAINS : MapTile.TAIGA : MapTile.DEEP_WATER, new int[0], false);
+            }
+        }
         var kinds = MapTile.values();
         for (int i = 1; i < kinds.length; i++) {
             for (int j = 0; j < 16; j++) {

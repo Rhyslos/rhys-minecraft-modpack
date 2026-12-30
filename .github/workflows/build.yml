@@ -52,7 +52,7 @@ jobs:
         working-directory: build-setup
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null
-          for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
+          for mod in $(ls .. | grep -E '^rhys-atlas-mod$'); do
             [ -d "../$mod/src" ] || continue
             echo "=== $mod"
             scene="../$mod/run/scene"

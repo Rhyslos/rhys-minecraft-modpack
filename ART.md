@@ -4,13 +4,15 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-atlas-mod
 
-**0 of 7** placeholder textures replaced.
+**0 of 9** placeholder textures replaced.
 
 - [ ] `gui/book.png`
 - [ ] `gui/center.png`
+- [ ] `gui/frame.png`
 - [ ] `gui/map/coast.png`
 - [ ] `gui/map/drawings.png`
 - [ ] `gui/map/marks.png`
+- [ ] `gui/map/sea.png`
 - [ ] `gui/map/wash.png`
 - [ ] `item/atlas.png`
 

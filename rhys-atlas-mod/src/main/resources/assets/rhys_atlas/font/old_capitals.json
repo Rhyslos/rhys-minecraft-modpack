@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "rhys_atlas:old_capitals.ttf",
+      "shift": [
+        0,
+        1.0
+      ],
+      "size": 10.0,
+      "oversample": 8.0
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:include/default"
+    }
+  ]
+}

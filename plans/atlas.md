@@ -7,9 +7,9 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 ## Design
 
 - **An atlas is something to look after.** The map belongs to the book, not to you. Lose the book, and you lose the map.
-- **It looks drawn.** Trees, mountains and waves in ink on old paper, and coastlines instead of squares.
+- **It looks medieval.** Brown ink on old parchment, and red only for places and roads. Coastlines instead of squares, dashed roads between villages, a compass rose, and monsters far out at sea.
 - **Sharing is an investment.** Cartographers copy atlases, or link them so friends share one map.
-- **Our own work.** The code and drawings are made for this mod.
+- **Our own work.** The code and drawings are made for this mod. Only the font comes from elsewhere.
 
 ## How it works in the game right now
 
@@ -23,7 +23,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 **Marks**
 
 - Right-click the map to make a mark, with a name and one of ten pictures. Right-click a mark to change or remove it.
-- Villages you've been to get their name. With the Villagers mod, so do stops along the roads, abandoned villages, and Grand Masters you've met. Roads are drawn too.
+- Villages you've been to get their name. With the Villagers mod, so do stops along the roads, abandoned villages, and Grand Masters you've met. Roads are drawn as dashed lines.
 
 **The cartographer**
 
@@ -52,10 +52,15 @@ Everything is drawn in small sheets in `gui/map`:
 
 | File | What's in it |
 | --- | --- |
-| `drawings.png` | 28 kinds of drawings with 3 versions each, 32x32. In order: grass, tree, pine, birch, dark tree, jungle, acacia, cactus, dune, mountain, snowy peak, hill, mesa, reeds, mushroom, cherry, flower, snowy pine, snow, waves, ice, spike, crimson, warped, soul, basalt, End, lava. |
+| `drawings.png` | 29 kinds of drawings with 3 versions each, 32x32. In order: grass, tree, pine, birch, dark tree, jungle, acacia, cactus, dune, mountain, snowy peak, hill, mesa, reeds, mushroom, cherry, flower, snowy pine, snow, waves, ice, spike, crimson, warped, soul, basalt, End, lava, dots. |
 | `marks.png` | 15 pictures, 32x32: ten for players, then village, ruin, inn, Grand Master and the arrow. |
 | `coast.png` | 16 pieces of coastline that fit together. The hardest one to redraw. |
-| `wash.png` | A white spot that gets the colour of the land. |
+| `wash.png` | A white spot that gives the land a little shade. |
+| `sea.png` | Ship, sea serpent, whale and tentacles, 64x64 |
+
+`gui/book.png` is the parchment, and `gui/frame.png` is the border and compass rose that lie on top of the map.
+
+The lettering is IM Fell English, a free font based on type from the 1600s. Its license is in the mod's folder.
 
 ## Still to decide
 

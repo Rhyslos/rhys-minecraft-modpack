@@ -1,0 +1,18 @@
+{
+  "lines": [
+    {"says": ["Sure, I have a minute. What's on your mind?", "Talk's free. What do you want to know?", "Go on, ask."]},
+    {"when": {"mood": "grumpy"}, "says": ["Make it interesting."]},
+    {"when": {"mood": "shy"}, "says": ["Oh, okay. I hope I know the answer."]},
+    {"when": {"mood": "proud"}, "says": ["Ask away. I know most things."]},
+    {"when": {"knows": "friend"}, "says": ["Always time for you, {player}."]}
+  ],
+  "replies": [
+    {"text": "How are things in {village}?", "topic": "village"},
+    {"text": "Tell me about your work.", "when": {"job": "!none"}, "topic": "work"},
+    {"text": "Tell me about yourself.", "topic": "yourself"},
+    {"text": "What's down the road?", "when": {"neighbour": "yes"}, "topic": "road"},
+    {"text": "Heard any rumours?", "topic": "rumour"},
+    {"text": "Got any advice for a traveller?", "topic": "advice"},
+    {"text": "Something else.", "topic": "hello"}
+  ]
+}

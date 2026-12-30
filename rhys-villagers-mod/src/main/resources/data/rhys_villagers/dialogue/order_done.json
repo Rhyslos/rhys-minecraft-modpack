@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Here it is. I'm quite pleased with this one.", "All yours. Take good care of it."]}
+  ],
+  "replies": [
+    {"text": "It's perfect.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

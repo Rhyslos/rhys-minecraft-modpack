@@ -143,27 +143,76 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 | Signpost | Hanging sign on a fence post |
 | Village buildings | The normal village houses, with new signs outside |
 
-## Suggested build order
+## How it works in the game right now
 
-A proposal from Claude. Each step should be playable before the next one starts.
+Everything below is built. The numbers are first guesses, and most can be changed in `rhys_villagers-server.toml`. Prices are in text files, one per job.
 
-1. New villagers with jobs and daily routines, using normal village houses
-2. Coins, the banker and trading with real stock
-3. Villager tiers, learning by working and apprentices
-4. Guards and archers
-5. The church, the priest and raids
-6. Empty jobs and abandoned workplaces
-7. Quests, and villages that grow
-8. Crossroads and signposts
-9. Roads between villages
-10. Grand Masters and their rumours
+**Villages**
+
+- **Old and new worlds:** normal villages change the first time someone comes near. Every normal villager is replaced, and the village gets a church, tavern, forge, market and bank if there's room.
+- **Your own villages:** villagers brought to a place without a village live there too, but nothing is built without a quest.
+- **States:** about 8 in 100 villages are abandoned, 10 in 100 have just been attacked, and the rest are fine.
+- **Daily life:** they work, meet in the tavern in the evening and sleep in their own bed. Farmers harvest and replant, and guards patrol day and night.
+- **Food:** farmers and players bring it, and everyone eats. When there's enough food and a free bed, a child can be born. It grows up in 4 days.
+- **Losing people:** an empty workplace gets cobwebs. After 12 days someone without a job takes over at tier 1, or tier 2 if they grew up watching a master.
+- **Losing everyone:** the village is abandoned until you bring someone to live there.
+- **Raids:** about every 15 days per village, at night and only when a player is near. The bell rings, everyone runs to the church and the guards fight. Everyone who was there gets reputation for it.
+
+**Talking**
+
+- Right-click a villager. They answer from 270 lines, depending on job, tier, mood, how well they know you, time, weather, month and what's going on in the village.
+- They remember you, and some choices are remembered too.
+- You can write your own lines. See [How to write dialogue](<../rhys-villagers-mod/How to write dialogue.md>).
+
+**Money and trading**
+
+- **Banker:** 5 gold nuggets for 1 coin, 30 coins per player per day.
+- **Stock:** made from the villager's supplies. Selling them materials gives them more to work with.
+- **Selling to them:** the price falls to half as they get enough, and then they stop buying until the next day.
+- **Orders:** half now and half when you pick it up. After 10 days without paying, you lose 10 reputation.
+- **Reputation:** from -100 to 100. Prices go from 60% more to 20% less. Below -50, they won't trade at all. Reaching 60 opens the Grand Master quest.
+- **Losing reputation:** hitting (-4), killing (-40), breaking a promise (-8), giving up a quest (-3), not paying for an order (-10), and bad choices in quests.
+- **Services:** the smith repairs, the priest heals, the innkeeper has beds (3 coins) and free water, and the cartographer has maps to the next village (8 coins).
+
+**Quests**
+
+| Quest | About |
+| --- | --- |
+| A new worker | Someone important has died. Find a new one in another village and walk them home. |
+| A new building | Guard tower, garrison, house or field. Bring materials or pay. It stands three days later. |
+| Monsters | Make the nights safer |
+| A letter | To a village down the road |
+| Food, arrows, coal | What someone needs for their job |
+| Medicine | For a sick child. The merchant offers you more for it. |
+| The thief | Turn them in, pay it back for them, or take a share |
+| A masterpiece | Help a tier 3 smith, merchant, priest or cartographer become a Grand Master |
+
+**Roads**
+
+- New land gets dirt roads from each village to its nearest two, with wooden bridges and signposts. Cliffs and wide water are skipped, and so is the whole road if too much of it is rough.
+- Some longer roads have a stop halfway, with a tavern, guard tower, field and hut.
+
+**Grand Masters**
+
+- About 1 in 25 villages has one. Ask anyone about rumours. Far away you only get a direction, and close by you get the name of the village.
+- They take orders for mithril gear (netherite without the Blacksmithing mod), and things like elytra and tridents.
+- If one dies, a new one arises in a village nobody has found yet.
+
+**Choices Claude made**
+
+- **Innkeeper:** a new job, because someone has to run the tavern.
+- **Names, moods, all dialogue, prices and the stories in the quests** are Claude's suggestions.
+- **Tavern beds** can only be slept in after paying.
+- **Buildings** are simple stand-ins made of blocks, in the wood that fits the village.
+
+## Still to do
+
+- **Mages** come with the Magic and Combat mod.
+- **Signposts** are a normal sign on a fence until there's a model.
+- **Better buildings:** Rhy can design them in the game, and they can replace the stand-ins.
 
 ## Still to decide
 
-- **Heritage and tiers.** The first idea was that family lines decide jobs. Later, any villager could take any job, with apprentices starting at tier 2. I treat the later version as the current one.
-- **What refills an empty job,** and how long does it take without help from a player?
-- **How children are born** and how a village grows or shrinks in numbers.
-- **Losing a village:** can all villagers die, and does it then become an abandoned village?
-- **Building styles.** Matching every village style in Minecraft means about five versions of each building.
+- **Heritage.** Children learn from masters, but families aren't tracked.
 - **Final prices,** after playtesting.
-- **What reputation is worth** in practice, and how you lose it.
+- **How often raids should come** and how hard they should be.

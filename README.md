@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, and Farming and Cooking are ready for playtesting. Magic and Combat, Villagers and Music are planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, and Villagers are ready for playtesting. Magic and Combat and Music are planned, but not started.
 
 ## The mods
 
@@ -17,7 +17,7 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Rhy's Farming and Cooking Mod | Tended farms, harvest months, new crops, a kitchen and a brewery | [farming-and-cooking.md](plans/farming-and-cooking.md) |
 | Rhy's Blacksmithing Mod | Ore nuggets, bronze, steel and mithril, and three tiers of smithing | [blacksmithing.md](plans/blacksmithing.md) |
 | Rhy's Magic and Combat Mod | New weapons, stamina, abilities, archery and smarter enemies, plus six types of magic, shrines, workshops, alchemy, gems and enchanting | [magic-and-combat](plans/magic-and-combat/README.md) |
-| Rhy's Villagers Mod | Jobs, trading, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
+| Rhy's Villagers Mod | Jobs, trading, dialogue, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
 | Rhy's Music Mod | A soundtrack that follows the biome | [music.md](plans/music.md) |
 
 ## Trying the mods

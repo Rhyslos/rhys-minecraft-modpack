@@ -1,0 +1,15 @@
+{
+  "sells": [
+    {"item": "minecraft:arrow", "price": 1, "count": 2, "limit": 8},
+    {"item": "minecraft:bow", "price": 14, "limit": 1}
+  ],
+  "buys": [
+    {"item": "minecraft:arrow", "price": 1, "count": 8, "limit": 6},
+    {"item": "minecraft:string", "price": 1, "count": 6, "limit": 6},
+    {"item": "minecraft:feather", "price": 1, "count": 6, "limit": 6},
+    {"item": "minecraft:flint", "price": 1, "count": 6, "limit": 6},
+    {"item": "minecraft:bow", "price": 3, "limit": 2},
+    {"item": "minecraft:cooked_chicken", "price": 1, "limit": 5}
+  ],
+  "orders": []
+}

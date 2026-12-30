@@ -1,0 +1,18 @@
+{
+  "lines": [
+    {"says": ["Quiet, mostly. I like it that way.", "Can't complain. Well, I can, but nobody listens.", "{village} is small, but it's ours."]},
+    {"when": {"food": "low"}, "says": ["Hungry. The fields can't keep up with all of us.", "The food's nearly gone. If someone brought bread, I'd kiss them."]},
+    {"when": {"food": "plenty"}, "says": ["We're eating well! Beds are the problem now. More houses, more children, you know how it is."]},
+    {"when": {"vacancy": "!no"}, "says": ["The {vacancy}'s gone, and the place is gathering dust. If nobody comes, one of us will have to learn it from the start.", "We need a {vacancy}. There must be one in some other village who'd like a change."]},
+    {"when": {"attacked": "yes"}, "says": ["We lost good people when they came. The rest of us stayed. Where else would we go?"]},
+    {"when": {"building": "!no"}, "says": ["They're putting up a {building}. A couple of days and it's done, thanks to all that timber."]},
+    {"when": {"hamlet": "yes"}, "says": ["Travellers, travellers, travellers. The tavern never sleeps, so I don't either."]},
+    {"when": {"feeling": ["liked", "loved"]}, "says": ["Better since you came along, honestly."]},
+    {"when": {"feeling": "disliked"}, "says": ["It was better before people started getting hurt. You'd know about that."]}
+  ],
+  "replies": [
+    {"text": "What's down the road?", "when": {"neighbour": "yes"}, "topic": "road"},
+    {"text": "What can I do to help?", "topic": "help"},
+    {"text": "Something else.", "topic": "chat"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "lines": [
+    {"when": {"quest": "offer"}, "says": ["We've been talking about a new {quest_about}. We have the hands, but not the materials. We need {quest_needs}. Or {quest_price} coins, and we'll buy it ourselves."]},
+    {"when": {"quest": ["waiting", "working"]}, "says": ["The {quest_about}? We still need {quest_needs}. Or {quest_price} coins, if you'd rather pay."]},
+    {"when": {"quest": "ready"}, "says": ["Is all of that for the {quest_about}? Give us three days!"]}
+  ],
+  "replies": [
+    {"text": "I'll get you what you need.", "when": {"quest": "offer"}, "do": "accept_quest", "topic": "quest_yes"},
+    {"text": "I can't help you with that.", "topic": "hello", "when": {"quest": "offer"}},
+    {"text": "Here you go. ({quest_needs})", "when": {"quest": "ready"}, "do": "finish_quest", "topic": "build_started"},
+    {"text": "I'll pay for it. ({quest_price} coins)", "when": {"quest": ["waiting", "ready"]}, "do": "pay_quest", "topic": "build_started"},
+    {"text": "I'm still working on it.", "when": {"quest": "waiting"}},
+    {"text": "I can't do it after all.", "when": {"quest": ["waiting", "ready"]}, "do": "give_up_quest", "topic": "quest_gave_up"}
+  ]
+}

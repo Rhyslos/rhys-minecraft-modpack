@@ -1,0 +1,39 @@
+{
+  "sells": [
+    {"item": "minecraft:cooked_beef", "price": 2, "limit": 6},
+    {"item": "minecraft:cooked_porkchop", "price": 2, "limit": 6},
+    {"item": "minecraft:cooked_chicken", "price": 2, "limit": 6},
+    {"item": "minecraft:leather", "price": 2, "count": 2},
+    {"item": "minecraft:arrow", "price": 1, "count": 2, "limit": 8},
+    {"item": "minecraft:bow", "price": 12, "limit": 2},
+    {"item": "minecraft:rabbit_hide", "price": 1, "count": 2},
+    {"item": "rhys_farming:dried_meat", "price": 2, "limit": 6},
+    {"item": "rhys_farming:smoked_fish", "price": 2},
+    {"item": "rhys_survival:fur_hood", "price": 26, "limit": 1, "tier": 2},
+    {"item": "rhys_survival:fur_cloak", "price": 45, "limit": 1, "tier": 2},
+    {"item": "rhys_survival:fur_lined_boots", "price": 26, "limit": 1, "tier": 2},
+    {"item": "rhys_survival:bear_fur_coat", "price": 130, "limit": 1, "tier": 3},
+    {"item": "minecraft:spectral_arrow", "price": 4, "count": 2, "limit": 6, "tier": 3}
+  ],
+  "buys": [
+    {"item": "minecraft:beef", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:porkchop", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:mutton", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:chicken", "price": 1, "count": 2, "limit": 5},
+    {"item": "minecraft:rabbit", "price": 1, "count": 2, "limit": 5},
+    {"item": "minecraft:cod", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:salmon", "price": 1, "count": 2, "limit": 6},
+    {"item": "rhys_survival:raw_fur", "price": 1, "limit": 5},
+    {"item": "rhys_survival:raw_cow_hide", "price": 1, "limit": 5},
+    {"item": "rhys_survival:raw_heavy_fur", "price": 4, "limit": 3},
+    {"item": "minecraft:flint", "price": 1, "count": 6},
+    {"item": "minecraft:feather", "price": 1, "count": 6},
+    {"item": "minecraft:stick", "price": 1, "count": 24, "limit": 3},
+    {"item": "rhys_survival:rock_salt", "price": 1, "count": 2, "limit": 6}
+  ],
+  "orders": [
+    {"item": "minecraft:leather_chestplate", "price": 22, "days": 3},
+    {"item": "minecraft:crossbow", "price": 30, "tier": 2, "days": 3},
+    {"item": "rhys_survival:bedroll", "price": 30, "days": 3}
+  ]
+}

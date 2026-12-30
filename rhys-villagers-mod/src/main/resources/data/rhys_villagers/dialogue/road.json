@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {"says": ["Follow the road {neighbour_direction} and you'll come to {neighbour}. About {neighbour_distance} metres.", "{neighbour} is {neighbour_direction} of here, some {neighbour_distance} metres. Look for the signpost outside the village."]},
+    {"when": {"time": ["evening", "night"]}, "says": ["There's {neighbour} to the {neighbour_direction}. Take a lantern. The bridges are slippery at night."]},
+    {"when": {"mood": ["proud", "grumpy"]}, "says": ["{neighbour}, {neighbour_direction} of here. They think their bread's better than ours. It isn't."]}
+  ],
+  "replies": [
+    {"text": "Anyone else on the roads?", "topic": "advice"},
+    {"text": "Something else.", "topic": "chat"}
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "sells": [
+    {"item": "minecraft:bread", "price": 2, "count": 2, "limit": 6},
+    {"item": "minecraft:baked_potato", "price": 1, "count": 2, "limit": 8},
+    {"item": "minecraft:mushroom_stew", "price": 2},
+    {"item": "minecraft:cooked_mutton", "price": 2, "limit": 5},
+    {"item": "minecraft:pumpkin_pie", "price": 3, "limit": 3, "tier": 2},
+    {"item": "minecraft:rabbit_stew", "price": 4, "limit": 3, "tier": 2},
+    {"item": "rhys_farming:vegetable_soup", "price": 4},
+    {"item": "rhys_farming:hearty_stew", "price": 6, "tier": 2},
+    {"item": "rhys_farming:meat_pie", "price": 7, "limit": 3, "tier": 2},
+    {"item": "rhys_farming:berry_pie", "price": 6, "limit": 3, "tier": 2},
+    {"item": "rhys_farming:roast_dinner", "price": 12, "limit": 3, "tier": 3},
+    {"item": "rhys_farming:beer", "price": 4, "limit": 6},
+    {"item": "rhys_farming:apple_cider", "price": 5},
+    {"item": "rhys_farming:mead", "price": 7, "tier": 2}
+  ],
+  "buys": [
+    {"item": "minecraft:beef", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:porkchop", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:mutton", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:chicken", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:potato", "price": 1, "count": 8, "limit": 5},
+    {"item": "minecraft:carrot", "price": 1, "count": 8, "limit": 5},
+    {"item": "minecraft:wheat", "price": 1, "count": 8, "limit": 6},
+    {"item": "minecraft:sweet_berries", "price": 1, "count": 8},
+    {"item": "rhys_farming:onion", "price": 1, "count": 5, "limit": 5},
+    {"item": "rhys_farming:cabbage", "price": 1, "count": 5, "limit": 5},
+    {"item": "rhys_farming:tomato", "price": 1, "count": 4, "limit": 5},
+    {"item": "rhys_farming:chanterelle", "price": 1, "count": 3, "limit": 5},
+    {"item": "rhys_farming:porcini", "price": 1, "count": 3, "limit": 5},
+    {"item": "rhys_farming:beer", "price": 2, "limit": 6},
+    {"item": "rhys_farming:berry_cider", "price": 3, "limit": 5},
+    {"item": "rhys_farming:pear_cider", "price": 3, "limit": 5},
+    {"item": "rhys_farming:mead", "price": 4},
+    {"item": "rhys_farming:cheese", "price": 3},
+    {"item": "rhys_farming:smoked_fish", "price": 1},
+    {"item": "minecraft:honey_bottle", "price": 2}
+  ],
+  "orders": [
+    {"item": "minecraft:cake", "price": 14, "days": 1},
+    {"item": "rhys_farming:roast_dinner", "price": 44, "count": 4, "tier": 2, "days": 2}
+  ]
+}

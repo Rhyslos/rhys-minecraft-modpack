@@ -763,7 +763,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-villagers-mod
 
-**0 of 22** placeholder textures replaced.
+**0 of 25** placeholder textures replaced.
 
 - [ ] `block/signpost.png`
 - [ ] `entity/villager/archer.png`
@@ -774,9 +774,12 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `entity/villager/grand_master_overlay.png`
 - [ ] `entity/villager/guard.png`
 - [ ] `entity/villager/hunter.png`
+- [ ] `entity/villager/innkeeper.png`
+- [ ] `entity/villager/jobless.png`
 - [ ] `entity/villager/mage.png`
 - [ ] `entity/villager/merchant.png`
 - [ ] `entity/villager/priest.png`
+- [ ] `gui/dialogue_screen.png`
 - [ ] `gui/quest_screen.png`
 - [ ] `gui/sprites/quest_marker.png`
 - [ ] `gui/sprites/reputation.png`

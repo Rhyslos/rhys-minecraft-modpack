@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {"when": {"quest": "offer"}, "says": ["My quiver's nearly empty, and an archer without arrows is just someone standing in a high place. I need {quest_needs}."]},
+    {"when": {"quest": ["waiting", "working"]}, "says": ["Still waiting for {quest_needs}. I've started counting my arrows before I sleep."]},
+    {"when": {"quest": "ready"}, "says": ["Good, straight feathers. These will fly."]}
+  ],
+  "replies": [
+    {"text": "I'll do it.", "when": {"quest": "offer"}, "do": "accept_quest", "topic": "quest_yes"},
+    {"text": "I can't help you with that.", "topic": "hello", "when": {"quest": "offer"}},
+    {"text": "Here you go. ({quest_needs})", "when": {"quest": "ready"}, "do": "finish_quest", "topic": "quest_done"},
+    {"text": "I'm still working on it.", "when": {"quest": "waiting"}},
+    {"text": "I can't do it after all.", "when": {"quest": ["waiting", "ready"]}, "do": "give_up_quest", "topic": "quest_gave_up"}
+  ]
+}

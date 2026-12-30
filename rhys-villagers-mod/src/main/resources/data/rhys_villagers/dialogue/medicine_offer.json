@@ -1,0 +1,10 @@
+{
+  "lines": [
+    {"says": ["Honey and mushrooms? Listen. There's a buyer in the next village who'd pay well for those. I'll give you {medicine_offer} coins right now. The priest never needs to know."]}
+  ],
+  "replies": [
+    {"text": "It's for a sick child. No.", "topic": "medicine_refused", "remember": "refused_bribe", "reputation": 2},
+    {"text": "Deal. ({medicine_offer} coins)", "do": "sell_medicine", "topic": "medicine_sold"},
+    {"text": "Something else.", "topic": "hello"}
+  ]
+}

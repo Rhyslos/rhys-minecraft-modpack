@@ -1,0 +1,46 @@
+{
+  "sells": [
+    {"item": "minecraft:bread", "price": 2, "count": 2, "limit": 6},
+    {"item": "minecraft:potato", "price": 1, "count": 3, "limit": 6},
+    {"item": "minecraft:carrot", "price": 1, "count": 3, "limit": 6},
+    {"item": "minecraft:apple", "price": 1, "count": 2},
+    {"item": "minecraft:egg", "price": 1, "count": 3},
+    {"item": "minecraft:wheat_seeds", "price": 1, "count": 4},
+    {"item": "minecraft:beetroot", "price": 1, "count": 3},
+    {"item": "minecraft:pumpkin", "price": 2, "limit": 3, "tier": 2},
+    {"item": "minecraft:melon", "price": 3, "limit": 3, "tier": 2},
+    {"item": "minecraft:honey_bottle", "price": 4, "limit": 2, "tier": 2},
+    {"item": "rhys_farming:onion", "price": 1, "count": 2, "limit": 5},
+    {"item": "rhys_farming:cabbage", "price": 1, "count": 2, "limit": 5},
+    {"item": "rhys_farming:tomato", "price": 1, "count": 2, "limit": 5, "tier": 2},
+    {"item": "rhys_farming:leek", "price": 1, "count": 2},
+    {"item": "rhys_farming:barley_seeds", "price": 2, "count": 3},
+    {"item": "rhys_farming:oats_seeds", "price": 2, "count": 3},
+    {"item": "rhys_farming:onion_seeds", "price": 2, "count": 3},
+    {"item": "rhys_farming:cabbage_seeds", "price": 2, "count": 3},
+    {"item": "rhys_farming:tomato_seeds", "price": 3, "count": 3, "tier": 2},
+    {"item": "rhys_farming:garlic_seeds", "price": 3, "count": 3, "tier": 2},
+    {"item": "rhys_farming:hops_seeds", "price": 4, "count": 3, "limit": 3, "tier": 2},
+    {"item": "rhys_farming:rice_seeds", "price": 4, "count": 3, "limit": 3, "tier": 3},
+    {"item": "rhys_farming:basil_seeds", "price": 4, "count": 3, "limit": 3, "tier": 3},
+    {"item": "rhys_farming:pear_sapling", "price": 12, "limit": 1, "tier": 3},
+    {"item": "minecraft:golden_carrot", "price": 9, "count": 2, "limit": 3, "tier": 3}
+  ],
+  "buys": [
+    {"item": "minecraft:bone_meal", "price": 1, "count": 8},
+    {"item": "rhys_farming:copper_watering_can", "price": 4, "limit": 1},
+    {"item": "minecraft:iron_hoe", "price": 6, "limit": 1},
+    {"item": "minecraft:water_bucket", "price": 7, "limit": 1},
+    {"item": "minecraft:string", "price": 1, "count": 6},
+    {"item": "minecraft:leather", "price": 1, "count": 2},
+    {"item": "rhys_survival:thick_leather", "price": 2},
+    {"item": "minecraft:bucket", "price": 6, "limit": 1}
+  ],
+  "orders": [
+    {"item": "minecraft:hay_block", "price": 10, "count": 8, "days": 2},
+    {"item": "minecraft:cake", "price": 14, "tier": 2, "days": 2},
+    {"item": "rhys_farming:cherry_sapling", "price": 14, "tier": 2, "days": 4},
+    {"item": "rhys_farming:plum_sapling", "price": 14, "tier": 2, "days": 4},
+    {"item": "minecraft:golden_apple", "price": 90, "tier": 3, "days": 5}
+  ]
+}

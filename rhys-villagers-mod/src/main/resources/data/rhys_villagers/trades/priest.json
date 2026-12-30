@@ -1,0 +1,26 @@
+{
+  "sells": [
+    {"item": "minecraft:candle", "price": 2, "limit": 6},
+    {"item": "minecraft:glass_bottle", "price": 1, "count": 2, "limit": 6},
+    {"item": "minecraft:golden_carrot", "price": 9, "count": 2, "limit": 2, "tier": 2},
+    {"item": "minecraft:experience_bottle", "price": 10, "tier": 2},
+    {"item": "minecraft:golden_apple", "price": 90, "limit": 1, "tier": 3}
+  ],
+  "buys": [
+    {"item": "minecraft:honeycomb", "price": 1, "count": 2, "limit": 5},
+    {"item": "minecraft:glow_berries", "price": 1, "count": 4},
+    {"item": "minecraft:brown_mushroom", "price": 1, "count": 5},
+    {"item": "minecraft:red_mushroom", "price": 1, "count": 5},
+    {"item": "minecraft:glistering_melon_slice", "price": 4, "limit": 3},
+    {"item": "minecraft:ghast_tear", "price": 12, "limit": 2},
+    {"item": "minecraft:nether_wart", "price": 1, "count": 4, "limit": 6},
+    {"item": "minecraft:blaze_powder", "price": 4},
+    {"item": "rhys_farming:thyme", "price": 1, "count": 3, "limit": 5},
+    {"item": "rhys_farming:garlic", "price": 1, "count": 3, "limit": 5}
+  ],
+  "orders": [
+    {"item": "minecraft:experience_bottle", "price": 70, "count": 8, "tier": 3, "days": 3},
+    {"item": "minecraft:totem_of_undying", "price": 900, "tier": 4, "days": 6},
+    {"item": "minecraft:enchanted_golden_apple", "price": 1300, "tier": 4, "days": 7}
+  ]
+}

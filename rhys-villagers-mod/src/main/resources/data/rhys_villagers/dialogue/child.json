@@ -1,0 +1,10 @@
+{
+  "lines": [
+    {"says": ["I play by the well. And I look for frogs. Do you want to see my frog?", "Mum says I have to help. I'm very good at helping.", "Yesterday I ran all the way around the village and nobody could catch me!"]},
+    {"when": {"learning": "!no"}, "says": ["I follow the {learning} around. I'm allowed to hold the tools if I'm careful."]}
+  ],
+  "replies": [
+    {"text": "You'll be great one day.", "when": {"remembers": "!kind"}, "topic": "child_happy", "remember": "kind", "reputation": 1},
+    {"text": "Goodbye."}
+  ]
+}

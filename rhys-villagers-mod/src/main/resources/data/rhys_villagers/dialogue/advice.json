@@ -1,0 +1,12 @@
+{
+  "lines": [
+    {"says": ["Sleep at the tavern. Three coins is cheaper than a funeral.", "Don't sell everything in one place. They stop paying once they have enough.", "If you order something, come back for it. People remember who doesn't pay.", "Never walk past someone who needs help. The roads are long, and you'll need friends."]},
+    {"when": {"month": ["fall", "summer"]}, "says": ["Buy your food before winter. It costs half as much."]},
+    {"when": {"month": "winter"}, "says": ["Stay near a fire, and wear fur if you have it."]},
+    {"when": {"job": ["guard", "archer"]}, "says": ["If you hear the bell at night, get to the church. Or stand outside it with us."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "chat"},
+    {"text": "Goodbye."}
+  ]
+}

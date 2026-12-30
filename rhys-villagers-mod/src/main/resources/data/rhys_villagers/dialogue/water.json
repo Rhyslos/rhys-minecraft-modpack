@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Straight from the well. Give me your bottles and I'll fill them.", "Water's always free here. That's the rule."]}
+  ],
+  "replies": [
+    {"text": "Thank you.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

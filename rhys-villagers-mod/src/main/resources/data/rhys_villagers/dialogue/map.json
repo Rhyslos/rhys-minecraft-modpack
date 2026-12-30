@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["I drew it myself, so the hills are a bit off. The village is right, though.", "Here. The mark shows where you're going."]}
+  ],
+  "replies": [
+    {"text": "Thank you.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

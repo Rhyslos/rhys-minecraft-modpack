@@ -1,0 +1,8 @@
+{
+  "lines": [
+    {"says": ["Thank you! You have {quest_days} days. I've written it down for you, so you won't forget.", "I knew you'd help. You've got {quest_days} days."]}
+  ],
+  "replies": [
+    {"text": "I'll be back."}
+  ]
+}

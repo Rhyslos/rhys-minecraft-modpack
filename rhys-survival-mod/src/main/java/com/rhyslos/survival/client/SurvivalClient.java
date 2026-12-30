@@ -1,6 +1,7 @@
 package com.rhyslos.survival.client;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.registry.ModBlockEntities;
 import com.rhyslos.survival.registry.ModEntities;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -20,6 +21,7 @@ public final class SurvivalClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.FALLING_TREE.get(), FallingTreeRenderer::new);
         event.registerEntityRenderer(EntityType.ITEM, GroundItemRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SPLITTING_LOG.get(), SplittingLogRenderer::new);
     }
 
     @SubscribeEvent

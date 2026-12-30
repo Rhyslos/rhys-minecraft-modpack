@@ -6,10 +6,13 @@ import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
 import com.rhyslos.survival.wood.FallingTree;
 import com.rhyslos.survival.wood.PlacedLogs;
+import com.rhyslos.survival.wood.SplittingLogBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -68,25 +71,66 @@ public class WoodTests {
     }
 
     @GameTest(template = "empty")
-    public static void choppingGivesCrudePlanks(GameTestHelper helper) {
+    public static void splittingGivesCrudePlanks(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.FLINT_AXE.get());
+        player.getInventory().setItem(20, new ItemStack(Items.BIRCH_LOG, 3));
         helper.setBlock(BASE, ModBlocks.WOODCUTTING_LOG.get());
-        helper.setBlock(BASE.above(), Blocks.BIRCH_LOG);
-        PlacedLogs.add(helper.getLevel(), helper.absolutePos(BASE.above()));
-        breakBlock(helper, player(helper, ModItems.FLINT_AXE.get()), BASE.above());
+        helper.useBlock(BASE, player);
+        helper.assertBlockPresent(ModBlocks.SPLITTING_LOG.get(), BASE.above());
+        helper.assertTrue(player.getInventory().getItem(20).getCount() == 2, "it should take one log from the inventory");
+        helper.useBlock(BASE, player);
+        helper.assertTrue(player.getInventory().getItem(20).getCount() == 2, "there's only room for one log");
+
+        hit(helper, player);
+        helper.assertBlockPresent(Blocks.AIR, BASE.above());
         helper.assertTrue(count(helper, ModItems.CRUDE_PLANKS.get()) == 2, "expected 2 crude planks");
-        helper.assertTrue(count(helper, Items.BIRCH_LOG) == 0, "the log should be used up");
-        helper.assertBlockPresent(ModBlocks.WOODCUTTING_LOG.get(), BASE);
+        helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, "the axe should wear down");
+
+        // The next log can be put up right away, but not split until a second has passed.
+        helper.useBlock(BASE, player);
+        hit(helper, player);
+        helper.assertBlockPresent(ModBlocks.SPLITTING_LOG.get(), BASE.above());
+        for (int i = 0; i < SplittingLogBlock.COOLDOWN_TICKS; i++) {
+            player.getCooldowns().tick();
+        }
+        hit(helper, player);
+        helper.assertTrue(count(helper, ModItems.CRUDE_PLANKS.get()) == 4, "expected 4 crude planks");
         helper.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void logsNeedAnAxe(GameTestHelper helper) {
-        helper.setBlock(BASE, Blocks.OAK_LOG);
-        BlockPos pos = helper.absolutePos(BASE);
-        float fist = player(helper, Items.AIR).getDigSpeed(Blocks.OAK_LOG.defaultBlockState(), pos);
-        float axe = player(helper, ModItems.FLINT_AXE.get()).getDigSpeed(Blocks.OAK_LOG.defaultBlockState(), pos);
-        helper.assertTrue(fist <= 0, "logs can be punched, speed " + fist);
+    public static void standingLogCanBeTakenBack(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.BIRCH_LOG);
+        helper.setBlock(BASE, ModBlocks.WOODCUTTING_LOG.get());
+        helper.useBlock(BASE, player);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "the log in the hand should be used");
+        breakBlock(helper, player, BASE.above());
+        helper.assertTrue(count(helper, Items.BIRCH_LOG) == 1, "an empty hand should give the birch log back");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SPRUCE_LOG));
+        helper.useBlock(BASE, player);
+        helper.setBlock(BASE, Blocks.AIR);
+        helper.assertBlockPresent(Blocks.AIR, BASE.above());
+        helper.assertTrue(count(helper, Items.SPRUCE_LOG) == 1, "the log should drop when the woodcutting log is gone");
+        helper.succeed();
+    }
+
+    private static void hit(GameTestHelper helper, ServerPlayer player) {
+        BlockPos pos = helper.absolutePos(BASE.above());
+        helper.getLevel().getBlockState(pos).attack(helper.getLevel(), pos, player);
+    }
+
+    @GameTest(template = "empty")
+    public static void logsCanBePunched(GameTestHelper helper) {
+        buildTree(helper);
+        ServerPlayer player = player(helper, Items.AIR);
+        float fist = player.getDigSpeed(Blocks.OAK_LOG.defaultBlockState(), helper.absolutePos(BASE));
+        float axe = player(helper, ModItems.FLINT_AXE.get()).getDigSpeed(Blocks.OAK_LOG.defaultBlockState(), helper.absolutePos(BASE));
+        helper.assertTrue(fist == 1, "punching should be as fast as normal, but the speed is " + fist);
         helper.assertTrue(axe > 1, "the flint axe is too slow, speed " + axe);
+        breakBlock(helper, player, BASE);
+        helper.assertTrue(count(helper, Items.OAK_LOG) == 1, "a punched log should drop");
+        helper.assertBlockPresent(Blocks.OAK_LOG, BASE.above());
         helper.succeed();
     }
 

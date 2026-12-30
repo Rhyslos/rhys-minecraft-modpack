@@ -94,7 +94,19 @@ public final class ClientScene {
             case 146 -> picture("3-tree-falling");
             case 160 -> run("tp @a 0.5 -54 5.5 0 45", "effect give @a slow_falling 5 0 true");
             case 166 -> picture("4-tree-down");
+            case 172 -> {
+                run("kill @e[type=item]", "clear @a", "setblock 0 -60 2 rhys_survival:woodcutting_log", "tp @a 0.5 -60 0.5 0 17.5",
+                        "give @a rhys_survival:flint_axe", "give @a birch_log 5");
+            }
+            case 185 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 193 -> picture("4-wood-1-ready");
+            case 194 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 204 -> picture("4-wood-2-split");
             case 205 -> {
+                if (minecraft.player.getInventory().countItem(Items.BIRCH_LOG) != 4 || minecraft.player.getMainHandItem().getDamageValue() != 1) {
+                    throw new IllegalStateException("Splitting a log didn't work, holding " + minecraft.player.getInventory().items);
+                }
+                run("setblock 0 -60 2 air");
                 run("tp @a 0.5 -60 0.5 0 0", "clear @a", "fill -30 -61 -30 30 -61 40 snow_block", "kill @e[type=item]");
                 cold = -32;
             }

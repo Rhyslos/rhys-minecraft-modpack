@@ -12,7 +12,7 @@ Survival is the most important part to get in. The difficulty is firm: running l
 
 The start is slower than normal Minecraft, but it shouldn't be annoying.
 
-1. **Flint axe:** crafted from sticks and flint, which comes from gravel. You need it to cut down trees instead of punching them.
+1. **Flint axe:** crafted from sticks and flint, which comes from gravel. You need it to fell whole trees and to split logs. Logs can be punched loose one at a time, but they're no use without an axe and a woodcutting log.
 2. **Trees:** breaking a block of the tree makes the whole tree fall over.
 3. **Planks:** you craft a woodcutting log, place normal logs on top of it and chop them into crude planks. Crude planks are their own block, and you get fewer of them per log than proper planks. A sawmill could make this more automated later.
 4. **Stones:** digging enough gravel can give you a stone, which is an item and not a stone block.
@@ -191,7 +191,8 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Flint axe:** 2 sticks and 1 flint, made in the inventory. Lasts for 64 uses, and each log in a felled tree counts as one.
 - **Finding sticks:** leaves have an extra 20% chance to drop a stick, since you need sticks before you can cut a tree.
 - **Trees:** the whole tree tips over away from you, and the wood ends up in a line where the trunk lands. Sneak to break only one log. Logs placed by players never fall.
-- **Woodcutting log:** any log and a flint axe. Place a log on top and break it with an axe to get 2 crude planks. Sneak to get the log back.
+- **Punching wood:** works as normal, one log at a time.
+- **Woodcutting log:** any log and a flint axe. Right-click it with an axe to stand a log from your inventory on it, which is as thin as a stone wall post. One left click with the axe splits it into 2 crude planks, and you can swing once a second. Break the standing log without an axe to get it back.
 - **Crude planks:** make a crafting table or sticks, and work as furnace fuel.
 - **Loose stones and flint:** stones lie on natural ground all over the overworld, and more often by rivers, hills, mountains and beaches. Flint is rare, and only lies on sand, gravel and grass. Right-click to pick them up. Gravel also has a 25% chance to give a stone.
 - **Stone mallet:** 2 stones and a stick, made in the inventory. Lasts for 120 blocks. It smashes natural stone into 2 or 3 stones, and mines everything a stone pickaxe could, so iron ore gives raw iron until the Blacksmithing mod adds nuggets.

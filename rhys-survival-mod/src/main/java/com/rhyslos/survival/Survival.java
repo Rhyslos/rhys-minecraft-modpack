@@ -6,6 +6,7 @@ import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.light.PlantEvents;
 import com.rhyslos.survival.light.TorchEvents;
 import com.rhyslos.survival.registry.ModAttachments;
+import com.rhyslos.survival.registry.ModBlockEntities;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
@@ -27,6 +28,7 @@ public class Survival {
 
     public Survival(IEventBus modBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);

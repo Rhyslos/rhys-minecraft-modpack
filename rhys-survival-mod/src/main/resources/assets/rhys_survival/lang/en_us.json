@@ -4,7 +4,6 @@
   "block.rhys_survival.crude_planks": "Crude Planks",
   "block.rhys_survival.woodcutting_log": "Woodcutting Log",
   "entity.rhys_survival.falling_tree": "Falling Tree",
-  "message.rhys_survival.need_axe": "You need an axe to cut wood",
   "item.rhys_survival.stone_mallet": "Stone Mallet",
   "block.rhys_survival.loose_stone": "Stone",
   "block.rhys_survival.loose_flint": "Loose Flint",
@@ -24,5 +23,6 @@
   "message.rhys_survival.hot": "It's hot. Warm clothes make it worse.",
   "message.rhys_survival.burning": "You're boiling! Only Fire Protection helps here.",
   "death.attack.rhys_survival.heat": "%1$s boiled in the heat",
-  "death.attack.rhys_survival.heat.player": "%1$s boiled in the heat while fighting %2$s"
+  "death.attack.rhys_survival.heat.player": "%1$s boiled in the heat while fighting %2$s",
+  "block.rhys_survival.splitting_log": "Log"
 }

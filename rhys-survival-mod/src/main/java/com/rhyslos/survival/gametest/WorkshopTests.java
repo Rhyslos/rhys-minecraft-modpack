@@ -86,7 +86,7 @@ public class WorkshopTests {
             helper.setBlock(BASE.above(y).south(), Blocks.STONE);
         }
         player.setYRot(0);
-        player.setXRot(-20);
+        player.setXRot(-30);
         player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
         helper.assertTrue(GrapplingHook.of(player) != null, "the hook should be thrown");
         helper.runAfterDelay(20, () -> {

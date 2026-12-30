@@ -76,7 +76,7 @@ public final class ClientScene {
                         "summon item 0 -60 2 {Item:{id:\"minecraft:stick\",count:1}}");
             }
             case 100 -> picture("1-camp");
-            case 101 -> run("tp @a 0.5 -60 0.5 facing 0 -59.85 3");
+            case 101 -> run("tp @a 0.5 -60 0.5 0 26.5");
             case 110 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 118 -> {
                 if (minecraft.player.getInventory().countItem(Items.COBBLESTONE) != 20) {

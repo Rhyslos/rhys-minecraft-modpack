@@ -3,6 +3,7 @@ package com.rhyslos.survival.client;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.grapple.GrapplingHook;
+import com.rhyslos.survival.grapple.RopePhysics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
@@ -59,22 +60,19 @@ public final class RopeClimbing {
         double distance = fromHook.length();
         if (player.onGround()) {
             // On the ground the rope follows along until there's no more of it.
-            if (distance > length) {
-                length = (float) distance + 0.1F;
+            if (distance > length && length < hook.longest()) {
+                length = Math.min((float) distance + 0.1F, hook.longest());
                 PlayerActions.send(GrapplingHook.REEL, Math.round(length * 100));
             }
-            if (distance <= hook.length() + 1) {
+            if (distance <= length) {
                 return;
             }
         }
         boolean up = minecraft.options.keyJump.isDown() && !player.onGround();
         boolean down = minecraft.options.keyShift.isDown() && !player.onGround();
         if (up != down) {
-            length = Math.max(length + (up ? -CLIMB_SPEED : CLIMB_SPEED * 1.5F), 1);
+            length = Math.clamp(length + (up ? -CLIMB_SPEED : CLIMB_SPEED * 1.5F), 1, hook.longest());
             PlayerActions.send(GrapplingHook.REEL, Math.round(length * 100));
-        } else {
-            // The server knows how much rope there really is.
-            length = Math.min(length, Math.max(hook.length(), 1) + 0.2F);
         }
 
         Vec3 movement = player.getDeltaMovement();
@@ -84,21 +82,11 @@ public final class RopeClimbing {
             player.resetFallDistance();
             return;
         }
-        if (distance <= length) {
-            return;
+        Vec3 swinging = RopePhysics.swing(fromHook, movement, length, !player.onGround());
+        if (swinging != movement) {
+            player.setDeltaMovement(swinging);
+            player.resetFallDistance();
         }
-        Vec3 outwards = fromHook.scale(1 / distance);
-        double speedOut = movement.dot(outwards);
-        if (speedOut > 0) {
-            movement = movement.subtract(outwards.scale(speedOut));
-        }
-        movement = movement.subtract(outwards.scale(Math.min((distance - length) * 0.4, 0.5)));
-        if (!player.onGround() && !up) {
-            // Air slows players down a lot, and a swing should keep going.
-            movement = new Vec3(movement.x * 1.08, movement.y, movement.z * 1.08);
-        }
-        player.setDeltaMovement(movement);
-        player.resetFallDistance();
     }
 
     /** A rope someone left works like a ladder. */

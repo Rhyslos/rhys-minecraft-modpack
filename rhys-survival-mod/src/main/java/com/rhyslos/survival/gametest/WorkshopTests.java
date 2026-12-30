@@ -3,6 +3,7 @@ package com.rhyslos.survival.gametest;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.crafting.WoodworkingMenu;
 import com.rhyslos.survival.grapple.GrapplingHook;
+import com.rhyslos.survival.grapple.RopePhysics;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModItems;
 import com.rhyslos.survival.wood.SawmillBlock;
@@ -18,6 +19,7 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -76,6 +78,36 @@ public class WorkshopTests {
         helper.assertTrue(GrapplingHook.canGrab(helper.getLevel(), top, Direction.UP), "so is the top side of it");
         helper.assertFalse(GrapplingHook.canGrab(helper.getLevel(), top.below(), Direction.NORTH), "the middle of a wall isn't");
         helper.assertFalse(GrapplingHook.canGrab(helper.getLevel(), top, Direction.DOWN), "and neither is a ceiling");
+        helper.succeed();
+    }
+
+    /** Swings for ten seconds the way Minecraft moves a player, and checks that it's smooth. */
+    @GameTest(template = "empty")
+    public static void swingingIsSmooth(GameTestHelper helper) {
+        double length = 10;
+        Vec3 at = new Vec3(7, -Math.sqrt(length * length - 49), 0);
+        Vec3 movement = Vec3.ZERO;
+        double before = 0;
+        double furthest = 0;
+        double jolt = 0;
+        double lastSwing = 0;
+        for (int tick = 0; tick < 200; tick++) {
+            Vec3 step = RopePhysics.swing(at, movement, length, true);
+            at = at.add(step);
+            helper.assertTrue(at.length() < length + 0.01, "the rope stretched to " + at.length() + " after " + tick + " ticks");
+            if (tick > 5) {
+                jolt = Math.max(jolt, Math.abs(step.length() - before));
+                furthest = Math.max(furthest, -at.x);
+            }
+            if (tick > 140) {
+                lastSwing = Math.max(lastSwing, Math.abs(at.x));
+            }
+            before = step.length();
+            movement = new Vec3(step.x * 0.91, (step.y - 0.08) * 0.98, step.z * 0.91);
+        }
+        helper.assertTrue(jolt < 0.08, "the speed jumped by " + jolt + " in one tick");
+        helper.assertTrue(furthest > 4.5, "a swing from 7 blocks out only reached " + furthest + " on the other side");
+        helper.assertTrue(lastSwing > 1 && lastSwing < 7, "it should die out slowly, but it was " + lastSwing + " after ten seconds");
         helper.succeed();
     }
 

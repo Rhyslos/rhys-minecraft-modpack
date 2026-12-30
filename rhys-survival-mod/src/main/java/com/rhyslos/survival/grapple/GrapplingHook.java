@@ -46,10 +46,10 @@ public class GrapplingHook extends ThrowableProjectile {
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(GrapplingHook.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(GrapplingHook.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(GrapplingHook.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> LONGEST = SynchedEntityData.defineId(GrapplingHook.class, EntityDataSerializers.INT);
     /** Each player's thrown hook. Only used on the server. */
     private static final Map<UUID, GrapplingHook> THROWN = new ConcurrentHashMap<>();
 
-    private int longest = GrapplingHookItem.ROPE;
     private ItemStack item = ItemStack.EMPTY;
 
     public GrapplingHook(EntityType<? extends GrapplingHook> type, Level level) {
@@ -61,7 +61,7 @@ public class GrapplingHook extends ThrowableProjectile {
         PlayerActions.handle(REEL, (player, length) -> {
             GrapplingHook hook = of(player);
             if (hook != null && hook.state() == State.ATTACHED) {
-                hook.entityData.set(LENGTH, Math.clamp(length / 100F, 1, hook.longest));
+                hook.entityData.set(LENGTH, Math.clamp(length / 100F, 1, hook.longest()));
             }
         });
         PlayerActions.handle(TAKE_DOWN, (player, id) -> {
@@ -75,7 +75,7 @@ public class GrapplingHook extends ThrowableProjectile {
         GrapplingHook hook = new GrapplingHook(ModEntities.GRAPPLING_HOOK.get(), player.level());
         hook.setOwner(player);
         hook.entityData.set(OWNER, player.getId());
-        hook.longest = ropeLength;
+        hook.entityData.set(LONGEST, ropeLength);
         hook.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
         hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 1.4F, 0);
         THROWN.put(player.getUUID(), hook);
@@ -99,6 +99,11 @@ public class GrapplingHook extends ThrowableProjectile {
 
     public float length() {
         return entityData.get(LENGTH);
+    }
+
+    /** All the rope there is. */
+    public int longest() {
+        return entityData.get(LONGEST);
     }
 
     // Grabbing
@@ -130,7 +135,7 @@ public class GrapplingHook extends ThrowableProjectile {
             setPos(hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(0.06)));
             setDeltaMovement(Vec3.ZERO);
             setNoGravity(true);
-            entityData.set(LENGTH, Math.clamp((float) ropeEnd(player).distanceTo(position()) + 0.5F, 1, longest));
+            entityData.set(LENGTH, Math.clamp((float) ropeEnd(player).distanceTo(position()) + 0.5F, 1, longest()));
             entityData.set(STATE, State.ATTACHED.ordinal());
             level().playSound(null, blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 1.2F);
         }
@@ -166,7 +171,7 @@ public class GrapplingHook extends ThrowableProjectile {
     public void leave(ItemStack hook) {
         item = hook;
         float drop = 1;
-        while (drop < longest && level().getBlockState(BlockPos.containing(getX(), getY() - drop, getZ())).getCollisionShape(level(), BlockPos.containing(getX(), getY() - drop, getZ())).isEmpty()) {
+        while (drop < longest() && level().getBlockState(BlockPos.containing(getX(), getY() - drop, getZ())).getCollisionShape(level(), BlockPos.containing(getX(), getY() - drop, getZ())).isEmpty()) {
             drop++;
         }
         entityData.set(LENGTH, drop);
@@ -195,7 +200,7 @@ public class GrapplingHook extends ThrowableProjectile {
             if (!level().isClientSide && !isRemoved()) {
                 if (!(getOwner() instanceof ServerPlayer player) || tickCount > 200) {
                     discard();
-                } else if (distanceTo(player) > longest) {
+                } else if (distanceTo(player) > longest()) {
                     comeBack(player, "rope_too_short");
                 }
             }
@@ -218,7 +223,7 @@ public class GrapplingHook extends ThrowableProjectile {
         }
         if (!(getOwner() instanceof ServerPlayer player) || player.level() != level() || !player.isAlive()) {
             discard();
-        } else if (!holds || distanceTo(player) > longest + 8 || !player.getInventory().contains(stack -> stack.is(ModItems.GRAPPLING_HOOK))) {
+        } else if (!holds || distanceTo(player) > longest() + 8 || !player.getInventory().contains(stack -> stack.is(ModItems.GRAPPLING_HOOK))) {
             comeBack(player, null);
         } else if (ropeEnd(player).distanceTo(position()) > length() - 1) {
             isHolding(player);
@@ -240,6 +245,7 @@ public class GrapplingHook extends ThrowableProjectile {
         builder.define(STATE, 0);
         builder.define(OWNER, 0);
         builder.define(LENGTH, 1F);
+        builder.define(LONGEST, GrapplingHookItem.ROPE);
     }
 
     @Override
@@ -247,7 +253,7 @@ public class GrapplingHook extends ThrowableProjectile {
         super.addAdditionalSaveData(tag);
         tag.putInt("State", state().ordinal());
         tag.putFloat("Length", length());
-        tag.putInt("Longest", longest);
+        tag.putInt("Longest", longest());
         if (!item.isEmpty()) {
             tag.put("Hook", item.save(registryAccess()));
         }
@@ -258,7 +264,7 @@ public class GrapplingHook extends ThrowableProjectile {
         super.readAdditionalSaveData(tag);
         entityData.set(STATE, Math.clamp(tag.getInt("State"), 0, State.values().length - 1));
         entityData.set(LENGTH, tag.getFloat("Length"));
-        longest = tag.getInt("Longest");
+        entityData.set(LONGEST, Math.max(tag.getInt("Longest"), 1));
         item = ItemStack.parse(registryAccess(), tag.getCompound("Hook")).orElse(ItemStack.EMPTY);
     }
 

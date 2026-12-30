@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Link them? I've only read about that. Find a cartographer who's been at it for longer than me."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

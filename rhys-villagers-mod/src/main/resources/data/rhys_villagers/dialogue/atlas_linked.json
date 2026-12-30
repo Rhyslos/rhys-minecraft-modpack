@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["There. Now they're one and the same. Give your friend theirs, and go see something new!"]}
+  ],
+  "replies": [
+    {"text": "Thank you.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["I don't know of any road out of here. Not one I'd put on paper, anyway."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

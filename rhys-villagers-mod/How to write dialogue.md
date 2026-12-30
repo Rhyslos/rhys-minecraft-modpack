@@ -39,6 +39,7 @@ Everything villagers say is in [src/main/resources/data/rhys_villagers/dialogue]
 | `coins` | none, some, many (what you carry) |
 | `quest` | offer, waiting, ready, working |
 | `rumour` | here, close, some_way, far |
+| `atlas` | no, one, several (different atlases you carry) |
 | `child`, `raid`, `attacked`, `hamlet`, `hurt` | yes, no |
 | `vacancy`, `building`, `learning` | a job or a building, or no |
 

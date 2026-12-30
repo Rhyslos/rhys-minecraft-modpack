@@ -1,0 +1,131 @@
+package com.rhyslos.atlas.gametest;
+
+import com.mojang.logging.LogUtils;
+import com.rhyslos.atlas.Atlas;
+import com.rhyslos.atlas.AtlasConfig;
+import com.rhyslos.atlas.AtlasItem;
+import com.rhyslos.atlas.client.AtlasPages;
+import com.rhyslos.atlas.client.AtlasScreen;
+import com.rhyslos.atlas.map.AtlasStore;
+import com.rhyslos.atlas.map.MapTile;
+import com.rhyslos.atlas.map.Mark;
+import com.rhyslos.atlas.map.Messages;
+import com.rhyslos.rhylib.scene.Scene;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.Set;
+import java.util.UUID;
+
+/** Flies over a natural world with an atlas, and then opens it. */
+@EventBusSubscriber(modid = Atlas.MOD_ID, value = Dist.CLIENT)
+public final class ClientScene {
+    /** A village by the water, with roads out of it. */
+    private static final int X = 2400;
+    private static final int Z = -4200;
+    private static final int APART = 190;
+    private static final ResourceLocation OVERWORLD = ResourceLocation.withDefaultNamespace("overworld");
+    private static int stop;
+    private static int waited;
+
+    private ClientScene() {
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event) {
+        int time = Scene.tick(Atlas.MOD_ID, true);
+        if (time < 40) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (time == 40) {
+            minecraft.options.renderDistance().set(8);
+            Scene.run("gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "time set 3000");
+            Scene.server(player -> {
+                player.setGameMode(GameType.SPECTATOR);
+                AtlasConfig.SIGHT.set(8);
+                player.getInventory().setItem(0, new ItemStack(Atlas.ATLAS.get()));
+            });
+            return;
+        }
+        waited++;
+        if (stop < 12) {
+            // Four by three stops, with time to make and draw the land at each of them.
+            if (waited == 1) {
+                int x = X + (stop % 4 - 2) * APART;
+                int z = Z + (stop / 4 - 1) * APART;
+                Scene.server(player -> player.teleportTo(player.serverLevel(), x, 160, z, Set.of(), 135, 40));
+            }
+            if (waited == 260) {
+                stop++;
+                waited = 0;
+            }
+            return;
+        }
+        ItemStack book = minecraft.player.getInventory().getItem(0);
+        UUID id = AtlasItem.idOrNull(book);
+        switch (waited) {
+            case 1 -> Scene.server(player -> {
+                player.teleportTo(player.serverLevel(), X, 160, Z, Set.of(), 135, 40);
+                player.setGameMode(GameType.CREATIVE);
+            });
+            case 20 -> book.use(minecraft.level, minecraft.player, InteractionHand.MAIN_HAND);
+            case 40 -> {
+                AtlasPages.Page page = AtlasPages.page(id, OVERWORLD);
+                LogUtils.getLogger().info("rhys_atlas scene: {} tiles, {} with roads, marks {}", page.tiles.size(), page.roads.size(), page.marks);
+                PacketDistributor.sendToServer(new Messages.SetMark(id, OVERWORLD, new Mark("", "house", "Home", X - 150, Z - 60)));
+                PacketDistributor.sendToServer(new Messages.SetMark(id, OVERWORLD, new Mark("", "skull", "Don't go here", X + 60, Z + 120)));
+                ((AtlasScreen) minecraft.screen).look(X - 50, Z, 4);
+            }
+            case 60 -> {
+                Scene.picture("70-atlas");
+                ((AtlasScreen) minecraft.screen).look(X - 90, Z, 3);
+            }
+            case 70 -> {
+                Scene.picture("71-atlas-far");
+                ((AtlasScreen) minecraft.screen).look(X + 80, Z, 6);
+            }
+            case 80 -> {
+                Scene.picture("72-atlas-close");
+                ((AtlasScreen) minecraft.screen).look(X - 50, Z, 4);
+                ((AtlasScreen) minecraft.screen).edit(new Mark("", "chest", "Treasure", X - 100, Z - 20));
+            }
+            case 90 -> {
+                Scene.picture("73-atlas-mark");
+                Scene.server(ClientScene::everyKind);
+                minecraft.setScreen(null);
+            }
+            case 110 -> book.use(minecraft.level, minecraft.player, InteractionHand.MAIN_HAND);
+            case 130 -> {
+                ((AtlasScreen) minecraft.screen).look(100_000 + 190, 100_000 + 130, 4);
+            }
+            case 135 -> {
+                Scene.picture("74-every-kind");
+                minecraft.stop();
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** A made-up land far away with every kind of tile next to each other. */
+    private static void everyKind(ServerPlayer player) {
+        var map = AtlasStore.map(player.server, AtlasItem.id(player.getInventory().getItem(0))).in(OVERWORLD);
+        var kinds = MapTile.values();
+        for (int i = 1; i < kinds.length; i++) {
+            for (int j = 0; j < 16; j++) {
+                map.draw(new ChunkPos(6250 + i % 7 * 4 + j % 4 - 2, 6250 + i / 7 * 4 + j / 4 - 1), kinds[i], new int[0], false);
+            }
+        }
+    }
+}

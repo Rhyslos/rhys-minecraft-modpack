@@ -2,6 +2,7 @@ package com.rhyslos.villagers;
 
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.shared.Cartography;
 import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.dialogue.Dialogue;
 import com.rhyslos.villagers.dialogue.DialoguePayload;
@@ -11,6 +12,7 @@ import com.rhyslos.villagers.quests.QuestBookItem;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.registry.ModFeatures;
 import com.rhyslos.villagers.registry.ModItems;
+import com.rhyslos.villagers.roads.ForAtlases;
 import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.TradePayload;
 import com.rhyslos.villagers.trade.Trading;
@@ -57,6 +59,7 @@ public class Villagers {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> Talk.forget(event.getEntity().getUUID()));
         NeoForge.EVENT_BUS.register(VillageEvents.class);
         Places.add(VillageEvents::placeAt);
+        Cartography.add(new ForAtlases());
     }
 
     public static ResourceLocation id(String path) {

@@ -1,6 +1,7 @@
 package com.rhyslos.villagers.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.rhyslos.rhylib.shared.Cartography;
 import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
@@ -524,6 +525,72 @@ public class VillageTests {
         helper.assertTrue(Places.at(level, inside) == Places.Place.TAVERN, "Not a tavern");
         village.setAbandoned(true);
         helper.assertTrue(VillageEvents.placeAt(level, village.center()) == Places.Place.NOWHERE, "An abandoned village has music");
+        helper.succeed();
+    }
+
+    /** The atlas mod isn't here in every test, so this one only pretends. */
+    @GameTest(template = "empty")
+    public static void cartographersWorkOnAtlases(GameTestHelper helper) {
+        Village village = village(helper);
+        ServerPlayer player = player(helper, Items.AIR);
+        RhyVillager cartographer = villager(helper, village, Job.CARTOGRAPHER, 1);
+        List<String> done = new ArrayList<>();
+        Cartography.Atlases before = Cartography.atlases();
+        Cartography.setAtlases(new Cartography.Atlases() {
+            @Override
+            public int count(ServerPlayer carrier) {
+                return carrier == player ? 2 : 0;
+            }
+
+            @Override
+            public boolean copy(ServerPlayer carrier) {
+                return done.add("copy");
+            }
+
+            @Override
+            public boolean link(ServerPlayer carrier) {
+                return done.add("link");
+            }
+
+            @Override
+            public void sketch(ServerPlayer carrier, ServerLevel level, Map<ChunkPos, int[]> way, List<Cartography.Landmark> landmarks) {
+            }
+
+            @Override
+            public void mark(ServerPlayer carrier, ServerLevel level, Cartography.Landmark landmark) {
+                done.add(landmark.kind());
+            }
+        });
+        try {
+            Coins.give(player, 100);
+            Talk.start(player, cartographer);
+            answer(helper, player, cartographer, "atlas");
+            answer(helper, player, cartographer, "copy_atlas");
+            helper.assertTrue(done.equals(List.of("copy")) && Coins.count(player) == 77, "Without paper and ink: " + done + ", " + Coins.count(player) + " coins left");
+            Coins.give(player, Items.BOOK, 1);
+            Coins.give(player, Items.INK_SAC, 1);
+            Talk.start(player, cartographer);
+            answer(helper, player, cartographer, "atlas");
+            answer(helper, player, cartographer, "copy_atlas");
+            helper.assertTrue(Coins.count(player) == 62 && Coins.count(player, Items.BOOK) == 0, "With paper and ink: " + Coins.count(player) + " coins left");
+
+            // Linking takes some experience.
+            Talk.start(player, cartographer);
+            answer(helper, player, cartographer, "atlas");
+            answer(helper, player, cartographer, "atlas_too_new");
+            cartographer.setJob(Job.CARTOGRAPHER, 2);
+            Talk.start(player, cartographer);
+            answer(helper, player, cartographer, "atlas");
+            answer(helper, player, cartographer, "atlas_link");
+            answer(helper, player, cartographer, "link_atlas");
+            helper.assertTrue(done.equals(List.of("copy", "copy", "link")) && Coins.count(player) == 22, "Linking: " + done + ", " + Coins.count(player) + " coins left");
+            village.setGrandMaster(cartographer);
+            Talk.start(player, cartographer);
+            helper.assertTrue(done.getLast().equals("grand_master"), "Didn't mark the Grand Master");
+        } finally {
+            Cartography.setAtlases(before);
+        }
+        helper.assertTrue(Cartography.landmarks(helper.getLevel(), village.center()).stream().anyMatch(landmark -> landmark.name().equals("Testham") && landmark.kind().equals("village")), "The village isn't a landmark");
         helper.succeed();
     }
 

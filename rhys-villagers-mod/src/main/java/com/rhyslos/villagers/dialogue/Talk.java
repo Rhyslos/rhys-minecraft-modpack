@@ -1,11 +1,13 @@
 package com.rhyslos.villagers.dialogue;
 
+import com.rhyslos.rhylib.shared.Cartography;
 import com.rhyslos.rhylib.shared.WaterCarriers;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.RhyVillager;
 import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.quests.Quests;
+import com.rhyslos.villagers.roads.ForAtlases;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
 import com.rhyslos.villagers.trade.Goods;
@@ -46,6 +48,10 @@ public final class Talk {
     private static final int MOST_REPLIES = 9;
     public static final int BED_PRICE = 3;
     public static final int MAP_PRICE = 8;
+    public static final int COPY_PRICE = 15;
+    /** Extra for the paper and ink, when the player didn't bring any. */
+    private static final int COPY_MATERIALS = 8;
+    public static final int LINK_PRICE = 40;
 
     private record Conversation(RhyVillager villager, List<Dialogue.Reply> replies, int step) {
     }
@@ -57,7 +63,7 @@ public final class Talk {
 
     /** What a dialogue file can write after "do", and whether it worked. */
     public static final Set<String> ACTIONS = Set.of("trade", "collect_order", "accept_quest", "finish_quest", "pay_quest", "give_up_quest", "deliver_letter", "sell_medicine", "turn_in_thief", "pay_for_thief", "share_with_thief",
-            "heal", "repair", "rent_bed", "fill_water", "buy_map", "follow", "stay", "settle");
+            "heal", "repair", "rent_bed", "fill_water", "buy_map", "copy_atlas", "link_atlas", "draw_way", "follow", "stay", "settle");
 
     // Conversations
 
@@ -65,6 +71,12 @@ public final class Talk {
         villager.meet(player);
         villager.talkWith(player);
         villager.playSound(SoundEvents.VILLAGER_AMBIENT, 1, villager.getVoicePitch());
+        if (villager.tier() == 4 && villager.village() != null && Cartography.atlases() != null) {
+            // Worth remembering where you met them.
+            Village home = villager.village();
+            Component title = Component.translatable("landmark.rhys_villagers.grand_master", villager.getName(), Component.translatable("job.rhys_villagers." + villager.job().id()));
+            Cartography.atlases().mark(player, player.serverLevel(), new Cartography.Landmark("grand master " + home.id(), "grand_master", title.getString(), home.center().offset(0, 0, -40)));
+        }
         say(player, villager, "hello");
     }
 
@@ -209,6 +221,9 @@ public final class Talk {
                 }
                 player.getInventory().placeItemBackInInventory(drawMap(level, neighbours.get(player.getRandom().nextInt(neighbours.size()))));
             }
+            case "copy_atlas", "link_atlas", "draw_way" -> {
+                return workOnAtlas(player, villager, village, action);
+            }
             case "follow" -> villager.follow(player);
             case "stay" -> villager.follow(null);
             case "settle" -> {
@@ -222,6 +237,55 @@ public final class Talk {
                 return village == null ? "hello" : actForVillage(player, villager, village, action);
             }
         }
+        return null;
+    }
+
+    private static boolean hasPaperAndInk(ServerPlayer player) {
+        return Coins.count(player, Items.BOOK) > 0 && Coins.count(player, Items.INK_SAC) > 0;
+    }
+
+    public static int copyPrice(ServerPlayer player) {
+        return COPY_PRICE + (hasPaperAndInk(player) ? 0 : COPY_MATERIALS);
+    }
+
+    private static String workOnAtlas(ServerPlayer player, RhyVillager villager, Village village, String action) {
+        Cartography.Atlases atlases = Cartography.atlases();
+        int carried = atlases == null ? 0 : atlases.count(player);
+        if (carried == 0 || action.equals("link_atlas") && (carried < 2 || villager.tier() < 2)) {
+            return "hello";
+        }
+        switch (action) {
+            case "copy_atlas" -> {
+                boolean brought = hasPaperAndInk(player);
+                if (!Coins.pay(player, copyPrice(player))) {
+                    return "too_poor";
+                }
+                if (brought) {
+                    Coins.take(player, Items.BOOK, 1);
+                    Coins.take(player, Items.INK_SAC, 1);
+                }
+                atlases.copy(player);
+            }
+            case "link_atlas" -> {
+                if (!Coins.pay(player, LINK_PRICE)) {
+                    return "too_poor";
+                }
+                atlases.link(player);
+            }
+            default -> {
+                ServerLevel level = player.serverLevel();
+                VillageMap.Road road = village == null ? null : ForAtlases.roadOut(level, village.center(), player.getRandom());
+                if (road == null) {
+                    return "no_way";
+                }
+                if (!Coins.pay(player, MAP_PRICE)) {
+                    return "too_poor";
+                }
+                ForAtlases.draw(player, level, village.center(), road);
+            }
+        }
+        villager.gainExperience(1);
+        player.serverLevel().playSound(null, villager.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.NEUTRAL, 1, 1);
         return null;
     }
 

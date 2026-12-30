@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["They can! Bring me both, yours and your friend's. After that, whatever one of you sees shows up in both books. Don't ask me how. It's a family secret."]}
+  ],
+  "replies": [
+    {"text": "I'll be back with another one.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

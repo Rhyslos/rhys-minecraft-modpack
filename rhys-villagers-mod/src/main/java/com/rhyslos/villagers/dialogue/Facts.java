@@ -31,7 +31,7 @@ import java.util.TreeSet;
 public final class Facts {
     /** Every fact a dialogue file can ask about. */
     public static final Set<String> FACTS = new TreeSet<>(Set.of("job", "tier", "mood", "child", "feeling", "knows", "time", "weather", "month", "raid", "food", "hamlet", "attacked", "hurt",
-            "quest", "quest_type", "order", "vacancy", "letter", "suspect", "following", "can_follow", "can_settle", "rumour", "neighbour", "repair", "water", "guest", "player_hurt", "coins", "trades", "learning", "medicine", "building", "atlas", "remembers"));
+            "quest", "quest_type", "order", "vacancy", "letter", "suspect", "following", "can_follow", "can_settle", "rumour", "neighbour", "repair", "water", "guest", "player_hurt", "coins", "trades", "learning", "medicine", "building", "atlas", "linking", "remembers"));
     /** Every {word} a dialogue file can use. */
     public static final Set<String> WORDS = new TreeSet<>(Set.of("player", "name", "job", "village", "vacancy", "quest_needs", "quest_about", "quest_coins", "quest_amount", "quest_done", "quest_days", "quest_price", "quest_giver",
             "order", "order_left", "order_days", "neighbour", "neighbour_direction", "neighbour_distance", "rumour_place", "rumour_job", "repair_price", "heal_price", "learning", "stolen", "medicine_offer", "helper", "building", "copy_price", "link_price"));
@@ -70,7 +70,8 @@ public final class Facts {
 
         Cartography.Atlases atlases = Cartography.atlases();
         int carried = atlases == null ? 0 : atlases.count(player);
-        facts.put("atlas", carried == 0 ? "no" : carried == 1 ? "one" : "several");
+        facts.put("atlas", carried == 0 ? "no" : carried == 1 || !atlases.canLink() ? "one" : "several");
+        yes("linking", atlases != null && atlases.canLink());
         words.put("copy_price", String.valueOf(Talk.copyPrice(player)));
         words.put("link_price", String.valueOf(Talk.LINK_PRICE));
 

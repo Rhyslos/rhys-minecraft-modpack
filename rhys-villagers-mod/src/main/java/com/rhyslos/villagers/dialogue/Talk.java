@@ -251,7 +251,7 @@ public final class Talk {
     private static String workOnAtlas(ServerPlayer player, RhyVillager villager, Village village, String action) {
         Cartography.Atlases atlases = Cartography.atlases();
         int carried = atlases == null ? 0 : atlases.count(player);
-        if (carried == 0 || action.equals("link_atlas") && (carried < 2 || villager.tier() < 2)) {
+        if (carried == 0 || action.equals("link_atlas") && (carried < 2 || villager.tier() < 2 || !atlases.canLink())) {
             return "hello";
         }
         switch (action) {

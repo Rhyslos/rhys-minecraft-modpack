@@ -8,7 +8,7 @@
     {"text": "Draw the way to the next village. (8 coins)", "when": {"neighbour": "yes"}, "do": "draw_way", "topic": "way_drawn"},
     {"text": "Make me a copy. ({copy_price} coins)", "do": "copy_atlas", "topic": "atlas_copied"},
     {"text": "Can you link these atlases?", "when": {"atlas": "several", "tier": "!1"}, "topic": "atlas_link"},
-    {"text": "Can two atlases share a map?", "when": {"atlas": "one"}, "topic": "atlas_about_linking"},
+    {"text": "Can two atlases share a map?", "when": {"atlas": "one", "linking": "yes"}, "topic": "atlas_about_linking"},
     {"text": "Can you link these atlases?", "when": {"atlas": "several", "tier": "1"}, "topic": "atlas_too_new"},
     {"text": "Something else.", "topic": "hello"}
   ]

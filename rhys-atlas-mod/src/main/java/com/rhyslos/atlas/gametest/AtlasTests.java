@@ -1,15 +1,20 @@
 package com.rhyslos.atlas.gametest;
 
 import com.rhyslos.atlas.Atlas;
+import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.AtlasItem;
 import com.rhyslos.atlas.CartographerWork;
 import com.rhyslos.atlas.map.AtlasMap;
 import com.rhyslos.atlas.map.AtlasStore;
 import com.rhyslos.atlas.map.DimensionMap;
+import com.rhyslos.atlas.map.MapSharing;
 import com.rhyslos.atlas.map.MapTile;
 import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.map.Surveying;
+import com.rhyslos.atlas.party.Parties;
+import com.rhyslos.atlas.party.PartyMessages;
+import com.rhyslos.atlas.party.PartyServer;
 import com.rhyslos.rhylib.shared.Cartography;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -78,7 +83,7 @@ public class AtlasTests {
         ServerPlayer player = player(helper, Items.AIR);
         ItemStack book = give(player);
         map(player, book).draw(new ChunkPos(1, 2), MapTile.SWAMP, new int[]{5}, false);
-        map(player, book).mark(new Mark(map(player, book).newKey(), "house", "Home", 3, 4));
+        map(player, book).mark(new Mark(DimensionMap.newKey(), "house", "Home", 3, 4));
         Cartography.atlases().copy(player);
         List<ItemStack> books = AtlasStore.books(player);
         helper.assertTrue(books.size() == 2 && Cartography.atlases().count(player) == 2, "Has " + books.size() + " books");
@@ -97,8 +102,8 @@ public class AtlasTests {
         ItemStack friends = give(player);
         map(player, mine).draw(new ChunkPos(0, 0), MapTile.FOREST, new int[0], false);
         map(player, friends).draw(new ChunkPos(5, 5), MapTile.JUNGLE, new int[0], false);
-        map(player, mine).mark(new Mark(map(player, mine).newKey(), "house", "Mine", 1, 1));
-        map(player, friends).mark(new Mark(map(player, friends).newKey(), "star", "Theirs", 2, 2));
+        map(player, mine).mark(new Mark(DimensionMap.newKey(), "house", "Mine", 1, 1));
+        map(player, friends).mark(new Mark(DimensionMap.newKey(), "star", "Theirs", 2, 2));
         helper.assertTrue(Cartography.atlases().link(player) && Cartography.atlases().count(player) == 1, "Not linked");
         helper.assertTrue(map(player, mine).tile(new ChunkPos(5, 5)) == MapTile.JUNGLE && map(player, friends).tile(new ChunkPos(0, 0)) == MapTile.FOREST && map(player, mine).marks().size() == 2, "Something is missing");
         map(player, friends).draw(new ChunkPos(7, 7), MapTile.CHERRY, new int[0], false);
@@ -178,11 +183,11 @@ public class AtlasTests {
         DimensionMap map = atlas.in(ResourceLocation.withDefaultNamespace("the_nether"));
         map.draw(new ChunkPos(-100, 40), MapTile.WARPED, new int[]{1, 2}, false);
         map.draw(new ChunkPos(-101, 40), MapTile.LAVA, new int[0], true);
-        map.mark(new Mark(map.newKey(), "skull", "Ghasts", -1600, 640));
+        map.mark(new Mark(DimensionMap.newKey(), "skull", "Ghasts", -1600, 640));
         CompoundTag saved = atlas.save(new CompoundTag(), helper.getLevel().registryAccess());
         DimensionMap again = AtlasMap.load(saved.copy(), helper.getLevel().registryAccess()).in(ResourceLocation.withDefaultNamespace("the_nether"));
         helper.assertTrue(again.tile(new ChunkPos(-100, 40)) == MapTile.WARPED && again.roads(new ChunkPos(-100, 40)).length == 2 && !again.isSeen(new ChunkPos(-101, 40)) && again.marks().size() == 1
-                && again.changes() == map.changes() && again.newKey().equals("2"), "Forgot something");
+                && again.changes() == map.changes(), "Forgot something");
         helper.succeed();
     }
 
@@ -219,6 +224,104 @@ public class AtlasTests {
             }
         });
         helper.assertTrue(wrong.isEmpty(), wrong.toString());
+        helper.succeed();
+    }
+
+    // Parties
+
+    @GameTest(template = "empty")
+    public static void makingAParty(GameTestHelper helper) {
+        Parties parties = new Parties();
+        Parties.Person a = new Parties.Person(UUID.randomUUID(), "A");
+        Parties.Person b = new Parties.Person(UUID.randomUUID(), "B");
+        Parties.Person c = new Parties.Person(UUID.randomUUID(), "C");
+        Parties.Person d = new Parties.Person(UUID.randomUUID(), "D");
+        helper.assertFalse(parties.accept(b, a.id(), 0), "Joined without being invited");
+        helper.assertTrue(parties.invite(a, b, 0) && !parties.invite(a, b, 0) && !parties.invite(a, a, 0), "Inviting went wrong");
+        helper.assertFalse(parties.accept(b, a.id(), Parties.INVITATION + 1), "An old invitation still works");
+        parties.invite(a, b, 0);
+        helper.assertTrue(parties.accept(b, a.id(), 10) && parties.areTogether(a.id(), b.id()) && parties.isLeader(a.id()), "Not together");
+        helper.assertTrue(parties.invite(b, c, 0) && parties.accept(c, b.id(), 1) && parties.party(a.id()).size() == 3, "A member couldn't invite");
+        helper.assertFalse(parties.invite(d, c, 0), "Invited someone who's in a party");
+        var overview = PartyServer.overview(parties, a.id(), List.of(a, b, d), 5);
+        helper.assertTrue(overview.party().size() == 3 && overview.party().get(2).status() == 0 && overview.others().size() == 1 && overview.others().getFirst().status() == PartyMessages.FREE, "Overview: " + overview);
+
+        Parties again = Parties.load(parties.save(new CompoundTag(), helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
+        helper.assertTrue(again.party(c.id()).equals(parties.party(c.id())), "Forgot the party after a restart");
+        helper.assertFalse(parties.remove(b.id(), c.id()), "Someone who isn't the leader removed a member");
+        helper.assertTrue(parties.remove(a.id(), c.id()) && parties.party(c.id()).isEmpty(), "The leader couldn't remove someone");
+        helper.assertTrue(parties.invite(a, c, 20) && parties.accept(c, a.id(), 21) && parties.leave(a.id()) && parties.isLeader(b.id()), "Nobody took over as the leader");
+        parties.leave(b.id());
+        helper.assertTrue(parties.party(c.id()).isEmpty() && parties.all().isEmpty(), "A party of one");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void partiesShareMaps(GameTestHelper helper) {
+        ServerPlayer me = player(helper, Items.AIR);
+        ServerPlayer friend = player(helper, Items.AIR);
+        DimensionMap mine = map(me, give(me));
+        DimensionMap theirs = map(friend, give(friend));
+        List<ServerPlayer> party = List.of(me, friend);
+        mine.draw(new ChunkPos(1, 1), MapTile.FOREST, new int[]{9}, false);
+        theirs.draw(new ChunkPos(2, 2), MapTile.DESERT, new int[0], false);
+        String home = DimensionMap.newKey();
+        mine.mark(new Mark(home, "house", "Home", 1, 1));
+        MapSharing.share(me.server, party);
+        helper.assertTrue(theirs.tile(new ChunkPos(1, 1)) == MapTile.FOREST && theirs.roads(new ChunkPos(1, 1)).length == 1 && mine.tile(new ChunkPos(2, 2)) == MapTile.DESERT && theirs.marks().containsKey(home), "Not shared");
+        // When nothing happens, nothing is sent back and forth.
+        MapSharing.share(me.server, party);
+        int changes = mine.changes() + theirs.changes() + mine.markChanges() + theirs.markChanges();
+        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party);
+        helper.assertTrue(changes == mine.changes() + theirs.changes() + mine.markChanges() + theirs.markChanges(), "They never stop telling each other");
+
+        theirs.mark(new Mark(home, "heart", "Our home", 1, 1));
+        MapSharing.share(me.server, party);
+        helper.assertTrue(mine.marks().get(home).name().equals("Our home"), "The change didn't arrive");
+        mine.mark(new Mark(home, "house", "Home", 1, 1));
+        MapSharing.share(me.server, party);
+        helper.assertTrue(theirs.marks().get(home).name().equals("Home"), "Changing it back didn't work");
+        mine.unmark(home);
+        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party);
+        helper.assertTrue(mine.marks().isEmpty() && theirs.marks().isEmpty(), "The mark came back");
+
+        // After leaving, everyone keeps what they have, but gets nothing new.
+        MapSharing.share(me.server, List.of(me));
+        mine.draw(new ChunkPos(5, 5), MapTile.CHERRY, new int[0], false);
+        MapSharing.share(me.server, List.of(me));
+        helper.assertTrue(theirs.tile(new ChunkPos(5, 5)) == MapTile.EMPTY && theirs.tile(new ChunkPos(1, 1)) == MapTile.FOREST, "Still sharing");
+        helper.succeed();
+    }
+
+    /** Both of these change the setting, so they're in one test and put it back before anything else runs. */
+    @GameTest(template = "empty")
+    public static void sharingCanBeTurnedOff(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        give(player);
+        give(player);
+        AtlasConfig.Sharing before = AtlasConfig.SHARING.get();
+        AtlasConfig.SHARING.set(AtlasConfig.Sharing.OFF);
+        boolean linked = Cartography.atlases().link(player);
+        AtlasConfig.SHARING.set(before);
+        helper.assertTrue(before == AtlasConfig.Sharing.LINK && !linked, "Linked anyway");
+        helper.succeed();
+    }
+
+    /** Marks from the first version of the mod only had a number. */
+    @GameTest(template = "empty")
+    public static void oldMarksStillWork(GameTestHelper helper) {
+        AtlasMap atlas = new AtlasMap();
+        ResourceLocation world = ResourceLocation.withDefaultNamespace("overworld");
+        atlas.in(world).mark(new Mark("1", "house", "Home", 3, 4));
+        CompoundTag saved = atlas.save(new CompoundTag(), helper.getLevel().registryAccess());
+        AtlasMap other = new AtlasMap();
+        other.in(world).mark(new Mark("1", "star", "Something else", 5, 6));
+        AtlasMap both = AtlasMap.load(saved, helper.getLevel().registryAccess());
+        both.add(AtlasMap.load(other.save(new CompoundTag(), helper.getLevel().registryAccess()), helper.getLevel().registryAccess()));
+        both.add(AtlasMap.load(saved.copy(), helper.getLevel().registryAccess()));
+        helper.assertTrue(both.in(world).marks().size() == 2, "Marks: " + both.in(world).marks());
         helper.succeed();
     }
 }

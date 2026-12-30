@@ -40,6 +40,7 @@ Everything villagers say is in [src/main/resources/data/rhys_villagers/dialogue]
 | `quest` | offer, waiting, ready, working |
 | `rumour` | here, close, some_way, far |
 | `atlas` | no, one, several (different atlases you carry) |
+| `linking` | yes, no (whether the server lets atlases be linked) |
 | `child`, `raid`, `attacked`, `hamlet`, `hurt` | yes, no |
 | `vacancy`, `building`, `learning` | a job or a building, or no |
 

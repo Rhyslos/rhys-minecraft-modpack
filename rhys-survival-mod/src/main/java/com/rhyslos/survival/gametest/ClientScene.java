@@ -63,7 +63,7 @@ public final class ClientScene {
         }
         switch (time) {
             case 40 -> {
-                run("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 3000", "tp @a 0.5 -60 0.5 0 18", "kill @e[type=!player]",
+                run("gamerule sendCommandFeedback false", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 3000", "tp @a 0.5 -60 0.5 0 25", "kill @e[type=!player]",
                         "place feature minecraft:oak 0 -60 7",
                         "setblock -3 -60 4 rhys_survival:resin_torch[lit=true]", "setblock -4 -60 4 rhys_survival:resin_torch",
                         "setblock 3 -60 4 rhys_survival:bedroll[facing=south,part=foot]", "setblock 3 -60 5 rhys_survival:bedroll[facing=south,part=head]",
@@ -79,8 +79,9 @@ public final class ClientScene {
             });
             case 112 -> picture("2-tree-starts-to-fall");
             case 126 -> picture("3-tree-falling");
-            case 160 -> picture("4-tree-down");
-            case 165 -> {
+            case 140 -> run("tp @a 0.5 -54 5.5 0 45", "effect give @a slow_falling 5 0 true");
+            case 146 -> picture("4-tree-down");
+            case 185 -> {
                 run("tp @a 0.5 -60 0.5 0 0", "clear @a", "fill -30 -61 -30 30 -61 40 snow_block", "kill @e[type=item]");
                 cold = -32;
             }

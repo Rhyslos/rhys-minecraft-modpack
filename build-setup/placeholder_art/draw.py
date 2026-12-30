@@ -153,10 +153,10 @@ def fade(im, alpha):
 
 
 def save(mod, path, im):
-    """Every placeholder gets the same pink corner."""
+    """Every placeholder gets the same pink corner, except torches, where it would float in the air beside them."""
     im = im.copy()
     w, _ = im.size
-    for x, y in ((w - 1, 0), (w - 2, 0), (w - 1, 1)):
+    for x, y in () if path.startswith('block/resin_torch') else ((w - 1, 0), (w - 2, 0), (w - 1, 1)):
         im.putpixel((x, y), (255, 0, 200, 255))
     file = REPO / mod / 'placeholder-textures' / (path + '.png')
     file.parent.mkdir(parents=True, exist_ok=True)

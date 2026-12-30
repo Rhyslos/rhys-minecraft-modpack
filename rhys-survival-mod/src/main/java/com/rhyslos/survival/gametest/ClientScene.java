@@ -189,7 +189,7 @@ public final class ClientScene {
             case 746 -> KeyMapping.click(SurvivalKeys.BAGS.getKey());
             case 750 -> {
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
-                run("kill @e[type=item]", "clear @a", "fill -5 -60 -5 5 -55 6 air", "fill -2 -60 6 2 -52 8 stone", "tp @a 0.5 -60 3.0 0 -64", "give @a rhys_survival:grappling_hook",
+                run("kill @e[type=item]", "clear @a", "fill -5 -60 -5 5 -55 6 air", "fill -2 -60 6 2 -52 8 stone", "tp @a 0.5 -60 3.0 0 -68.5", "item replace entity @a hotbar.1 with rhys_survival:grappling_hook",
                         "setblock 3 -60 3 rhys_survival:sawmill", "setblock 4 -60 3 rhys_survival:water_wheel[axis=x]", "setblock 5 -61 3 water", "setblock -3 -60 3 rhys_survival:woodworking_bench");
             }
             case 770 -> KeyMapping.click(minecraft.options.keyUse.getKey());

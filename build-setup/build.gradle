@@ -102,7 +102,7 @@ subprojects {
             clientScene {
                 client()
                 gameDirectory = project.file('run/scene')
-                systemProperty 'rhys.scene', 'true'
+                systemProperty 'rhys.scene', modId
             }
         }
         // The tests aren't part of the finished mod.

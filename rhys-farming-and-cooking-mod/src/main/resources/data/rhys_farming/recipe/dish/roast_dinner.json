@@ -1,0 +1,22 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:meat"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    },
+    {
+      "tag": "rhys_farming:herbs"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:roast_dinner",
+    "count": 1
+  }
+}

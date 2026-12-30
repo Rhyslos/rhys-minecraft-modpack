@@ -1,0 +1,16 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pot",
+  "ingredients": [
+    {
+      "item": "rhys_farming:oats"
+    },
+    {
+      "item": "rhys_farming:oats"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:porridge",
+    "count": 1
+  }
+}

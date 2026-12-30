@@ -1,0 +1,16 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pan",
+  "ingredients": [
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "minecraft:potato"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:beef_and_potatoes",
+    "count": 1
+  }
+}

@@ -1,6 +1,7 @@
 package com.rhyslos.blacksmithing.client;
 
 import com.rhyslos.blacksmithing.smelting.SmelterMenu;
+import com.rhyslos.rhylib.client.Panel;
 import com.rhyslos.rhylib.network.PlayerActions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:grain"
+    },
+    {
+      "tag": "rhys_farming:grain"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:flour",
+    "count": 1
+  }
+}

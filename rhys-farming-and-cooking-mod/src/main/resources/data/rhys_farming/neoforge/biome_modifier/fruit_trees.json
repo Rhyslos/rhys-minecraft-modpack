@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_farming:has_fruit_trees",
+  "features": [
+    "rhys_farming:pear_tree",
+    "rhys_farming:plum_tree",
+    "rhys_farming:cherry_tree"
+  ],
+  "step": "vegetal_decoration"
+}

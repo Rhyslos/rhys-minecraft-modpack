@@ -25,9 +25,9 @@ public final class Scene {
     }
 
     /** Makes a flat world the first time. Returns how many ticks have passed in it, or -1 before that. */
-    public static int tick() {
+    public static int tick(String modId) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!Boolean.getBoolean("rhys.scene")) {
+        if (!modId.equals(System.getProperty("rhys.scene"))) {
             return -1;
         }
         if (!started && minecraft.screen instanceof TitleScreen) {

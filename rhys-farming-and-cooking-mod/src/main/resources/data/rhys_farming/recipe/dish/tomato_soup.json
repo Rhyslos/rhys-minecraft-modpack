@@ -1,0 +1,19 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pot",
+  "ingredients": [
+    {
+      "item": "rhys_farming:tomato"
+    },
+    {
+      "item": "rhys_farming:tomato"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:tomato_soup",
+    "count": 1
+  }
+}

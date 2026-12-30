@@ -79,9 +79,11 @@ public final class Spoiling {
         }
         stack.set(ModComponents.FRESHNESS, new Freshness(stage, stop ? age : now - age, stop));
         if (stage != before.stage()) {
-            FoodProperties food = stack.getItem().components().get(DataComponents.FOOD);
+            // Goes by what it was worth until now, so well-grown vegetables stay better than poor ones.
+            FoodProperties food = stack.get(DataComponents.FOOD);
             if (food != null) {
-                stack.set(DataComponents.FOOD, stage == Stage.STALE ? scaled(food, STALE_NUTRITION, food.effects()) : scaled(food, ROTTEN_NUTRITION, List.of(
+                float left = before.stage() == Stage.STALE ? ROTTEN_NUTRITION / STALE_NUTRITION : ROTTEN_NUTRITION;
+                stack.set(DataComponents.FOOD, stage == Stage.STALE ? scaled(food, STALE_NUTRITION, food.effects()) : scaled(food, left, List.of(
                         new FoodProperties.PossibleEffect(() -> new MobEffectInstance(MobEffects.HUNGER, 600), 0.8F),
                         new FoodProperties.PossibleEffect(() -> new MobEffectInstance(MobEffects.POISON, 100), 0.3F))));
             }

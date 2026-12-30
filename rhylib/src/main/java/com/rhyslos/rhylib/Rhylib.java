@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerLooks;
 import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.rhylib.shared.Discoveries;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -19,7 +20,10 @@ public class Rhylib {
         modBus.addListener(PlayerStats::register);
         modBus.addListener(PlayerActions::register);
         modBus.addListener(PlayerLooks::register);
+        modBus.addListener(Discoveries::register);
+        Discoveries.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.register(PlayerLooks.class);
+        NeoForge.EVENT_BUS.register(Discoveries.class);
         LOGGER.info("Rhylib loaded");
     }
 }

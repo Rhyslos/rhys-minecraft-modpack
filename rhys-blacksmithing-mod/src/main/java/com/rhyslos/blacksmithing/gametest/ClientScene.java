@@ -27,7 +27,7 @@ public final class ClientScene {
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         String m = " rhys_blacksmithing:";
-        switch (Scene.tick()) {
+        switch (Scene.tick(Blacksmithing.MOD_ID)) {
             case 40 -> {
                 Scene.prepare();
                 Scene.run("setblock 3 -60 4" + m + "crude_furnace[facing=north,lit=true]", "setblock 2 -60 4" + m + "flat_stone_anvil", "setblock 0 -60 4" + m + "brick_forge[facing=north]", "setblock 1 -60 4" + m + "bellows",

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "rhys_farming:block/tall_weeds"
+  },
+  "render_type": "minecraft:cutout"
+}

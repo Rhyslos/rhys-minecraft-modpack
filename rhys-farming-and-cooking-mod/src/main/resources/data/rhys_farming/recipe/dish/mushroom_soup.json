@@ -1,0 +1,19 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pot",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:mushrooms"
+    },
+    {
+      "tag": "rhys_farming:mushrooms"
+    },
+    {
+      "tag": "rhys_farming:herbs"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:mushroom_soup",
+    "count": 1
+  }
+}

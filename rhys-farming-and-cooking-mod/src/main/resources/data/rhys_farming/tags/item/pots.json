@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:cauldron",
+    {
+      "id": "rhys_survival:clay_pot",
+      "required": false
+    },
+    {
+      "id": "rhys_survival:copper_pot",
+      "required": false
+    }
+  ]
+}

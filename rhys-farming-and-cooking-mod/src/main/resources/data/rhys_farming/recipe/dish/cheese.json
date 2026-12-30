@@ -1,0 +1,13 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pot",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:milk"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:cheese",
+    "count": 2
+  }
+}

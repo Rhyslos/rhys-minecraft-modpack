@@ -3,6 +3,7 @@ package com.rhyslos.blacksmithing.client;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.SmithingMenu;
+import com.rhyslos.rhylib.client.Panel;
 import com.rhyslos.rhylib.network.PlayerActions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

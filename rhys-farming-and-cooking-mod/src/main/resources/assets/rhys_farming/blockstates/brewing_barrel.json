@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rhys_farming:block/brewing_barrel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "rhys_farming:block/brewing_barrel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rhys_farming:block/brewing_barrel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rhys_farming:block/brewing_barrel",
+      "y": 270
+    }
+  }
+}

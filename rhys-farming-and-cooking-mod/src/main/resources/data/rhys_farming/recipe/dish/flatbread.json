@@ -1,0 +1,13 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "item": "rhys_farming:flour"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:flatbread",
+    "count": 1
+  }
+}

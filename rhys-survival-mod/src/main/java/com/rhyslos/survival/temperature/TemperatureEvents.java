@@ -1,6 +1,8 @@
 package com.rhyslos.survival.temperature;
 
 import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.rhylib.shared.Calendar;
+import com.rhyslos.rhylib.shared.Warmth;
 import com.rhyslos.survival.ModTags;
 import com.rhyslos.survival.clothing.Clothing;
 import com.rhyslos.survival.Survival;
@@ -85,6 +87,12 @@ public final class TemperatureEvents {
 
     private static float target(ServerPlayer player, float wetness, float fire) {
         float target = Climate.target(surroundings(player, wetness, fire));
+        if (Calendar.isWinter(player.level()) && player.level().dimensionType().natural() && player.level().canSeeSky(player.blockPosition())) {
+            target -= player.level().isNight() ? 20 : 12;
+        }
+        if (target < 0) {
+            target = Math.min(target + Warmth.of(player), 0);
+        }
         // A cooling inlay helps in the desert, but the Nether is too much for it.
         if (target > 0 && !player.level().dimensionType().ultraWarm()) {
             for (ItemStack armour : player.getArmorSlots()) {

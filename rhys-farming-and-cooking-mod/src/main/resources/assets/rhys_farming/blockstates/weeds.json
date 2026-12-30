@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tall=false": {
+      "model": "rhys_farming:block/small_weeds"
+    },
+    "tall=true": {
+      "model": "rhys_farming:block/tall_weeds"
+    }
+  }
+}

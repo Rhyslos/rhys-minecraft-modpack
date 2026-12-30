@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_farming:has_wild_berries",
+  "features": [
+    "rhys_farming:blueberry_patch",
+    "rhys_farming:raspberry_patch",
+    "rhys_farming:strawberry_patch",
+    "rhys_farming:blackberry_patch"
+  ],
+  "step": "vegetal_decoration"
+}

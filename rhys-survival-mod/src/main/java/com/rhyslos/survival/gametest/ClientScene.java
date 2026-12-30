@@ -50,7 +50,7 @@ public final class ClientScene {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("rhys.scene")) {
+        if (!Survival.MOD_ID.equals(System.getProperty("rhys.scene"))) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

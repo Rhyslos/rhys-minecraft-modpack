@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Every hill, every tree. Keep this one somewhere safe.", "Done. My hand hurts, but it's a fine copy."]}
+  ],
+  "replies": [
+    {"text": "It's beautiful.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

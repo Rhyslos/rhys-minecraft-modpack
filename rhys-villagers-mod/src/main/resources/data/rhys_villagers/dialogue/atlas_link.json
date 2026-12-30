@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["It's fine work, and it can't be undone. From then on, both books are one map: every road, every mark. {link_price} coins, and worth every one."]}
+  ],
+  "replies": [
+    {"text": "Do it. ({link_price} coins)", "do": "link_atlas", "topic": "atlas_linked"},
+    {"text": "Let me think about it.", "topic": "hello"}
+  ]
+}

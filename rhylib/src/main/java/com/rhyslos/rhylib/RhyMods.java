@@ -12,6 +12,7 @@ public final class RhyMods {
     public static final String FARMING = "rhys_farming";
     public static final String VILLAGERS = "rhys_villagers";
     public static final String MUSIC = "rhys_music";
+    public static final String ATLAS = "rhys_atlas";
 
     private RhyMods() {
     }

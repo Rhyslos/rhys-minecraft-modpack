@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["There. Follow the line and you can't get lost. Well, you can, but it'd be your own fault.", "I've only heard about some of those hills, so forgive me if they've moved."]}
+  ],
+  "replies": [
+    {"text": "Thank you.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

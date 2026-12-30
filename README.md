@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, and Music are ready for playtesting. Magic and Combat is planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, and Atlas are ready for playtesting. Magic and Combat is planned, but not started.
 
 ## The mods
 
@@ -19,6 +19,7 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Rhy's Magic and Combat Mod | New weapons, stamina, abilities, archery and smarter enemies, plus six types of magic, shrines, workshops, alchemy, gems and enchanting | [magic-and-combat](plans/magic-and-combat/README.md) |
 | Rhy's Villagers Mod | Jobs, trading, dialogue, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
 | Rhy's Music Mod | Plays your own songs depending on where you are, and has a music player | [music.md](plans/music.md) |
+| Rhy's Atlas Mod | A book that draws a map by hand of everywhere you walk | [atlas.md](plans/atlas.md) |
 
 ## Trying the mods
 
@@ -38,6 +39,7 @@ Everyone on the server needs the same files.
 | `rhys-farming-and-cooking-mod` | Rhy's Farming and Cooking Mod |
 | `rhys-villagers-mod` | Rhy's Villagers Mod |
 | `rhys-music-mod` | Rhy's Music Mod. Songs are never in this repo. |
+| `rhys-atlas-mod` | Rhy's Atlas Mod |
 | `rhys-magic-and-combat-mod` | Only placeholder textures so far |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |
@@ -62,7 +64,8 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 | Blacksmithing | 122 | 49 | 7 | 0 |
 | Magic and Combat | 359 | 283 | 36 | 1 |
 | Villagers | 22 | 22 | 2 | 15 |
-| **Total** | **746** | **570** | **64** | **16** |
+| Atlas | 7 | 7 | 0 | 0 |
+| **Total** | **753** | **577** | **64** | **16** |
 
 ## Working with the plans
 

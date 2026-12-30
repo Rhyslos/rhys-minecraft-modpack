@@ -1,0 +1,403 @@
+package com.rhyslos.atlas.client;
+
+import com.mojang.math.Axis;
+import com.rhyslos.atlas.Atlas;
+import com.rhyslos.atlas.map.Mark;
+import com.rhyslos.atlas.map.Messages;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+/** The open book. Drag to move, scroll to zoom, and right-click to make a mark. */
+public class AtlasScreen extends Screen {
+    private static final ResourceLocation BOOK = Atlas.id("textures/gui/book.png");
+    private static final ResourceLocation CENTER = Atlas.id("textures/gui/center.png");
+    private static final int WIDTH = 320;
+    private static final int HEIGHT = 212;
+    private static final int EDGE = 9;
+    private static final int INK = 0xFF422C1C;
+    private static final float[] SCALES = {2, 3, 4, 6, 8, 12, 16, 24, 32};
+
+    private final UUID atlas;
+    private ResourceLocation dimension;
+    private int left;
+    private int top;
+    private double x;
+    private double z;
+    private static int zoom = 4;
+
+    /** The mark that's being made or changed, or null. */
+    private Mark editing;
+    private EditBox name;
+    private Button done;
+    private Button remove;
+
+    public AtlasScreen(UUID atlas) {
+        super(Component.translatable("item.rhys_atlas.atlas"));
+        this.atlas = atlas;
+    }
+
+    @Override
+    protected void init() {
+        left = (width - WIDTH) / 2;
+        top = (height - HEIGHT) / 2;
+        if (dimension == null && minecraft.level != null) {
+            turnTo(minecraft.level.dimension().location());
+        }
+        String written = name == null ? "" : name.getValue();
+        name = new EditBox(font, 0, 0, 110, 16, Component.translatable("screen.rhys_atlas.name"));
+        name.setMaxLength(Mark.LONGEST_NAME);
+        name.setHint(Component.translatable("screen.rhys_atlas.name"));
+        name.setValue(written);
+        done = Button.builder(Component.translatable("gui.done"), button -> save()).size(53, 16).build();
+        remove = Button.builder(Component.translatable("screen.rhys_atlas.remove"), button -> remove()).size(53, 16).build();
+        // Comes first, so it ends up behind the text field and the buttons.
+        addRenderableOnly((graphics, mouseX, mouseY, partialTick) -> {
+            if (editing != null) {
+                renderEditor(graphics, mouseX, mouseY);
+            }
+        });
+        addRenderableWidget(name);
+        addRenderableWidget(done);
+        addRenderableWidget(remove);
+        showEditor();
+    }
+
+    private AtlasPages.Page page() {
+        return AtlasPages.page(atlas, dimension);
+    }
+
+    private boolean isHere() {
+        return minecraft != null && minecraft.level != null && minecraft.level.dimension().location().equals(dimension);
+    }
+
+    private void turnTo(ResourceLocation world) {
+        dimension = world;
+        editing = null;
+        center();
+        PacketDistributor.sendToServer(new Messages.Open(atlas, dimension, page().changes, page().markChanges));
+    }
+
+    /** On yourself, or on a mark or the middle of the world when you're somewhere else. */
+    private void center() {
+        if (isHere() && minecraft.player != null) {
+            x = minecraft.player.getX();
+            z = minecraft.player.getZ();
+        } else if (!page().marks.isEmpty()) {
+            x = page().marks.getFirst().x();
+            z = page().marks.getFirst().z();
+        } else {
+            x = 0;
+            z = 0;
+        }
+    }
+
+    public void look(double x, double z, int zoom) {
+        this.x = x;
+        this.z = z;
+        AtlasScreen.zoom = zoom;
+    }
+
+    private float scale() {
+        return SCALES[zoom];
+    }
+
+    private double screenX(double blockX) {
+        return left + WIDTH / 2.0 + (blockX - x) / 16 * scale();
+    }
+
+    private double screenZ(double blockZ) {
+        return top + HEIGHT / 2.0 + (blockZ - z) / 16 * scale();
+    }
+
+    private boolean isOnPaper(double mouseX, double mouseY) {
+        return mouseX >= left + EDGE && mouseX < left + WIDTH - EDGE && mouseY >= top + EDGE && mouseY < top + HEIGHT - EDGE;
+    }
+
+    private Mark markAt(double mouseX, double mouseY) {
+        if (!isOnPaper(mouseX, mouseY)) {
+            return null;
+        }
+        List<Mark> marks = page().marks;
+        for (int i = marks.size() - 1; i >= 0; i--) {
+            if (Math.abs(screenX(marks.get(i).x()) - mouseX) <= 7 && Math.abs(screenZ(marks.get(i).z()) - mouseY) <= 7) {
+                return marks.get(i);
+            }
+        }
+        return null;
+    }
+
+    // Drawing
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderTransparentBackground(graphics);
+        graphics.blit(BOOK, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
+        AtlasPages.Page page = page();
+        graphics.enableScissor(left + EDGE, top + EDGE, left + WIDTH - EDGE, top + HEIGHT - EDGE);
+        MapPainter.paint(graphics, page, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
+        if (page.tiles.isEmpty()) {
+            Component empty = Component.translatable("screen.rhys_atlas.empty");
+            graphics.drawString(font, empty, left + WIDTH / 4 - font.width(empty) / 2, top + HEIGHT / 2 - 4, INK, false);
+        }
+        for (Mark mark : page.marks) {
+            int size = mark.isOwn() ? 13 : 16;
+            MapPainter.mark(graphics, mark.kind(), (int) Math.round(screenX(mark.x())) - size / 2, (int) Math.round(screenZ(mark.z())) - size / 2, size);
+        }
+        for (Mark mark : page.marks) {
+            if (!mark.name().isEmpty() && (scale() >= 6 || !mark.isOwn() && scale() >= 3)) {
+                label(graphics, mark.name(), screenX(mark.x()), screenZ(mark.z()) + 9);
+            }
+        }
+        if (editing != null && editing.key().isEmpty()) {
+            MapPainter.mark(graphics, editing.kind(), (int) Math.round(screenX(editing.x())) - 6, (int) Math.round(screenZ(editing.z())) - 6, 13);
+        }
+        if (isHere() && minecraft.player != null) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(screenX(Mth.lerp(partialTick, minecraft.player.xo, minecraft.player.getX())), screenZ(Mth.lerp(partialTick, minecraft.player.zo, minecraft.player.getZ())), 0);
+            graphics.pose().mulPose(Axis.ZP.rotationDegrees(minecraft.player.getViewYRot(partialTick) + 180));
+            MapPainter.mark(graphics, "player", -5, -5, 10);
+            graphics.pose().popPose();
+        }
+        // The fold between the pages stays dark, also where there's something drawn.
+        int middle = left + WIDTH / 2;
+        for (int i = 0; i < 9; i++) {
+            int shade = (int) (70 * (1 - i / 9.0) * (1 - i / 9.0)) << 24 | 0x2A1A0E;
+            graphics.fill(middle + i, top + EDGE, middle + i + 1, top + HEIGHT - EDGE, shade);
+            graphics.fill(middle - i - 1, top + EDGE, middle - i, top + HEIGHT - EDGE, shade);
+        }
+        graphics.disableScissor();
+    }
+
+    private void label(GuiGraphics graphics, String text, double centerX, double y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(centerX, y, 0);
+        graphics.pose().scale(0.75F, 0.75F, 1);
+        int half = font.width(text) / 2;
+        // A bit of paper behind it, so it can be read on top of a forest.
+        graphics.fill(-half - 2, -1, half + 2, 9, 0x90E2CDA2);
+        graphics.drawString(font, text, -half, 0, INK, false);
+        graphics.pose().popPose();
+    }
+
+    /** The bookmarks on the right side: back to yourself, and one for each world. */
+    private int bookmarkAt(double mouseX, double mouseY) {
+        int index = (int) Math.floor((mouseY - top - 16) / 22);
+        int count = AtlasPages.worlds(atlas).size() > 1 ? AtlasPages.worlds(atlas).size() + 1 : 1;
+        return mouseX >= left + WIDTH - 1 && mouseX < left + WIDTH + 21 && index >= 0 && index < count && mouseY - top - 16 - index * 22 < 18 ? index : -1;
+    }
+
+    private static Component worldName(ResourceLocation world) {
+        return Component.translatableWithFallback("world.rhys_atlas." + world.getPath(), world.getPath().replace('_', ' '));
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        List<ResourceLocation> worlds = AtlasPages.worlds(atlas);
+        int hovered = bookmarkAt(mouseX, mouseY);
+        for (int i = 0; i < (worlds.size() > 1 ? worlds.size() + 1 : 1); i++) {
+            int y = top + 16 + i * 22;
+            boolean open = i > 0 && worlds.get(i - 1).equals(dimension);
+            int out = open || hovered == i ? 21 : 18;
+            graphics.fill(left + WIDTH - 1, y, left + WIDTH - 1 + out, y + 18, 0xFF2A1A0E);
+            graphics.fill(left + WIDTH - 1, y + 1, left + WIDTH - 2 + out, y + 17, open ? 0xFFB8483A : i == 0 ? 0xFFD8B86A : 0xFF8A5A3A);
+            if (i == 0) {
+                graphics.blit(CENTER, left + WIDTH + 1, y + 1, 0, 0, 16, 16, 16, 16);
+            } else {
+                graphics.drawString(font, worldName(worlds.get(i - 1)).getString().substring(0, 1).toUpperCase(Locale.ROOT), left + WIDTH + 6, y + 5, 0xFFF3E6C8, false);
+            }
+        }
+        if (editing != null) {
+            return;
+        }
+        Mark mark = markAt(mouseX, mouseY);
+        if (hovered >= 0) {
+            graphics.renderTooltip(font, hovered == 0 ? Component.translatable("screen.rhys_atlas.center") : worldName(worlds.get(hovered - 1)), mouseX, mouseY);
+        } else if (mark != null && !mark.name().isEmpty()) {
+            graphics.renderTooltip(font, Component.literal(mark.name()), mouseX, mouseY);
+        }
+    }
+
+    // Making marks
+
+    private int editorX() {
+        return Mth.clamp((int) screenX(editing.x()) + 12, left + EDGE, left + WIDTH - EDGE - 122);
+    }
+
+    private int editorY() {
+        return Mth.clamp((int) screenZ(editing.z()) - 30, top + EDGE, top + HEIGHT - EDGE - 82);
+    }
+
+    private void showEditor() {
+        boolean open = editing != null;
+        name.visible = open;
+        done.visible = open;
+        remove.visible = open;
+        if (open) {
+            name.setPosition(editorX() + 6, editorY() + 6);
+            done.setPosition(editorX() + 6, editorY() + 60);
+            remove.setPosition(editorX() + 63, editorY() + 60);
+            remove.setMessage(Component.translatable(editing.key().isEmpty() ? "gui.cancel" : "screen.rhys_atlas.remove"));
+        }
+    }
+
+    public void edit(Mark mark) {
+        editing = mark;
+        name.setValue(mark.name());
+        showEditor();
+        setFocused(name);
+    }
+
+    private void save() {
+        PacketDistributor.sendToServer(new Messages.SetMark(atlas, dimension, new Mark(editing.key(), editing.kind(), name.getValue(), editing.x(), editing.z())));
+        stopEditing();
+    }
+
+    private void remove() {
+        if (!editing.key().isEmpty()) {
+            PacketDistributor.sendToServer(new Messages.RemoveMark(atlas, dimension, editing.key()));
+        }
+        stopEditing();
+    }
+
+    private void stopEditing() {
+        editing = null;
+        showEditor();
+        setFocused(null);
+    }
+
+    private int pictureAt(double mouseX, double mouseY) {
+        int column = (int) Math.floor((mouseX - editorX() - 6) / 22);
+        int row = (int) Math.floor((mouseY - editorY() - 25) / 17);
+        return column >= 0 && column < 5 && row >= 0 && row < 2 ? row * 5 + column : -1;
+    }
+
+    private void renderEditor(GuiGraphics graphics, int mouseX, int mouseY) {
+        int ex = editorX();
+        int ey = editorY();
+        graphics.fill(ex, ey, ex + 122, ey + 82, 0xFFE2CDA2);
+        graphics.renderOutline(ex, ey, 122, 82, INK);
+        for (int i = 0; i < Mark.KINDS.size(); i++) {
+            int px = ex + 6 + i % 5 * 22;
+            int py = ey + 25 + i / 5 * 17;
+            if (Mark.KINDS.get(i).equals(editing.kind())) {
+                graphics.fill(px, py, px + 20, py + 16, 0x60B8483A);
+            } else if (pictureAt(mouseX, mouseY) == i) {
+                graphics.fill(px, py, px + 20, py + 16, 0x40422C1C);
+            }
+            MapPainter.mark(graphics, Mark.KINDS.get(i), px + 3, py + 1, 14);
+        }
+    }
+
+    // Mouse and keys
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+        if (editing != null) {
+            int picture = pictureAt(mouseX, mouseY);
+            if (picture >= 0) {
+                editing = new Mark(editing.key(), Mark.KINDS.get(picture), editing.name(), editing.x(), editing.z());
+                return true;
+            }
+            boolean inside = mouseX >= editorX() && mouseX < editorX() + 122 && mouseY >= editorY() && mouseY < editorY() + 82;
+            if (!inside) {
+                stopEditing();
+            }
+            return true;
+        }
+        int bookmark = bookmarkAt(mouseX, mouseY);
+        if (bookmark == 0) {
+            if (!isHere()) {
+                turnTo(minecraft.level.dimension().location());
+            }
+            center();
+            return true;
+        }
+        if (bookmark > 0) {
+            turnTo(AtlasPages.worlds(atlas).get(bookmark - 1));
+            return true;
+        }
+        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && isOnPaper(mouseX, mouseY)) {
+            Mark mark = markAt(mouseX, mouseY);
+            if (mark == null) {
+                edit(new Mark("", Mark.KINDS.getFirst(), "", Mth.floor(x + (mouseX - left - WIDTH / 2.0) * 16 / scale()), Mth.floor(z + (mouseY - top - HEIGHT / 2.0) * 16 / scale())));
+            } else if (mark.isOwn()) {
+                edit(mark);
+            }
+            return true;
+        }
+        return isOnPaper(mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (super.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
+            return true;
+        }
+        if (button == 0 && editing == null) {
+            x -= dragX * 16 / scale();
+            z -= dragY * 16 / scale();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (editing != null) {
+            return true;
+        }
+        double atX = (mouseX - left - WIDTH / 2.0) * 16;
+        double atZ = (mouseY - top - HEIGHT / 2.0) * 16;
+        double blockX = x + atX / scale();
+        double blockZ = z + atZ / scale();
+        zoom = Mth.clamp(zoom + (int) Math.signum(scrollY), 0, SCALES.length - 1);
+        // What's under the mouse stays under the mouse.
+        x = blockX - atX / scale();
+        z = blockZ - atZ / scale();
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (editing != null) {
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                save();
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                stopEditing();
+                return true;
+            }
+            return super.keyPressed(key, scan, modifiers);
+        }
+        if (minecraft != null && minecraft.options.keyInventory.matches(key, scan)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public void removed() {
+        PacketDistributor.sendToServer(new Messages.Close());
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

@@ -14,7 +14,7 @@ The start is slower than normal Minecraft, but it shouldn't be annoying.
 
 1. **Flint axe:** crafted from sticks and flint, which comes from gravel. You need it to fell whole trees and to split logs. Logs can be punched loose one at a time, but they're no use without an axe and a woodcutting log.
 2. **Trees:** breaking a block of the tree makes the whole tree fall over.
-3. **Planks:** you craft a woodcutting log, place normal logs on top of it and chop them into crude planks. Crude planks are their own block, and you get fewer of them per log than proper planks. A sawmill could make this more automated later.
+3. **Planks:** you craft a woodcutting log, stand logs on it with your axe and split them into crude planks with one hit. Crude planks are their own block, and you get fewer of them per log than proper planks. A sawmill could make this more automated later.
 4. **Stones:** digging enough gravel can give you a stone, which is an item and not a stone block.
 5. **Stone mallet (name not final):** crafted with a stone. It breaks stone blocks, which drop more stones instead of the block. Stones can be crafted into cobblestone.
 6. **Iron:** the mallet is also how you first get iron nuggets, which are smelted into ingots.

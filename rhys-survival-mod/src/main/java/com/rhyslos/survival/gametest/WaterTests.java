@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import static com.rhyslos.survival.gametest.TestHelp.BASE;
 import static com.rhyslos.survival.gametest.TestHelp.breakBlock;
 import static com.rhyslos.survival.gametest.TestHelp.count;
+import static com.rhyslos.survival.gametest.TestHelp.hasRecipe;
 import static com.rhyslos.survival.gametest.TestHelp.player;
 
 @GameTestHolder(Survival.MOD_ID)
@@ -184,6 +186,14 @@ public class WaterTests {
         skin.getItem().finishUsingItem(skin, helper.getLevel(), player);
         helper.assertTrue(WaterContents.get(skin).drinks() == 1, "one drink should be left");
         assertWater(helper, player, 15);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void waterRecipes(GameTestHelper helper) {
+        for (String id : new String[]{"clay_pot", "small_waterskin"}) {
+            helper.assertTrue(hasRecipe(helper, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, id)), "missing recipe " + id);
+        }
         helper.succeed();
     }
 

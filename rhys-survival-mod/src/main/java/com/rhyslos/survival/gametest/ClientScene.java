@@ -141,7 +141,9 @@ public final class ClientScene {
                         "give @a rhys_survival:small_waterskin[rhys_survival:water={water:safe,drinks:1}]", "give @a rhys_survival:clay_pot", "give @a rhys_survival:salt");
             }
             case 620 -> picture("9-clay-pots");
-            case 625 -> minecraft.stop();
+            case 621 -> run("setblock -2 -60 3 rhys_survival:clay_pot[contents=sea,drinks=2]", "effect give @a slow_falling 5 0 true", "tp @a 0.5 -57 1.4 0 65");
+            case 630 -> picture("9-clay-pots-from-above");
+            case 635 -> minecraft.stop();
             default -> {
             }
         }

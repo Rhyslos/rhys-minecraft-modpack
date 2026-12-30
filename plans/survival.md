@@ -206,10 +206,17 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Small flint and steel:** an iron nugget and flint, lasts 10 uses. Gravel has an 8% chance to give an iron nugget.
 - **Temperature:** shown by a thermometer left of the hotbar. It changes slowly. In the cold, frost creeps in from the corners of the screen, you can see your breath, and your view shivers for 1 second with 5 seconds of calm in between, or 2.5 seconds once the cold starts to hurt you. Shivering halves healing, and freezing stops healing, slows you down and costs half a heart every 4 seconds.
 - **Cold:** snowy biomes, night, rain, water and high mountains. Leather warms you, metal armour makes it worse and slows you in snow, a roof helps, and campfires, furnaces and other big fires warm you within about 6 blocks.
-- **Heat:** the desert is hot by day, and warm clothes make it worse. For now it costs extra hunger, until thirst is in. The Nether boils you unless your armour has Fire Protection, or you have Fire Resistance.
+- **Heat:** the desert is hot by day, and warm clothes make it worse. It makes you thirsty much faster. The Nether boils you unless your armour has Fire Protection, or you have Fire Resistance.
+- **Thirst:** ten drops above the hunger bar. Sprinting, jumping, fighting and mining use water, heat uses a lot, and resting uses almost none. At zero you lose half a heart every 4 seconds until you drink or die. You don't get thirsty on peaceful.
+- **Drinking:** right-click water with an empty hand, or look up in the rain. River water is safe. Lakes, ponds and wells have a 50% chance to make you sick each time you stop to drink. Swamps always do. The sea, including beaches, makes you thirstier.
+- **Sickness:** a minute of the hunger effect, with slowness for the first half.
+- **Clay pot:** 5 clay balls. Holds 4 drinks, and one drink is 2.5 drops. Dip it in water or fill it with a bucket, waterskin or snowballs, or leave it out in the rain. It takes 20 seconds to boil over a campfire or other big fire. Sea water leaves 1 salt per drink. Drink from it or take the salt with an empty hand. It keeps what's inside when you break it.
+- **Small waterskin:** 2 rabbit hides and a twine, holds 2 drinks. Use it on water to fill it. On a pot, it fills up with clean water, or pours in water that needs boiling.
+- **Buckets and bottles:** remember what kind of water they were filled with.
+- **Food and drinks:** melons, apples, berries, carrots, beetroots, soups, stews, milk and potions also give some water. Dried kelp takes a little.
 - **Beds:** using one only sleeps. Sneak and use it to set your spawn point. This goes for every bed, and the bedroll.
 - **Bedroll:** 3 rabbit hides and 3 twine.
-- **Sleeping:** crops and saplings near players grow as if the night had passed, and you wake up a bit hungry.
+- **Sleeping:** crops and saplings near players grow as if the night had passed, and you wake up a bit hungry and thirsty.
 - **Temporary:** 2 crude planks make 1 oak plank, so nothing is out of reach until the woodworking bench is in. Logs can't be crafted into planks by hand any more.
 - **Settings:** numbers like planks per log, stones per block and the drop chances can be changed in `rhys_survival-server.toml`. Each player can change the frost and shaking in `rhys_survival-client.toml`.
 
@@ -219,7 +226,7 @@ Each step ends with something you can play.
 
 1. ~~**Wood:** flint axe, falling trees, woodcutting log, crude planks~~ (done)
 2. ~~**Stone:** mallet, loose stones and flint, no wooden or stone pickaxes~~ (done)
-3. **Thirst:** water bar, safe and unsafe water, sickness, rain and snow, clay pot, salt from the sea, a simple waterskin
+3. ~~**Thirst:** water bar, safe and unsafe water, sickness, rain and snow, clay pot, salt from the sea, a simple waterskin~~ (done)
 4. ~~**Grass and light:** grass fibre, twine, cloth, rope, resin torches, small flint and steel~~ (done)
 5. ~~**Temperature and sleep:** cold, heat, getting wet, warm fires, bedroll, sleeping without moving your spawn point~~ (done)
 6. **First big playtest** with a friend, on a new world

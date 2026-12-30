@@ -1,6 +1,7 @@
 package com.rhyslos.survival.gametest;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.client.ThirstHud;
 import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModItems;
@@ -117,7 +118,30 @@ public final class ClientScene {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             }
             case 510, 514, 518, 522 -> picture("7-breath-" + time);
-            case 530 -> minecraft.stop();
+            case 530 -> {
+                cold = 0;
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                run("fill -30 -61 -30 30 -61 40 grass_block", "fill -1 -61 2 1 -61 3 water", "tp @a 0.5 -60 0.5 0 45");
+                server(player -> {
+                    player.getData(ModAttachments.BODY_TEMPERATURE).temperature = 0;
+                    player.getData(ModAttachments.THIRST).water = 9;
+                });
+            }
+            case 555 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 562 -> picture("8-drinking");
+            case 565 -> {
+                if (ThirstHud.water() != 11) {
+                    throw new IllegalStateException("Drinking with empty hands didn't work, the bar shows " + ThirstHud.water() + " in front of " + minecraft.hitResult.getLocation());
+                }
+                String pot = " -60 3 rhys_survival:clay_pot";
+                run("fill -1 -61 2 1 -61 3 grass_block", "setblock 0 -60 3 campfire", "setblock 0 -59 3 rhys_survival:clay_pot[contents=swampy,drinks=4,legs=true]",
+                        "setblock 2" + pot + "[contents=safe,drinks=3]", "setblock 1 -60 2 rhys_survival:clay_pot[contents=salt,drinks=2]",
+                        "setblock -1 -60 2 rhys_survival:clay_pot[contents=snow,drinks=4]", "setblock -2" + pot, "tp @a 0.5 -59 0.2 0 32",
+                        "setblock 0 -60 0 grass_block", "give @a rhys_survival:small_waterskin",
+                        "give @a rhys_survival:small_waterskin[rhys_survival:water={water:safe,drinks:1}]", "give @a rhys_survival:clay_pot", "give @a rhys_survival:salt");
+            }
+            case 620 -> picture("9-clay-pots");
+            case 625 -> minecraft.stop();
             default -> {
             }
         }

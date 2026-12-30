@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "H",
+    "H"
+  ],
+  "key": {
+    "T": {
+      "item": "rhys_survival:twine"
+    },
+    "H": {
+      "item": "minecraft:rabbit_hide"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:small_waterskin",
+    "count": 1
+  }
+}

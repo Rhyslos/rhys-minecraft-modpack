@@ -5,6 +5,7 @@ import com.rhyslos.survival.light.ResinTorch;
 import com.rhyslos.survival.sleep.BedrollBlock;
 import com.rhyslos.survival.stone.LooseRockBlock;
 import com.rhyslos.survival.wood.SplittingLogBlock;
+import com.rhyslos.survival.water.ClayPotBlock;
 import com.rhyslos.survival.wood.WoodcuttingLogBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -31,6 +32,9 @@ public final class ModBlocks {
     public static final DeferredBlock<ResinTorch.Wall> RESIN_WALL_TORCH = BLOCKS.registerBlock("resin_wall_torch", ResinTorch.Wall::new, torch());
     public static final DeferredBlock<BedrollBlock> BEDROLL = BLOCKS.registerBlock("bedroll", BedrollBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).sound(SoundType.WOOL).strength(0.2F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
+
+    public static final DeferredBlock<ClayPotBlock> CLAY_POT = BLOCKS.registerBlock("clay_pot", ClayPotBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).sound(SoundType.DECORATED_POT).strength(0.5F).noOcclusion().pushReaction(PushReaction.DESTROY));
 
     private ModBlocks() {
     }

@@ -3,6 +3,8 @@ package com.rhyslos.survival.client;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.ground.GroundItems;
+import com.rhyslos.survival.water.Drinking;
+import com.rhyslos.survival.water.Water;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -12,7 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
 
-/** Right-clicking a dropped block picks it up. */
+/** Right-clicking a dropped block picks it up, and right-clicking water with an empty hand drinks it. */
 @EventBusSubscriber(modid = Survival.MOD_ID, value = Dist.CLIENT)
 public final class SurvivalInput {
     private SurvivalInput() {
@@ -31,10 +33,23 @@ public final class SurvivalInput {
             // Not through walls. The extra bit is for blocks lying right on the surface you look at.
             reach = Math.min(reach, hit.getLocation().distanceTo(player.getEyePosition()) + 0.4);
         }
-        GroundItems.lookedAt(player, reach).ifPresent(item -> {
-            PlayerActions.send(GroundItems.PICK_UP, item.getId());
-            event.setCanceled(true);
-            event.setSwingHand(true);
-        });
+        var item = GroundItems.lookedAt(player, reach);
+        if (item.isPresent()) {
+            PlayerActions.send(GroundItems.PICK_UP, item.get().getId());
+        } else if (wantsToDrink(player, hit)) {
+            PlayerActions.send(Drinking.DRINK, 0);
+        } else {
+            return;
+        }
+        event.setCanceled(true);
+        event.setSwingHand(true);
+    }
+
+    /** With an empty hand, looking at water or up into the rain. */
+    private static boolean wantsToDrink(LocalPlayer player, HitResult hit) {
+        if (!player.getMainHandItem().isEmpty() || !Drinking.canDrink(player) || hit != null && hit.getType() == HitResult.Type.ENTITY) {
+            return false;
+        }
+        return Water.lookedAt(player).isPresent() || Water.canCatchRain(player);
     }
 }

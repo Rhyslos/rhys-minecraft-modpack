@@ -1,6 +1,9 @@
 package com.rhyslos.survival.sleep;
 
 import com.rhyslos.survival.SurvivalConfig;
+import com.rhyslos.survival.registry.ModAttachments;
+import com.rhyslos.survival.water.Drinking;
+import com.rhyslos.survival.water.Thirst;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -80,8 +83,13 @@ public final class SleepEvents {
             long skipped = event.getNewTime() - level.getDayTime();
             if (skipped > 0) {
                 growCrops(level, skipped);
-                level.players().stream().filter(Player::isSleeping).forEach(player ->
-                        player.getFoodData().setFoodLevel(Math.max(player.getFoodData().getFoodLevel() - SurvivalConfig.HUNGER_FROM_SLEEP.get(), 1)));
+                level.players().stream().filter(Player::isSleeping).forEach(player -> {
+                    player.getFoodData().setFoodLevel(Math.max(player.getFoodData().getFoodLevel() - SurvivalConfig.HUNGER_FROM_SLEEP.get(), 1));
+                    if (Drinking.getsThirsty(player)) {
+                        Thirst thirst = player.getData(ModAttachments.THIRST);
+                        thirst.water = Math.max(thirst.water - SurvivalConfig.THIRST_FROM_SLEEP.get(), Math.min(thirst.water, 1));
+                    }
+                });
             }
         }
     }

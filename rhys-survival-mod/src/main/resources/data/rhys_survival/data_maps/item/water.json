@@ -1,0 +1,21 @@
+{
+  "values": {
+    "minecraft:melon_slice": 3,
+    "minecraft:apple": 1,
+    "minecraft:sweet_berries": 1,
+    "minecraft:glow_berries": 1,
+    "minecraft:carrot": 1,
+    "minecraft:beetroot": 1,
+    "minecraft:golden_carrot": 1,
+    "minecraft:golden_apple": 2,
+    "minecraft:enchanted_golden_apple": 2,
+    "minecraft:mushroom_stew": 4,
+    "minecraft:beetroot_soup": 5,
+    "minecraft:rabbit_stew": 4,
+    "minecraft:suspicious_stew": 4,
+    "minecraft:milk_bucket": 8,
+    "minecraft:honey_bottle": 1,
+    "minecraft:potion": 5,
+    "minecraft:dried_kelp": -1
+  }
+}

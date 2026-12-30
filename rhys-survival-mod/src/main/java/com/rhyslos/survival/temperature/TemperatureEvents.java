@@ -6,6 +6,7 @@ import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.light.Fire;
 import com.rhyslos.survival.registry.ModAttachments;
+import com.rhyslos.survival.water.ThirstEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -136,8 +137,11 @@ public final class TemperatureEvents {
         }
 
         if (now > Climate.HOT) {
-            // Thirst takes over from hunger here once it's in the mod.
-            player.causeFoodExhaustion((now - Climate.HOT) * 0.004F);
+            if (SurvivalConfig.THIRST.get()) {
+                ThirstEvents.exhaust(player, player.getData(ModAttachments.THIRST), (now - Climate.HOT) * 0.01F);
+            } else {
+                player.causeFoodExhaustion((now - Climate.HOT) * 0.004F);
+            }
         }
         if ((freezing || burning) && player.tickCount % 80 == 0 && player.level().getDifficulty() != Difficulty.PEACEFUL) {
             player.hurt(freezing ? player.damageSources().freeze() : heat(player), 1);

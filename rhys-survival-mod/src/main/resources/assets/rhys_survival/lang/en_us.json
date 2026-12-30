@@ -24,5 +24,22 @@
   "message.rhys_survival.burning": "You're boiling! Only Fire Protection helps here.",
   "death.attack.rhys_survival.heat": "%1$s boiled in the heat",
   "death.attack.rhys_survival.heat.player": "%1$s boiled in the heat while fighting %2$s",
-  "block.rhys_survival.splitting_log": "Log"
+  "block.rhys_survival.splitting_log": "Log",
+  "block.rhys_survival.clay_pot": "Clay Pot",
+  "item.rhys_survival.small_waterskin": "Small Waterskin",
+  "item.rhys_survival.salt": "Salt",
+  "tooltip.rhys_survival.empty": "Empty",
+  "tooltip.rhys_survival.amount": "%s of %s drinks",
+  "tooltip.rhys_survival.water.safe": "Clean water",
+  "tooltip.rhys_survival.water.still": "Still water, might make you sick",
+  "tooltip.rhys_survival.water.swampy": "Swampy water, boil it first",
+  "tooltip.rhys_survival.water.sea": "Sea water, boil it for salt",
+  "tooltip.rhys_survival.water.snow": "Snow, melt it over a fire",
+  "tooltip.rhys_survival.water.salt": "Salt",
+  "message.rhys_survival.thirsty": "You're getting thirsty.",
+  "message.rhys_survival.parched": "You're parched! Find something to drink.",
+  "message.rhys_survival.sick": "That water made you sick.",
+  "message.rhys_survival.drank_sea_water": "Salt water only makes you thirstier.",
+  "death.attack.rhys_survival.parched": "%1$s died of thirst",
+  "death.attack.rhys_survival.parched.player": "%1$s died of thirst while fighting %2$s"
 }

@@ -8,6 +8,10 @@ import com.rhyslos.survival.light.TorchEvents;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModBlockEntities;
 import com.rhyslos.survival.registry.ModBlocks;
+import com.rhyslos.survival.registry.ModComponents;
+import com.rhyslos.survival.registry.ModDataMaps;
+import com.rhyslos.survival.water.Drinking;
+import com.rhyslos.survival.water.ThirstEvents;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
 import com.rhyslos.survival.sleep.SleepEvents;
@@ -29,13 +33,16 @@ public class Survival {
     public Survival(IEventBus modBus, ModContainer container) {
         ModBlocks.BLOCKS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, SurvivalClientConfig.SPEC);
+        modBus.addListener(ModDataMaps::register);
         GroundItems.init();
+        Drinking.init();
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
         NeoForge.EVENT_BUS.register(PlantEvents.class);
@@ -43,6 +50,7 @@ public class Survival {
         NeoForge.EVENT_BUS.register(SleepEvents.class);
         NeoForge.EVENT_BUS.register(GroundItems.class);
         NeoForge.EVENT_BUS.register(TorchEvents.class);
+        NeoForge.EVENT_BUS.register(ThirstEvents.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

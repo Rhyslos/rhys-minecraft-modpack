@@ -24,9 +24,11 @@ public final class ColdEffects {
     /** How far each line is pushed in, so it ripples in square steps. */
     private static final int[] RIPPLE = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 1, 2, 2, 1, 1, 1, 0, 0, 0};
 
-    /** One second of shivering, then five seconds without. */
+    /** One second of shivering, then five seconds without. Only half as long without once the cold hurts you. */
     private static final int SHIVER_TICKS = 20;
     private static final int PAUSE_TICKS = 100;
+    private static final int FREEZING_PAUSE_TICKS = 50;
+    private static int sinceShiver;
 
     /** Follows the real temperature smoothly, because the server only sends it once a second. */
     private static float shown;
@@ -39,6 +41,16 @@ public final class ColdEffects {
     public static void onTick(ClientTickEvent.Post event) {
         shownBefore = shown;
         shown = TemperatureHud.hidden() ? 0 : shown + (PlayerStats.received(TemperatureEvents.STAT, 0) - shown) * 0.05F;
+
+        if (Minecraft.getInstance().isPaused()) {
+            return;
+        }
+        // Counted here, so the pause can get shorter without cutting a shiver in half.
+        boolean freezing = PlayerStats.received(TemperatureEvents.STAT, 0) <= Climate.FREEZING;
+        sinceShiver++;
+        if (sinceShiver >= SHIVER_TICKS + (freezing ? FREEZING_PAUSE_TICKS : PAUSE_TICKS)) {
+            sinceShiver = 0;
+        }
     }
 
     private static float temperature(float partialTick) {
@@ -103,7 +115,7 @@ public final class ColdEffects {
         }
         // One short shiver, then a pause where the view is completely still.
         double time = minecraft.player.tickCount + partialTick;
-        double sinceStart = time % (SHIVER_TICKS + PAUSE_TICKS);
+        double sinceStart = sinceShiver + partialTick;
         if (sinceStart >= SHIVER_TICKS) {
             return;
         }

@@ -24,6 +24,10 @@ public final class ColdEffects {
     /** How far each line is pushed in, so it ripples in square steps. */
     private static final int[] RIPPLE = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 1, 2, 2, 1, 1, 1, 0, 0, 0};
 
+    /** One second of shivering, then five seconds without. */
+    private static final int SHIVER_TICKS = 20;
+    private static final int PAUSE_TICKS = 100;
+
     /** Follows the real temperature smoothly, because the server only sends it once a second. */
     private static float shown;
     private static float shownBefore;
@@ -97,9 +101,14 @@ public final class ColdEffects {
         if (cold <= 0) {
             return;
         }
-        // Comes in bursts, like real shivering.
+        // One short shiver, then a pause where the view is completely still.
         double time = minecraft.player.tickCount + partialTick;
-        double burst = 0.35 + 0.65 * Math.max(0, Math.sin(time * 0.09));
+        double sinceStart = time % (SHIVER_TICKS + PAUSE_TICKS);
+        if (sinceStart >= SHIVER_TICKS) {
+            return;
+        }
+        // Builds up and dies down again, so it doesn't start or stop with a jerk.
+        double burst = Math.sin(Math.PI * sinceStart / SHIVER_TICKS);
         double strength = (0.12 + 0.3 * Math.min(cold, 1.3F)) * burst * SurvivalClientConfig.SHIVER.get() * minecraft.options.screenEffectScale().get();
         event.setRoll((float) (event.getRoll() + Math.sin(time * 2.7) * strength * 1.4));
         event.setYaw((float) (event.getYaw() + Math.sin(time * 3.1) * strength * 0.7));

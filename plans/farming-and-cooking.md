@@ -115,24 +115,76 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 | Brewing barrel | Barrel lying on its side |
 | All new crops | The existing wheat, carrot and berry bush shapes, which need no model |
 
-## Suggested build order
+## How it works in the game right now
 
-A proposal from Claude. Each step should be playable before the next one starts.
+- **Months:** spring, summer, fall and winter last 10 days each, and a new world starts in spring. The game tells you when a month begins, and the date when you log in.
+- **Growth:** a well-tended crop takes about 4 days in spring and fall. In summer and winter it's 3 times slower, but only 1.5 times for hardy crops: potatoes, carrots, beetroots, onions, garlic, leeks, cabbage, broccoli, barley, oats, thyme and parsley.
+- **Winter:** shorter days and longer, colder nights. Bushes don't grow berries.
+- **Watering:** water next to the soil does nothing. A waterskin waters 1 block, and a bucket or watering can waters 9. The can holds 12 uses. Watered soil stays wet for about a day and a half, and rain waters it too. Crops in dry soil grow 4 times slower.
+- **Weeds:** grow on dry, neglected soil and make the crops beside them half as fast. Pull them for grass fibre.
+- **Harvest:** the game remembers how each plant was looked after. Neglected plants give about half as much, and poor food. Well-tended ones give one and a half times as much, and fine food.
+- **Bone meal** helps with one growth stage at a time.
+- **Seeds:** cutting grass has an 8% chance to give seeds for one of the 17 new crops.
+- **Wild food:** berry bushes in forests and plains, and four kinds of mushrooms in forests. New mushrooms come up around you, mostly in fall. Right-click bushes to pick them.
+- **Fruit trees:** pear, plum and cherry trees grow wild now and then. They get fruit in fall, once a year. Right-click the fruit to pick it.
+- **Cooking oven:** bricks and cobblestone. Put in up to 4 ingredients and fuel, then press Cook. With nothing else it bakes, with a pan it fries, and with a clay pot, copper pot or cauldron it boils.
+- **Discovering dishes:** the first time you cook a real dish you learn it, and it shows up in a list next to the oven. Anything else becomes plain mash.
+- **Cheese:** boil a bucket of milk. **Flour:** 2 of any grain. **Yeast:** left over from beer.
+- **Pantry:** 6 rows of storage. Food keeps forever in it, as long as no sunlight reaches it, so a closed room is enough.
+- **Brewing barrel:** right-click with ingredients and water, wait 2 days, then take 4 drinks with glass bottles. Sneak and use it with an empty hand to empty it.
+- **Drinks:** beer makes you tougher, mead heals you slowly and ciders make you faster. All of them quench thirst and keep you warm for 3 minutes. After more than 2, the screen sways until it wears off.
+- **Settings:** in `rhys_farming-server.toml`.
 
-1. Soil that dries out, watering and the watering can
-2. Slower growth and harvest quality
-3. The four months, and longer, colder winter nights
-4. The first 4 new crops, to test the system
-5. Oven, pan and pot with a handful of recipes
-6. Weeds, then the rest of the vegetables, grains and herbs
-7. Berries, mushrooms and fruit trees
-8. Pantry and cellar
-9. Brewery and drinks
+### Dishes
+
+| Base | Dish | Ingredients |
+| --- | --- | --- |
+| Baked | Flatbread | Flour |
+| Baked | Fresh bread | Flour, yeast |
+| Baked | Baked potato with cheese | Potato, cheese |
+| Baked | Meat pie | Flour, meat, any vegetable |
+| Baked | Fruit pie | Flour, 2 fruit |
+| Baked | Berry pie | Flour, 2 berries |
+| Baked | Roast dinner | Meat, potato, any vegetable, any herb |
+| Baked | Dried meat | Meat |
+| Baked | Smoked fish | Fish, any herb |
+| Fried | Beef and potatoes | Beef, potato |
+| Fried | Rice bowl | Rice, meat, any vegetable |
+| Boiled | Cheese | Milk bucket |
+| Boiled | Porridge | 2 oats |
+| Boiled | Vegetable soup | 3 vegetables |
+| Boiled | Tomato soup | 2 tomatoes, any vegetable |
+| Boiled | Mushroom soup | 2 mushrooms, any herb |
+| Boiled | Fish stew | Fish, potato, any vegetable |
+| Boiled | Hearty stew | Meat, potato, 2 vegetables |
+| By hand | Garden salad | Lettuce, tomato, any vegetable |
+| By hand | Cheese sandwich | Any bread, cheese |
+
+### Drinks
+
+| Drink | Ingredients, plus water |
+| --- | --- |
+| Beer | 3 barley, 1 hops |
+| Mead | 2 honey bottles |
+| Apple cider | 4 apples |
+| Pear cider | 4 pears |
+| Berry cider | 4 berries |
+
+## Build order
+
+1. ~~Soil that dries out, watering and the watering can~~ (done)
+2. ~~Slower growth and harvest quality~~ (done)
+3. ~~The four months, and longer, colder winter nights~~ (done)
+4. ~~New crops~~ (done)
+5. ~~Oven, pan and pot~~ (done)
+6. ~~Weeds~~ (done)
+7. ~~Berries, mushrooms and fruit trees~~ (done)
+8. ~~Pantry~~ (done)
+9. ~~Brewery and drinks~~ (done)
+10. Irrigation for a whole field
+11. Selling drinks to villagers, together with the Villagers mod
 
 ## Still to decide
 
-- **Cheese** is used in the baked potato but isn't in the ingredient list. How is it made?
-- **Boiling** has no example dish yet.
-- **The list of dishes** isn't written. The asset count guesses 20.
-- **Drinks:** what do beer, mead and cider do for you?
-- **Failed dishes:** what do you get when the ingredients don't match a recipe?
+- **The dishes** are Claude's suggestions from the ingredient list. Rhy can swap any of them.
+- **Irrigation** is mentioned next to water magic, but isn't designed yet.

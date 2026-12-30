@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Every part of Rhy's Survival Mod is in and ready for its first big playtest. Placeholder textures for every mod are ready.
+- **Status:** in development. Survival, Blacksmithing, and Farming and Cooking are ready for playtesting. Magic and Combat, Villagers and Music are planned, but not started.
 
 ## The mods
 
@@ -34,6 +34,8 @@ Everyone on the server needs the same files.
 | --- | --- |
 | `rhylib` | Rhylib |
 | `rhys-survival-mod` | Rhy's Survival Mod |
+| `rhys-blacksmithing-mod` | Rhy's Blacksmithing Mod |
+| `rhys-farming-and-cooking-mod` | Rhy's Farming and Cooking Mod |
 | The other `rhys-...-mod` folders | Only placeholder textures so far |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |

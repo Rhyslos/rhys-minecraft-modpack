@@ -1,0 +1,19 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_blacksmithing:iron_armour_plate"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:leather_straps"
+    }
+  },
+  "result": {
+    "id": "minecraft:iron_helmet",
+    "count": 1
+  }
+}

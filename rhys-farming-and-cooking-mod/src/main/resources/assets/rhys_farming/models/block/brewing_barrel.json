@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rhys_farming:block/brewing_barrel_front",
+    "side": "rhys_farming:block/brewing_barrel_side",
+    "top": "rhys_farming:block/brewing_barrel_side"
+  }
+}

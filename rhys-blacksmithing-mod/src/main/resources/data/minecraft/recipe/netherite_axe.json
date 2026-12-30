@@ -1,0 +1,21 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "H",
+    "S",
+    "S"
+  ],
+  "key": {
+    "H": {
+      "item": "rhys_blacksmithing:netherite_axe_head"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "minecraft:netherite_axe",
+    "count": 1
+  }
+}

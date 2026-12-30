@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#rhys_blacksmithing:hammers",
+    {
+      "id": "rhys_survival:stone_mallet",
+      "required": false
+    }
+  ]
+}

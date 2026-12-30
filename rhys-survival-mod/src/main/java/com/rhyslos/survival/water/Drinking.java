@@ -2,6 +2,7 @@ package com.rhyslos.survival.water;
 
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.rhylib.shared.WaterCarriers;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.registry.ModAttachments;
@@ -14,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
@@ -40,6 +42,19 @@ public final class Drinking {
 
     public static void init() {
         PlayerActions.handle(DRINK, (player, nothing) -> drinkFromHands(player));
+        WaterCarriers.add(new WaterCarriers.Carrier() {
+            @Override
+            public boolean hasWater(ItemStack stack) {
+                WaterContents inside = WaterContents.get(stack);
+                return stack.getItem() instanceof WaterskinItem && inside.drinks() > 0 && inside.water() != Water.SEA;
+            }
+
+            @Override
+            public void pour(ItemStack stack) {
+                WaterContents inside = WaterContents.get(stack);
+                WaterContents.set(stack, inside.withDrinks(inside.drinks() - 1));
+            }
+        });
     }
 
     public static boolean getsThirsty(ServerPlayer player) {

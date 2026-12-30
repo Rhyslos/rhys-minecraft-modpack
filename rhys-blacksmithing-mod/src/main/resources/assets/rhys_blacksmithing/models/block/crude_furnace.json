@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rhys_blacksmithing:block/crude_furnace_front",
+    "side": "rhys_blacksmithing:block/crude_furnace_side",
+    "top": "rhys_blacksmithing:block/crude_furnace_side"
+  }
+}

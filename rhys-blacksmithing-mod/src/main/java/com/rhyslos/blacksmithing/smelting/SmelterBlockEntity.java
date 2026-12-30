@@ -1,0 +1,318 @@
+package com.rhyslos.blacksmithing.smelting;
+
+import com.rhyslos.blacksmithing.metal.Hot;
+import com.rhyslos.blacksmithing.metal.Metal;
+import com.rhyslos.blacksmithing.metal.Quality;
+import com.rhyslos.blacksmithing.metal.Shape;
+import com.rhyslos.blacksmithing.registry.ModBlocks;
+import com.rhyslos.blacksmithing.registry.ModComponents;
+import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.blacksmithing.registry.ModRecipes;
+import com.rhyslos.blacksmithing.smelting.SmelterBlock.Kind;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Comparator;
+import java.util.List;
+
+/** Melts, heats and casts. */
+public class SmelterBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+    public static final int INPUTS = 4;
+    public static final int FUEL = 4;
+    public static final int MOULD = 5;
+    public static final int OUTPUT = 6;
+    public static final int SIZE = 7;
+    /** Coal and charcoal last this long. */
+    private static final int BURN_TICKS = 1200;
+
+    /** What the furnace is up to, or what it's missing. Shown on its screen. */
+    public enum Status {
+        IDLE, WORKING, NO_FUEL, NEEDS_BELLOWS, TOO_COLD, NEEDS_CRUCIBLE, NEEDS_WATER_BELLOWS, NEEDS_MOULD, FULL
+    }
+
+    /** One thing it could do right now. */
+    private record Job(int heat, ItemStack result, int times, Runnable take) {
+    }
+
+    private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+    private int progress;
+    private int burning;
+    private Status status = Status.IDLE;
+    /** Which part the tool mould makes. */
+    private Shape shape = Shape.PICKAXE_HEAD;
+
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> progress * 100 / kind().ticks;
+                case 1 -> burning * 100 / BURN_TICKS;
+                case 2 -> status.ordinal();
+                case 3 -> shape.ordinal();
+                default -> kind().ordinal();
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return SmelterMenu.DATA;
+        }
+    };
+
+    public SmelterBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlocks.SMELTER.get(), pos, state);
+    }
+
+    public Kind kind() {
+        return getBlockState().getBlock() instanceof SmelterBlock block ? block.kind : Kind.CRUDE_FURNACE;
+    }
+
+    public Status status() {
+        return status;
+    }
+
+    public void nextShape() {
+        List<Shape> heads = Shape.PARTS.subList(0, 5);
+        shape = heads.get((heads.indexOf(shape) + 1) % heads.size());
+        progress = 0;
+        setChanged();
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, SmelterBlockEntity smelter) {
+        if (level instanceof ServerLevel server) {
+            smelter.work(server, 1);
+        }
+    }
+
+    public void work(ServerLevel level, int ticks) {
+        boolean wasBurning = burning > 0;
+        burning = Math.max(burning - ticks, 0);
+        Job job = findJob(level);
+        status = job == null ? noJobStatus() : check(level, job);
+        if (status == Status.WORKING) {
+            if (burning <= 0) {
+                items.get(FUEL).shrink(1);
+                burning = BURN_TICKS;
+            }
+            progress += ticks;
+            if (progress >= kind().ticks) {
+                progress = 0;
+                job.take.run();
+                ItemStack made = job.result.copyWithCount(job.result.getCount() * job.times);
+                if (items.get(OUTPUT).isEmpty()) {
+                    items.set(OUTPUT, made);
+                } else {
+                    items.get(OUTPUT).grow(made.getCount());
+                }
+            }
+            setChanged();
+        } else {
+            progress = 0;
+        }
+        if (wasBurning != burning > 0 || getBlockState().getValue(SmelterBlock.LIT) != burning > 0) {
+            level.setBlock(worldPosition, getBlockState().setValue(SmelterBlock.LIT, burning > 0), Block.UPDATE_ALL);
+        }
+        if (kind() == Kind.FOUNDRY && level.getGameTime() % 10 == 0) {
+            BlockPos crucible = crucible(level);
+            if (crucible != null && level.getBlockState(crucible).getValue(CrucibleBlock.LIT) != (status == Status.WORKING)) {
+                level.setBlock(crucible, level.getBlockState(crucible).setValue(CrucibleBlock.LIT, status == Status.WORKING), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    private Status noJobStatus() {
+        boolean empty = items.subList(0, INPUTS).stream().allMatch(ItemStack::isEmpty);
+        return !empty && kind() == Kind.FOUNDRY && items.get(MOULD).isEmpty() ? Status.NEEDS_MOULD : Status.IDLE;
+    }
+
+    private Status check(ServerLevel level, Job job) {
+        if (kind() == Kind.FOUNDRY) {
+            if (crucible(level) == null) {
+                return Status.NEEDS_CRUCIBLE;
+            }
+            if (!BellowsBlock.isBlownOn(level, worldPosition, true)) {
+                return Status.NEEDS_WATER_BELLOWS;
+            }
+        } else if (kind() == Kind.BRICK_FORGE && job.heat == 2 && !BellowsBlock.isBlownOn(level, worldPosition, false)) {
+            return Status.NEEDS_BELLOWS;
+        } else if (job.heat > kind().ordinal() + 1) {
+            return Status.TOO_COLD;
+        }
+        ItemStack out = items.get(OUTPUT);
+        if (!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out, job.result) || out.getCount() + job.result.getCount() * job.times > out.getMaxStackSize())) {
+            return Status.FULL;
+        }
+        return burning > 0 || items.get(FUEL).is(ItemTags.COALS) ? Status.WORKING : Status.NO_FUEL;
+    }
+
+    private BlockPos crucible(Level level) {
+        for (Direction direction : Direction.values()) {
+            if (level.getBlockState(worldPosition.relative(direction)).getBlock() instanceof CrucibleBlock) {
+                return worldPosition.relative(direction);
+            }
+        }
+        return null;
+    }
+
+    private Job findJob(ServerLevel level) {
+        List<ItemStack> inputs = items.subList(0, INPUTS);
+        if (inputs.stream().allMatch(ItemStack::isEmpty)) {
+            return null;
+        }
+        ItemStack mould = items.get(MOULD);
+        boolean foundry = kind() == Kind.FOUNDRY;
+        if (foundry && !mould.is(ModItems.INGOT_MOULD)) {
+            return mould.is(ModItems.PLATE_MOULD) ? cast(inputs, Shape.ARMOUR_PLATE) : mould.is(ModItems.TOOL_MOULD) ? cast(inputs, shape) : null;
+        }
+        SmeltingRecipe.Input input = new SmeltingRecipe.Input(inputs);
+        // Iron nuggets can become bits of iron in a crude furnace, or whole ingots in a hotter one. Pick the best it can do.
+        int hottest = kind().ordinal() + 1;
+        SmeltingRecipe recipe = level.getRecipeManager().getRecipesFor(ModRecipes.SMELTING.get(), input, level).stream().map(RecipeHolder::value)
+                .max(Comparator.comparingInt(found -> found.heat() <= hottest ? found.heat() : -found.heat())).orElse(null);
+        if (recipe != null) {
+            int times = Math.min(recipe.times(input), kind().atOnce);
+            return new Job(recipe.heat(), recipe.result(), times, () -> recipe.take(inputs, times));
+        }
+        return foundry && !inputs.stream().anyMatch(stack -> Metal.ofIngot(stack) != null) ? null : heat(level, inputs);
+    }
+
+    /** A single kind of metal, and how much of it there is. Null if it's a mix. */
+    private static Metal only(List<ItemStack> inputs, boolean hotToo) {
+        Metal metal = null;
+        for (ItemStack stack : inputs) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            Metal found = Metal.ofIngot(stack);
+            if (found == null || metal != null && metal != found || !hotToo && Hot.isHot(stack)) {
+                return null;
+            }
+            metal = found;
+        }
+        return metal;
+    }
+
+    /** Heats ingots, so they can be hammered. */
+    private static Job heat(ServerLevel level, List<ItemStack> inputs) {
+        Metal metal = only(inputs, false);
+        if (metal == null) {
+            return null;
+        }
+        int count = Math.min(inputs.stream().mapToInt(ItemStack::getCount).sum(), 16);
+        return new Job(metal.heat, Hot.heat(new ItemStack(metal.ingot(), count), level), 1, () -> take(inputs, count));
+    }
+
+    /** Pours metal into a mould. It's quick, but never better than plain. */
+    private Job cast(List<ItemStack> inputs, Shape shape) {
+        Metal metal = only(inputs, true);
+        int count = inputs.stream().mapToInt(ItemStack::getCount).sum();
+        ItemStack part = metal == null ? ItemStack.EMPTY : shape.made(metal);
+        int times = Math.min(count / shape.cost, kind().atOnce);
+        if (part.isEmpty() || times == 0) {
+            return null;
+        }
+        part.set(ModComponents.QUALITY, Quality.PLAIN);
+        return new Job(metal.heat, part, times, () -> take(inputs, shape.cost * times));
+    }
+
+    private static void take(List<ItemStack> inputs, int count) {
+        for (ItemStack stack : inputs) {
+            int taken = Math.min(count, stack.getCount());
+            stack.shrink(taken);
+            count -= taken;
+        }
+    }
+
+    // Container
+
+    @Override
+    protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+        return new SmelterMenu(id, inventory, this, data);
+    }
+
+    @Override
+    protected Component getDefaultName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return items;
+    }
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.items = items;
+    }
+
+    @Override
+    public int getContainerSize() {
+        return SIZE;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot < INPUTS || slot == FUEL && stack.is(ItemTags.COALS) || slot == MOULD && isMould(stack);
+    }
+
+    public static boolean isMould(ItemStack stack) {
+        return stack.is(ModItems.INGOT_MOULD) || stack.is(ModItems.PLATE_MOULD) || stack.is(ModItems.TOOL_MOULD);
+    }
+
+    // Hoppers: ingredients from the top, coal from the sides, and finished metal out at the bottom.
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return side == Direction.DOWN ? new int[]{OUTPUT} : side == Direction.UP ? new int[]{0, 1, 2, 3} : new int[]{FUEL};
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return slot == OUTPUT;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, items, registries);
+        tag.putInt("Progress", progress);
+        tag.putInt("Burning", burning);
+        tag.putInt("Shape", shape.ordinal());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, items, registries);
+        progress = tag.getInt("Progress");
+        burning = tag.getInt("Burning");
+        shape = Shape.PARTS.get(Math.clamp(tag.getInt("Shape"), 0, 4));
+    }
+}

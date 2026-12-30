@@ -1,0 +1,21 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "H",
+    "S",
+    "S"
+  ],
+  "key": {
+    "H": {
+      "item": "rhys_blacksmithing:steel_shovel_head"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:steel_shovel",
+    "count": 1
+  }
+}

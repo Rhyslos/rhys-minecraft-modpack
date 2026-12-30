@@ -1,0 +1,342 @@
+package com.rhyslos.farming.gametest;
+
+import com.rhyslos.farming.Farming;
+import com.rhyslos.farming.brewing.Brew;
+import com.rhyslos.farming.brewing.BrewingBarrelBlockEntity;
+import com.rhyslos.farming.brewing.Drunk;
+import com.rhyslos.farming.cooking.OvenBlockEntity;
+import com.rhyslos.farming.crops.Care;
+import com.rhyslos.farming.crops.Crop;
+import com.rhyslos.farming.crops.Grade;
+import com.rhyslos.farming.crops.GrowthEvents;
+import com.rhyslos.farming.crops.WateringCanItem;
+import com.rhyslos.farming.crops.WeedsBlock;
+import com.rhyslos.farming.forage.Berry;
+import com.rhyslos.farming.forage.BerryBushBlock;
+import com.rhyslos.farming.forage.Fruit;
+import com.rhyslos.farming.forage.FruitLeavesBlock;
+import com.rhyslos.farming.registry.ModAttachments;
+import com.rhyslos.farming.registry.ModBlocks;
+import com.rhyslos.farming.registry.ModComponents;
+import com.rhyslos.farming.registry.ModItems;
+import com.rhyslos.farming.registry.ModRecipes;
+import com.rhyslos.rhylib.shared.Calendar;
+import com.rhyslos.rhylib.shared.Calendar.Month;
+import com.rhyslos.rhylib.shared.Discoveries;
+import com.rhyslos.rhylib.shared.Warmth;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.FeatureSorter;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+
+import static com.rhyslos.farming.gametest.TestHelp.BASE;
+import static com.rhyslos.farming.gametest.TestHelp.breakBlock;
+import static com.rhyslos.farming.gametest.TestHelp.count;
+import static com.rhyslos.farming.gametest.TestHelp.hasRecipe;
+import static com.rhyslos.farming.gametest.TestHelp.player;
+
+@GameTestHolder(Farming.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class FarmTests {
+    private static final BlockState FARMLAND = Blocks.FARMLAND.defaultBlockState();
+
+    /** Counts how many days a crop takes, by asking for growth as often as Minecraft does. */
+    @GameTest(template = "empty")
+    public static void cropsTakeAboutFourDays(GameTestHelper helper) {
+        for (BlockState crop : new BlockState[]{Blocks.WHEAT.defaultBlockState(), ModBlocks.crop(Crop.TOMATO).defaultBlockState(), ModBlocks.crop(Crop.BASIL).defaultBlockState()}) {
+            float stages = ((CropBlock) crop.getBlock()).getMaxAge();
+            float good = days(stages / GrowthEvents.chance(crop, Month.SPRING, true, false));
+            helper.assertTrue(good > 3.9F && good < 4.1F, crop + " takes " + good + " days");
+            helper.assertTrue(days(stages / GrowthEvents.chance(crop, Month.SPRING, false, false)) > 15, "dry soil should be much slower");
+            helper.assertTrue(days(stages / GrowthEvents.chance(crop, Month.WINTER, true, false)) > 10, "winter should be much slower");
+        }
+        float potato = GrowthEvents.chance(Blocks.POTATOES.defaultBlockState(), Month.WINTER, true, false);
+        helper.assertTrue(potato > GrowthEvents.chance(Blocks.WHEAT.defaultBlockState(), Month.WINTER, true, false), "potatoes should handle winter better than wheat");
+        helper.succeed();
+    }
+
+    private static float days(float chances) {
+        return chances * 4096 / 3 / 24000;
+    }
+
+    /** Asks a real plant to grow as often as Minecraft would in 12 days. */
+    @GameTest(template = "empty")
+    public static void realCropsGrow(GameTestHelper helper) {
+        helper.setBlock(BASE.below(), FARMLAND.setValue(FarmBlock.MOISTURE, 7));
+        helper.setBlock(BASE.above(3), Blocks.GLOWSTONE);
+        helper.setBlock(BASE, ModBlocks.crop(Crop.ONION));
+        for (int i = 0; i < 210; i++) {
+            helper.getBlockState(BASE).randomTick(helper.getLevel(), helper.absolutePos(BASE), helper.getLevel().random);
+        }
+        helper.assertTrue(ModBlocks.crop(Crop.ONION).isMaxAge(helper.getBlockState(BASE)), "the onion should be ripe, but it's " + helper.getBlockState(BASE));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void goodCareGivesMoreAndBetter(GameTestHelper helper) {
+        int good = harvest(helper, true);
+        int bad = harvest(helper, false);
+        helper.assertTrue(good > bad * 1.6F, "good care gave " + good + " and bad care gave " + bad);
+        helper.succeed();
+    }
+
+    /** Harvests 40 tomato plants and checks how good they are. */
+    private static int harvest(GameTestHelper helper, boolean care) {
+        ServerPlayer player = player(helper, Items.AIR);
+        int before = count(helper, ModItems.produce(Crop.TOMATO));
+        for (int i = 0; i < 40; i++) {
+            helper.setBlock(BASE.below(), FARMLAND);
+            helper.setBlock(BASE, ModBlocks.crop(Crop.TOMATO).getStateForAge(3));
+            for (int j = 0; j < 10; j++) {
+                Care.remember(helper.getLevel(), helper.absolutePos(BASE), care);
+            }
+            breakBlock(helper, player, BASE);
+        }
+        Grade expected = care ? Grade.FINE : Grade.POOR;
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BASE)).inflate(8),
+                item -> item.getItem().is(ModItems.produce(Crop.TOMATO)) && item.getItem().get(ModComponents.GRADE) == expected).size() > 0, "there should be " + expected + " tomatoes");
+        return count(helper, ModItems.produce(Crop.TOMATO)) - before;
+    }
+
+    @GameTest(template = "empty")
+    public static void soilHasToBeWatered(GameTestHelper helper) {
+        // Water right next to it doesn't help any more.
+        for (int x = 1; x <= 5; x++) {
+            for (int z = 1; z <= 5; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), FARMLAND);
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.WHEAT);
+            }
+        }
+        BlockPos middle = BASE.below();
+        helper.setBlock(middle.east(3), Blocks.WATER);
+        for (int i = 0; i < 50; i++) {
+            helper.getBlockState(middle).randomTick(helper.getLevel(), helper.absolutePos(middle), helper.getLevel().random);
+        }
+        helper.assertBlockProperty(middle, FarmBlock.MOISTURE, 0);
+
+        ServerPlayer player = player(helper, ModItems.COPPER_WATERING_CAN.get());
+        player.getMainHandItem().set(ModComponents.WATER, 3);
+        use(helper, player, BASE);
+        helper.assertBlockProperty(middle, FarmBlock.MOISTURE, 7);
+        helper.assertBlockProperty(middle.offset(1, 0, 1), FarmBlock.MOISTURE, 7);
+        helper.assertBlockProperty(middle.offset(2, 0, 0), FarmBlock.MOISTURE, 0);
+        helper.assertTrue(WateringCanItem.water(player.getMainHandItem()) == 2, "it should use one of three");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        use(helper, player, new BlockPos(1, 1, 1));
+        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "the bucket should be empty");
+        helper.assertBlockProperty(new BlockPos(1, 0, 1), FarmBlock.MOISTURE, 7);
+
+        int ticks = 0;
+        while (helper.getBlockState(middle).getValue(FarmBlock.MOISTURE) > 0 && ticks < 1000) {
+            helper.getBlockState(middle).randomTick(helper.getLevel(), helper.absolutePos(middle), helper.getLevel().random);
+            ticks++;
+        }
+        float days = ticks * 4096F / 3 / 24000;
+        helper.assertTrue(days > 0.5F && days < 4, "watered soil dried in " + days + " days");
+        helper.succeed();
+    }
+
+    private static void use(GameTestHelper helper, ServerPlayer player, BlockPos relative) {
+        BlockPos pos = helper.absolutePos(relative);
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+    }
+
+    @GameTest(template = "empty")
+    public static void weedsLoveDrySoil(GameTestHelper helper) {
+        int dry = weeds(helper, 0);
+        int wet = weeds(helper, 7);
+        helper.assertTrue(dry > 20 && dry > wet * 4, dry + " weeds on dry soil and " + wet + " on wet soil");
+        helper.setBlock(BASE.below(), FARMLAND);
+        helper.setBlock(BASE, ModBlocks.WEEDS.get());
+        helper.assertTrue(GrowthEvents.hasWeedsBeside(helper.getLevel(), helper.absolutePos(BASE.east())), "the crop beside it should notice");
+        breakBlock(helper, player(helper, Items.AIR), BASE);
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BASE)).inflate(3)).size() == 1, "pulling weeds should give something");
+        helper.succeed();
+    }
+
+    private static int weeds(GameTestHelper helper, int moisture) {
+        int found = 0;
+        for (int i = 0; i < 4000; i++) {
+            helper.setBlock(BASE.below(), FARMLAND);
+            WeedsBlock.maybeSprout(helper.getLevel(), helper.absolutePos(BASE.below()), moisture, helper.getLevel().random);
+            if (!helper.getBlockState(BASE).isAir()) {
+                found++;
+                helper.setBlock(BASE, Blocks.AIR);
+            }
+        }
+        return found;
+    }
+
+    @GameTest(template = "empty")
+    public static void monthsFollowEachOther(GameTestHelper helper) {
+        helper.assertTrue(Calendar.month(0) == Month.SPRING && Calendar.month(24000L * 9) == Month.SPRING && Calendar.month(24000L * 10) == Month.SUMMER, "spring should last ten days");
+        helper.assertTrue(Calendar.month(24000L * 25) == Month.FALL && Calendar.month(24000L * 39) == Month.WINTER && Calendar.month(24000L * 40) == Month.SPRING, "and then the others");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void ovenDiscoversDishes(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        helper.setBlock(BASE, ModBlocks.COOKING_OVEN.get());
+        OvenBlockEntity oven = (OvenBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE));
+        oven.setItem(OvenBlockEntity.FUEL, new ItemStack(Items.COAL, 3));
+        oven.setItem(OvenBlockEntity.BASE, new ItemStack(ModItems.PAN.get()));
+        oven.setItem(1, new ItemStack(Items.POTATO, 2));
+        oven.setItem(3, new ItemStack(Items.BEEF, 2));
+        helper.assertFalse(Discoveries.knows(player, Farming.id("dish/beef_and_potatoes")), "nobody knows it yet");
+        helper.assertTrue(oven.cook(player), "it should start");
+        helper.assertTrue(Discoveries.knows(player, Farming.id("dish/beef_and_potatoes")), "now the player should know it");
+        cook(helper, oven, 2);
+        assertOutput(helper, oven, ModItems.dish("beef_and_potatoes"), 2);
+
+        // The same things without a pan don't make anything.
+        oven.clearContent();
+        oven.setItem(OvenBlockEntity.FUEL, new ItemStack(Items.COAL, 3));
+        oven.setItem(0, new ItemStack(Items.POTATO));
+        oven.setItem(1, new ItemStack(Items.BEEF));
+        oven.cook(player);
+        cook(helper, oven, 1);
+        assertOutput(helper, oven, ModItems.dish("plain_mash"), 1);
+
+        // The more exact dish wins, and buckets come back.
+        oven.clearContent();
+        oven.setItem(OvenBlockEntity.FUEL, new ItemStack(Items.COAL, 3));
+        oven.setItem(OvenBlockEntity.BASE, new ItemStack(Items.CAULDRON));
+        for (int i = 0; i < 3; i++) {
+            oven.setItem(i, new ItemStack(ModItems.produce(Crop.TOMATO)));
+        }
+        oven.cook(player);
+        cook(helper, oven, 1);
+        assertOutput(helper, oven, ModItems.dish("tomato_soup"), 1);
+        oven.setItem(OvenBlockEntity.OUTPUT, ItemStack.EMPTY);
+        oven.setItem(0, new ItemStack(Items.MILK_BUCKET));
+        oven.cook(player);
+        cook(helper, oven, 1);
+        assertOutput(helper, oven, ModItems.CHEESE.get(), 2);
+        helper.assertTrue(oven.getItem(0).is(Items.BUCKET), "the bucket should come back");
+        helper.succeed();
+    }
+
+    private static void cook(GameTestHelper helper, OvenBlockEntity oven, int dishes) {
+        for (int i = 0; i < dishes * OvenBlockEntity.COOK_TICKS + 5; i++) {
+            oven.work(helper.getLevel(), 1);
+        }
+    }
+
+    private static void assertOutput(GameTestHelper helper, OvenBlockEntity oven, Item item, int count) {
+        ItemStack out = oven.getItem(OvenBlockEntity.OUTPUT);
+        helper.assertTrue(out.is(item) && out.getCount() == count, "expected " + count + " " + item + ", got " + out);
+    }
+
+    @GameTest(template = "empty")
+    public static void barrelBrewsBeer(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.produce(Crop.BARLEY));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.produce(Crop.BARLEY), 5));
+        helper.setBlock(BASE, ModBlocks.BREWING_BARREL.get());
+        BrewingBarrelBlockEntity barrel = (BrewingBarrelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE));
+        for (int i = 0; i < 5; i++) {
+            helper.useBlock(BASE, player);
+        }
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "beer takes 3 barley");
+        helper.assertFalse(barrel.canAdd(new ItemStack(Items.APPLE)), "apples don't belong in beer");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.produce(Crop.HOPS)));
+        helper.useBlock(BASE, player);
+        helper.assertFalse(barrel.isBrewing(), "it needs water first");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        helper.useBlock(BASE, player);
+        helper.assertTrue(barrel.isBrewing() && !barrel.isReady() && player.getMainHandItem().is(Items.BUCKET), "now it should brew");
+        helper.assertTrue(barrel.tap().isEmpty(), "but it isn't ready yet");
+
+        // Pretend it was started two days ago.
+        var tag = barrel.saveWithoutMetadata(helper.getLevel().registryAccess());
+        tag.putLong("Started", helper.getLevel().getDayTime() - 48001);
+        barrel.loadWithComponents(tag, helper.getLevel().registryAccess());
+        for (int i = 0; i < BrewingBarrelBlockEntity.DRINKS; i++) {
+            helper.assertTrue(barrel.tap().is(ModItems.drink(Brew.BEER)), "there should be four beers");
+        }
+        helper.assertTrue(barrel.tap().isEmpty() && count(helper, ModItems.YEAST.get()) == 3, "and then only yeast");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void drinksHelpUntilTheyDont(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        ItemStack beer = new ItemStack(ModItems.drink(Brew.BEER), 3);
+        for (int i = 0; i < 3; i++) {
+            beer.getItem().finishUsingItem(beer, helper.getLevel(), player);
+        }
+        helper.assertTrue(player.hasEffect(MobEffects.DAMAGE_RESISTANCE) && Warmth.of(player) > 0, "beer should make you tough and warm");
+        helper.assertTrue(player.getData(ModAttachments.DRUNK) > Drunk.FINE, "three beers should be too many");
+        helper.assertTrue(player.getInventory().countItem(Items.GLASS_BOTTLE) >= 2, "the bottles should come back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void berriesAndFruitArePicked(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        helper.setBlock(BASE.below(), Blocks.GRASS_BLOCK);
+        helper.setBlock(BASE, ModBlocks.bush(Berry.BLUEBERRY).defaultBlockState().setValue(BerryBushBlock.AGE, 2));
+        helper.useBlock(BASE, player);
+        helper.assertBlockProperty(BASE, BerryBushBlock.AGE, 1);
+        helper.assertTrue(count(helper, ModItems.berry(Berry.BLUEBERRY)) >= 2, "there should be blueberries");
+        helper.setBlock(BASE, ModBlocks.leaves(Fruit.PEAR).defaultBlockState().setValue(FruitLeavesBlock.FRUIT, 1));
+        helper.useBlock(BASE, player);
+        helper.assertBlockProperty(BASE, FruitLeavesBlock.FRUIT, 2);
+        helper.assertTrue(count(helper, ModItems.fruit(Fruit.PEAR)) >= 1, "there should be a pear");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everythingIsThere(GameTestHelper helper) {
+        for (String id : new String[]{"copper_watering_can", "pan", "cooking_oven", "pantry", "brewing_barrel", "flour", "garden_salad", "cheese_sandwich"}) {
+            helper.assertTrue(hasRecipe(helper, Farming.id(id)), "missing recipe " + id);
+        }
+        int dishes = helper.getLevel().getRecipeManager().getAllRecipesFor(ModRecipes.DISH.get()).size();
+        helper.assertTrue(dishes == 18, "expected 18 dishes for the oven, got " + dishes);
+        var features = helper.getLevel().registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+        for (Fruit fruit : Fruit.values()) {
+            helper.assertTrue(features.containsKey(Farming.id(fruit.id() + "_tree")), "missing " + fruit + " tree");
+        }
+        var presets = helper.getLevel().registryAccess().registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST);
+        List<Holder<Biome>> biomes = List.copyOf(MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)).possibleBiomes());
+        helper.assertFalse(FeatureSorter.buildFeaturesPerStep(biomes, biome -> biome.value().getGenerationSettings().features(), true).isEmpty(), "worlds should be possible");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void saplingsBecomeFruitTrees(GameTestHelper helper) {
+        helper.setBlock(BASE.below(), Blocks.DIRT);
+        helper.setBlock(BASE, ModBlocks.sapling(Fruit.PLUM));
+        BlockPos pos = helper.absolutePos(BASE);
+        for (int i = 0; i < 200 && helper.getBlockState(BASE).is(ModBlocks.sapling(Fruit.PLUM)); i++) {
+            ModBlocks.sapling(Fruit.PLUM).advanceTree(helper.getLevel(), pos, helper.getBlockState(BASE), helper.getLevel().random);
+        }
+        helper.assertBlockPresent(Blocks.OAK_LOG, BASE);
+        helper.assertTrue(BlockPos.betweenClosedStream(0, 0, 0, 6, 9, 6).anyMatch(near -> helper.getBlockState(near).is(ModBlocks.leaves(Fruit.PLUM))), "it should have plum leaves");
+        helper.succeed();
+    }
+}

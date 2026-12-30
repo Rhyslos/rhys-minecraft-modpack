@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:clay_ball"
+    },
+    "I": {
+      "tag": "rhys_blacksmithing:heads"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:tool_mould",
+    "count": 1
+  }
+}

@@ -67,7 +67,7 @@ public final class SurvivalClient {
     /** The water in a pot is coloured by what kind it is. */
     @SubscribeEvent
     public static void registerColors(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, index) -> state.getValue(ClayPotBlock.CONTENTS).color, ModBlocks.CLAY_POT.get());
+        event.register((state, level, pos, index) -> state.getValue(ClayPotBlock.CONTENTS).color, ModBlocks.CLAY_POT.get(), ModBlocks.COPPER_POT.get());
     }
 
     @SubscribeEvent

@@ -1,0 +1,20 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "B",
+    "S"
+  ],
+  "key": {
+    "B": {
+      "item": "rhys_blacksmithing:bronze_blade"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:bronze_sword",
+    "count": 1
+  }
+}

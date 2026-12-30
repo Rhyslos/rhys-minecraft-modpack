@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_blacksmithing"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "CCC",
+    "C C"
+  ],
+  "key": {
+    "S": {
+      "item": "rhys_survival:loose_stone"
+    },
+    "B": {
+      "tag": "rhys_survival:saw_blades"
+    },
+    "C": {
+      "item": "rhys_survival:crude_planks"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:woodworking_bench",
+    "count": 1
+  }
+}

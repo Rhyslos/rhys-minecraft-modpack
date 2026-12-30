@@ -1,10 +1,10 @@
 package com.rhyslos.survival.food;
 
+import com.rhyslos.rhylib.shared.KeepsFood;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.bags.BagsMenu;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModComponents;
-import com.rhyslos.survival.storage.StorageBlock;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -110,7 +110,7 @@ public final class FoodEvents {
             if (cellar == null) {
                 cellar = !(menu instanceof BagsMenu) && Spoiling.isCellar(player.level(), player.getData(ModAttachments.DIET).lastClicked);
             }
-            boolean keeps = cellar || slot.container instanceof StorageBlock.Storage storage && storage.keepsFood();
+            boolean keeps = cellar || slot.container instanceof KeepsFood container && container.keepsFood();
             Spoiling.update(slot.getItem(), now, keeps);
             slot.setChanged();
             found = true;

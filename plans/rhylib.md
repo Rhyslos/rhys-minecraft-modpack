@@ -31,6 +31,14 @@ A proposal from Claude, based on what the plans share.
 | Is it installed? | Checks which of the other mods are present | All mods |
 | Placeholders | Uses a real texture if there is one, and otherwise the placeholder | All mods |
 
+## What's in it right now
+
+- **Networking:** numbers for your own screen, looks that others can see, and actions players ask the server for
+- **Calendar:** the four months
+- **Water power:** lets machines from any mod run on the water wheel
+- **Discoveries:** recipes players find out by trying
+- **Small links between mods:** warmth from drinks, watering with a waterskin, and containers that keep food
+
 ## Placeholder textures
 
 - Claude makes placeholder textures for everything, so the mods can be tested right away.

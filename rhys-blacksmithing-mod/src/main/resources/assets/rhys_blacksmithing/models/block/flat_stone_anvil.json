@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "rhys_blacksmithing:block/flat_stone_anvil",
+    "top": "rhys_blacksmithing:block/flat_stone_anvil",
+    "side": "rhys_blacksmithing:block/flat_stone_anvil"
+  }
+}

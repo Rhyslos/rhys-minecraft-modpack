@@ -1,0 +1,16 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:fish"
+    },
+    {
+      "tag": "rhys_farming:herbs"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:smoked_fish",
+    "count": 1
+  }
+}

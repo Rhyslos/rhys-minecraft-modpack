@@ -1,0 +1,14 @@
+{
+  "type": "rhys_blacksmithing:smelting",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:raw_gold_nugget",
+      "count": 3
+    }
+  ],
+  "heat": 1,
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+  }
+}

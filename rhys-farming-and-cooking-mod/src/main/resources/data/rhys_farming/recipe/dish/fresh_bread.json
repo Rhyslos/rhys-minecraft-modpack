@@ -1,0 +1,16 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "item": "rhys_farming:flour"
+    },
+    {
+      "item": "rhys_farming:yeast"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:fresh_bread",
+    "count": 1
+  }
+}

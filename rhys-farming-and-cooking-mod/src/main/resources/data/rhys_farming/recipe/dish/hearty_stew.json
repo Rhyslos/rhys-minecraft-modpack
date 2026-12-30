@@ -1,0 +1,22 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pot",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:meat"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:hearty_stew",
+    "count": 1
+  }
+}

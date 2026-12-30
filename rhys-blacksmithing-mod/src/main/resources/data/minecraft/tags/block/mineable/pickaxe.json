@@ -1,0 +1,16 @@
+{
+  "values": [
+    "rhys_blacksmithing:crude_furnace",
+    "rhys_blacksmithing:brick_forge",
+    "rhys_blacksmithing:foundry",
+    "rhys_blacksmithing:crucible",
+    "rhys_blacksmithing:flat_stone_anvil",
+    "rhys_blacksmithing:tin_ore",
+    "rhys_blacksmithing:deepslate_tin_ore",
+    "rhys_blacksmithing:deepslate_mithril_ore",
+    "rhys_blacksmithing:tin_block",
+    "rhys_blacksmithing:bronze_block",
+    "rhys_blacksmithing:steel_block",
+    "rhys_blacksmithing:mithril_block"
+  ]
+}

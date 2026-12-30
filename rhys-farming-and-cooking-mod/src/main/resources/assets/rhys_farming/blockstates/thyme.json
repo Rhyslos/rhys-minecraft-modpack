@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "rhys_farming:block/thyme_stage0"
+    },
+    "age=1": {
+      "model": "rhys_farming:block/thyme_stage1"
+    }
+  }
+}

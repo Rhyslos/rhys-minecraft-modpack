@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_farming:has_wild_mushrooms",
+  "features": [
+    "rhys_farming:mushroom_patch"
+  ],
+  "step": "vegetal_decoration"
+}

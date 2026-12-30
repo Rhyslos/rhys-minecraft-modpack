@@ -1,0 +1,16 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "rhys_farming:cheese"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:baked_potato",
+    "count": 1
+  }
+}

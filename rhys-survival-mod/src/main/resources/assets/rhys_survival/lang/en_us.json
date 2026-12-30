@@ -98,5 +98,10 @@
   "message.rhys_survival.needs_woodworking_bench": "Make this at a woodworking bench",
   "message.rhys_survival.sawmill_needs_wheel": "It needs a water wheel next to it, touching running water.",
   "message.rhys_survival.hook_found_no_edge": "The hook needs an edge to grab.",
-  "message.rhys_survival.rope_too_short": "The rope is too short."
+  "message.rhys_survival.rope_too_short": "The rope is too short.",
+  "item.rhys_survival.copper_saw_blade": "Copper Saw Blade",
+  "item.rhys_survival.iron_saw_blade": "Iron Saw Blade",
+  "item.rhys_survival.gear": "Gear",
+  "block.rhys_survival.copper_pot": "Copper Pot",
+  "tooltip.rhys_survival.cooled": "Cooling inlay"
 }

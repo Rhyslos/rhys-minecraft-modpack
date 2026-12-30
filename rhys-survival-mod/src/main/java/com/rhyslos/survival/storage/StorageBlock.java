@@ -3,6 +3,7 @@ package com.rhyslos.survival.storage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.rhyslos.rhylib.shared.KeepsFood;
 import com.rhyslos.survival.food.Spoiling;
 import com.rhyslos.survival.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public class StorageBlock extends BaseEntityBlock {
         this.keepsFood = keepsFood;
     }
 
-    public static class Storage extends RandomizableContainerBlockEntity {
+    public static class Storage extends RandomizableContainerBlockEntity implements KeepsFood {
         private NonNullList<ItemStack> items;
         private final int rows;
 
@@ -57,6 +58,7 @@ public class StorageBlock extends BaseEntityBlock {
             items = NonNullList.withSize(rows * 9, ItemStack.EMPTY);
         }
 
+        @Override
         public boolean keepsFood() {
             return getBlockState().getBlock() instanceof StorageBlock block && block.keepsFood;
         }

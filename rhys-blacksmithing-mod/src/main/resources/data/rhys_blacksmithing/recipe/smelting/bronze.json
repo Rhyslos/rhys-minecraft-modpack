@@ -1,0 +1,18 @@
+{
+  "type": "rhys_blacksmithing:smelting",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 3
+    },
+    {
+      "item": "rhys_blacksmithing:tin_ingot",
+      "count": 1
+    }
+  ],
+  "heat": 1,
+  "result": {
+    "id": "rhys_blacksmithing:bronze_ingot",
+    "count": 4
+  }
+}

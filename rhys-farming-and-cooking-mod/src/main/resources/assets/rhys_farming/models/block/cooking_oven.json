@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rhys_farming:block/cooking_oven_front",
+    "side": "rhys_farming:block/cooking_oven_side",
+    "top": "rhys_farming:block/cooking_oven_side"
+  }
+}

@@ -8,6 +8,8 @@ import net.neoforged.fml.ModList;
  */
 public final class RhyMods {
     public static final String SURVIVAL = "rhys_survival";
+    public static final String BLACKSMITHING = "rhys_blacksmithing";
+    public static final String FARMING = "rhys_farming";
 
     private RhyMods() {
     }

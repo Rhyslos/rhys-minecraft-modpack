@@ -1,0 +1,19 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "pan",
+  "ingredients": [
+    {
+      "item": "rhys_farming:rice"
+    },
+    {
+      "tag": "rhys_farming:meat"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:rice_bowl",
+    "count": 1
+  }
+}

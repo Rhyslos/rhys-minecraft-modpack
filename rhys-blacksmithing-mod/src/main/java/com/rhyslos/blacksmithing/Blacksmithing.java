@@ -1,0 +1,45 @@
+package com.rhyslos.blacksmithing;
+
+import com.rhyslos.blacksmithing.metal.MetalEvents;
+import com.rhyslos.blacksmithing.registry.ModArmor;
+import com.rhyslos.blacksmithing.registry.ModBlocks;
+import com.rhyslos.blacksmithing.registry.ModComponents;
+import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.blacksmithing.registry.ModMenus;
+import com.rhyslos.blacksmithing.registry.ModRecipes;
+import com.rhyslos.blacksmithing.smelting.SmelterMenu;
+import com.rhyslos.blacksmithing.smithing.SmithingEvents;
+import com.rhyslos.blacksmithing.smithing.SmithingMenu;
+import com.rhyslos.rhylib.RhyMods;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(Blacksmithing.MOD_ID)
+public class Blacksmithing {
+    public static final String MOD_ID = RhyMods.BLACKSMITHING;
+
+    public Blacksmithing(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus);
+        ModComponents.COMPONENTS.register(modBus);
+        ModArmor.MATERIALS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModItems.TABS.register(modBus);
+        ModMenus.MENUS.register(modBus);
+        ModRecipes.TYPES.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
+        container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
+        SmelterMenu.init();
+        SmithingMenu.init();
+        NeoForge.EVENT_BUS.register(MetalEvents.class);
+        NeoForge.EVENT_BUS.register(SmithingEvents.class);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+}

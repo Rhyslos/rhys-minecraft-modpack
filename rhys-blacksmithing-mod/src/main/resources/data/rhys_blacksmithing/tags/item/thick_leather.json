@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:leather",
+    {
+      "id": "rhys_survival:thick_leather",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "values": {
+    "rhys_farming:leek": 1,
+    "rhys_farming:bell_pepper": 1,
+    "rhys_farming:cabbage": 1,
+    "rhys_farming:broccoli": 1,
+    "rhys_farming:peas": 1,
+    "rhys_farming:tomato": 2,
+    "rhys_farming:lettuce": 2,
+    "rhys_farming:blueberry": 1,
+    "rhys_farming:raspberry": 1,
+    "rhys_farming:strawberry": 1,
+    "rhys_farming:blackberry": 1,
+    "rhys_farming:pear": 2,
+    "rhys_farming:plum": 2,
+    "rhys_farming:cherry": 1,
+    "rhys_farming:garden_salad": 3,
+    "rhys_farming:porridge": 3,
+    "rhys_farming:vegetable_soup": 6,
+    "rhys_farming:tomato_soup": 6,
+    "rhys_farming:mushroom_soup": 6,
+    "rhys_farming:fish_stew": 5,
+    "rhys_farming:hearty_stew": 5,
+    "rhys_farming:beer": 4,
+    "rhys_farming:mead": 4,
+    "rhys_farming:apple_cider": 4,
+    "rhys_farming:pear_cider": 4,
+    "rhys_farming:berry_cider": 4
+  }
+}

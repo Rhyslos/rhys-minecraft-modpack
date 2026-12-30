@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rhys_farming:block/pantry",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "rhys_farming:block/pantry",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rhys_farming:block/pantry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rhys_farming:block/pantry",
+      "y": 270
+    }
+  }
+}

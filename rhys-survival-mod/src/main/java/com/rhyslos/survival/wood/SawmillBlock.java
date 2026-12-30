@@ -1,9 +1,9 @@
 package com.rhyslos.survival.wood;
 
 import com.mojang.serialization.MapCodec;
+import com.rhyslos.rhylib.shared.WaterPower;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.registry.ModBlockEntities;
-import com.rhyslos.survival.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -58,16 +58,6 @@ public class SawmillBlock extends BaseEntityBlock {
         super(properties);
     }
 
-    public static boolean hasPower(Level level, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
-            BlockPos beside = pos.relative(direction);
-            if (level.getBlockState(beside).is(ModBlocks.WATER_WHEEL) && WaterWheelBlock.isTurning(level, beside)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static class Entity extends BlockEntity implements WorldlyContainer {
         private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
         private int progress;
@@ -87,7 +77,7 @@ public class SawmillBlock extends BaseEntityBlock {
             ItemStack cut = log.isEmpty() ? ItemStack.EMPTY : planksFrom(level, log);
             ItemStack done = items.get(PLANKS);
             boolean fits = done.isEmpty() || ItemStack.isSameItemSameComponents(done, cut) && done.getCount() + cut.getCount() <= done.getMaxStackSize();
-            if (cut.isEmpty() || !fits || !hasPower(level, worldPosition)) {
+            if (cut.isEmpty() || !fits || !WaterPower.isPowered(level, worldPosition)) {
                 progress = 0;
                 return;
             }
@@ -209,7 +199,7 @@ public class SawmillBlock extends BaseEntityBlock {
                 held.consume(moved, player);
                 level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
-            if (!hasPower(level, pos)) {
+            if (!WaterPower.isPowered(level, pos)) {
                 player.displayClientMessage(Component.translatable("message.rhys_survival.sawmill_needs_wheel"), true);
             }
         }
@@ -224,7 +214,7 @@ public class SawmillBlock extends BaseEntityBlock {
             if (!taken.isEmpty() && !player.getInventory().add(taken)) {
                 player.drop(taken, false);
             }
-            if (!hasPower(level, pos)) {
+            if (!WaterPower.isPowered(level, pos)) {
                 player.displayClientMessage(Component.translatable("message.rhys_survival.sawmill_needs_wheel"), true);
             }
         }

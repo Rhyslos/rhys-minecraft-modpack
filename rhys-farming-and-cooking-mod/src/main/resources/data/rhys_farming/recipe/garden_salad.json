@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_farming:lettuce"
+    },
+    {
+      "item": "rhys_farming:tomato"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:garden_salad",
+    "count": 1
+  }
+}

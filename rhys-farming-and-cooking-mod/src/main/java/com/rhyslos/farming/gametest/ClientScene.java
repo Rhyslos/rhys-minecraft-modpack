@@ -1,0 +1,64 @@
+package com.rhyslos.farming.gametest;
+
+import com.rhyslos.farming.Farming;
+import com.rhyslos.farming.client.OvenScreen;
+import com.rhyslos.farming.cooking.OvenMenu;
+import com.rhyslos.farming.crops.Crop;
+import com.rhyslos.farming.registry.ModAttachments;
+import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.shared.Discoveries;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Pictures of the farm and kitchen. */
+@EventBusSubscriber(modid = Farming.MOD_ID, value = Dist.CLIENT)
+public final class ClientScene {
+    private ClientScene() {
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        String m = " rhys_farming:";
+        switch (Scene.tick(Farming.MOD_ID)) {
+            case 40 -> {
+                Scene.prepare();
+                List<String> commands = new ArrayList<>(List.of("fill -4 -61 3 4 -61 5 farmland[moisture=7]", "fill 3 -61 3 4 -61 5 farmland"));
+                Crop[] crops = Crop.values();
+                for (int i = 0; i < 17; i++) {
+                    commands.add("setblock " + (4 - i % 9) + " -60 " + (3 + i / 9) + m + crops[i].id() + "[age=" + crops[i].lastAge() + "]");
+                }
+                commands.addAll(List.of("setblock -4 -60 5" + m + "weeds", "setblock -3 -60 5" + m + "weeds[tall=true]", "setblock 4 -60 5" + m + "blueberry_bush[age=2]", "setblock 3 -60 5" + m + "strawberry_bush[age=2]",
+                        "setblock 1 -60 5" + m + "chanterelle", "setblock 0 -60 5" + m + "porcini", "place feature" + m + "pear_tree 6 -60 9", "place feature" + m + "cherry_tree 0 -60 10", "place feature" + m + "plum_tree -6 -60 9",
+                        "fill -9 -60 6 9 -52 12" + m + "cherry_leaves[fruit=1,persistent=true] replace" + m + "cherry_leaves", "tp @a 0.5 -59 -0.5 0 18", "setblock 0 -60 -1 grass_block", "give @a" + m + "copper_watering_can"));
+                Scene.run(commands.toArray(String[]::new));
+            }
+            case 100 -> Scene.picture("30-farm");
+            case 101 -> Scene.run("clear @a", "fill -9 -60 1 9 -50 12 air", "fill -4 -61 3 4 -61 5 grass_block", "setblock 0 -60 -1 air", "tp @a 0.5 -60 0.5 0 25", "setblock 0 -60 3" + m + "cooking_oven[facing=north]", "setblock 1 -60 3" + m + "pantry[facing=north]",
+                    "setblock -1 -60 3" + m + "brewing_barrel[facing=north]", "data merge block 0 -60 3 {Items:[{Slot:0b,id:\"beef\",count:3},{Slot:1b,id:\"potato\",count:3},{Slot:4b,id:\"rhys_farming:pan\",count:1},{Slot:5b,id:\"coal\",count:4}]}");
+            case 115 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 125 -> PlayerActions.send(OvenMenu.COOK, 0);
+            case 150 -> {
+                Scene.picture("31-oven");
+                if (!(minecraft.screen instanceof OvenScreen) || Discoveries.received().size() != 1) {
+                    throw new IllegalStateException("Cooking should teach one dish, but the screen is " + minecraft.screen + " and it knows " + Discoveries.received());
+                }
+                minecraft.player.closeContainer();
+                Scene.run("give @a" + m + "beer 2", "give @a" + m + "roast_dinner", "give @a" + m + "berry_pie", "give @a" + m + "fresh_bread", "give @a" + m + "tomato_soup", "give @a" + m + "garden_salad", "time set 730000");
+                Scene.server(player -> player.setData(ModAttachments.DRUNK, 5F));
+            }
+            case 195 -> Scene.picture("32-kitchen-while-drunk");
+            case 200 -> minecraft.stop();
+            default -> {
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:leather",
+    {
+      "id": "rhys_survival:thick_leather",
+      "required": false
+    },
+    {
+      "id": "rhys_survival:thin_leather",
+      "required": false
+    },
+    {
+      "id": "rhys_survival:goat_leather",
+      "required": false
+    }
+  ]
+}

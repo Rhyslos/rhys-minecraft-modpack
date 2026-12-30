@@ -1,0 +1,7 @@
+{
+  "parent": "rhys_survival:block/clay_pot",
+  "textures": {
+    "clay": "rhys_survival:block/copper_pot",
+    "particle": "rhys_survival:block/copper_pot"
+  }
+}

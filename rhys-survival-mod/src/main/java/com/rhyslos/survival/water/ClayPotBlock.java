@@ -51,8 +51,11 @@ public class ClayPotBlock extends Block {
     public static final BooleanProperty LEGS = BooleanProperty.create("legs");
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 10, 13);
 
-    public ClayPotBlock(Properties properties) {
+    private final int speed;
+
+    public ClayPotBlock(Properties properties, int speed) {
         super(properties);
+        this.speed = speed;
         registerDefaultState(defaultBlockState().setValue(CONTENTS, Water.NONE).setValue(DRINKS, 0).setValue(LEGS, false));
     }
 
@@ -67,7 +70,7 @@ public class ClayPotBlock extends Block {
     }
 
     private static ItemStack asItem(BlockState state) {
-        ItemStack stack = new ItemStack(ModItems.CLAY_POT.get());
+        ItemStack stack = new ItemStack(state.getBlock());
         WaterContents.set(stack, WaterContents.of(state.getValue(CONTENTS), state.getValue(DRINKS)));
         return stack;
     }
@@ -80,7 +83,7 @@ public class ClayPotBlock extends Block {
 
     private void startBoiling(BlockState state, LevelAccessor level, BlockPos pos) {
         if (canBoil(state) && Fire.warmsPlayers(level.getBlockState(pos.below())) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-            level.scheduleTick(pos, this, SurvivalConfig.BOIL_SECONDS.get() * 20);
+            level.scheduleTick(pos, this, SurvivalConfig.BOIL_SECONDS.get() * 20 / speed);
         }
     }
 

@@ -1,0 +1,14 @@
+{
+  "type": "rhys_blacksmithing:smelting",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:raw_mithril_nugget",
+      "count": 4
+    }
+  ],
+  "heat": 3,
+  "result": {
+    "id": "rhys_blacksmithing:mithril_ingot",
+    "count": 1
+  }
+}

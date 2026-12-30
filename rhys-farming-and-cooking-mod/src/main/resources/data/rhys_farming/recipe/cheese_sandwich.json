@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:bread"
+    },
+    {
+      "item": "rhys_farming:cheese"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:cheese_sandwich",
+    "count": 1
+  }
+}

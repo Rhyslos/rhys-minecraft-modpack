@@ -1,0 +1,125 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "rhys_survival:block/copper_pot"
+      }
+    },
+    {
+      "when": {
+        "legs": "true"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_legs"
+      }
+    },
+    {
+      "when": {
+        "contents": "safe|still|swampy|sea",
+        "drinks": "1"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_water_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "safe|still|swampy|sea",
+        "drinks": "2"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_water_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "safe|still|swampy|sea",
+        "drinks": "3"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_water_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "safe|still|swampy|sea",
+        "drinks": "4"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_water_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "snow",
+        "drinks": "1"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_snow_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "snow",
+        "drinks": "2"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_snow_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "snow",
+        "drinks": "3"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_snow_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "snow",
+        "drinks": "4"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_snow_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "salt",
+        "drinks": "1"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_salt_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "salt",
+        "drinks": "2"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_salt_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "salt",
+        "drinks": "3"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_salt_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "salt",
+        "drinks": "4"
+      },
+      "apply": {
+        "model": "rhys_survival:block/clay_pot_salt_4"
+      }
+    }
+  ]
+}

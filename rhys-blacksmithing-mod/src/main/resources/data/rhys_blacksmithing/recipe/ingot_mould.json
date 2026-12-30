@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:clay_ball"
+    },
+    "I": {
+      "tag": "rhys_blacksmithing:ingots"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:ingot_mould",
+    "count": 1
+  }
+}

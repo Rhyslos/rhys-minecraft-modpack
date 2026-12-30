@@ -1,0 +1,13 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "tag": "rhys_farming:meat"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:dried_meat",
+    "count": 1
+  }
+}

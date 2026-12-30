@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "fruit=0": {
+      "model": "rhys_farming:block/plum_leaves"
+    },
+    "fruit=1": {
+      "model": "rhys_farming:block/plum_leaves_fruiting"
+    },
+    "fruit=2": {
+      "model": "rhys_farming:block/plum_leaves"
+    }
+  }
+}

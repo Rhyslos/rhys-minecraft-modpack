@@ -87,6 +87,11 @@ subprojects {
         dependencies {
             compileOnly project(':rhylib')
         }
+        neoForge.mods {
+            rhylib {
+                sourceSet project(':rhylib').sourceSets.main
+            }
+        }
         // Plays the mod's own tests on a server and stops.
         neoForge.runs {
             gameTestServer {
@@ -97,21 +102,51 @@ subprojects {
             clientScene {
                 client()
                 gameDirectory = project.file('run/scene')
-                systemProperty 'rhys.scene', 'true'
+                systemProperty 'rhys.scene', modId
             }
         }
         // The tests aren't part of the finished mod.
         tasks.named('jar', Jar) {
             exclude '**/gametest/**', 'data/*/structure/empty.nbt'
         }
-        neoForge.mods {
-            rhylib {
-                sourceSet project(':rhylib').sourceSets.main
-            }
+    }
+
+    if (isCore) {
+        // Only used by the build's own test scenes.
+        tasks.named('jar', Jar) {
+            exclude '**/scene/**'
         }
     }
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
+    }
+}
+
+// Mods that work together are also tested together. Which ones is in the mod's own gradle.properties.
+// This comes last, because every mod has to be set up first.
+subprojects {
+    def others = (findProperty('tested_with') ?: '').tokenize(',')
+    if (others) {
+        def modId = property('mod_id')
+        neoForge {
+            mods {
+                others.each { other ->
+                    "${project(":${other}").property('mod_id')}" {
+                        sourceSet project(":${other}").sourceSets.main
+                    }
+                }
+            }
+            runs {
+                gameTestServer {
+                    loadedMods = [mods.getByName(modId), mods.getByName('rhylib')]
+                }
+                gameTestTogether {
+                    type = 'gameTestServer'
+                    gameDirectory = project.file('run/together')
+                    systemProperty 'neoforge.enabledGameTestNamespaces', modId
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "rhys_farming:dish",
+  "base": "oven",
+  "ingredients": [
+    {
+      "item": "rhys_farming:flour"
+    },
+    {
+      "tag": "rhys_farming:meat"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:meat_pie",
+    "count": 1
+  }
+}

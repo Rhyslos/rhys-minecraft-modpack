@@ -1,5 +1,6 @@
 package com.rhyslos.survival.registry;
 
+import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.bags.BagItem;
 import com.rhyslos.survival.bags.Bags;
@@ -43,7 +44,8 @@ public final class ModItems {
             () -> new FlintAndSteelItem(new Item.Properties().durability(10)));
     public static final DeferredItem<BedItem> BEDROLL = ITEMS.register("bedroll", () -> new BedItem(ModBlocks.BEDROLL.get(), new Item.Properties().stacksTo(1)));
 
-    public static final DeferredItem<ClayPotItem> CLAY_POT = ITEMS.register("clay_pot", ClayPotItem::new);
+    public static final DeferredItem<ClayPotItem> CLAY_POT = ITEMS.register("clay_pot", () -> new ClayPotItem(ModBlocks.CLAY_POT.get()));
+    public static final DeferredItem<ClayPotItem> COPPER_POT = ITEMS.register("copper_pot", () -> new ClayPotItem(ModBlocks.COPPER_POT.get()));
     public static final DeferredItem<WaterskinItem> SMALL_WATERSKIN = ITEMS.register("small_waterskin", () -> new WaterskinItem(2));
     public static final DeferredItem<Item> SALT = ITEMS.registerSimpleItem("salt");
 
@@ -89,6 +91,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> WOODWORKING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.WOODWORKING_BENCH);
     public static final DeferredItem<BlockItem> SAWMILL = ITEMS.registerSimpleBlockItem(ModBlocks.SAWMILL);
     public static final DeferredItem<BlockItem> WATER_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.WATER_WHEEL);
+    /** Made with the Blacksmithing mod. Without it, plain iron does the job. */
+    public static final DeferredItem<Item> COPPER_SAW_BLADE = ITEMS.registerSimpleItem("copper_saw_blade");
+    public static final DeferredItem<Item> IRON_SAW_BLADE = ITEMS.registerSimpleItem("iron_saw_blade");
+    public static final DeferredItem<Item> GEAR = ITEMS.registerSimpleItem("gear");
     public static final DeferredItem<GrapplingHookItem> GRAPPLING_HOOK = ITEMS.register("grappling_hook", GrapplingHookItem::new);
 
     public static final DeferredItem<BagItem> SMALL_POUCH = ITEMS.register("small_pouch", () -> new BagItem(Bags.Kind.POUCH));
@@ -97,7 +103,9 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_survival"))
             .icon(() -> FLINT_AXE.get().getDefaultInstance())
-            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(DeferredHolder::get)
+                    .filter(item -> RhyMods.isInstalled(RhyMods.BLACKSMITHING) || item != COPPER_SAW_BLADE.get() && item != IRON_SAW_BLADE.get() && item != GEAR.get())
+                    .forEach(output::accept))
             .build());
 
     private ModItems() {

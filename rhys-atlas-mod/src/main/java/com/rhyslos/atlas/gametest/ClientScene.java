@@ -1,16 +1,21 @@
 package com.rhyslos.atlas.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.atlas.Atlas;
 import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.AtlasItem;
 import com.rhyslos.atlas.client.AtlasPages;
 import com.rhyslos.atlas.client.AtlasScreen;
+import com.rhyslos.atlas.client.PartyClient;
+import com.rhyslos.atlas.client.PartyScreen;
 import com.rhyslos.atlas.map.AtlasStore;
 import com.rhyslos.atlas.map.MapTile;
 import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
+import com.rhyslos.atlas.party.PartyMessages;
 import com.rhyslos.rhylib.scene.Scene;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +29,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import org.lwjgl.glfw.GLFW;
+
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -74,6 +82,10 @@ public final class ClientScene {
         }
         ItemStack book = minecraft.player.getInventory().getItem(0);
         UUID id = AtlasItem.idOrNull(book);
+        if (waited > 142 && waited < 155) {
+            // There's only one real player here, so the others are made up. The server disagrees, so this is repeated.
+            PartyClient.onMates(new PartyMessages.Mates(List.of(new PartyMessages.Mate(friend(3), "Astrid", OVERWORLD, X - 260, Z - 10), new PartyMessages.Mate(friend(9), "Bjørn", OVERWORLD, X + 10, Z - 70))));
+        }
         switch (waited) {
             case 1 -> Scene.server(player -> {
                 player.teleportTo(player.serverLevel(), X, 160, Z, Set.of(), 135, 40);
@@ -115,11 +127,34 @@ public final class ClientScene {
             }
             case 140 -> {
                 Scene.picture("75-sea");
+                ((AtlasScreen) minecraft.screen).look(X - 50, Z, 4);
+            }
+            case 152 -> {
+                Scene.picture("76-party-on-the-map");
+            }
+            case 156 -> minecraft.setScreen(null);
+            case 160 -> KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_P));
+            case 165 -> {
+                if (!(minecraft.screen instanceof PartyScreen)) {
+                    throw new IllegalStateException("P opened " + minecraft.screen);
+                }
+                Scene.picture("77-no-party");
+                UUID me = minecraft.player.getUUID();
+                PartyClient.onOverview(new PartyMessages.Overview(List.of(new PartyMessages.Someone(me, "Rhy", 1), new PartyMessages.Someone(friend(3), "Astrid", 1), new PartyMessages.Someone(friend(9), "Bjørn", 1), new PartyMessages.Someone(friend(5), "Sigrid", 0)),
+                        List.of(new PartyMessages.Someone(friend(12), "Torstein", 0)),
+                        List.of(new PartyMessages.Someone(friend(20), "Eskil", PartyMessages.FREE), new PartyMessages.Someone(friend(21), "Ingrid", PartyMessages.INVITED), new PartyMessages.Someone(friend(12), "Torstein", PartyMessages.TAKEN))));
+            }
+            case 170 -> {
+                Scene.picture("78-party");
                 minecraft.stop();
             }
             default -> {
             }
         }
+    }
+
+    private static UUID friend(int number) {
+        return new UUID(number * 7919L, number * 104729L);
     }
 
     /** A made-up land far away with every kind of tile next to each other. */

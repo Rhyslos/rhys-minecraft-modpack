@@ -1,6 +1,7 @@
 package com.rhyslos.atlas.map;
 
 import com.rhyslos.atlas.AtlasConfig;
+import com.rhyslos.atlas.party.PartyServer;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.shared.Cartography;
 import net.minecraft.core.BlockPos;
@@ -40,6 +41,7 @@ public final class Surveying {
         int changes;
         int markChanges;
         boolean fresh = true;
+        int pages;
 
         Reader(UUID atlas, ResourceLocation dimension, int changes, int markChanges) {
             this.atlas = atlas;
@@ -62,6 +64,9 @@ public final class Surveying {
             }
             if (player.tickCount % 10 == 0) {
                 update(player);
+            }
+            if (player.tickCount % 5 == 0 && READERS.containsKey(player.getUUID())) {
+                PartyServer.showMates(player);
             }
         }
     }
@@ -177,10 +182,11 @@ public final class Surveying {
             newTiles(reader.atlas, reader.dimension, map, reader.changes).forEach(message -> Messages.send(player, message));
             reader.changes = map.changes();
         }
-        if (reader.fresh || reader.markChanges != map.markChanges()) {
+        if (reader.fresh || reader.markChanges != map.markChanges() || reader.pages != atlas.dimensions().size()) {
             Messages.send(player, new Messages.Marks(reader.atlas, reader.dimension, map.markChanges(), List.copyOf(map.marks().values()), List.copyOf(atlas.dimensions().keySet())));
             reader.markChanges = map.markChanges();
             reader.fresh = false;
+            reader.pages = atlas.dimensions().size();
         }
     }
 
@@ -240,7 +246,7 @@ public final class Surveying {
         if (wanted.key().isEmpty() ? map.marks().size() >= MOST_MARKS : old == null || !old.isOwn()) {
             return;
         }
-        map.mark(new Mark(wanted.key().isEmpty() ? map.newKey() : wanted.key(), wanted.kind(), name, wanted.x(), wanted.z()));
+        map.mark(new Mark(wanted.key().isEmpty() ? DimensionMap.newKey() : wanted.key(), wanted.kind(), name, wanted.x(), wanted.z()));
         atlas.setDirty();
         update(player);
     }

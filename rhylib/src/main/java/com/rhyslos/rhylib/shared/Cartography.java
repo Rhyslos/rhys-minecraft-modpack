@@ -35,6 +35,9 @@ public final class Cartography {
         /** How many different maps this player carries. */
         int count(ServerPlayer player);
 
+        /** Whether this server lets atlases be linked. */
+        boolean canLink();
+
         /** Gives the player another atlas with the same content. */
         boolean copy(ServerPlayer player);
 

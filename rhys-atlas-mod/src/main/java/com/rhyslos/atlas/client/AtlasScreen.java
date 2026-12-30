@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.rhyslos.atlas.Atlas;
 import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
+import com.rhyslos.atlas.party.PartyMessages;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -145,6 +146,11 @@ public class AtlasScreen extends Screen {
         return null;
     }
 
+    private PartyMessages.Mate mateAt(double mouseX, double mouseY) {
+        return !isOnPaper(mouseX, mouseY) ? null : PartyClient.mates().stream().filter(mate -> mate.world().equals(dimension)
+                && Math.abs(screenX(PartyClient.position(mate)[0]) - mouseX) <= 6 && Math.abs(screenZ(PartyClient.position(mate)[1]) - mouseY) <= 6).findFirst().orElse(null);
+    }
+
     // Drawing
 
     @Override
@@ -169,6 +175,18 @@ public class AtlasScreen extends Screen {
         }
         if (editing != null && editing.key().isEmpty()) {
             MapPainter.mark(graphics, editing.kind(), (int) Math.round(screenX(editing.x())) - 6, (int) Math.round(screenZ(editing.z())) - 6, 13);
+        }
+        for (PartyMessages.Mate mate : PartyClient.mates()) {
+            if (mate.world().equals(dimension)) {
+                double[] at = PartyClient.position(mate);
+                int headX = (int) Math.round(screenX(at[0])) - 5;
+                int headY = (int) Math.round(screenZ(at[1])) - 5;
+                graphics.fill(headX - 1, headY - 1, headX + 11, headY + 11, INK);
+                PartyClient.head(graphics, mate.id(), headX, headY, 10);
+                if (scale() >= 6) {
+                    label(graphics, Component.literal(mate.name()).withStyle(LETTERS), screenX(at[0]), screenZ(at[1]) + 7, INK);
+                }
+            }
         }
         if (isHere() && minecraft.player != null) {
             graphics.pose().pushPose();
@@ -238,7 +256,10 @@ public class AtlasScreen extends Screen {
             return;
         }
         Mark mark = markAt(mouseX, mouseY);
-        if (hovered >= 0) {
+        PartyMessages.Mate mate = mateAt(mouseX, mouseY);
+        if (mate != null) {
+            graphics.renderTooltip(font, Component.literal(mate.name()), mouseX, mouseY);
+        } else if (hovered >= 0) {
             graphics.renderTooltip(font, hovered == 0 ? Component.translatable("screen.rhys_atlas.center") : worldName(worlds.get(hovered - 1)), mouseX, mouseY);
         } else if (mark != null && !mark.name().isEmpty()) {
             graphics.renderTooltip(font, Component.literal(mark.name()), mouseX, mouseY);
@@ -410,6 +431,7 @@ public class AtlasScreen extends Screen {
     @Override
     public void removed() {
         PacketDistributor.sendToServer(new Messages.Close());
+        PartyClient.forgetMates();
     }
 
     @Override

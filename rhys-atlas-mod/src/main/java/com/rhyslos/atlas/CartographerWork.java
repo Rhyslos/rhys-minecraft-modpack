@@ -34,6 +34,11 @@ public class CartographerWork implements Cartography.Atlases {
     }
 
     @Override
+    public boolean canLink() {
+        return AtlasConfig.SHARING.get() != AtlasConfig.Sharing.OFF;
+    }
+
+    @Override
     public boolean copy(ServerPlayer player) {
         List<ItemStack> books = AtlasStore.books(player);
         if (books.isEmpty()) {
@@ -47,7 +52,7 @@ public class CartographerWork implements Cartography.Atlases {
 
     @Override
     public boolean link(ServerPlayer player) {
-        if (count(player) < 2) {
+        if (!canLink() || count(player) < 2) {
             return false;
         }
         AtlasStore.link(player.server, AtlasStore.carried(player));
@@ -108,7 +113,7 @@ public class CartographerWork implements Cartography.Atlases {
     public static Component useTable(ServerPlayer player) {
         Cartography.Atlases work = Cartography.atlases();
         int emeralds = AtlasConfig.LINK_EMERALDS.get();
-        if (work.count(player) >= 2) {
+        if (work.count(player) >= 2 && work.canLink()) {
             if (emeralds > 0 && !take(player, Items.EMERALD, emeralds)) {
                 return Component.translatable("message.rhys_atlas.link_needs", emeralds);
             }
@@ -116,7 +121,7 @@ public class CartographerWork implements Cartography.Atlases {
             return Component.translatable("message.rhys_atlas.linked");
         }
         if (!player.getInventory().contains(new ItemStack(Items.BOOK)) || !player.getInventory().contains(new ItemStack(Items.INK_SAC))) {
-            return Component.translatable("message.rhys_atlas.copy_needs");
+            return Component.translatable(work.canLink() ? "message.rhys_atlas.copy_needs" : "message.rhys_atlas.copy_needs_only");
         }
         take(player, Items.BOOK, 1);
         take(player, Items.INK_SAC, 1);

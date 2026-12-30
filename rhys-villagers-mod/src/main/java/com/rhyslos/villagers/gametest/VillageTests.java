@@ -543,6 +543,11 @@ public class VillageTests {
             }
 
             @Override
+            public boolean canLink() {
+                return !done.contains("off");
+            }
+
+            @Override
             public boolean copy(ServerPlayer carrier) {
                 return done.add("copy");
             }
@@ -584,6 +589,11 @@ public class VillageTests {
             answer(helper, player, cartographer, "atlas_link");
             answer(helper, player, cartographer, "link_atlas");
             helper.assertTrue(done.equals(List.of("copy", "copy", "link")) && Coins.count(player) == 22, "Linking: " + done + ", " + Coins.count(player) + " coins left");
+            // Some servers don't allow linking.
+            done.add("off");
+            Talk.start(player, cartographer);
+            answer(helper, player, cartographer, "atlas");
+            helper.assertTrue(Talk.replies(player).stream().noneMatch(reply -> reply.topic().equals("atlas_link") || reply.topic().equals("atlas_about_linking")), "Offers linking when it's off");
             village.setGrandMaster(cartographer);
             Talk.start(player, cartographer);
             helper.assertTrue(done.getLast().equals("grand_master"), "Didn't mark the Grand Master");

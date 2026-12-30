@@ -6,12 +6,16 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /** One world in an atlas. Every change gets a higher number, so a player's game only has to be told what's new. */
 public final class DimensionMap {
@@ -22,9 +26,10 @@ public final class DimensionMap {
     private final Long2IntOpenHashMap tiles = new Long2IntOpenHashMap();
     private final Long2ObjectOpenHashMap<int[]> roads = new Long2ObjectOpenHashMap<>();
     private final Map<String, Mark> marks = new LinkedHashMap<>();
+    /** Marks that players have removed, so they don't come back from a friend's map. */
+    private final Set<String> removed = new LinkedHashSet<>();
     private int changes;
     private int markChanges;
-    private int nextMark = 1;
 
     public int changes() {
         return changes;
@@ -85,43 +90,73 @@ public final class DimensionMap {
         return true;
     }
 
-    public String newKey() {
-        return String.valueOf(nextMark++);
+    public static String newKey() {
+        return UUID.randomUUID().toString();
     }
 
+    /** Makes a mark, or changes the one with the same key. */
     public boolean mark(Mark mark) {
-        if (mark.equals(marks.put(mark.key(), mark))) {
+        Mark old = marks.get(mark.key());
+        if (mark.looksLike(old)) {
             return false;
         }
+        marks.put(mark.key(), mark.withEdits(old == null ? mark.edits() : old.edits() + 1));
         markChanges++;
         return true;
     }
 
     public boolean unmark(String key) {
-        if (marks.remove(key) == null) {
+        Mark old = marks.remove(key);
+        if (old == null) {
             return false;
+        }
+        if (old.isOwn()) {
+            removed.add(key);
         }
         markChanges++;
         return true;
     }
 
     /** Copies everything from another map that isn't here yet. */
-    public void add(DimensionMap other) {
+    public boolean add(DimensionMap other) {
+        boolean tiles = addTiles(other, 0);
+        return addMarks(other) || tiles;
+    }
+
+    /** @param since only looks at what changed after this in the other map */
+    public boolean addTiles(DimensionMap other, int since) {
+        boolean changed = false;
         for (Long2IntMap.Entry entry : other.tiles.long2IntEntrySet()) {
+            if (entry.getIntValue() >>> 8 <= since) {
+                continue;
+            }
             ChunkPos pos = new ChunkPos(entry.getLongKey());
             if (!isSeen(pos)) {
-                draw(pos, MapTile.of(entry.getIntValue() & 127), other.roads(pos), (entry.getIntValue() & SKETCHED) != 0);
-            } else {
-                drawRoad(pos, roads(pos).length == 0 ? other.roads(pos) : new int[0]);
+                changed |= draw(pos, MapTile.of(entry.getIntValue() & 127), other.roads(pos), (entry.getIntValue() & SKETCHED) != 0);
+            } else if (roads(pos).length == 0) {
+                changed |= drawRoad(pos, other.roads(pos));
             }
+        }
+        return changed;
+    }
+
+    /** The newest version of each mark wins, and what's been removed from one is removed from both. */
+    public boolean addMarks(DimensionMap other) {
+        boolean changed = false;
+        for (String key : other.removed) {
+            changed |= removed.add(key) | marks.remove(key) != null;
         }
         for (Mark mark : other.marks.values()) {
-            if (!mark.isOwn()) {
-                mark(mark);
-            } else if (marks.values().stream().noneMatch(mine -> mine.kind().equals(mark.kind()) && mine.name().equals(mark.name()) && mine.x() == mark.x() && mine.z() == mark.z())) {
-                mark(new Mark(newKey(), mark.kind(), mark.name(), mark.x(), mark.z()));
+            Mark mine = marks.get(mark.key());
+            if (!removed.contains(mark.key()) && (mine == null || mine.edits() < mark.edits())) {
+                marks.put(mark.key(), mark);
+                changed = true;
             }
         }
+        if (changed) {
+            markChanges++;
+        }
+        return changed;
     }
 
     /** Collects every tile that's newer than a change. */
@@ -164,7 +199,9 @@ public final class DimensionMap {
         tag.put("Marks", markList);
         tag.putInt("Changes", changes);
         tag.putInt("MarkChanges", markChanges);
-        tag.putInt("NextMark", nextMark);
+        ListTag removedList = new ListTag();
+        removed.forEach(key -> removedList.add(StringTag.valueOf(key)));
+        tag.put("Removed", removedList);
         return tag;
     }
 
@@ -182,7 +219,7 @@ public final class DimensionMap {
         });
         map.changes = tag.getInt("Changes");
         map.markChanges = tag.getInt("MarkChanges");
-        map.nextMark = tag.getInt("NextMark");
+        tag.getList("Removed", Tag.TAG_STRING).forEach(key -> map.removed.add(key.getAsString()));
         return map;
     }
 }

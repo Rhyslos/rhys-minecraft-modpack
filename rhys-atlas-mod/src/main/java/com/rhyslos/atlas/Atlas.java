@@ -2,6 +2,8 @@ package com.rhyslos.atlas;
 
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.map.Surveying;
+import com.rhyslos.atlas.party.PartyMessages;
+import com.rhyslos.atlas.party.PartyServer;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.shared.Cartography;
 import net.minecraft.core.UUIDUtil;
@@ -38,12 +40,14 @@ public class Atlas {
         COMPONENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, AtlasConfig.SPEC);
         modBus.addListener(Messages::register);
+        modBus.addListener(PartyMessages::register);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 event.accept(ATLAS.get());
             }
         });
         NeoForge.EVENT_BUS.register(Surveying.class);
+        NeoForge.EVENT_BUS.register(PartyServer.class);
         Cartography.setAtlases(new CartographerWork());
         NeoForge.EVENT_BUS.addListener(CartographerWork::onTable);
     }

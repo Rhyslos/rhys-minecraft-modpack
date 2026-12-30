@@ -67,6 +67,25 @@ public final class SurvivalConfig {
             .comment("Whether dropped blocks lie on the ground until you right-click them.")
             .define("pickUpBlocksByHand", true);
 
+    public static final ModConfigSpec.BooleanValue ROTTING = BUILDER
+            .comment("Whether food and raw hides get stale and rot.")
+            .define("rotting", true);
+    public static final ModConfigSpec.DoubleValue SHELF_LIFE = BUILDER
+            .comment("How long food lasts. 2 is twice as long. Raw meat lasts 3 Minecraft days at 1.")
+            .defineInRange("shelfLife", 1.0, 0.05, 100.0);
+    public static final ModConfigSpec.IntValue CELLAR_LIGHT = BUILDER
+            .comment("The brightest an underground room can be and still work as a cellar.")
+            .defineInRange("cellarLight", 7, 0, 15);
+    public static final ModConfigSpec.BooleanValue VARIETY = BUILDER
+            .comment("Whether varied food fills you more, and the same food over and over fills you less.")
+            .define("foodVariety", true);
+    public static final ModConfigSpec.DoubleValue DRY_MINUTES = BUILDER
+            .comment("How many minutes it takes to air-dry food or a hide on a rack. A whole Minecraft day is 20.")
+            .defineInRange("dryMinutes", 20.0, 0.1, 1000.0);
+    public static final ModConfigSpec.DoubleValue SMOKE_MINUTES = BUILDER
+            .comment("How many minutes it takes to smoke food on a rack over a fuelled campfire.")
+            .defineInRange("smokeMinutes", 4.0, 0.1, 1000.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SurvivalConfig() {

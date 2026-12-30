@@ -19,6 +19,8 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import java.util.List;
+
 @EventBusSubscriber(modid = Survival.MOD_ID, value = Dist.CLIENT)
 public final class SurvivalClient {
     private SurvivalClient() {
@@ -29,12 +31,13 @@ public final class SurvivalClient {
         event.registerEntityRenderer(ModEntities.FALLING_TREE.get(), FallingTreeRenderer::new);
         event.registerEntityRenderer(EntityType.ITEM, GroundItemRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SPLITTING_LOG.get(), SplittingLogRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RACK.get(), RackRenderer::new);
     }
 
     @SubscribeEvent
     public static void setUp(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> ItemProperties.register(ModItems.SMALL_WATERSKIN.get(), ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "filled"),
-                (stack, level, entity, seed) -> WaterContents.get(stack).drinks() > 0 ? 1 : 0));
+        event.enqueueWork(() -> List.of(ModItems.SMALL_WATERSKIN.get(), ModItems.LARGE_WATERSKIN.get()).forEach(skin ->
+                ItemProperties.register(skin, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "filled"), (stack, level, entity, seed) -> WaterContents.get(stack).drinks() > 0 ? 1 : 0)));
     }
 
     /** The water in a pot is coloured by what kind it is. */

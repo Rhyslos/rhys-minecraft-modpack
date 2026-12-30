@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SLS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "L": {
+      "tag": "rhys_survival:thin_leather"
+    }
+  },
+  "result": {
+    "id": "minecraft:item_frame",
+    "count": 1
+  }
+}

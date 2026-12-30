@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "tag": "rhys_survival:thick_leather"
+    }
+  },
+  "result": {
+    "id": "minecraft:leather_boots",
+    "count": 1
+  }
+}

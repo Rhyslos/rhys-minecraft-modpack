@@ -2,6 +2,7 @@ package com.rhyslos.survival.registry;
 
 import com.mojang.serialization.Codec;
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.food.Diet;
 import com.rhyslos.survival.temperature.BodyTemperature;
 import com.rhyslos.survival.water.Thirst;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -11,6 +12,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public final class ModAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Survival.MOD_ID);
@@ -29,6 +31,9 @@ public final class ModAttachments {
     /** Not kept after death either. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Thirst>> THIRST = ATTACHMENTS.register("thirst",
             () -> AttachmentType.<Thirst>builder(() -> new Thirst(Thirst.MAX, 0)).serialize(Thirst.CODEC).build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Diet>> DIET = ATTACHMENTS.register("diet",
+            () -> AttachmentType.<Diet>builder(() -> new Diet(List.of())).serialize(Diet.CODEC).copyOnDeath().build());
 
     private ModAttachments() {
     }

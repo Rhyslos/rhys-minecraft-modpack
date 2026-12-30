@@ -1,6 +1,10 @@
 {
   "values": [
     "rhys_survival:crude_planks",
-    "rhys_survival:woodcutting_log"
+    "rhys_survival:woodcutting_log",
+    "rhys_survival:food_drying_rack",
+    "rhys_survival:pelt_drying_rack",
+    "rhys_survival:crude_crate",
+    "rhys_survival:salted_barrel"
   ]
 }

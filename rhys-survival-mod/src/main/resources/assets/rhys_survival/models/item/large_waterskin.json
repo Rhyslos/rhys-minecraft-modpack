@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rhys_survival:item/large_waterskin"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rhys_survival:filled": 1
+      },
+      "model": "rhys_survival:item/large_waterskin_full"
+    }
+  ]
+}

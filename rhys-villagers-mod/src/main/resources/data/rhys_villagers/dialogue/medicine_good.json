@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["The fever's breaking. She asked who helped her, and I said your name.", "He'll be running around again by tomorrow. You did a good thing, {player}."]}
+  ],
+  "replies": [
+    {"text": "I'm glad.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

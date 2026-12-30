@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {"says": ["Oh. Well. Thank you.", "That's the nicest thing anyone's said all week."]},
+    {"when": {"mood": "grumpy"}, "says": ["Hmph. Don't spread it around."]},
+    {"when": {"mood": "shy"}, "says": ["I... thank you. I'm going to think about that all day."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "chat"},
+    {"text": "Goodbye."}
+  ]
+}

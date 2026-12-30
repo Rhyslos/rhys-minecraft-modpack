@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {"when": {"quest": "offer"}, "says": ["There are too many of them out there at night. I can't leave the village, but you can. Take care of {quest_amount} monsters near {village}, and there's {quest_coins} coins in it for you."]},
+    {"when": {"quest": ["waiting", "working"]}, "says": ["{quest_done} of {quest_amount} so far. Stay sharp. They're worst after dark."]},
+    {"when": {"quest": "ready"}, "says": ["{quest_amount}! It was so quiet last night that I could hear the owls. Here's your pay."]}
+  ],
+  "replies": [
+    {"text": "Consider it done.", "when": {"quest": "offer"}, "do": "accept_quest", "topic": "quest_yes"},
+    {"text": "I can't help you with that.", "topic": "hello", "when": {"quest": "offer"}},
+    {"text": "They won't bother you any more.", "when": {"quest": "ready"}, "do": "finish_quest", "topic": "quest_done"},
+    {"text": "I'm still working on it.", "when": {"quest": "waiting"}},
+    {"text": "I can't do it after all.", "when": {"quest": ["waiting", "ready"]}, "do": "give_up_quest", "topic": "quest_gave_up"}
+  ]
+}

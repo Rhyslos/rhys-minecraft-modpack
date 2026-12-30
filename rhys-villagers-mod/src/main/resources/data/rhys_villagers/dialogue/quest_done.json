@@ -1,0 +1,10 @@
+{
+  "lines": [
+    {"says": ["You did it! Here, you've earned this.", "I can't thank you enough. The whole village will hear about this."]},
+    {"when": {"mood": "grumpy"}, "says": ["Not bad. Not bad at all."]}
+  ],
+  "replies": [
+    {"text": "Happy to help.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

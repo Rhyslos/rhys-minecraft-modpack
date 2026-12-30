@@ -1,0 +1,8 @@
+{
+  "lines": [
+    {"says": ["From {quest_giver}! It's been so long. Here, this is for your trouble. And if you're hungry, tell the innkeeper I sent you.", "Let me see... Ha! Same old {quest_giver}. Thank you for bringing it all this way."]}
+  ],
+  "replies": [
+    {"text": "You're welcome.", "do": "deliver_letter", "topic": "hello"}
+  ]
+}

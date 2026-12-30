@@ -344,7 +344,8 @@ def magic():
 
 def villagers():
     skin, jobs = 'c48f6e', dict(farmer=('7a8a3a', 'c9a84a'), guard=('8a3030', '8a9098'), archer=('3f6a34', '7a5a36'), priest=('e8e0d0', 'c9a84a'), blacksmith=('4a4a50', '7a4a2a'),
-                                cartographer=('4a78a0', 'e6d9b0'), merchant=('8a4a98', 'd9b84a'), banker=('26364a', 'f0c840'), mage=('3f3a88', '9fd8e6'), hunter=('6a5236', '9c8f80'))
+                                cartographer=('4a78a0', 'e6d9b0'), merchant=('8a4a98', 'd9b84a'), banker=('26364a', 'f0c840'), mage=('3f3a88', '9fd8e6'), hunter=('6a5236', '9c8f80'),
+                                innkeeper=('8a5a3a', 'e6dcc0'), jobless=('8c8478', '6a6258'))
     for job, (main, trim) in jobs.items():
         im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
 
@@ -380,9 +381,7 @@ def villagers():
     save(V, 'item/quest_book', book('7a3a2a', 'f0e0b0').image())
     save(V, 'gui/quest_screen', panel(c='d8c8a0', trim='7a5a36'))
     save(V, 'gui/sprites/quest_marker', C().rect(6, 1, 9, 9, 'f0c840').rect(6, 11, 9, 14, 'f0c840').image())
-    trade = panel(c='c9b48a', trim='6b4d2f')
-    for i in range(4):
-        trade.paste(frame(noise('a88f62', .04, 100, 24), '6b4d2f', 1), (12, 20 + i * 32))
-    save(V, 'gui/trade_screen', trade)
+    save(V, 'gui/trade_screen', panel(c='c9b48a', trim='6b4d2f'))
+    save(V, 'gui/dialogue_screen', panel(c='cbb890', trim='5a3e26'))
     save(V, 'gui/sprites/reputation', C().poly([(7, 1), (9, 5), (14, 6), (10, 9), (11, 14), (7, 11), (3, 14), (4, 9), (1, 6), (5, 5)], 'f0c840').image())
     save(V, 'block/signpost', over(planks('a5824e', 4, 31), C().line([(3, 5), (10, 5)], '3b2816').dots([(11, 4), (11, 6), (12, 5)], '3b2816').line([(5, 10), (12, 10)], '3b2816').dots([(4, 9), (4, 11), (3, 10)], '3b2816')))

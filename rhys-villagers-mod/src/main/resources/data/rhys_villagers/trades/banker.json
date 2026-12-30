@@ -1,0 +1,9 @@
+{
+  "sells": [],
+  "buys": [
+    {"item": "minecraft:gold_nugget", "price": 1, "count": 5, "limit": 99},
+    {"item": "minecraft:gold_ingot", "price": 9, "count": 5, "limit": 99},
+    {"item": "rhys_blacksmithing:raw_gold_nugget", "price": 1, "count": 6, "limit": 99}
+  ],
+  "orders": []
+}

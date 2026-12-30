@@ -1,0 +1,249 @@
+package com.rhyslos.villagers.village;
+
+import com.rhyslos.villagers.people.Job;
+import com.rhyslos.villagers.people.RhyVillager;
+import com.rhyslos.villagers.quests.Quests;
+import com.rhyslos.villagers.registry.ModEntities;
+import com.rhyslos.villagers.roads.Names;
+import com.rhyslos.villagers.roads.VillageMap;
+import com.rhyslos.villagers.village.Buildings.Kind;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+/** Turns normal villages into ours when someone comes near, and keeps them going. */
+public final class VillageEvents {
+    /** Normal villagers waiting to be replaced. That can't happen while the game is still adding them. */
+    private static final ConcurrentLinkedQueue<Villager> WAITING = new ConcurrentLinkedQueue<>();
+
+    private VillageEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel && event.getEntity().getType() == EntityType.VILLAGER && event.getEntity() instanceof Villager villager) {
+            WAITING.add(villager);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStop(ServerStoppedEvent event) {
+        WAITING.clear();
+        VillageMap.clear();
+    }
+
+    @SubscribeEvent
+    public static void onTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
+            return;
+        }
+        for (Villager villager = WAITING.poll(); villager != null; villager = WAITING.poll()) {
+            if (villager.isAlive() && villager.level() instanceof ServerLevel home) {
+                replace(home, villager);
+            }
+        }
+        if (level.getGameTime() % 100 == 0) {
+            for (Village village : List.copyOf(Villages.of(level).all())) {
+                if (level.isPositionEntityTicking(village.center()) && !village.isAbandoned()) {
+                    village.tick(level);
+                }
+            }
+        }
+        if (level.getGameTime() % 100 == 50) {
+            level.players().forEach(player -> findCrossroads(level, player));
+        }
+    }
+
+    // Normal villages
+
+    public static RhyVillager replace(ServerLevel level, Villager old) {
+        RhyVillager villager = ModEntities.VILLAGER.get().create(level);
+        if (villager == null) {
+            return null;
+        }
+        villager.moveTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), old.getXRot());
+        villager.setAge(old.getAge());
+        if (old.hasCustomName()) {
+            villager.setCustomName(old.getCustomName());
+        }
+        old.discard();
+        if (level.dimension() == Level.OVERWORLD) {
+            Village village = findOrStart(level, old.blockPosition());
+            if (village.isAbandoned() && village.population() == 0) {
+                // Nobody lives here any more, so nobody moves in either.
+                return null;
+            }
+            village.welcome(level, villager, true);
+        }
+        level.addFreshEntity(villager);
+        return villager;
+    }
+
+    public static Village findOrStart(ServerLevel level, BlockPos pos) {
+        Villages villages = Villages.of(level);
+        Village known = villages.at(pos, Village.RADIUS + 20);
+        if (known != null) {
+            return known;
+        }
+        StructureStart start = level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE);
+        BlockPos middle = start.isValid() ? start.getBoundingBox().getCenter() : pos;
+        BlockPos center = level.isLoaded(middle) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle) : middle.atY(pos.getY());
+        VillageMap.Spot spot = start.isValid() ? VillageMap.of(level).at(start.getChunkPos()) : null;
+        RandomSource random = RandomSource.create(level.getSeed() ^ center.asLong());
+        Village village = new Village(UUID.randomUUID(), spot != null ? spot.name() : Names.village(random), center, Village.today(level));
+        villages.add(village);
+        if (!start.isValid()) {
+            // Someone else's village, so nothing is built without being asked.
+            return village;
+        }
+        // Some villages have had a hard time.
+        if (spot != null && spot.isAbandoned()) {
+            village.setAbandoned(true);
+            leaveRuins(level, center, random);
+            return village;
+        }
+        if (spot != null && spot.isAttacked()) {
+            village.setAttacked(Village.today(level));
+            village.vacancies().put(random.nextBoolean() ? Job.BLACKSMITH : Job.PRIEST, Village.today(level));
+            burn(level, center, random);
+        }
+        village.plan(Village.START);
+        village.setSettling();
+        return village;
+    }
+
+    /** Small villages get a few more people, so the important jobs are taken. */
+    static void populate(ServerLevel level, Village village) {
+        while (village.population() < 9 && level.isLoaded(village.center())) {
+            BlockPos near = village.center().offset(level.random.nextInt(17) - 8, 0, level.random.nextInt(17) - 8);
+            if (village.spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near), false) == null) {
+                break;
+            }
+        }
+        VillageMap map = VillageMap.of(level);
+        VillageMap.Spot spot = map.at(village.center(), 100);
+        if (spot != null && map.hasGrandMaster(spot, Villages.of(level).grandMasterLuck())) {
+            Job job = spot.grandMasterJob();
+            List<RhyVillager> villagers = village.villagers(level).stream().filter(villager -> !villager.isBaby()).toList();
+            villagers.stream().filter(villager -> villager.job() == job).findFirst().or(() -> villagers.stream().findFirst()).ifPresent(villager -> {
+                if (villager.job() != job) {
+                    villager.setJob(job, 3);
+                }
+                village.setGrandMaster(villager);
+            });
+        }
+        Quests.offerMore(level, village, Village.today(level));
+        Quests.offerMore(level, village, Village.today(level));
+    }
+
+    /** Holes in the walls and roofs, and scorched ground. */
+    private static void burn(ServerLevel level, BlockPos center, RandomSource random) {
+        for (int i = 0; i < 260; i++) {
+            BlockPos pos = center.offset(random.nextInt(81) - 40, 0, random.nextInt(81) - 40);
+            if (level.isLoaded(pos)) {
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).below();
+                BlockState state = level.getBlockState(top);
+                if (state.is(BlockTags.PLANKS) || state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS) || state.is(BlockTags.LOGS)) {
+                    level.setBlock(top, Blocks.AIR.defaultBlockState(), 2);
+                } else if (state.is(Blocks.GRASS_BLOCK) && i % 3 == 0) {
+                    level.setBlock(top, Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    private static void leaveRuins(ServerLevel level, BlockPos center, RandomSource random) {
+        for (int i = 0; i < 160; i++) {
+            BlockPos pos = center.offset(random.nextInt(81) - 40, 0, random.nextInt(81) - 40);
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
+            for (int y = 1; y < 6; y++) {
+                BlockPos below = top.below(y);
+                if (level.getBlockState(below).isAir() && !level.canSeeSky(below)) {
+                    level.setBlock(below, Blocks.COBWEB.defaultBlockState(), 2);
+                    break;
+                }
+            }
+        }
+    }
+
+    // Crossroads
+
+    private static void findCrossroads(ServerLevel level, ServerPlayer player) {
+        for (BlockPos spot : VillageMap.of(level).crossroadsNear(player.blockPosition(), 110)) {
+            if (!level.isLoaded(spot) || !level.isPositionEntityTicking(spot)) {
+                continue;
+            }
+            BlockPos center = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
+            if (Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(center, 140) == null && hasRoad(level, center)) {
+                buildHamlet(level, center);
+            }
+        }
+    }
+
+    /** Only where the land was made with roads in it. */
+    private static boolean hasRoad(ServerLevel level, BlockPos center) {
+        return BlockPos.betweenClosedStream(center.offset(-10, -6, -10), center.offset(10, 6, 10)).anyMatch(pos -> level.getBlockState(pos).is(Blocks.DIRT_PATH));
+    }
+
+    public static Village buildHamlet(ServerLevel level, BlockPos center) {
+        Village hamlet = new Village(UUID.randomUUID(), Names.village(RandomSource.create(level.getSeed() ^ center.asLong())), center, Village.today(level));
+        hamlet.setHamlet();
+        Villages.of(level).add(hamlet);
+        if (!hamlet.build(level, Kind.TAVERN)) {
+            hamlet.setAbandoned(true);
+            return hamlet;
+        }
+        hamlet.build(level, Kind.WATCHTOWER);
+        hamlet.build(level, Kind.FIELD);
+        hamlet.build(level, Kind.HOUSE);
+        for (int i = 0; i < 4; i++) {
+            hamlet.spawn(level, hamlet.placeFor(Kind.TAVERN), false);
+        }
+        return hamlet;
+    }
+
+    @SubscribeEvent
+    public static void onKill(LivingDeathEvent event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer player && RhyVillager.isEnemy(event.getEntity())) {
+            Quests.onKill(player, event.getEntity());
+        }
+    }
+
+    /** The beds in a tavern are for guests who have paid. */
+    @SubscribeEvent
+    public static void onSleep(CanPlayerSleepEvent event) {
+        ServerPlayer player = event.getEntity();
+        ServerLevel level = player.serverLevel();
+        Village village = event.getProblem() != null || level.dimension() != Level.OVERWORLD ? null : Villages.of(level).at(event.getPos(), Village.RADIUS);
+        if (village != null && !village.isAbandoned() && village.has(Job.INNKEEPER) && village.building(Kind.TAVERN) != null && village.building(Kind.TAVERN).isInside(event.getPos())
+                && !village.isGuest(player, level.getDayTime())) {
+            event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+            player.displayClientMessage(Component.translatable("message.rhys_villagers.pay_first"), true);
+        }
+    }
+}

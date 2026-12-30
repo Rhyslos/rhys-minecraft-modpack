@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {"says": ["Well. Nobody asked you to listen.", "Charming."]},
+    {"when": {"mood": ["proud", "grumpy"]}, "says": ["Says the one with mud on their boots."]},
+    {"when": {"mood": "shy"}, "says": ["Oh. Sorry."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "chat"},
+    {"text": "Goodbye."}
+  ]
+}

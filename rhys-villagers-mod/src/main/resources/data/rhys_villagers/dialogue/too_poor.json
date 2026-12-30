@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {"says": ["You don't seem to have enough coins for that.", "Come back when your purse is heavier."]},
+    {"when": {"mood": "shy"}, "says": ["I'd like to help, but I can't work for free."]},
+    {"when": {"mood": "grumpy"}, "says": ["No coins, no deal."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

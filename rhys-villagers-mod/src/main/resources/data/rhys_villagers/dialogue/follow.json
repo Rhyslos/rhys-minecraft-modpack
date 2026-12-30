@@ -1,0 +1,10 @@
+{
+  "lines": [
+    {"when": {"job": "none"}, "says": ["Me? Leave {village}? ...Well, it's not as if I'm needed here. Is it far?", "I've always wondered what's out there. You'd look after me on the road?"]},
+    {"when": {"job": "!none"}, "says": ["They need a {job}? I have a good life here. But if they really have nobody... Do you promise to get me there safely?"]}
+  ],
+  "replies": [
+    {"text": "I promise. Let's go.", "do": "follow", "topic": "follow_yes"},
+    {"text": "On second thought, stay here.", "topic": "hello"}
+  ]
+}

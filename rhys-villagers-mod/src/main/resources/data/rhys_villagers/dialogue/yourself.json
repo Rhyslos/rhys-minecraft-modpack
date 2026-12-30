@@ -1,0 +1,17 @@
+{
+  "lines": [
+    {"says": ["Not much to tell. Born here, still here.", "I grew up two doors down from where I live now."]},
+    {"when": {"mood": "grumpy", "knows": "stranger"}, "says": ["Why, are you writing a book?", "No."]},
+    {"when": {"mood": "grumpy", "knows": ["acquaintance", "friend"]}, "says": ["Fine. I wanted to be a singer. Tell anyone and I'll deny it."]},
+    {"when": {"mood": "shy"}, "says": ["Me? Oh, there's nothing... I like birds.", "I'm better with things than with people."]},
+    {"when": {"mood": "proud", "job": "!none"}, "says": ["I once carried an anvil across the village on a bet. My back still knows.", "Ask anyone here who the best {job} is."]},
+    {"when": {"mood": "cheerful"}, "says": ["I love it here. The people, the smell of bread, all of it!", "I sing when I work. The neighbours have asked me to stop."]},
+    {"when": {"neighbour": "yes", "knows": ["acquaintance", "friend"]}, "says": ["I left once, you know. Got as far as {neighbour} before I missed my own bed.", "My brother went to {neighbour} years ago. If you ever meet him, tell him he owes me a coin."]},
+    {"when": {"knows": "friend"}, "says": ["Can I tell you something? I was scared of the dark until I was twenty. That's why there are so many torches.", "You know, when you first came here, I hid my coins."]}
+  ],
+  "replies": [
+    {"text": "I like you. You're honest.", "when": {"knows": ["acquaintance", "friend"], "remembers": "!kind"}, "topic": "thanks", "remember": "kind", "reputation": 2},
+    {"text": "That's a boring story.", "when": {"remembers": "!rude"}, "topic": "insulted", "remember": "rude", "reputation": -2},
+    {"text": "Something else.", "topic": "chat"}
+  ]
+}

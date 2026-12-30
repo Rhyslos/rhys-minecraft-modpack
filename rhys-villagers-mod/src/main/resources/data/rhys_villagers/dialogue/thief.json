@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {"says": ["Please, not so loud. Yes. It was me. {stolen} coins. My mother in {village} can't work any more, and I didn't know what else to do. I was going to pay it back, I swear."]}
+  ],
+  "replies": [
+    {"text": "You have to answer for it. I'm telling {quest_giver}.", "do": "turn_in_thief", "topic": "thief_told"},
+    {"text": "I'll pay it back for you. ({stolen} coins)", "do": "pay_for_thief", "topic": "thief_paid"},
+    {"text": "Give me 15 of them, and I never saw anything.", "do": "share_with_thief", "topic": "thief_shared"},
+    {"text": "I need to think about it."}
+  ]
+}

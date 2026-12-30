@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {"when": {"quest": "offer"}, "says": ["I've counted the sacks three times, and it comes out the same. There isn't enough food for everyone. If you could bring {quest_needs}, nobody has to go hungry."]},
+    {"when": {"quest": ["waiting", "working"]}, "says": ["Every loaf counts. We still need {quest_needs}."]},
+    {"when": {"quest": "ready"}, "says": ["Is that... all for us? The children will sleep well tonight."]}
+  ],
+  "replies": [
+    {"text": "I'll do it.", "when": {"quest": "offer"}, "do": "accept_quest", "topic": "quest_yes"},
+    {"text": "I can't help you with that.", "topic": "hello", "when": {"quest": "offer"}},
+    {"text": "Here you go. ({quest_needs})", "when": {"quest": "ready"}, "do": "finish_quest", "topic": "quest_done"},
+    {"text": "I'm still working on it.", "when": {"quest": "waiting"}},
+    {"text": "I can't do it after all.", "when": {"quest": ["waiting", "ready"]}, "do": "give_up_quest", "topic": "quest_gave_up"}
+  ]
+}

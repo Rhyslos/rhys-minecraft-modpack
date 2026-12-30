@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Wonderful! We'll start tomorrow. Come back in three days and see it for yourself."]}
+  ],
+  "replies": [
+    {"text": "I look forward to it.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

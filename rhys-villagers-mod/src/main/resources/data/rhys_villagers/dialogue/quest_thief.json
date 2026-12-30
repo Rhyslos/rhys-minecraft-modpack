@@ -1,0 +1,12 @@
+{
+  "lines": [
+    {"when": {"quest": "offer"}, "says": ["Someone's been stealing from us. {stolen} coins, gone. I don't want to point fingers, but {quest_about} has been acting strange lately. Could you have a word? There's {quest_coins} coins in it for you."]},
+    {"when": {"quest": ["waiting", "working"]}, "says": ["Have you talked to {quest_about} yet? I'd do it myself, but I'd only shout."]}
+  ],
+  "replies": [
+    {"text": "I'll talk to them.", "when": {"quest": "offer"}, "do": "accept_quest", "topic": "quest_yes"},
+    {"text": "I can't help you with that.", "topic": "hello", "when": {"quest": "offer"}},
+    {"text": "I'm still working on it.", "when": {"quest": "waiting"}},
+    {"text": "I can't do it after all.", "when": {"quest": ["waiting", "ready"]}, "do": "give_up_quest", "topic": "quest_gave_up"}
+  ]
+}

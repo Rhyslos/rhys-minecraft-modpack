@@ -1,0 +1,14 @@
+{
+  "lines": [
+    {"says": ["Nothing worth repeating.", "Somebody's hen laid two eggs in one day. That's about it."]},
+    {"says": ["They say there are masters out there who can make things you wouldn't believe. Nobody here's ever met one."]},
+    {"when": {"rumour": "here"}, "important": true, "says": ["The old {rumour_job} right here in {village}. A Grand Master. People have crossed mountains to talk to them."]},
+    {"when": {"rumour": "close"}, "important": true, "says": ["You didn't hear it from me, but there's a Grand Master {rumour_job} in {rumour_place}."]},
+    {"when": {"rumour": "some_way"}, "important": true, "says": ["A trader told me about a Grand Master {rumour_job}. Some way {rumour_place}, he said. They'll know more in the villages over there."]},
+    {"when": {"rumour": "far"}, "important": true, "says": ["There's an old tale about a Grand Master {rumour_job}, far to the {rumour_place}. Follow the villages and keep asking."]}
+  ],
+  "replies": [
+    {"text": "What's a Grand Master?", "when": {"rumour": "!no"}, "topic": "grand_master"},
+    {"text": "Something else.", "topic": "chat"}
+  ]
+}

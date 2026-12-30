@@ -10,6 +10,7 @@ public final class RhyMods {
     public static final String SURVIVAL = "rhys_survival";
     public static final String BLACKSMITHING = "rhys_blacksmithing";
     public static final String FARMING = "rhys_farming";
+    public static final String VILLAGERS = "rhys_villagers";
 
     private RhyMods() {
     }

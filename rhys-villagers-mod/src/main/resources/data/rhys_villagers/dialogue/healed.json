@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["There. Good as new. Try to stay that way.", "All done. Rest a little if you can."]}
+  ],
+  "replies": [
+    {"text": "Thank you.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

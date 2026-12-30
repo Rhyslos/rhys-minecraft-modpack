@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Pick any bed you like. It's yours until this time tomorrow.", "Sleep well! Breakfast isn't included, but it should be."]}
+  ],
+  "replies": [
+    {"text": "Thank you.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

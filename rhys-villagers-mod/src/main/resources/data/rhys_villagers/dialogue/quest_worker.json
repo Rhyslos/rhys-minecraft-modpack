@@ -1,0 +1,12 @@
+{
+  "lines": [
+    {"when": {"quest": "offer"}, "says": ["We've lost our {quest_about}, and nobody here knows the work. There must be someone in another village who'd come if you asked. Bring them here and I'll pay you {quest_coins} coins."]},
+    {"when": {"quest": ["waiting", "working"]}, "says": ["Any luck finding a {quest_about}? Try the villages down the road. Ask someone who does it already, or someone without work."]}
+  ],
+  "replies": [
+    {"text": "I'll find someone and bring them here.", "when": {"quest": "offer"}, "do": "accept_quest", "topic": "quest_yes"},
+    {"text": "I can't help you with that.", "topic": "hello", "when": {"quest": "offer"}},
+    {"text": "I'm still working on it.", "when": {"quest": "waiting"}},
+    {"text": "I can't do it after all.", "when": {"quest": ["waiting", "ready"]}, "do": "give_up_quest", "topic": "quest_gave_up"}
+  ]
+}

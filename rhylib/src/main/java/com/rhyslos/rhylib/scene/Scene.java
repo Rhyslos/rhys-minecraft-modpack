@@ -26,6 +26,11 @@ public final class Scene {
 
     /** Makes a flat world the first time. Returns how many ticks have passed in it, or -1 before that. */
     public static int tick(String modId) {
+        return tick(modId, false);
+    }
+
+    /** @param natural a normal world with villages instead of a flat one */
+    public static int tick(String modId, boolean natural) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!modId.equals(System.getProperty("rhys.scene"))) {
             return -1;
@@ -34,8 +39,8 @@ public final class Scene {
             started = true;
             minecraft.createWorldOpenFlows().createFreshLevel("scene-" + System.currentTimeMillis(),
                     new LevelSettings("scene", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(1, false, false),
-                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                    new WorldOptions(1, natural, false),
+                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(natural ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                     minecraft.screen);
         }
         return minecraft.player == null || minecraft.getSingleplayerServer() == null ? -1 : ++time;

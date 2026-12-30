@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Not yet. Give me {order_days} more days.", "Your {order}? I'm working on it. {order_days} days."]}
+  ],
+  "replies": [
+    {"text": "Something else.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

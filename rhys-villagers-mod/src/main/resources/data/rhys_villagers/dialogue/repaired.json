@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["There you go. Like it was made yesterday.", "Good steel deserves better care. But there, it's fixed."]}
+  ],
+  "replies": [
+    {"text": "Good work.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "sells": [
+    {"item": "minecraft:shield", "price": 16, "limit": 1},
+    {"item": "minecraft:torch", "price": 1, "count": 3, "limit": 6}
+  ],
+  "buys": [
+    {"item": "minecraft:iron_sword", "price": 12, "limit": 2},
+    {"item": "minecraft:shield", "price": 5, "limit": 2},
+    {"item": "minecraft:cooked_beef", "price": 1, "limit": 5},
+    {"item": "minecraft:bone", "price": 1, "count": 10},
+    {"item": "minecraft:rotten_flesh", "price": 1, "count": 16},
+    {"item": "rhys_blacksmithing:steel_sword", "price": 30, "limit": 1}
+  ],
+  "orders": []
+}

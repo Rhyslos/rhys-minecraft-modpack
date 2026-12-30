@@ -1,0 +1,11 @@
+{
+  "lines": [
+    {"says": ["Look for the ones with a mark over their head. They've got something on their mind.", "Talk to people. Someone always needs a hand."]},
+    {"when": {"vacancy": "!no"}, "says": ["Find us a {vacancy}. Look in the other villages, and bring them here on your own two feet."]},
+    {"when": {"food": "low"}, "says": ["Food. Sell it to the innkeeper or the farmer, and we all eat."]}
+  ],
+  "replies": [
+    {"text": "Thanks.", "topic": "chat"},
+    {"text": "Goodbye."}
+  ]
+}

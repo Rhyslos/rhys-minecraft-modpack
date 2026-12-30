@@ -54,6 +54,16 @@ public final class Drinking {
                 WaterContents inside = WaterContents.get(stack);
                 WaterContents.set(stack, inside.withDrinks(inside.drinks() - 1));
             }
+
+            @Override
+            public ItemStack fill(ItemStack stack) {
+                if (!(stack.getItem() instanceof WaterskinItem skin)) {
+                    return null;
+                }
+                ItemStack filled = stack.copy();
+                WaterContents.set(filled, WaterContents.of(Water.SAFE, skin.size()));
+                return filled;
+            }
         });
     }
 

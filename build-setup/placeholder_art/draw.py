@@ -156,7 +156,12 @@ def save(mod, path, im):
     """Every placeholder gets the same pink corner, except where it gets in the way: beside torches, and on the tiny drops and the overlays."""
     im = im.copy()
     w, _ = im.size
-    for x, y in () if path.startswith(('block/resin_torch', 'gui/sprites/hud/water', 'item/overlay_')) else ((w - 1, 0), (w - 2, 0), (w - 1, 1)):
+    if 'farming' in str(mod) and path.startswith('block/') and not path.startswith(('block/brewing_barrel', 'block/cooking_oven', 'block/pantry', 'block/watered_soil', 'block/pan')):
+        # Plants would show the mark floating in the air.
+        path_has_mark = False
+    else:
+        path_has_mark = True
+    for x, y in () if not path_has_mark or path.startswith(('block/resin_torch', 'gui/sprites/hud/water', 'item/overlay_')) else ((w - 1, 0), (w - 2, 0), (w - 1, 1)):
         im.putpixel((x, y), (255, 0, 200, 255))
     file = REPO / mod / 'placeholder-textures' / (path + '.png')
     file.parent.mkdir(parents=True, exist_ok=True)

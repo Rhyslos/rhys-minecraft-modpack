@@ -240,7 +240,8 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Woodworking bench:** crude planks, 2 stones and an iron ingot. The only place to make proper planks, doors, chests, boats, beds, bows, shields and other woodwork. If you try it somewhere else, the game says so. It can also make everything a crafting table can.
 - **Sawmill:** a woodworking bench, 3 iron ingots and planks. Cuts a log into 6 planks every 5 seconds while a water wheel next to it touches a river or flowing water. Hoppers can fill and empty it.
 - **Grappling hook:** 3 iron ingots and a rope, with 16 blocks of rope. Each extra rope adds 8, up to 48. Throw it at the top edge of something. Hold jump to climb, sneak to let out rope, and swing by moving. Use it again to leave the rope hanging, or sneak and use it to pull it back. A hanging rope works like a ladder, and anyone can take it down by sneaking and right-clicking with an empty hand.
-- **Iron parts:** the bench, sawmill, wheel and hook use plain iron ingots until the Blacksmithing mod adds saw blades and gears.
+- **Iron parts:** without the Blacksmithing mod, the bench, sawmill and wheel use plain iron ingots. With it, they need a saw blade and gears.
+- **Copper pot:** 5 copper ingots. Works like the clay pot, but boils twice as fast.
 - **Settings:** numbers like planks per log, stones per block and the drop chances can be changed in `rhys_survival-server.toml`. Each player can change the frost and shaking in `rhys_survival-client.toml`.
 
 ## Build order
@@ -264,5 +265,4 @@ Each step ends with something you can play.
 
 - **Arrow shafts come too late.** The crude bow is an early weapon, but shafts are made at a woodworking station that needs a metal saw blade. Until then you'd only have sharpened sticks. Should the woodcutting log also make a few shafts?
 - **Number of stations.** The goal is five or six survival stations. Counting the woodcutting log, crafting table, woodworking bench, fletching table, forge, oven, racks, pantry and brewery, it's already more. Either raise the goal or count some as furniture.
-- **Pantry:** the cellar and salted barrel are settled, but the pantry in Farming and cooking also makes food last longer. How is it different?
 - **Weapons on the woodworking bench:** bows and shields are listed there, but they belong to the Magic and Combat mod, which has to add them to this bench.

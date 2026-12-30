@@ -11,7 +11,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 ### Blacksmithing tiers
 
-The steps are the same at every tier: heat the metal, shape it, cool it in water and put the parts together. Only the equipment gets better.
+The steps are the same at every tier: heat the metal, shape it, cool it in water and put the parts together. Only the equipment gets better. Hammering is about good timing: good hits give better gear, and bad hits still finish the job.
 
 |  | Crude | Mid | Advanced |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ The steps are the same at every tier: heat the metal, shape it, cool it in water
 
 #### Repairs
 
-Blacksmiths repair gear, and it costs no XP. It's done by players at the forge, or by a blacksmith villager if the Villagers mod is installed.
+Blacksmiths repair gear, and it costs no XP. It uses the same metal, and gear can be repaired forever. It's done by players at the forge, or by a blacksmith villager if the Villagers mod is installed.
 
 #### Copper, tin and bronze
 
@@ -47,8 +47,8 @@ Mithril and netherite are equally good top materials, but their different proper
 | Netherite | Heavy, tough and fireproof | Tanks and the Nether |
 | Gold | Weak for tools | Magic gear such as staffs, rings and tome fittings |
 
-- **Foundry:** mithril and netherite need the advanced foundry.
-- **Diamond tools:** removed. Diamonds are set into gear instead, and steel can mine obsidian.
+- **Foundry:** mithril and netherite need the advanced foundry. Netherite is cast from scrap and gold.
+- **Diamond tools:** removed. Diamonds are for gemcrafting in Magic and Combat and do nothing for tools. Steel can mine obsidian.
 - **Armour lining:** pelts and similar materials can line any armour. Mithril is light, so lined mithril is especially good for players who prefer colder environments. There is also a cooling inlay, which makes armour cool you down in the desert.
 - **Gems:** armour trims get small effects instead of being only for looks. Effects are to be planned.
 
@@ -94,24 +94,40 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 | Crucible | Cauldron |
 | Water-powered hammer | Grindstone |
 
-## Suggested build order
+## How it works in the game right now
 
-A proposal from Claude. Each step should be playable before the next one starts.
+- **Ore:** iron, gold, tin and mithril drop raw nuggets, about 3 per block, and copper drops more. 3 raw nuggets make an ingot, or 4 for mithril. Normal furnaces can't smelt ore any more.
+- **Tin:** in hills and mountains near the surface, a bit everywhere underground, and a 10% chance from gravel by rivers. **Mithril** is deep underground, below height -30, and needs a steel pickaxe.
+- **Crude furnace:** clay and cobblestone, burns coal or charcoal. Makes copper, tin and gold, bronze from 3 copper and 1 tin, and tiny bits of iron.
+- **Brick forge:** bricks around a crude furnace. With bellows next to it, it also makes iron, and steel from an iron ingot and 2 coal or charcoal.
+- **Bellows:** wood, leather and nails. One pump lasts 30 seconds, and a water wheel next to it keeps it going.
+- **Foundry:** steel, gears and deepslate bricks around a forge. Needs a crucible beside it, bellows run by a water wheel, and a mould. Makes 4 at a time. The ingot mould makes ingots, including mithril, and netherite from 4 scrap and 4 gold. The plate mould casts armour plates, and the tool mould casts the part you pick.
+- **Heating:** ingots by themselves come out hot. Hot metal cools after 90 seconds.
+- **Hammering:** use a flat stone with a stone mallet for copper and bronze, or an anvil with a smithing hammer for everything. Pick a shape, then hit five times when the marker is in the green. You have 20 seconds.
+- **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger. Cast and machine-made parts are always plain.
+- **Quenching:** cool the hot part in water by using it on water or a cauldron, or throwing it in. If it cools by itself, it gets one step worse.
+- **Putting it together:** a head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.
+- **Repairs:** put the gear and ingots of the same metal on an anvil. One ingot fixes a third, as many times as you like. Sneak and use the anvil to get the normal screen for naming things.
+- **Water-powered hammer:** next to a water wheel, it shapes a whole stack of hot ingots at once.
+- **Metals:** copper tools are between stone and iron, bronze is almost iron, steel mines obsidian and mithril is the best. Mithril armour makes you a little faster, and netherite armour a little slower.
+- **Diamond tools and armour** can't be crafted, and netherite gear is smithed like the rest.
+- **Cooling inlay:** a copper ingot, a tin ingot and packed ice. Craft it onto armour to stay cool in the desert. It replaces a warm lining.
+- **For Survival:** copper and iron saw blades and gears are shaped on the anvil too. With both mods, the woodworking bench needs a saw blade, and the sawmill and water wheel need gears.
+- **Settings:** in `rhys_blacksmithing-server.toml`.
 
-1. Ore nuggets, tin, and the copper and bronze ingots
-2. Crude furnace and flat stone anvil, with copper tools
-3. Bronze tools, swords and armour
-4. Forge, bellows and iron
-5. Steel
-6. Foundry, moulds and water power
-7. Mithril and the netherite changes
-8. Fur lining, cooling inlay and trim effects
+## Build order
+
+1. ~~Ore nuggets, tin, and the copper and bronze ingots~~ (done)
+2. ~~Crude furnace and flat stone anvil, with copper tools~~ (done)
+3. ~~Bronze tools, swords and armour~~ (done)
+4. ~~Forge, bellows and iron~~ (done)
+5. ~~Steel~~ (done)
+6. ~~Foundry, moulds and water power~~ (done)
+7. ~~Mithril and the netherite changes~~ (done)
+8. ~~Cooling inlay~~ (done). The fur lining is in the Survival mod.
+9. Crossbow triggers and arrowheads, together with Magic and Combat
+10. Armour trim effects
 
 ## Still to decide
 
-- **How much skill the hammering takes:** a set number of hits, good timing, or a small minigame.
 - **What each armour trim does.** The effects are still to be planned.
-- **Diamonds in gear:** diamond tools are gone, and diamonds are set into gear instead. What does that give you?
-- **Netherite** used to be made by upgrading diamond gear. What is it made from now?
-- **Repair costs:** which materials a repair uses, and whether gear can be repaired forever.
-- **Gears and the water wheel** are shared with the Survival sawmill. They need one home, probably Rhylib.

@@ -82,6 +82,10 @@ public final class ClientScene {
         }
         ItemStack book = minecraft.player.getInventory().getItem(0);
         UUID id = AtlasItem.idOrNull(book);
+        if (waited > 142 && waited < 155) {
+            // There's only one real player here, so the others are made up. The server disagrees, so this is repeated.
+            PartyClient.onMates(new PartyMessages.Mates(List.of(new PartyMessages.Mate(friend(3), "Astrid", OVERWORLD, X - 260, Z - 10), new PartyMessages.Mate(friend(9), "Bjørn", OVERWORLD, X + 10, Z - 70))));
+        }
         switch (waited) {
             case 1 -> Scene.server(player -> {
                 player.teleportTo(player.serverLevel(), X, 160, Z, Set.of(), 135, 40);
@@ -125,12 +129,10 @@ public final class ClientScene {
                 Scene.picture("75-sea");
                 ((AtlasScreen) minecraft.screen).look(X - 50, Z, 4);
             }
-            // There's only one real player here, so the others are made up.
-            case 145 -> PartyClient.onMates(new PartyMessages.Mates(List.of(new PartyMessages.Mate(friend(3), "Astrid", OVERWORLD, X - 260, Z - 10), new PartyMessages.Mate(friend(9), "Bjørn", OVERWORLD, X + 10, Z - 70))));
-            case 148 -> {
+            case 152 -> {
                 Scene.picture("76-party-on-the-map");
-                minecraft.setScreen(null);
             }
+            case 156 -> minecraft.setScreen(null);
             case 160 -> KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_P));
             case 165 -> {
                 if (!(minecraft.screen instanceof PartyScreen)) {

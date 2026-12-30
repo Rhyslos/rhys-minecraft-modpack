@@ -16,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -35,9 +34,6 @@ public class WoodTests {
     @GameTest(template = "empty")
     public static void treeFallsOver(GameTestHelper helper) {
         buildTree(helper);
-        // The top lands outside the test area, which might be in a chunk that isn't loaded.
-        ChunkPos landing = new ChunkPos(helper.absolutePos(BASE.south(6)));
-        helper.getLevel().setChunkForced(landing.x, landing.z, true);
         breakBlock(helper, player(helper, ModItems.FLINT_AXE.get()), BASE);
         for (int y = 0; y < 5; y++) {
             helper.assertBlockPresent(Blocks.AIR, BASE.above(y));
@@ -49,11 +45,12 @@ public class WoodTests {
         helper.succeedWhen(() -> {
             helper.assertEntityNotPresent(ModEntities.FALLING_TREE.get());
             helper.assertTrue(count(helper, Items.OAK_LOG) == 5, "expected 5 logs, got " + count(helper, Items.OAK_LOG));
-            // The test player faces south, so the logs should lie in a line that way.
+            // The test player faces south, so the logs should lie in a line that way,
+            // up to the wall around the test area.
             var logs = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BASE)).inflate(8), item -> item.getItem().is(Items.OAK_LOG));
             double nearest = logs.stream().mapToDouble(Entity::getZ).min().orElse(0);
             double farthest = logs.stream().mapToDouble(Entity::getZ).max().orElse(0);
-            helper.assertTrue(farthest - nearest > 3, "the logs should be spread out, but are only " + (farthest - nearest) + " apart");
+            helper.assertTrue(farthest - nearest > 1.5, "the logs should be spread out, but are only " + (farthest - nearest) + " apart");
         });
     }
 

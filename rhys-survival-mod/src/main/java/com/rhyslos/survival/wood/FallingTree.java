@@ -28,6 +28,8 @@ import java.util.Map;
 /** A cut tree tipping over. It only shows the fall, and drops the wood where the tree lands. */
 public class FallingTree extends Entity {
     public static final int FALL_TICKS = 30;
+    /** How far uphill the wood can land. */
+    private static final int MAX_LIFT = 4;
 
     private static final EntityDataAccessor<CompoundTag> BLOCKS = SynchedEntityData.defineId(FallingTree.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Direction> DIRECTION = SynchedEntityData.defineId(FallingTree.class, EntityDataSerializers.DIRECTION);
@@ -136,18 +138,21 @@ public class FallingTree extends Entity {
         Direction side = forward.getClockWise();
         int ahead = offset.getX() * forward.getStepX() + offset.getZ() * forward.getStepZ();
         int sideways = offset.getX() * side.getStepX() + offset.getZ() * side.getStepZ();
-        double away = offset.getY() + 1;
-        double x = getX() + forward.getStepX() * away + side.getStepX() * sideways;
-        double z = getZ() + forward.getStepZ() * away + side.getStepZ() * sideways;
         // What pointed forwards ends up at the bottom, and what pointed back ends up on top.
-        double y = getY() + Math.max(0.25, 0.5 - ahead);
-        // On a slope, lift it out of the ground.
-        BlockPos.MutableBlockPos pos = BlockPos.containing(x, y, z).mutable();
-        for (int i = 0; i < 16 && level().getBlockState(pos).isCollisionShapeFullBlock(level(), pos); i++) {
-            pos.move(Direction.UP);
-            y = pos.getY() + 0.25;
+        double height = getY() + Math.max(0.25, 0.5 - ahead);
+        // If there's a wall in the way, it stops in front of the wall.
+        for (int away = offset.getY() + 1; away > 0; away--) {
+            double x = getX() + forward.getStepX() * away + side.getStepX() * sideways;
+            double z = getZ() + forward.getStepZ() * away + side.getStepZ() * sideways;
+            BlockPos pos = BlockPos.containing(x, height, z);
+            // On a slope, lift it out of the ground.
+            for (int up = 0; up <= MAX_LIFT; up++) {
+                if (!level().getBlockState(pos.above(up)).isCollisionShapeFullBlock(level(), pos.above(up))) {
+                    return new Vec3(x, up == 0 ? height : pos.getY() + up + 0.25, z);
+                }
+            }
         }
-        return new Vec3(x, y, z);
+        return position().add(0, 0.5, 0);
     }
 
     @Override

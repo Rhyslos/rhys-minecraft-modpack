@@ -1,0 +1,65 @@
+package com.rhyslos.music.client;
+
+import com.rhyslos.music.songs.Groups;
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
+
+/** Colours and small pieces the two music screens share. */
+final class Look {
+    static final int TEXT = 0xFFEDE6D6;
+    static final int FAINT = 0xFF9A93A6;
+    static final int GOLD = 0xFFE9B44C;
+    static final int WARNING = 0xFFE0806A;
+    private static final int PANEL = 0xF01E1B26;
+    private static final int EDGE = 0xFF5B4F73;
+
+    private Look() {
+    }
+
+    static void panel(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.fill(x, y, x + width, y + height, PANEL);
+        graphics.renderOutline(x, y, width, height, EDGE);
+    }
+
+    static void list(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.fill(x, y, x + width, y + height, 0x60000000);
+        graphics.renderOutline(x, y, width, height, 0xFF3A3348);
+    }
+
+    static void scrollbar(GuiGraphics graphics, int x, int y, int height, int scroll, int shown, int all) {
+        if (all > shown) {
+            int thumb = Math.max(height * shown / all, 10);
+            int top = y + (height - thumb) * scroll / (all - shown);
+            graphics.fill(x, y, x + 3, y + height, 0x40FFFFFF);
+            graphics.fill(x, top, x + 3, top + thumb, EDGE);
+        }
+    }
+
+    static String time(int seconds) {
+        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+    }
+
+    static Component place(String place) {
+        if (Groups.SPECIAL.contains(place) || Groups.BIOMES.contains(place)) {
+            return Component.translatable("place.rhys_music." + place);
+        }
+        ResourceLocation id = ResourceLocation.tryParse(place);
+        return id == null ? Component.literal(place) : Component.translatable(Util.makeDescriptionId("biome", id));
+    }
+
+    static Component places(List<String> places) {
+        if (places.isEmpty()) {
+            return Component.translatable("screen.rhys_music.nowhere");
+        }
+        MutableComponent text = Component.empty();
+        for (int i = 0; i < places.size(); i++) {
+            text.append(i == 0 ? Component.empty() : Component.literal(", ")).append(place(places.get(i)));
+        }
+        return Component.translatable("screen.rhys_music.plays_in", text);
+    }
+}

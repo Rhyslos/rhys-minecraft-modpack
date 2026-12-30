@@ -2,6 +2,7 @@ package com.rhyslos.villagers;
 
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.dialogue.Dialogue;
 import com.rhyslos.villagers.dialogue.DialoguePayload;
 import com.rhyslos.villagers.dialogue.Talk;
@@ -55,6 +56,7 @@ public class Villagers {
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> Talk.forget(event.getEntity().getUUID()));
         NeoForge.EVENT_BUS.register(VillageEvents.class);
+        Places.add(VillageEvents::placeAt);
     }
 
     public static ResourceLocation id(String path) {

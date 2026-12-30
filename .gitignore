@@ -39,3 +39,14 @@ run/
 repo/
 !**/src/**/repo/
 __pycache__/
+
+### Music. Songs never go in this repo. ###
+*.ogg
+*.oga
+*.opus
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.mid
+*.midi

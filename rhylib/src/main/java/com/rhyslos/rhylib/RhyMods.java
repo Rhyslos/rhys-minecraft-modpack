@@ -11,6 +11,7 @@ public final class RhyMods {
     public static final String BLACKSMITHING = "rhys_blacksmithing";
     public static final String FARMING = "rhys_farming";
     public static final String VILLAGERS = "rhys_villagers";
+    public static final String MUSIC = "rhys_music";
 
     private RhyMods() {
     }

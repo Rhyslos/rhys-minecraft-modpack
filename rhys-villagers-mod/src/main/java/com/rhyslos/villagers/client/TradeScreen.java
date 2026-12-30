@@ -106,7 +106,7 @@ public class TradeScreen extends Screen {
             graphics.fill(left + WIDTH - 11, top + 42, left + WIDTH - 7, top + 42 + track, 0x405A3E26);
             graphics.fill(left + WIDTH - 11, y, left + WIDTH - 7, y + thumb, 0xFF8A6236);
         }
-        if (hovered >= 0 && mouseX < left + 140) {
+        if (hovered >= 0 && (mouseX < left + 30 || tab == Trading.ORDER && mouseX < left + 100)) {
             Row row = rows.get(hovered);
             List<Component> tooltip = new ArrayList<>(getTooltipFromItem(minecraft, row.item()));
             if (tab == Trading.ORDER) {

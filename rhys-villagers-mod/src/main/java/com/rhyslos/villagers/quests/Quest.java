@@ -108,7 +108,8 @@ public class Quest {
             if (i > 0) {
                 text.append(i == needs.size() - 1 ? " and " : ", ");
             }
-            text.append(need.getValue() + " ").append(need.getKey().getDescription());
+            String key = "needs.rhys_villagers." + BuiltInRegistries.ITEM.getKey(need.getKey()).getPath();
+            text.append(need.getValue() + " ").append(Component.translatableWithFallback(key, need.getKey().getDescription().getString()));
             i++;
         }
         return text;

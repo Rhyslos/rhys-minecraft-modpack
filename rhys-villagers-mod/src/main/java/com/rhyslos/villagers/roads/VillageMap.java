@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -42,6 +43,9 @@ public final class VillageMap {
     /** How far apart two villages can be and still have a road. */
     private static final int LONGEST_ROAD = 1100;
     private static final int ROADS_PER_VILLAGE = 2;
+    /** How many points apart the land along a road is looked at. */
+    private static final int SAMPLE = 4;
+    private static final int LONGEST_BRIDGE = 90;
     private static volatile VillageMap current;
 
     /** A place where the world has a village. */
@@ -97,6 +101,7 @@ public final class VillageMap {
     private final Map<Long, Optional<Spot>> spots = new ConcurrentHashMap<>();
     private final Map<Long, List<Spot>> neighbours = new ConcurrentHashMap<>();
     private final Map<Long, List<Road>> roads = new ConcurrentHashMap<>();
+    private final Map<Long, boolean[]> open = new ConcurrentHashMap<>();
 
     public VillageMap(long seed, RegistryAccess registries, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, boolean structures) {
         this.seed = seed;
@@ -269,6 +274,57 @@ public final class VillageMap {
             maxZ = Math.max(maxZ, z[i]);
         }
         return new Road(from, to, x, z, minX, minZ, maxX, maxZ);
+    }
+
+    /** Which parts of a road can be built. Cliffs and wide water are left alone, and so are short bits between them. */
+    public boolean[] open(Road road) {
+        return open.computeIfAbsent(road.from.chunk.toLong() * 31 + road.to.chunk.toLong(), key -> {
+            int samples = road.length() / SAMPLE + 1;
+            int[] surface = new int[samples];
+            int[] depth = new int[samples];
+            for (int i = 0; i < samples; i++) {
+                int point = Math.min(i * SAMPLE, road.length() - 1);
+                surface[i] = generator.getBaseHeight(road.x[point], road.z[point], Heightmap.Types.WORLD_SURFACE_WG, height, state);
+                depth[i] = surface[i] - generator.getBaseHeight(road.x[point], road.z[point], Heightmap.Types.OCEAN_FLOOR_WG, height, state);
+            }
+            boolean[] good = new boolean[samples];
+            for (int i = 0; i < samples; i++) {
+                good[i] = i == 0 || Math.abs(surface[i] - surface[i - 1]) <= 5;
+            }
+            for (int i = 0; i < samples; i++) {
+                int end = i;
+                boolean deep = false;
+                while (end < samples && depth[end] > 0) {
+                    deep |= depth[end] > 14;
+                    end++;
+                }
+                if (deep || (end - i) * SAMPLE > LONGEST_BRIDGE) {
+                    Arrays.fill(good, i, end, false);
+                }
+                i = Math.max(i, end);
+            }
+            int closed = 0;
+            for (int i = 0; i < samples; i++) {
+                int end = i;
+                while (end < samples && good[end]) {
+                    end++;
+                }
+                if ((end - i) * SAMPLE < 32) {
+                    Arrays.fill(good, i, end, false);
+                    closed += end - i;
+                }
+                if (end < samples) {
+                    closed++;
+                }
+                i = end;
+            }
+            boolean tooRough = closed > samples / 2;
+            boolean[] points = new boolean[road.length()];
+            for (int i = 0; i < points.length; i++) {
+                points[i] = !tooRough && good[i / SAMPLE];
+            }
+            return points;
+        });
     }
 
     public List<BlockPos> crossroadsNear(BlockPos pos, int radius) {

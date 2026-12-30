@@ -59,7 +59,7 @@ jobs:
             mkdir -p $scene
             printf 'onboardAccessibility:false\npauseOnLostFocus:false\nguiScale:2\ntutorialStep:none\nrenderDistance:6\nmaxFps:30\nsoundCategory_master:0.0\n' > $scene/options.txt
             timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; head -n 40 $scene/crash-reports/*.txt; exit 1)
-            grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
+            grep -iE 'rhys_|rhylib|crash|exception|died:' client.log | tail -n 40 || true
             ls $scene/pictures
             ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_|rhylib|Crash'
           done

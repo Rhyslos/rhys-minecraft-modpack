@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -66,9 +67,10 @@ public final class ClientScene {
                 Scene.server(player -> {
                     VillageMap map = VillageMap.of(player.serverLevel());
                     // One that's fine, with a road.
-                    for (int i = 0; spot == null && i < 40; i++) {
-                        VillageMap.Spot near = map.nearest(new BlockPos(i % 7 * 900 - 2700, 64, i / 7 * 900 - 2700));
-                        if (near != null && !near.isAbandoned() && !near.isAttacked() && !map.neighbours(near).isEmpty()) {
+                    for (int i = 0; spot == null && i < 170; i++) {
+                        VillageMap.Spot near = map.nearest(new BlockPos(i % 13 * 700 - 4200, 64, i / 13 * 700 - 4200));
+                        if (near != null && !near.isAbandoned() && !near.isAttacked() && !map.neighbours(near).isEmpty()
+                                && player.serverLevel().getBiome(near.center().atY(100)).is(Biomes.PLAINS) && hasOpenRoad(map, near)) {
                             spot = near;
                         }
                     }
@@ -221,7 +223,7 @@ public final class ClientScene {
     private static void look(ServerPlayer player, Kind kind) {
         BoundingBox box = village.building(kind);
         if (box != null) {
-            player.teleportTo(player.serverLevel(), box.getCenter().getX() + 8.5, box.minY() + 7, box.maxZ() + 13.5, Set.of(), 150, 18);
+            player.teleportTo(player.serverLevel(), box.getCenter().getX() + 8.5, box.minY() + 9, box.maxZ() + 13.5, Set.of(), 150, 26);
         }
     }
 
@@ -256,8 +258,18 @@ public final class ClientScene {
         player.teleportTo(level, middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 8.5, Set.of(), 180, 12);
     }
 
+    private static boolean hasOpenRoad(VillageMap map, VillageMap.Spot spot) {
+        return map.roadsNear(spot.chunk()).stream().anyMatch(road -> isGood(map, spot, road));
+    }
+
+    private static boolean isGood(VillageMap map, VillageMap.Spot spot, VillageMap.Road road) {
+        boolean[] open = map.open(road);
+        return (road.from().equals(spot) || road.to().equals(spot)) && open[48] && open[open.length - 49] && open[open.length / 2];
+    }
+
     private static VillageMap.Road road(ServerLevel level) {
-        return VillageMap.of(level).roadsNear(spot.chunk()).stream().filter(road -> road.from().equals(spot) || road.to().equals(spot)).findFirst().orElseThrow();
+        VillageMap map = VillageMap.of(level);
+        return map.roadsNear(spot.chunk()).stream().filter(road -> isGood(map, spot, road)).findFirst().orElseThrow();
     }
 
     /** On the road this many steps out of the village, looking away from it. */

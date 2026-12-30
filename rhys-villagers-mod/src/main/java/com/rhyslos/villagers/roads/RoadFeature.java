@@ -42,20 +42,27 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         }
         ChunkPos chunk = new ChunkPos(context.origin());
         boolean placed = false;
-        for (VillageMap.Road road : VillageMap.of(level.getLevel()).roadsNear(chunk)) {
+        VillageMap map = VillageMap.of(level.getLevel());
+        for (VillageMap.Road road : map.roadsNear(chunk)) {
             if (road.maxX() < chunk.getMinBlockX() - 2 || road.minX() > chunk.getMaxBlockX() + 2 || road.maxZ() < chunk.getMinBlockZ() - 2 || road.minZ() > chunk.getMaxBlockZ() + 2) {
                 continue;
             }
+            boolean[] open = map.open(road);
             for (int i = START; i < road.length() - START; i++) {
                 int x = road.x()[i];
                 int z = road.z()[i];
-                if (x >= chunk.getMinBlockX() - 1 && x <= chunk.getMaxBlockX() + 1 && z >= chunk.getMinBlockZ() - 1 && z <= chunk.getMaxBlockZ() + 1 && !isTooSteep(level, road, i)) {
+                if (open[i] && x >= chunk.getMinBlockX() - 1 && x <= chunk.getMaxBlockX() + 1 && z >= chunk.getMinBlockZ() - 1 && z <= chunk.getMaxBlockZ() + 1 && !isTooSteep(level, road, i)) {
                     pave(level, chunk, x, z, i);
                     placed = true;
                 }
             }
-            signpost(level, chunk, road, SIGN, SIGN - 6, road.to(), road.from());
-            signpost(level, chunk, road, road.length() - 1 - SIGN, road.length() - 1 - SIGN + 6, road.from(), road.to());
+            int end = road.length() - 1 - SIGN;
+            if (road.length() > SIGN * 3 && open[SIGN]) {
+                signpost(level, chunk, road, SIGN, SIGN - 6, road.to(), road.from());
+            }
+            if (road.length() > SIGN * 3 && open[end]) {
+                signpost(level, chunk, road, end, end + 6, road.from(), road.to());
+            }
         }
         return placed;
     }
@@ -101,9 +108,6 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Beside the road just outside a village. The front tells where it leads, and the back where it comes to. */
     private static void signpost(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, int i, int towardsVillage, VillageMap.Spot to, VillageMap.Spot here) {
-        if (road.length() < SIGN * 3) {
-            return;
-        }
         int x = road.x()[i];
         int z = road.z()[i];
         double dx = road.x()[towardsVillage] - x;

@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BedBlock;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 
 import java.util.Collection;
 import java.util.Locale;
@@ -204,7 +206,12 @@ public final class Buildings {
             case HOUSE -> home();
             case FIELD -> field();
         };
-        return origin.offset(work);
+        // Anyone who stood where the walls are now steps inside.
+        BlockPos inside = origin.offset(work);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, AABB.of(box(kind, origin)))) {
+            entity.teleportTo(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
+        }
+        return inside;
     }
 
     /** Floor, walls, windows, door and a pointed roof. */

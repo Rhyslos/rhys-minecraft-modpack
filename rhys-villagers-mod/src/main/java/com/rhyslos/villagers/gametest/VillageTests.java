@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.gametest;
 
+import com.mojang.logging.LogUtils;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.dialogue.Dialogue;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Blocks;
@@ -550,6 +552,17 @@ public class VillageTests {
         List<VillageMap.Road> roads = map.roadsNear(spot.chunk());
         long here = roads.stream().filter(road -> road.from().equals(spot) || road.to().equals(spot)).count();
         helper.assertTrue(here >= 1 || map.neighbours(spot).isEmpty(), "No road to " + spot.name());
+        int possible = 0;
+        int all = 0;
+        for (int x = -2; x <= 2; x++) {
+            for (VillageMap.Road road : map.roadsNear(new ChunkPos(x * 100, 0))) {
+                boolean[] open = map.open(road);
+                all++;
+                possible += open[open.length / 2] ? 1 : 0;
+            }
+        }
+        LogUtils.getLogger().info("{} of {} rhys_villagers roads are open halfway", possible, all);
+        helper.assertTrue(possible > all / 3, "Only " + possible + " of " + all + " roads can be built");
         for (VillageMap.Road road : roads) {
             helper.assertTrue(road.x()[0] == road.from().center().getX() && Math.abs(road.x()[road.length() - 1] - road.to().center().getX()) <= 1, "The road doesn't reach");
             for (int i = 1; i < road.length(); i++) {

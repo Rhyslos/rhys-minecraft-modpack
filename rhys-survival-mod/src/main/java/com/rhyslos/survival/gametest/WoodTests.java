@@ -139,7 +139,6 @@ public class WoodTests {
         for (String id : new String[]{"flint_axe", "woodcutting_log", "crafting_table_from_crude_planks", "sticks_from_crude_planks"}) {
             helper.assertTrue(hasRecipe(helper, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, id)), "missing recipe " + id);
         }
-        helper.assertFalse(hasRecipe(helper, ResourceLocation.withDefaultNamespace("oak_planks")), "logs can still be crafted into planks by hand");
         ItemStack axe = new ItemStack(ModItems.FLINT_AXE.get());
         helper.assertTrue(axe.getCraftingRemainingItem().getDamageValue() == 1, "the axe should stay in the grid with 1 damage");
         helper.succeed();

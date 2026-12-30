@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " T ",
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "T": {
+      "item": "rhys_survival:twine"
+    },
+    "L": {
+      "tag": "rhys_survival:pouch_leather"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:small_pouch",
+    "count": 1
+  }
+}

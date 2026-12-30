@@ -26,6 +26,7 @@ subprojects {
             mod_description        : property('mod_description'),
             mod_license            : property('mod_license'),
             mod_version            : property('mod_version'),
+            mixins                 : file("src/main/resources/${modId}.mixins.json").exists() ? "[[mixins]]\nconfig=\"${modId}.mixins.json\"" : '',
             // Every mod except the core needs Rhylib.
             rhylib_dependency      : isCore ? '' : """[[dependencies.${modId}]]
     modId="rhylib"

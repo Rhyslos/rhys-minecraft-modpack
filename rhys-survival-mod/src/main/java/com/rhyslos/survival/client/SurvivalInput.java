@@ -2,6 +2,7 @@ package com.rhyslos.survival.client;
 
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.grapple.GrapplingHook;
 import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.water.Drinking;
 import com.rhyslos.survival.water.Water;
@@ -36,6 +37,8 @@ public final class SurvivalInput {
         var item = GroundItems.lookedAt(player, reach);
         if (item.isPresent()) {
             PlayerActions.send(GroundItems.PICK_UP, item.get().getId());
+        } else if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && RopeClimbing.ropeBeside(player) != null) {
+            PlayerActions.send(GrapplingHook.TAKE_DOWN, RopeClimbing.ropeBeside(player).getId());
         } else if (wantsToDrink(player, hit)) {
             PlayerActions.send(Drinking.DRINK, 0);
         } else {

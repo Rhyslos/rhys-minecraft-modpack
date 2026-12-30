@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Rhy's Survival Mod has the flint axe, falling trees, crude planks, the stone mallet, loose stones and flint, resin torches, temperature, thirst and new sleeping rules. Placeholder textures for every mod are ready.
+- **Status:** in development. every part of Rhy's Survival Mod is in and ready for its first big playtest. Placeholder textures for every mod are ready.
 
 ## The mods
 

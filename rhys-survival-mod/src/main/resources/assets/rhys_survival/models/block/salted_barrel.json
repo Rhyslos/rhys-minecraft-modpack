@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rhys_survival:block/salted_barrel_top",
+    "side": "rhys_survival:block/salted_barrel_side"
+  }
+}

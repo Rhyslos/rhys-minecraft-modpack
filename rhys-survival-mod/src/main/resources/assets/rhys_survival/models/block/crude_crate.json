@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rhys_survival:block/crude_crate_top",
+    "side": "rhys_survival:block/crude_crate_side"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "values": {
+    "rhys_survival:rabbit_fur_hood": 1.0,
+    "rhys_survival:rabbit_fur_wraps": 1.0,
+    "rhys_survival:fur_hood": 2.0,
+    "rhys_survival:fur_cloak": 2.0,
+    "rhys_survival:bear_fur_hood": 3.0,
+    "rhys_survival:bear_fur_coat": 3.0,
+    "rhys_survival:goat_boots": 0.5,
+    "rhys_survival:fur_lined_boots": 2.0,
+    "minecraft:leather_helmet": 1.0,
+    "minecraft:leather_chestplate": 1.0,
+    "minecraft:leather_leggings": 1.0,
+    "minecraft:leather_boots": 1.0
+  }
+}

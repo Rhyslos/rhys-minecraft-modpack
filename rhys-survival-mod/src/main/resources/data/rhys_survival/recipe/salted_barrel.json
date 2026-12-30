@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:barrel"
+    },
+    {
+      "item": "rhys_survival:salt"
+    },
+    {
+      "item": "rhys_survival:salt"
+    },
+    {
+      "item": "rhys_survival:salt"
+    },
+    {
+      "item": "rhys_survival:salt"
+    }
+  ],
+  "result": {
+    "id": "rhys_survival:salted_barrel",
+    "count": 1
+  }
+}

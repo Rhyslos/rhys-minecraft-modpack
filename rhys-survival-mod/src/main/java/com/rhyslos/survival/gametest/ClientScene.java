@@ -1,6 +1,8 @@
 package com.rhyslos.survival.gametest;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.client.BagsScreen;
+import com.rhyslos.survival.client.SurvivalKeys;
 import com.rhyslos.survival.client.ThirstHud;
 import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.registry.ModAttachments;
@@ -15,6 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -39,6 +42,7 @@ import java.util.function.Consumer;
 public final class ClientScene {
     private static boolean started;
     private static int time;
+    private static int screenTime;
     private static float cold;
 
     private ClientScene() {
@@ -57,6 +61,22 @@ public final class ClientScene {
                     new WorldOptions(1, false, false),
                     registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                     minecraft.screen);
+        }
+        if (minecraft.screen instanceof BagsScreen screen) {
+            // The clock stands still while a screen is open, so this part has its own.
+            screenTime++;
+            if (screenTime == 5) {
+                for (int slot = 5; slot < 41; slot++) {
+                    minecraft.gameMode.handleInventoryMouseClick(screen.getMenu().containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
+                }
+            } else if (screenTime == 15) {
+                picture("12-bags");
+                if (!screen.getMenu().getSlot(43).getItem().is(Items.BEEF)) {
+                    throw new IllegalStateException("Shift-clicking didn't move things to the backpack, it has " + screen.getMenu().getSlot(43).getItem());
+                }
+                screen.onClose();
+            }
+            return;
         }
         if (minecraft.player == null || minecraft.getSingleplayerServer() == null || minecraft.screen != null) {
             return;
@@ -143,7 +163,63 @@ public final class ClientScene {
             case 620 -> picture("9-clay-pots");
             case 621 -> run("setblock -2 -60 3 rhys_survival:clay_pot[contents=sea,drinks=2]", "effect give @a slow_falling 5 0 true", "tp @a 0.5 -57 1.4 0 65");
             case 630 -> picture("9-clay-pots-from-above");
-            case 635 -> minecraft.stop();
+            case 635 -> {
+                run("kill @e[type=item]", "clear @a", "fill -5 -60 1 5 -58 6 air", "tp @a 0.5 -60 0.5 0 15", "give @a rhys_survival:backpack", "give @a rhys_survival:small_pouch",
+                        "item replace entity @a armor.head with rhys_survival:bear_fur_hood", "item replace entity @a armor.chest with rhys_survival:fur_cloak",
+                        "item replace entity @a armor.feet with rhys_survival:fur_lined_boots",
+                        "setblock 2 -60 3 rhys_survival:food_drying_rack", "setblock 0 -60 3 campfire", "setblock 0 -59 3 rhys_survival:food_drying_rack",
+                        "setblock -2 -60 3 rhys_survival:pelt_drying_rack", "setblock 3 -60 2 rhys_survival:crude_crate", "setblock 4 -60 3 rhys_survival:salted_barrel", "setblock -4 -60 3 rhys_survival:rock_salt",
+                        "data merge block 2 -60 3 {Items:[{Slot:0b,id:\"minecraft:beef\",count:1},{Slot:1b,id:\"minecraft:cod\",count:1},{Slot:2b,id:\"minecraft:porkchop\",count:1}]}",
+                        "data merge block 0 -59 3 {Fuel:10000,Items:[{Slot:0b,id:\"minecraft:salmon\",count:1},{Slot:3b,id:\"minecraft:chicken\",count:1}]}",
+                        "data merge block -2 -60 3 {Items:[{Slot:0b,id:\"rhys_survival:raw_cow_hide\",count:1}]}");
+            }
+            case 700 -> picture("10-racks");
+            case 701 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 710 -> server(player -> {
+                player.getInventory().selected = 1;
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(1));
+            });
+            case 720 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 730 -> run("give @a beef 7", "give @a rhys_survival:thick_leather 12", "give @a cooked_cod[rhys_survival:freshness={stage:rotten}] 3", "give @a bread[rhys_survival:freshness={stage:stale}] 3");
+            case 735 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                run("fill -5 -60 1 5 -58 6 air", "kill @e[type=item]", "tp @a 0.5 -60 0.5 0 10");
+            }
+            case 745 -> picture("11-backpack-worn");
+            case 746 -> KeyMapping.click(SurvivalKeys.BAGS.getKey());
+            case 750 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                run("kill @e[type=item]", "clear @a", "fill -5 -60 -5 5 -55 6 air", "fill -2 -60 6 2 -52 8 stone", "tp @a 0.5 -60 3.0 0 -68.5", "item replace entity @a hotbar.1 with rhys_survival:grappling_hook",
+                        "setblock 3 -60 3 rhys_survival:sawmill", "setblock 4 -60 3 rhys_survival:water_wheel[axis=x]", "setblock 5 -61 3 water", "setblock -3 -60 3 rhys_survival:woodworking_bench");
+            }
+            case 770 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 795 -> {
+                picture("13-hook");
+                minecraft.options.keyJump.setDown(true);
+                minecraft.options.keyUp.setDown(true);
+            }
+            case 830 -> {
+                picture("14-climbing");
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 840 -> picture("15-climbing-from-behind");
+            case 885 -> minecraft.options.keyUp.setDown(false);
+            case 900 -> {
+                minecraft.options.keyJump.setDown(false);
+                picture("16-at-the-top");
+                if (minecraft.player.getY() < -51.01) {
+                    throw new IllegalStateException("Climbing the rope didn't work, the player is at " + minecraft.player.position());
+                }
+            }
+            case 905 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                KeyMapping.click(minecraft.options.keyUse.getKey());
+            }
+            case 915 -> run("tp @a 2.5 -60 0.5 25 -35");
+            case 935 -> picture("17-rope-left-hanging");
+            case 936 -> run("tp @a 1 -59 0.5 -45 15", "fill 3 -60 4 5 -60 5 air");
+            case 950 -> picture("18-sawmill");
+            case 955 -> minecraft.stop();
             default -> {
             }
         }

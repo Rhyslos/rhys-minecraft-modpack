@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "rhys_survival:block/woodworking_bench_top",
+    "front": "rhys_survival:block/woodworking_bench_front",
+    "side": "rhys_survival:block/woodworking_bench_side",
+    "bottom": "rhys_survival:block/crude_planks"
+  }
+}

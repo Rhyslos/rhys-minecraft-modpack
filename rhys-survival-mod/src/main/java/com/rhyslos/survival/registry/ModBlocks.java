@@ -5,6 +5,11 @@ import com.rhyslos.survival.light.ResinTorch;
 import com.rhyslos.survival.sleep.BedrollBlock;
 import com.rhyslos.survival.stone.LooseRockBlock;
 import com.rhyslos.survival.wood.SplittingLogBlock;
+import com.rhyslos.survival.crafting.WoodworkingBenchBlock;
+import com.rhyslos.survival.food.RackBlock;
+import com.rhyslos.survival.wood.SawmillBlock;
+import com.rhyslos.survival.wood.WaterWheelBlock;
+import com.rhyslos.survival.storage.StorageBlock;
 import com.rhyslos.survival.water.ClayPotBlock;
 import com.rhyslos.survival.wood.WoodcuttingLogBlock;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +40,17 @@ public final class ModBlocks {
 
     public static final DeferredBlock<ClayPotBlock> CLAY_POT = BLOCKS.registerBlock("clay_pot", ClayPotBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).sound(SoundType.DECORATED_POT).strength(0.5F).noOcclusion().pushReaction(PushReaction.DESTROY));
+
+    public static final DeferredBlock<RackBlock> FOOD_DRYING_RACK = BLOCKS.registerBlock("food_drying_rack", properties -> new RackBlock(properties, false), wood().strength(1.0F).noOcclusion());
+    public static final DeferredBlock<RackBlock> PELT_DRYING_RACK = BLOCKS.registerBlock("pelt_drying_rack", properties -> new RackBlock(properties, true), wood().strength(1.0F).noOcclusion());
+    public static final DeferredBlock<StorageBlock> CRUDE_CRATE = BLOCKS.registerBlock("crude_crate", properties -> new StorageBlock(properties, 2, false), wood().strength(1.5F));
+    public static final DeferredBlock<StorageBlock> SALTED_BARREL = BLOCKS.registerBlock("salted_barrel", properties -> new StorageBlock(properties, 3, true), wood().strength(2.5F));
+    public static final DeferredBlock<Block> ROCK_SALT = BLOCKS.registerSimpleBlock("rock_salt",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).sound(SoundType.CALCITE).strength(1.5F, 3.0F).requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<WoodworkingBenchBlock> WOODWORKING_BENCH = BLOCKS.registerBlock("woodworking_bench", WoodworkingBenchBlock::new, wood().strength(2.5F));
+    public static final DeferredBlock<SawmillBlock> SAWMILL = BLOCKS.registerBlock("sawmill", SawmillBlock::new, wood().strength(2.5F).noOcclusion());
+    public static final DeferredBlock<WaterWheelBlock> WATER_WHEEL = BLOCKS.registerBlock("water_wheel", WaterWheelBlock::new, wood().strength(2.0F).noOcclusion());
 
     private ModBlocks() {
     }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "H",
+    "H"
+  ],
+  "key": {
+    "T": {
+      "item": "rhys_survival:twine"
+    },
+    "H": {
+      "item": "rhys_survival:thick_leather"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:large_waterskin",
+    "count": 1
+  }
+}

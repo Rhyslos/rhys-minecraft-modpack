@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "CCC",
+    "C C"
+  ],
+  "key": {
+    "S": {
+      "item": "rhys_survival:loose_stone"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "rhys_survival:crude_planks"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:woodworking_bench",
+    "count": 1
+  }
+}

@@ -52,6 +52,7 @@ jobs:
 
       # Small copies of the pictures in the log, because that's where Claude can see them.
       - name: Show the pictures
+        if: always()
         run: |
           pip install -q pillow
           python3 - <<'EOF'
@@ -64,6 +65,7 @@ jobs:
           EOF
 
       - name: Save the pictures
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pictures

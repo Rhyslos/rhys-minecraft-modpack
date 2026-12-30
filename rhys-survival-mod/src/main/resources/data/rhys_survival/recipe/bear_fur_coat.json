@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "FTF"
+  ],
+  "key": {
+    "F": {
+      "item": "rhys_survival:heavy_fur"
+    },
+    "T": {
+      "item": "rhys_survival:twine"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:bear_fur_coat",
+    "count": 1
+  }
+}

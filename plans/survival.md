@@ -18,8 +18,8 @@ The start is slower than normal Minecraft, but it shouldn't be annoying.
 4. **Stones:** digging enough gravel can give you a stone, which is an item and not a stone block.
 5. **Stone mallet (name not final):** crafted with a stone. It breaks stone blocks, which drop more stones instead of the block. Stones can be crafted into cobblestone.
 6. **Iron:** the mallet is also how you first get iron nuggets, which are smelted into ingots.
-7. **Blacksmithing:** ingots don't immediately give you armour and tools. There is a blacksmithing step in between.
-8. **Pickaxes:** there are no wooden or stone pickaxes. You use the mallet until you can make a copper pickaxe, which is the first tool that gives you whole stone blocks.
+7. ~~**Blacksmithing:** ingots don't immediately give you armour and tools. There is a blacksmithing step in between.~~ (done)
+8. ~~**Pickaxes:** there are no wooden or stone pickaxes. You use the mallet until you can make a copper pickaxe, which is the first tool that gives you whole stone blocks.~~ (done)
 
 #### Keeping the start smooth
 
@@ -71,7 +71,11 @@ Leather protects and fur warms. Fur is great in snow, but in the desert it count
 | Wolf, fox | Fur | Warm cloaks and hoods |
 | Polar bear | Heavy fur | The warmest clothing in the game |
 
-Fur wraps give almost no protection. Boot lining keeps you warm in snow and stops you sinking in. Pouches give a few extra inventory slots.
+Fur wraps give almost no protection. Boot lining keeps you warm in snow and stops you sinking in.
+
+#### Backpack and pouch
+
+You have two extra slots: one for a pouch, with 2 rows of 9 slots, and one for a backpack, with 4 rows of 9 slots. Pressing B opens both next to your inventory, so you can move things between them. The backpack is on top and the pouch is below it, each in its own grid.
 
 Working a hide takes three steps:
 
@@ -117,13 +121,14 @@ Water is something you deal with occasionally, like food. It should never be a c
 - **Food and water values:** new food items give food and water depending on what they are.
 - **Variety:** varied food fills you more. Eating the same type fills you less over time, but not at a punishing rate.
 - **Freshness:** fresh food is better. Food left for a while feeds you less, and it can rot.
-- **Preserving:** salting, smoking and other preservation methods become important. There are two drying racks, one for food and one for pelts, and the food rack also gives you easy smoking early in the game. With a campfire under it, food gets smoked, which is faster and keeps it good for longer but uses fuel. Without a fire it air-dries, which is slow but free.
+- **Preserving:** salting, smoking and other preservation methods become important. Preserved food keeps forever, but fresh food always feeds you more. There are two drying racks, one for food and one for pelts, and the food rack also gives you easy smoking early in the game. With a campfire under it, food gets smoked, which is faster but uses fuel. Without a fire it air-dries, which is slow but free.
 - **Stages:** food goes from fresh to stale to rotten, and food in the same stage still stacks.
-- **Storage:** cellars and salted barrels slow rotting down a lot, so food lasts while someone is offline.
+- **Storage:** food keeps forever in a cellar or a salted barrel, so it lasts while someone is offline. A cellar is a place, any dark room underground. A salted barrel is a block that works anywhere.
 
 ### Temperature
 
 - **Wet or out at night:** rain, swimming and night-time cold count. Being wet at night makes you freeze, but not badly. The effect could be shivering that partly stops health regeneration.
+- **Lining or cooling:** an armour piece can have a warm lining or a cooling inlay, never both.
 - **Cold biomes:** these are dangerous. Unlined metal armour is so bad in snow that it isn't worth wearing: it's heavy, you sink into the snow faster, and the cold metal makes you freeze. You wear leather instead, or line your armour with fur. Any armour can be lined, and mithril is especially good because it's light.
 - **Deserts:** warm clothing drains your water fast, and being completely parched eventually kills you. Armour with a cooling inlay cools you down instead.
 - **Nether:** armour needs a fire resistance enchantment so you don't boil.
@@ -217,7 +222,25 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Beds:** using one only sleeps. Sneak and use it to set your spawn point. This goes for every bed, and the bedroll.
 - **Bedroll:** 3 rabbit hides and 3 twine.
 - **Sleeping:** crops and saplings near players grow as if the night had passed, and you wake up a bit hungry and thirsty.
-- **Temporary:** 2 crude planks make 1 oak plank, so nothing is out of reach until the woodworking bench is in. Logs can't be crafted into planks by hand any more.
+- **Rotting:** raw meat and hides go stale after a day and a half and rot after 3 days. Cooked meat lasts 6 days, bread 8, fruit and vegetables 4 to 10. Stale food feeds you 60%, and rotten food 25% with a big risk of getting sick. Rotten food can't be cooked. Honey, golden food and dried kelp never rot.
+- **Preserving food:** salted, smoked and dried food keeps forever and feeds you 75%. Smoked and dried meat counts as cooked.
+- **Salting:** craft one salt with up to 8 pieces of the same meat or fish.
+- **Food drying rack:** sticks and twine, holds 4 pieces. Air-drying takes 20 minutes. Over a lit campfire you can right-click it with wood or coal, and then smoking takes 4 minutes.
+- **Cellar:** any chest in a dark room at least 3 blocks underground, with light level 7 or less. Food doesn't get older in it.
+- **Salted barrel:** a barrel and 4 salt. Food doesn't get older in it, anywhere.
+- **Variety:** food you haven't had among your last 10 meals feeds you 15% more. After three of the same, each one feeds you a bit less, down to 70%.
+- **Rock salt:** in caves everywhere, and closer to the surface in deserts, badlands and savannas. Gives 2 to 4 salt.
+- **Hides:** cows, pigs, sheep, goats, wolves, foxes and polar bears drop raw hides. Craft a hide with flint to scrape it, which keeps the flint, then with salt, then hang it on a pelt drying rack for 20 minutes. Rabbit hides don't need salt.
+- **Leather:** thick leather makes leather armour, thin leather makes books and item frames. Rabbit hides no longer become leather.
+- **Large waterskin:** 2 thick leather and twine, holds 6 drinks.
+- **Warm clothing:** a hood and a body piece each in rabbit fur, fur and heavy fur. Rabbit fur is as warm as leather, fur is twice as warm and heavy fur three times. Goat boots protect but hardly warm.
+- **Lining:** craft any armour piece with sheepskin, fur or a cured rabbit pelt. It gets warm, and metal is no longer cold or slow in snow. Lined leather boots become fur-lined boots, which can walk on powder snow.
+- **Backpack and pouch:** right-click to put one on, and press B to open them. Things stay inside when you take a bag off, and bags drop when you die. You can see others' backpacks.
+- **Crude crate:** 8 crude planks, 2 rows of storage.
+- **Woodworking bench:** crude planks, 2 stones and an iron ingot. The only place to make proper planks, doors, chests, boats, beds, bows, shields and other woodwork. If you try it somewhere else, the game says so. It can also make everything a crafting table can.
+- **Sawmill:** a woodworking bench, 3 iron ingots and planks. Cuts a log into 6 planks every 5 seconds while a water wheel next to it touches a river or flowing water. Hoppers can fill and empty it.
+- **Grappling hook:** 3 iron ingots and a rope, with 16 blocks of rope. Each extra rope adds 8, up to 48. Throw it at the top edge of something. Hold jump to climb, sneak to let out rope, and swing by moving. Use it again to leave the rope hanging, or sneak and use it to pull it back. A hanging rope works like a ladder, and anyone can take it down by sneaking and right-clicking with an empty hand.
+- **Iron parts:** the bench, sawmill, wheel and hook use plain iron ingots until the Blacksmithing mod adds saw blades and gears.
 - **Settings:** numbers like planks per log, stones per block and the drop chances can be changed in `rhys_survival-server.toml`. Each player can change the frost and shaking in `rhys_survival-client.toml`.
 
 ## Build order
@@ -229,18 +252,17 @@ Each step ends with something you can play.
 3. ~~**Thirst:** water bar, safe and unsafe water, sickness, rain and snow, clay pot, salt from the sea, a simple waterskin~~ (done)
 4. ~~**Grass and light:** grass fibre, twine, cloth, rope, resin torches, small flint and steel~~ (done)
 5. ~~**Temperature and sleep:** cold, heat, getting wet, warm fires, bedroll, sleeping without moving your spawn point~~ (done)
-6. **First big playtest** with a friend, on a new world
+6. **First big playtest** with a friend, on a new world. Moved to the end, so everything is tested in one go.
 7. **Food:** fresh, stale and rotten food, variety, rock salt, food rack, smoking, salted barrel
 8. **Hides:** scraping, salting and drying hides, all the leathers and furs, both real waterskins
-9. **Clothing and bags:** fur clothing, lined boots, pouch, backpack
-10. **Woodworking bench:** proper planks, crude crate, the smaller crafting table, a hint when you use the wrong station
-11. **Sawmill:** gears, water wheel, automatic planks
-12. **Grappling hook:** throwing, climbing and leaving the rope first, then swinging
+9. ~~**Clothing and bags:** fur clothing, lined boots, pouch, backpack~~ (done)
+10. ~~**Woodworking bench:** proper planks, crude crate, the smaller crafting table, a hint when you use the wrong station~~ (done)
+11. ~~**Sawmill:** gears, water wheel, automatic planks~~ (done)
+12. ~~**Grappling hook:** throwing, climbing and leaving the rope first, then swinging~~ (done)
 
 ## Still to decide
 
 - **Arrow shafts come too late.** The crude bow is an early weapon, but shafts are made at a woodworking station that needs a metal saw blade. Until then you'd only have sharpened sticks. Should the woodcutting log also make a few shafts?
 - **Number of stations.** The goal is five or six survival stations. Counting the woodcutting log, crafting table, woodworking bench, fletching table, forge, oven, racks, pantry and brewery, it's already more. Either raise the goal or count some as furniture.
-- **Pantry, cellar and salted barrel** all make food last longer. How do they differ?
-- **Cooling inlay and fur lining:** can one armour piece have both?
+- **Pantry:** the cellar and salted barrel are settled, but the pantry in Farming and cooking also makes food last longer. How is it different?
 - **Weapons on the woodworking bench:** bows and shields are listed there, but they belong to the Magic and Combat mod, which has to add them to this bench.

@@ -1,7 +1,7 @@
 package com.rhyslos.survival.temperature;
 
 import com.rhyslos.rhylib.network.PlayerStats;
-import com.rhyslos.survival.ModTags;
+import com.rhyslos.survival.clothing.Clothing;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.light.Fire;
@@ -22,7 +22,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -87,13 +86,12 @@ public final class TemperatureEvents {
         Level level = player.level();
         BlockPos pos = player.blockPosition();
         var fireProtection = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FIRE_PROTECTION);
-        int warm = 0;
+        float warm = 0;
         int metal = 0;
         int fireProof = 0;
         for (ItemStack armour : player.getArmorSlots()) {
-            if (armour.is(ModTags.WARM_CLOTHING)) {
-                warm++;
-            } else if (armour.getItem() instanceof ArmorItem) {
+            warm += Clothing.warmth(armour);
+            if (Clothing.isBareMetal(armour)) {
                 metal++;
             }
             if (armour.getEnchantmentLevel(fireProtection) > 0) {
@@ -161,7 +159,7 @@ public final class TemperatureEvents {
     private static int heavyPieces(ServerPlayer player) {
         int pieces = 0;
         for (ItemStack armour : player.getArmorSlots()) {
-            if (armour.getItem() instanceof ArmorItem && !armour.is(ModTags.WARM_CLOTHING)) {
+            if (Clothing.isBareMetal(armour)) {
                 pieces++;
             }
         }

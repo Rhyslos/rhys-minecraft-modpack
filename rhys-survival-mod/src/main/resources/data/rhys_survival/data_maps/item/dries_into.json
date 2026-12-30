@@ -1,0 +1,11 @@
+{
+  "values": {
+    "rhys_survival:raw_cow_hide": "rhys_survival:thick_leather",
+    "rhys_survival:raw_pig_hide": "rhys_survival:thin_leather",
+    "rhys_survival:raw_sheep_hide": "rhys_survival:sheepskin",
+    "rhys_survival:raw_goat_hide": "rhys_survival:goat_leather",
+    "rhys_survival:raw_fur": "rhys_survival:fur",
+    "rhys_survival:raw_heavy_fur": "rhys_survival:heavy_fur",
+    "minecraft:rabbit_hide": "rhys_survival:cured_rabbit_pelt"
+  }
+}

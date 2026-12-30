@@ -7,7 +7,7 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.rhylib.network.PlayerActions;
-import com.rhyslos.scene.Scene;
+import com.rhyslos.rhylib.scene.Scene;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.ClickType;

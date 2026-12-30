@@ -1,4 +1,4 @@
-package com.rhyslos.scene;
+package com.rhyslos.rhylib.scene;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;

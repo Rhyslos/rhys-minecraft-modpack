@@ -42,7 +42,9 @@ public class GrapplingHookRenderer extends EntityRenderer<GrapplingHook> {
         if (hook.state() == GrapplingHook.State.HANGING) {
             end = new Vec3(0, -hook.length(), 0);
         } else if (hook.level().getEntity(hook.ownerId()) instanceof Player player) {
-            end = player.getPosition(partialTick).add(0, 1.1, 0).subtract(hook.getPosition(partialTick));
+            // A little to the side, so it doesn't fill the view of whoever holds it.
+            float turn = (float) Math.toRadians(player.getPreciseBodyRotation(partialTick));
+            end = player.getPosition(partialTick).add(-Math.cos(turn) * 0.35, 1.0, -Math.sin(turn) * 0.35).subtract(hook.getPosition(partialTick));
         } else {
             return;
         }

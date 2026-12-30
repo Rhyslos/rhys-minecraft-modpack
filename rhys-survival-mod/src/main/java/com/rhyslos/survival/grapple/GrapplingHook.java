@@ -126,7 +126,8 @@ public class GrapplingHook extends ThrowableProjectile {
         } else if (!canGrab(level(), hit.getBlockPos(), hit.getDirection())) {
             comeBack(player, "hook_found_no_edge");
         } else {
-            setPos(hit.getLocation());
+            // Just outside the block, where there's light and room for the rope.
+            setPos(hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(0.06)));
             setDeltaMovement(Vec3.ZERO);
             setNoGravity(true);
             entityData.set(LENGTH, Math.clamp((float) ropeEnd(player).distanceTo(position()) + 0.5F, 1, longest));

@@ -196,16 +196,18 @@ public final class ClientScene {
             case 795 -> {
                 picture("13-hook");
                 minecraft.options.keyJump.setDown(true);
+                minecraft.options.keyUp.setDown(true);
             }
             case 830 -> {
                 picture("14-climbing");
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 840 -> picture("15-climbing-from-behind");
+            case 885 -> minecraft.options.keyUp.setDown(false);
             case 900 -> {
                 minecraft.options.keyJump.setDown(false);
                 picture("16-at-the-top");
-                if (minecraft.player.getY() < -56) {
+                if (minecraft.player.getY() < -51.01) {
                     throw new IllegalStateException("Climbing the rope didn't work, the player is at " + minecraft.player.position());
                 }
             }
@@ -213,7 +215,7 @@ public final class ClientScene {
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 KeyMapping.click(minecraft.options.keyUse.getKey());
             }
-            case 915 -> run("tp @a 0.5 -60 1.5 0 -20");
+            case 915 -> run("tp @a 2.5 -60 0.5 25 -35");
             case 935 -> picture("17-rope-left-hanging");
             case 936 -> run("tp @a 1 -59 0.5 -45 15", "fill 3 -60 4 5 -60 5 air");
             case 950 -> picture("18-sawmill");

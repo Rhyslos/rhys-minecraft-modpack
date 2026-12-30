@@ -55,6 +55,18 @@ public final class RopeClimbing {
             hookId = hook.getId();
             length = hook.length();
         }
+        Vec3 fromHook = GrapplingHook.ropeEnd(player).subtract(hook.position());
+        double distance = fromHook.length();
+        if (player.onGround()) {
+            // On the ground the rope follows along until there's no more of it.
+            if (distance > length) {
+                length = (float) distance + 0.1F;
+                PlayerActions.send(GrapplingHook.REEL, Math.round(length * 100));
+            }
+            if (distance <= hook.length() + 1) {
+                return;
+            }
+        }
         boolean up = minecraft.options.keyJump.isDown() && !player.onGround();
         boolean down = minecraft.options.keyShift.isDown() && !player.onGround();
         if (up != down) {
@@ -65,8 +77,6 @@ public final class RopeClimbing {
             length = Math.min(length, Math.max(hook.length(), 1) + 0.2F);
         }
 
-        Vec3 fromHook = GrapplingHook.ropeEnd(player).subtract(hook.position());
-        double distance = fromHook.length();
         Vec3 movement = player.getDeltaMovement();
         if (up && player.horizontalCollision && distance < 2.8) {
             // Pull yourself over the edge.

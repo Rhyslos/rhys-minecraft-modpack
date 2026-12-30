@@ -1,0 +1,14 @@
+{
+  "type": "rhys_blacksmithing:smelting",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:raw_iron_nugget",
+      "count": 3
+    }
+  ],
+  "heat": 2,
+  "result": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+  }
+}

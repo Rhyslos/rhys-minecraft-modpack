@@ -1,6 +1,5 @@
 package com.rhyslos.survival.water;
 
-import com.rhyslos.survival.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,11 +11,12 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 /** The pot can be dipped in water and carried back to your fire. */
 public class ClayPotItem extends BlockItem {
-    public ClayPotItem() {
-        super(ModBlocks.CLAY_POT.get(), new Properties().stacksTo(1));
+    public ClayPotItem(Block pot) {
+        super(pot, new Properties().stacksTo(1));
     }
 
     private static boolean canFill(ItemStack stack) {

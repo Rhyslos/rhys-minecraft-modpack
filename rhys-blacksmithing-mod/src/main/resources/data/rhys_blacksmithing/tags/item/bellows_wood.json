@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:planks",
+    {
+      "id": "rhys_survival:crude_planks",
+      "required": false
+    }
+  ]
+}

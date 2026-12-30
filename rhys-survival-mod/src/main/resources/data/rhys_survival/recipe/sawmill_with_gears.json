@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_blacksmithing"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    "PBP",
+    "PPP"
+  ],
+  "key": {
+    "G": {
+      "item": "rhys_survival:gear"
+    },
+    "S": {
+      "item": "rhys_survival:iron_saw_blade"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "rhys_survival:woodworking_bench"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:sawmill",
+    "count": 1
+  }
+}

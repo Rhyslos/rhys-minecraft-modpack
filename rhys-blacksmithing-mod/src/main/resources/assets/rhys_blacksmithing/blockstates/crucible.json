@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "rhys_blacksmithing:block/crucible"
+    },
+    "lit=true": {
+      "model": "rhys_blacksmithing:block/crucible_lit"
+    }
+  }
+}

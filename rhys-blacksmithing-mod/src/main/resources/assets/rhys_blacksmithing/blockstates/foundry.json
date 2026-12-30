@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rhys_blacksmithing:block/foundry",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "rhys_blacksmithing:block/foundry",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rhys_blacksmithing:block/foundry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rhys_blacksmithing:block/foundry",
+      "y": 270
+    }
+  }
+}

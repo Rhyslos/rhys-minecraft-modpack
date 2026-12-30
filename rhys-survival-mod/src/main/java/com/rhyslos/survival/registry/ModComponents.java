@@ -27,6 +27,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> LINING = COMPONENTS.registerComponentType("lining",
             builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
+    /** On armour with a cooling inlay. Never together with a lining. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> COOLING = COMPONENTS.registerComponentType("cooling",
+            builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
     /** How many blocks of rope a grappling hook has. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ROPE_LENGTH = COMPONENTS.registerComponentType("rope_length",
             builder -> builder.persistent(Codec.intRange(1, 256)).networkSynchronized(ByteBufCodecs.VAR_INT));

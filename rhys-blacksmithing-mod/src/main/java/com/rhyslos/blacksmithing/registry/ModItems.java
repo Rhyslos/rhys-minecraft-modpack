@@ -1,0 +1,93 @@
+package com.rhyslos.blacksmithing.registry;
+
+import com.rhyslos.blacksmithing.Blacksmithing;
+import com.rhyslos.blacksmithing.metal.Metal;
+import com.rhyslos.blacksmithing.metal.Shape;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.SimpleTier;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Blacksmithing.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Blacksmithing.MOD_ID);
+
+    public static final DeferredItem<Item> RAW_COPPER_NUGGET = ITEMS.registerSimpleItem("raw_copper_nugget");
+    public static final DeferredItem<Item> RAW_TIN_NUGGET = ITEMS.registerSimpleItem("raw_tin_nugget");
+    public static final DeferredItem<Item> RAW_IRON_NUGGET = ITEMS.registerSimpleItem("raw_iron_nugget");
+    public static final DeferredItem<Item> RAW_GOLD_NUGGET = ITEMS.registerSimpleItem("raw_gold_nugget");
+    public static final DeferredItem<Item> RAW_MITHRIL_NUGGET = ITEMS.registerSimpleItem("raw_mithril_nugget");
+    public static final DeferredItem<Item> TIN_INGOT = ITEMS.registerSimpleItem("tin_ingot");
+    public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
+    public static final DeferredItem<Item> MITHRIL_INGOT = ITEMS.registerSimpleItem("mithril_ingot", new Item.Properties().fireResistant());
+
+    public static final DeferredItem<Item> SMITHING_HAMMER = ITEMS.registerSimpleItem("smithing_hammer", new Item.Properties().durability(400));
+    public static final DeferredItem<Item> INGOT_MOULD = ITEMS.registerSimpleItem("ingot_mould", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> PLATE_MOULD = ITEMS.registerSimpleItem("plate_mould", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> TOOL_MOULD = ITEMS.registerSimpleItem("tool_mould", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> NAILS = ITEMS.registerSimpleItem("nails");
+    public static final DeferredItem<Item> LEATHER_STRAPS = ITEMS.registerSimpleItem("leather_straps");
+    public static final DeferredItem<Item> COOLING_INLAY = ITEMS.registerSimpleItem("cooling_inlay");
+
+    // Iron is 250 uses, speed 6 and 2 damage. Netherite is 2031, 9 and 4.
+    private static final Tier COPPER = new SimpleTier(BlockTags.INCORRECT_FOR_STONE_TOOL, 160, 4.5F, 1, 8, () -> Ingredient.of(Metal.COPPER.ingot()));
+    private static final Tier BRONZE = new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 230, 5.7F, 2, 12, () -> Ingredient.of(Metal.BRONZE.ingot()));
+    private static final Tier STEEL = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 900, 7.5F, 3, 12, () -> Ingredient.of(Metal.STEEL.ingot()));
+    private static final Tier MITHRIL = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2800, 10, 4, 18, () -> Ingredient.of(Metal.MITHRIL.ingot()));
+
+    static {
+        for (Metal metal : Metal.values()) {
+            for (Shape part : Shape.PARTS) {
+                ITEMS.registerSimpleItem(metal.id() + "_" + part.id(), metal == Metal.NETHERITE || metal == Metal.MITHRIL ? new Item.Properties().fireResistant() : new Item.Properties());
+            }
+        }
+        gear(Metal.COPPER, COPPER, ModArmor.COPPER, 11);
+        gear(Metal.BRONZE, BRONZE, ModArmor.BRONZE, 14);
+        gear(Metal.STEEL, STEEL, ModArmor.STEEL, 26);
+        gear(Metal.MITHRIL, MITHRIL, ModArmor.MITHRIL, 45);
+        for (var block : ModBlocks.BLOCKS.getEntries()) {
+            ITEMS.registerSimpleBlockItem(block);
+        }
+    }
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rhys_blacksmithing"))
+            .icon(() -> SMITHING_HAMMER.get().getDefaultInstance())
+            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .build());
+
+    private ModItems() {
+    }
+
+    private static void gear(Metal metal, Tier tier, Holder<ArmorMaterial> armour, int armourLife) {
+        String id = metal.id();
+        ITEMS.register(id + "_pickaxe", () -> new PickaxeItem(tier, properties(metal).attributes(PickaxeItem.createAttributes(tier, 1, -2.8F))));
+        ITEMS.register(id + "_axe", () -> new AxeItem(tier, properties(metal).attributes(AxeItem.createAttributes(tier, 6, -3.1F))));
+        ITEMS.register(id + "_shovel", () -> new ShovelItem(tier, properties(metal).attributes(ShovelItem.createAttributes(tier, 1.5F, -3))));
+        ITEMS.register(id + "_hoe", () -> new HoeItem(tier, properties(metal).attributes(HoeItem.createAttributes(tier, -2, -1))));
+        ITEMS.register(id + "_sword", () -> new SwordItem(tier, properties(metal).attributes(SwordItem.createAttributes(tier, 3, -2.4F))));
+        for (ArmorItem.Type type : new ArmorItem.Type[]{ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS}) {
+            ITEMS.register(id + "_" + type.getName(), () -> new ArmorItem(armour, type, properties(metal).durability(type.getDurability(armourLife))));
+        }
+    }
+
+    private static Item.Properties properties(Metal metal) {
+        return metal == Metal.MITHRIL ? new Item.Properties().fireResistant() : new Item.Properties();
+    }
+}

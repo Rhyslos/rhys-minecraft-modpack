@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "rhys_blacksmithing:any_leather"
+    }
+  ],
+  "result": {
+    "id": "rhys_blacksmithing:leather_straps",
+    "count": 4
+  }
+}

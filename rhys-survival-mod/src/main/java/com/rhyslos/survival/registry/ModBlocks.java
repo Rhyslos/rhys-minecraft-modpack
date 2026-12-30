@@ -38,9 +38,12 @@ public final class ModBlocks {
     public static final DeferredBlock<BedrollBlock> BEDROLL = BLOCKS.registerBlock("bedroll", BedrollBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).sound(SoundType.WOOL).strength(0.2F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
 
-    public static final DeferredBlock<ClayPotBlock> CLAY_POT = BLOCKS.registerBlock("clay_pot", ClayPotBlock::new,
+    public static final DeferredBlock<ClayPotBlock> CLAY_POT = BLOCKS.registerBlock("clay_pot", properties -> new ClayPotBlock(properties, 1),
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).sound(SoundType.DECORATED_POT).strength(0.5F).noOcclusion().pushReaction(PushReaction.DESTROY));
 
+    /** Boils twice as fast. */
+    public static final DeferredBlock<ClayPotBlock> COPPER_POT = BLOCKS.registerBlock("copper_pot", properties -> new ClayPotBlock(properties, 2),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(1.5F, 6).noOcclusion().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RackBlock> FOOD_DRYING_RACK = BLOCKS.registerBlock("food_drying_rack", properties -> new RackBlock(properties, false), wood().strength(1.0F).noOcclusion());
     public static final DeferredBlock<RackBlock> PELT_DRYING_RACK = BLOCKS.registerBlock("pelt_drying_rack", properties -> new RackBlock(properties, true), wood().strength(1.0F).noOcclusion());
     public static final DeferredBlock<StorageBlock> CRUDE_CRATE = BLOCKS.registerBlock("crude_crate", properties -> new StorageBlock(properties, 2, false), wood().strength(1.5F));

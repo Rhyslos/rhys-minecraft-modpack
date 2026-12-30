@@ -65,6 +65,9 @@ public final class FoodLooks {
         if (stack.has(ModComponents.LINING)) {
             event.getToolTip().add(line("lined", ChatFormatting.GOLD));
         }
+        if (stack.has(ModComponents.COOLING)) {
+            event.getToolTip().add(line("cooled", ChatFormatting.AQUA));
+        }
         if (stack.getItem() instanceof GrapplingHookItem) {
             event.getToolTip().add(Component.translatable("tooltip.rhys_survival.rope", GrapplingHookItem.ropeLength(stack)).withStyle(ChatFormatting.GRAY));
         }

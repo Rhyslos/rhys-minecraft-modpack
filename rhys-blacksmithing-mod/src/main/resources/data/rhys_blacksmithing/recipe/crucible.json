@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "rhys_blacksmithing:steel_ingot"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:crucible",
+    "count": 1
+  }
+}

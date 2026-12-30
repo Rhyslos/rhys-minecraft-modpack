@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_survival"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "WGW",
+    "WWW"
+  ],
+  "key": {
+    "S": {
+      "item": "rhys_blacksmithing:steel_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "G": {
+      "item": "rhys_survival:gear"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:water_hammer",
+    "count": 1
+  }
+}

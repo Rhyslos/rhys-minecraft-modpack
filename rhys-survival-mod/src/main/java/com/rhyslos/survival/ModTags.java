@@ -21,6 +21,10 @@ public final class ModTags {
     public static final TagKey<Item> CAN_BE_SALTED = item("can_be_salted");
     /** Warm materials that armour can be lined with. */
     public static final TagKey<Item> LININGS = item("linings");
+    /** Something cold to put in armour, for the desert. Added by the Blacksmithing mod. */
+    public static final TagKey<Item> COOLING_INLAYS = item("cooling_inlays");
+    /** Metal armour that's light enough not to sink in the snow. */
+    public static final TagKey<Item> LIGHT_ARMOUR = item("light_armour");
     /** Clothing that's warm by itself and doesn't need a lining. */
     public static final TagKey<Item> WARM_ALREADY = item("warm_already");
 

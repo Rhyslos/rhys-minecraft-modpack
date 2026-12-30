@@ -1,0 +1,72 @@
+package com.rhyslos.blacksmithing.metal;
+
+import com.rhyslos.blacksmithing.Blacksmithing;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.Locale;
+
+/** Every metal you can smith. The heat is 1 for a crude furnace, 2 for a forge with bellows and 3 for a foundry. */
+public enum Metal {
+    COPPER(1, false, "minecraft"),
+    BRONZE(1, false, Blacksmithing.MOD_ID),
+    IRON(2, true, "minecraft"),
+    STEEL(2, true, Blacksmithing.MOD_ID),
+    MITHRIL(3, true, Blacksmithing.MOD_ID),
+    NETHERITE(3, true, "minecraft");
+
+    public final int heat;
+    /** Too hard for a flat stone. */
+    public final boolean needsAnvil;
+    private final String ingotNamespace;
+
+    Metal(int heat, boolean needsAnvil, String ingotNamespace) {
+        this.heat = heat;
+        this.needsAnvil = needsAnvil;
+        this.ingotNamespace = ingotNamespace;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public Item ingot() {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ingotNamespace, id() + "_ingot"));
+    }
+
+    /** The metal of an ingot, or null. */
+    public static Metal ofIngot(ItemStack stack) {
+        for (Metal metal : values()) {
+            if (!stack.isEmpty() && stack.is(metal.ingot())) {
+                return metal;
+            }
+        }
+        return null;
+    }
+
+    /** What finished gear is made of, so it can be repaired with the same metal. Null for anything else. */
+    public static Metal ofGear(ItemStack stack) {
+        if (!stack.isDamageableItem()) {
+            return null;
+        }
+        if (stack.is(Items.SHEARS) || stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.SHIELD)) {
+            return IRON;
+        }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id.getPath().startsWith("chainmail_")) {
+            return IRON;
+        }
+        if (id.getPath().equals("smithing_hammer")) {
+            return BRONZE;
+        }
+        for (Metal metal : values()) {
+            if (id.getPath().startsWith(metal.id() + "_") && (id.getNamespace().equals("minecraft") || id.getNamespace().equals(Blacksmithing.MOD_ID))) {
+                return metal;
+            }
+        }
+        return null;
+    }
+}

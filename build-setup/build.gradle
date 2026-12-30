@@ -87,6 +87,11 @@ subprojects {
         dependencies {
             compileOnly project(':rhylib')
         }
+        neoForge.mods {
+            rhylib {
+                sourceSet project(':rhylib').sourceSets.main
+            }
+        }
         // Plays the mod's own tests on a server and stops.
         neoForge.runs {
             gameTestServer {
@@ -100,14 +105,32 @@ subprojects {
                 systemProperty 'rhys.scene', 'true'
             }
         }
+        // Mods that work together are also tested together. Which ones is in the mod's own gradle.properties.
+        def others = (findProperty('tested_with') ?: '').tokenize(',')
+        neoForge.mods {
+            others.each { other ->
+                create(project(":${other}").property('mod_id')) {
+                    sourceSet project(":${other}").sourceSets.main
+                }
+            }
+        }
+        if (others) {
+            neoForge.runs {
+                gameTestServer {
+                    loadedMods = [neoForge.mods.named(modId), neoForge.mods.named('rhylib')].collect { it.get() }
+                }
+                gameTestTogether {
+                    type = 'gameTestServer'
+                    gameDirectory = project.file('run/together')
+                    systemProperty 'neoforge.enabledGameTestNamespaces', modId
+                }
+            }
+        }
+        // Shared helpers for the scenes.
+        sourceSets.main.java.srcDir rootProject.file('scene')
         // The tests aren't part of the finished mod.
         tasks.named('jar', Jar) {
-            exclude '**/gametest/**', 'data/*/structure/empty.nbt'
-        }
-        neoForge.mods {
-            rhylib {
-                sourceSet project(':rhylib').sourceSets.main
-            }
+            exclude '**/gametest/**', 'com/rhyslos/scene/**', 'data/*/structure/empty.nbt'
         }
     }
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "LNL",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "tag": "rhys_blacksmithing:bellows_wood"
+    },
+    "L": {
+      "tag": "rhys_blacksmithing:thick_leather"
+    },
+    "N": {
+      "item": "rhys_blacksmithing:nails"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:bellows",
+    "count": 1
+  }
+}

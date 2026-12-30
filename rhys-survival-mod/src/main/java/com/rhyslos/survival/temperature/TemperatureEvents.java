@@ -1,6 +1,7 @@
 package com.rhyslos.survival.temperature;
 
 import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.survival.ModTags;
 import com.rhyslos.survival.clothing.Clothing;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.SurvivalConfig;
@@ -73,13 +74,24 @@ public final class TemperatureEvents {
         if (affected) {
             float fire = warmthFromFire(player.level(), player.blockPosition());
             body.wetness = wetness(player, body.wetness, fire);
-            body.temperature = Climate.step(before, Climate.target(surroundings(player, body.wetness, fire)));
+            body.temperature = Climate.step(before, target(player, body.wetness, fire));
         } else {
             body.temperature = 0;
             body.wetness = 0;
         }
         applyEffects(player, before, body.temperature, affected);
         PlayerStats.send(player, STAT, body.temperature);
+    }
+
+    private static float target(ServerPlayer player, float wetness, float fire) {
+        float target = Climate.target(surroundings(player, wetness, fire));
+        // A cooling inlay helps in the desert, but the Nether is too much for it.
+        if (target > 0 && !player.level().dimensionType().ultraWarm()) {
+            for (ItemStack armour : player.getArmorSlots()) {
+                target = Math.max(target - Clothing.cooling(armour), 0);
+            }
+        }
+        return target;
     }
 
     private static Climate.Surroundings surroundings(ServerPlayer player, float wetness, float fire) {
@@ -159,7 +171,7 @@ public final class TemperatureEvents {
     private static int heavyPieces(ServerPlayer player) {
         int pieces = 0;
         for (ItemStack armour : player.getArmorSlots()) {
-            if (Clothing.isBareMetal(armour)) {
+            if (Clothing.isBareMetal(armour) && !armour.is(ModTags.LIGHT_ARMOUR)) {
                 pieces++;
             }
         }

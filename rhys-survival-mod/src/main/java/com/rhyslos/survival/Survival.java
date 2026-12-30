@@ -2,6 +2,7 @@ package com.rhyslos.survival;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.rhylib.shared.WaterPower;
 import com.rhyslos.survival.bags.Bags;
 import com.rhyslos.survival.crafting.Stations;
 import com.rhyslos.survival.food.FoodEvents;
@@ -25,6 +26,7 @@ import com.rhyslos.survival.registry.ModRecipes;
 import com.rhyslos.survival.sleep.SleepEvents;
 import com.rhyslos.survival.stone.StoneEvents;
 import com.rhyslos.survival.temperature.TemperatureEvents;
+import com.rhyslos.survival.wood.WaterWheelBlock;
 import com.rhyslos.survival.wood.WoodEvents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -56,6 +58,7 @@ public class Survival {
         Drinking.init();
         Bags.init();
         GrapplingHook.init();
+        WaterPower.addWheel((level, pos) -> level.getBlockState(pos).is(ModBlocks.WATER_WHEEL) && WaterWheelBlock.isTurning(level, pos));
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
         NeoForge.EVENT_BUS.register(PlantEvents.class);

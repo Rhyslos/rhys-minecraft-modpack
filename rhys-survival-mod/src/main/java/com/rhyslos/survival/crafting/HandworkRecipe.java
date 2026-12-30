@@ -30,6 +30,8 @@ public class HandworkRecipe extends CustomRecipe {
         SALT,
         /** A piece of armour and something warm. */
         LINE,
+        /** A piece of armour and something cold. It replaces a lining, and the other way around. */
+        COOL,
         /** A grappling hook and more rope. */
         LENGTHEN;
 
@@ -38,6 +40,7 @@ public class HandworkRecipe extends CustomRecipe {
                 case SCRAPE -> stack.is(Items.FLINT);
                 case SALT -> stack.is(ModItems.SALT);
                 case LINE -> stack.is(ModTags.LININGS);
+                case COOL -> stack.is(ModTags.COOLING_INLAYS);
                 case LENGTHEN -> stack.is(ModItems.ROPE);
             };
         }
@@ -49,6 +52,7 @@ public class HandworkRecipe extends CustomRecipe {
                 case SALT -> (stack.is(ModTags.CAN_BE_SALTED) || rawHide && stack.has(ModComponents.SCRAPED) && !stack.is(Items.RABBIT_HIDE))
                         && !Freshness.isRotten(stack) && !Freshness.stageOf(stack).isPreserved();
                 case LINE -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.LINING) && !stack.is(ModTags.WARM_ALREADY);
+                case COOL -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.COOLING) && !stack.is(ModTags.WARM_CLOTHING);
                 case LENGTHEN -> stack.is(ModItems.GRAPPLING_HOOK) && GrapplingHookItem.ropeLength(stack) < GrapplingHookItem.MOST_ROPE;
             };
         }
@@ -98,7 +102,14 @@ public class HandworkRecipe extends CustomRecipe {
         switch (kind) {
             case SCRAPE -> result.set(ModComponents.SCRAPED, Unit.INSTANCE);
             case SALT -> result = Spoiling.preserve(result, Stage.SALTED, null);
-            case LINE -> result.set(ModComponents.LINING, Unit.INSTANCE);
+            case LINE -> {
+                result.set(ModComponents.LINING, Unit.INSTANCE);
+                result.remove(ModComponents.COOLING);
+            }
+            case COOL -> {
+                result.set(ModComponents.COOLING, Unit.INSTANCE);
+                result.remove(ModComponents.LINING);
+            }
             case LENGTHEN -> result.set(ModComponents.ROPE_LENGTH, GrapplingHookItem.ropeLength(thing) + GrapplingHookItem.ROPE_PER_PIECE);
         }
         return result;
@@ -126,6 +137,7 @@ public class HandworkRecipe extends CustomRecipe {
             case SCRAPE -> ModRecipes.SCRAPE.get();
             case SALT -> ModRecipes.SALT.get();
             case LINE -> ModRecipes.LINE.get();
+            case COOL -> ModRecipes.COOL.get();
             case LENGTHEN -> ModRecipes.LENGTHEN.get();
         };
     }

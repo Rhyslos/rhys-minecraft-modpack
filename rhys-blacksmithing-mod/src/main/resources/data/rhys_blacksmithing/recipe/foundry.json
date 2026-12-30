@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_survival"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DSD",
+    "GFG",
+    "DSD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:steel_ingot"
+    },
+    "G": {
+      "item": "rhys_survival:gear"
+    },
+    "F": {
+      "item": "rhys_blacksmithing:brick_forge"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:foundry",
+    "count": 1
+  }
+}

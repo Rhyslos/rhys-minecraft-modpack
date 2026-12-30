@@ -203,14 +203,15 @@ public class SmithingMenu extends AbstractContainerMenu {
             table.setChanged();
             return;
         }
-        working = metal;
+        // Set the clock first, because taking the ingots checks whether the time is up.
+        deadline = player.level().getGameTime() + BlacksmithingConfig.HAMMER_SECONDS.get() * 20L;
         accuracy = 0;
-        table.getItem(METAL).shrink(shape.cost);
-        table.setChanged();
         data.set(1, shape.ordinal());
         data.set(2, BlacksmithingConfig.HITS.get());
         data.set(3, 100);
-        deadline = player.level().getGameTime() + BlacksmithingConfig.HAMMER_SECONDS.get() * 20L;
+        working = metal;
+        table.getItem(METAL).shrink(shape.cost);
+        table.setChanged();
     }
 
     /** @param close 1 when the timing was perfect */

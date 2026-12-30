@@ -127,7 +127,7 @@ public final class Buildings {
                 if (!level.isLoaded(column)) {
                     return null;
                 }
-                int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) - 1;
+                int ground = underTrees(level, column);
                 BlockState state = level.getBlockState(column.atY(ground));
                 if (!isNatural(state)) {
                     return null;
@@ -138,6 +138,19 @@ public final class Buildings {
             }
         }
         return high - low > uneven ? null : corner.atY((int) (sum / ((kind.width + 2L) * (kind.depth + 2L))));
+    }
+
+    /** The ground, looking through a tree if one is standing there. */
+    private static int underTrees(ServerLevel level, BlockPos column) {
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) - 1;
+        if (!level.getBlockState(column.atY(top)).is(BlockTags.LOGS) || !level.getBlockState(column.atY(top + 1)).is(BlockTags.LEAVES)) {
+            return top;
+        }
+        int ground = top;
+        while (level.getBlockState(column.atY(ground)).is(BlockTags.LOGS) || level.getBlockState(column.atY(ground)).is(BlockTags.LEAVES) || level.getBlockState(column.atY(ground)).isAir()) {
+            ground--;
+        }
+        return ground;
     }
 
     /** Ground nobody has built on. Paths and fields count as built. */
@@ -170,6 +183,12 @@ public final class Buildings {
                 for (int y = 1; y <= kind.height + 2; y++) {
                     if (!level.getBlockState(origin.offset(x, y, z)).isAir()) {
                         level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), QUIETLY);
+                    }
+                }
+                // The rest of any trees that stood here. Leaves without a trunk fall off by themselves.
+                for (int y = kind.height + 3; y < 32; y++) {
+                    if (level.getBlockState(origin.offset(x, y, z)).is(BlockTags.LOGS)) {
+                        level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     }
                 }
             }

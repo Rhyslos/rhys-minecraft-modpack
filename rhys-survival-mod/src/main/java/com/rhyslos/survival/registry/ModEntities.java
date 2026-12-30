@@ -1,6 +1,7 @@
 package com.rhyslos.survival.registry;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.grapple.GrapplingHook;
 import com.rhyslos.survival.wood.FallingTree;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -18,6 +19,14 @@ public final class ModEntities {
                     .updateInterval(20)
                     .noSummon()
                     .build("falling_tree"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GrapplingHook>> GRAPPLING_HOOK = ENTITIES.register("grappling_hook",
+            () -> EntityType.Builder.<GrapplingHook>of(GrapplingHook::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(6)
+                    .updateInterval(5)
+                    .noSummon()
+                    .build("grappling_hook"));
 
     private ModEntities() {
     }

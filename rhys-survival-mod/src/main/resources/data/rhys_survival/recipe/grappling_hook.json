@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    " I ",
+    " R "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "rhys_survival:rope"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:grappling_hook",
+    "count": 1
+  }
+}

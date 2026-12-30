@@ -4,6 +4,7 @@ import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.bags.BagItem;
 import com.rhyslos.survival.bags.Bags;
 import com.rhyslos.survival.clothing.LinedBootsItem;
+import com.rhyslos.survival.grapple.GrapplingHookItem;
 import com.rhyslos.survival.light.ResinTorchItem;
 import com.rhyslos.survival.stone.StoneMalletItem;
 import com.rhyslos.survival.water.ClayPotItem;
@@ -84,6 +85,11 @@ public final class ModItems {
             () -> new ArmorItem(ModArmor.GOAT_LEATHER, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(10))));
     public static final DeferredItem<LinedBootsItem> FUR_LINED_BOOTS = ITEMS.register("fur_lined_boots",
             () -> new LinedBootsItem(ModArmor.FUR, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(7))));
+
+    public static final DeferredItem<BlockItem> WOODWORKING_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.WOODWORKING_BENCH);
+    public static final DeferredItem<BlockItem> SAWMILL = ITEMS.registerSimpleBlockItem(ModBlocks.SAWMILL);
+    public static final DeferredItem<BlockItem> WATER_WHEEL = ITEMS.registerSimpleBlockItem(ModBlocks.WATER_WHEEL);
+    public static final DeferredItem<GrapplingHookItem> GRAPPLING_HOOK = ITEMS.register("grappling_hook", GrapplingHookItem::new);
 
     public static final DeferredItem<BagItem> SMALL_POUCH = ITEMS.register("small_pouch", () -> new BagItem(Bags.Kind.POUCH));
     public static final DeferredItem<BagItem> BACKPACK = ITEMS.register("backpack", () -> new BagItem(Bags.Kind.BACKPACK));

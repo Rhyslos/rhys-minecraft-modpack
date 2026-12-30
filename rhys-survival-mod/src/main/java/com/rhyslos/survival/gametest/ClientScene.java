@@ -74,7 +74,7 @@ public final class ClientScene {
                 if (!screen.getMenu().getSlot(43).getItem().is(Items.BEEF)) {
                     throw new IllegalStateException("Shift-clicking didn't move things to the backpack, it has " + screen.getMenu().getSlot(43).getItem());
                 }
-                minecraft.stop();
+                screen.onClose();
             }
             return;
         }
@@ -183,10 +183,41 @@ public final class ClientScene {
             case 730 -> run("give @a beef 7", "give @a rhys_survival:thick_leather 12", "give @a cooked_cod[rhys_survival:freshness={stage:rotten}] 3", "give @a bread[rhys_survival:freshness={stage:stale}] 3");
             case 735 -> {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                run("tp @a 0.5 -60 0.5 200 10");
+                run("fill -5 -60 1 5 -58 6 air", "kill @e[type=item]", "tp @a 0.5 -60 0.5 0 10");
             }
             case 745 -> picture("11-backpack-worn");
             case 746 -> KeyMapping.click(SurvivalKeys.BAGS.getKey());
+            case 750 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                run("kill @e[type=item]", "clear @a", "fill -5 -60 -5 5 -55 6 air", "fill -2 -60 6 2 -52 8 stone", "tp @a 0.5 -60 3.0 0 -64", "give @a rhys_survival:grappling_hook",
+                        "setblock 3 -60 3 rhys_survival:sawmill", "setblock 4 -60 3 rhys_survival:water_wheel[axis=x]", "setblock 5 -61 3 water", "setblock -3 -60 3 rhys_survival:woodworking_bench");
+            }
+            case 770 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 795 -> {
+                picture("13-hook");
+                minecraft.options.keyJump.setDown(true);
+            }
+            case 830 -> {
+                picture("14-climbing");
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 840 -> picture("15-climbing-from-behind");
+            case 900 -> {
+                minecraft.options.keyJump.setDown(false);
+                picture("16-at-the-top");
+                if (minecraft.player.getY() < -56) {
+                    throw new IllegalStateException("Climbing the rope didn't work, the player is at " + minecraft.player.position());
+                }
+            }
+            case 905 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                KeyMapping.click(minecraft.options.keyUse.getKey());
+            }
+            case 915 -> run("tp @a 0.5 -60 1.5 0 -20");
+            case 935 -> picture("17-rope-left-hanging");
+            case 936 -> run("tp @a 1 -59 0.5 -45 15", "fill 3 -60 4 5 -60 5 air");
+            case 950 -> picture("18-sawmill");
+            case 955 -> minecraft.stop();
             default -> {
             }
         }

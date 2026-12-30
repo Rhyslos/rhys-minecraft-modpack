@@ -4,6 +4,7 @@ import com.rhyslos.survival.ModTags;
 import com.rhyslos.survival.food.Freshness;
 import com.rhyslos.survival.food.Freshness.Stage;
 import com.rhyslos.survival.food.Spoiling;
+import com.rhyslos.survival.grapple.GrapplingHookItem;
 import com.rhyslos.survival.registry.ModComponents;
 import com.rhyslos.survival.registry.ModDataMaps;
 import com.rhyslos.survival.registry.ModItems;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-/** Things you do to an item that don't turn it into a different item: scraping, salting and lining. */
+/** Things you do to an item that don't turn it into a different item: scraping, salting, lining and adding rope. */
 public class HandworkRecipe extends CustomRecipe {
     public enum Kind {
         /** Flint and a raw hide. You keep the flint. */
@@ -28,13 +29,16 @@ public class HandworkRecipe extends CustomRecipe {
         /** One salt for up to eight pieces of the same food, or scraped hides. */
         SALT,
         /** A piece of armour and something warm. */
-        LINE;
+        LINE,
+        /** A grappling hook and more rope. */
+        LENGTHEN;
 
         boolean isTool(ItemStack stack) {
             return switch (this) {
                 case SCRAPE -> stack.is(Items.FLINT);
                 case SALT -> stack.is(ModItems.SALT);
                 case LINE -> stack.is(ModTags.LININGS);
+                case LENGTHEN -> stack.is(ModItems.ROPE);
             };
         }
 
@@ -45,6 +49,7 @@ public class HandworkRecipe extends CustomRecipe {
                 case SALT -> (stack.is(ModTags.CAN_BE_SALTED) || rawHide && stack.has(ModComponents.SCRAPED) && !stack.is(Items.RABBIT_HIDE))
                         && !Freshness.isRotten(stack) && !Freshness.stageOf(stack).isPreserved();
                 case LINE -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.LINING) && !stack.is(ModTags.WARM_ALREADY);
+                case LENGTHEN -> stack.is(ModItems.GRAPPLING_HOOK) && GrapplingHookItem.ropeLength(stack) < GrapplingHookItem.MOST_ROPE;
             };
         }
     }
@@ -94,6 +99,7 @@ public class HandworkRecipe extends CustomRecipe {
             case SCRAPE -> result.set(ModComponents.SCRAPED, Unit.INSTANCE);
             case SALT -> result = Spoiling.preserve(result, Stage.SALTED, null);
             case LINE -> result.set(ModComponents.LINING, Unit.INSTANCE);
+            case LENGTHEN -> result.set(ModComponents.ROPE_LENGTH, GrapplingHookItem.ropeLength(thing) + GrapplingHookItem.ROPE_PER_PIECE);
         }
         return result;
     }
@@ -120,6 +126,7 @@ public class HandworkRecipe extends CustomRecipe {
             case SCRAPE -> ModRecipes.SCRAPE.get();
             case SALT -> ModRecipes.SALT.get();
             case LINE -> ModRecipes.LINE.get();
+            case LENGTHEN -> ModRecipes.LENGTHEN.get();
         };
     }
 }

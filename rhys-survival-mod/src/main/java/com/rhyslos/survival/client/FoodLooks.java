@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.food.Freshness;
 import com.rhyslos.survival.food.Freshness.Stage;
+import com.rhyslos.survival.grapple.GrapplingHookItem;
 import com.rhyslos.survival.registry.ModComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -63,6 +64,9 @@ public final class FoodLooks {
         }
         if (stack.has(ModComponents.LINING)) {
             event.getToolTip().add(line("lined", ChatFormatting.GOLD));
+        }
+        if (stack.getItem() instanceof GrapplingHookItem) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_survival.rope", GrapplingHookItem.ropeLength(stack)).withStyle(ChatFormatting.GRAY));
         }
         Freshness freshness = stack.get(ModComponents.FRESHNESS);
         if (freshness == null) {

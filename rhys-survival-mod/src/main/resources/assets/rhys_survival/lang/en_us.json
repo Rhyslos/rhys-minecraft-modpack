@@ -88,5 +88,15 @@
   "container.rhys_survival.pouch": "Pouch",
   "key.rhys_survival.bags": "Open Backpack and Pouch",
   "message.rhys_survival.already_wearing_bag": "You're already wearing one of these.",
-  "message.rhys_survival.open_bags": "Press %s to open it."
+  "message.rhys_survival.open_bags": "Press %s to open it.",
+  "block.rhys_survival.woodworking_bench": "Woodworking Bench",
+  "block.rhys_survival.sawmill": "Sawmill",
+  "block.rhys_survival.water_wheel": "Water Wheel",
+  "item.rhys_survival.grappling_hook": "Grappling Hook",
+  "entity.rhys_survival.grappling_hook": "Grappling Hook",
+  "tooltip.rhys_survival.rope": "%s blocks of rope",
+  "message.rhys_survival.needs_woodworking_bench": "Make this at a woodworking bench",
+  "message.rhys_survival.sawmill_needs_wheel": "It needs a water wheel next to it, touching running water.",
+  "message.rhys_survival.hook_found_no_edge": "The hook needs an edge to grab.",
+  "message.rhys_survival.rope_too_short": "The rope is too short."
 }

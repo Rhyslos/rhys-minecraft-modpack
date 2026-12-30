@@ -86,6 +86,16 @@ public final class SurvivalConfig {
             .comment("How many minutes it takes to smoke food on a rack over a fuelled campfire.")
             .defineInRange("smokeMinutes", 4.0, 0.1, 1000.0);
 
+    public static final ModConfigSpec.BooleanValue WOODWORKING_BENCH = BUILDER
+            .comment("Whether planks, furniture and other woodwork can only be made at the woodworking bench.")
+            .define("woodworkingBench", true);
+    public static final ModConfigSpec.IntValue SAWMILL_PLANKS = BUILDER
+            .comment("How many planks a sawmill cuts from one log.")
+            .defineInRange("sawmillPlanksPerLog", 6, 1, 64);
+    public static final ModConfigSpec.IntValue SAW_SECONDS = BUILDER
+            .comment("How many seconds a sawmill needs for one log.")
+            .defineInRange("sawSeconds", 5, 1, 600);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SurvivalConfig() {

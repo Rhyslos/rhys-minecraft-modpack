@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/stonecutter",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "rhys_survival:block/sawmill_side",
+    "bottom": "rhys_survival:block/crude_planks",
+    "top": "rhys_survival:block/sawmill_top",
+    "side": "rhys_survival:block/sawmill_side"
+  }
+}

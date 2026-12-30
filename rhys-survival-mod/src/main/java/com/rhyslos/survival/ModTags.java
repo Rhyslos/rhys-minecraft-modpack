@@ -24,6 +24,9 @@ public final class ModTags {
     /** Clothing that's warm by itself and doesn't need a lining. */
     public static final TagKey<Item> WARM_ALREADY = item("warm_already");
 
+    /** Everything the crafting table no longer makes. */
+    public static final TagKey<Item> MADE_AT_WOODWORKING_BENCH = item("made_at_woodworking_bench");
+
     public static final TagKey<Block> GIVES_GRASS_FIBRE = block("gives_grass_fibre");
     /** Blocks that can light a torch. If they can be turned off, they have to be on. */
     public static final TagKey<Block> FIRE_SOURCES = block("fire_sources");

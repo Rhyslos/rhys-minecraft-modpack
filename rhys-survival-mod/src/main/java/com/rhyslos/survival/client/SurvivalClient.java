@@ -33,6 +33,7 @@ public final class SurvivalClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.FALLING_TREE.get(), FallingTreeRenderer::new);
+        event.registerEntityRenderer(ModEntities.GRAPPLING_HOOK.get(), GrapplingHookRenderer::new);
         event.registerEntityRenderer(EntityType.ITEM, GroundItemRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SPLITTING_LOG.get(), SplittingLogRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RACK.get(), RackRenderer::new);

@@ -3,7 +3,9 @@ package com.rhyslos.survival;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.survival.bags.Bags;
+import com.rhyslos.survival.crafting.Stations;
 import com.rhyslos.survival.food.FoodEvents;
+import com.rhyslos.survival.grapple.GrapplingHook;
 import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.hides.HideEvents;
 import com.rhyslos.survival.light.PlantEvents;
@@ -53,6 +55,7 @@ public class Survival {
         GroundItems.init();
         Drinking.init();
         Bags.init();
+        GrapplingHook.init();
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
         NeoForge.EVENT_BUS.register(PlantEvents.class);
@@ -64,6 +67,7 @@ public class Survival {
         NeoForge.EVENT_BUS.register(FoodEvents.class);
         NeoForge.EVENT_BUS.register(HideEvents.class);
         NeoForge.EVENT_BUS.register(Bags.class);
+        NeoForge.EVENT_BUS.register(Stations.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

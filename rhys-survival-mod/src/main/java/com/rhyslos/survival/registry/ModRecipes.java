@@ -15,6 +15,8 @@ public final class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<HandworkRecipe>> SALT = handwork("salting", HandworkRecipe.Kind.SALT);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<HandworkRecipe>> LINE = handwork("lining", HandworkRecipe.Kind.LINE);
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<HandworkRecipe>> LENGTHEN = handwork("lengthening", HandworkRecipe.Kind.LENGTHEN);
+
     private ModRecipes() {
     }
 

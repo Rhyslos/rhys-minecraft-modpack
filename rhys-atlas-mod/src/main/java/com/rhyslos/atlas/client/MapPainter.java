@@ -20,8 +20,8 @@ import org.joml.Matrix4f;
 import java.util.List;
 
 /**
- * Draws a page like someone would by hand: first the colours of the land, then water and coastlines,
- * then roads, and then the small drawings from the top down, so the ones in front cover the ones behind.
+ * Draws a page like someone would by hand: first a bit of shade on the land, then water and coastlines,
+ * then dashed roads, and then the small drawings from the top down, so the ones in front cover the ones behind.
  */
 public final class MapPainter {
     private static final ResourceLocation WASH = Atlas.id("textures/gui/map/wash.png");
@@ -32,7 +32,11 @@ public final class MapPainter {
     private static final int ROWS = (MapTile.Drawing.values().length * 3 + COLUMNS - 1) / COLUMNS;
     private static final int MARK_COLUMNS = 4;
     private static final int MARK_ROWS = (Mark.PICTURES.size() + MARK_COLUMNS - 1) / MARK_COLUMNS;
-    private static final int ROAD = 0xD0734A2C;
+    private static final ResourceLocation SEA = Atlas.id("textures/gui/map/sea.png");
+    private static final int ROAD = 0xE88E2C20;
+    /** How long a dash is on the screen, and how far it is to the next one. */
+    private static final double DASH = 3.6;
+    private static final double DASHES = 6.2;
 
     private final Matrix4f matrix;
     private BufferBuilder buffer;
@@ -68,7 +72,7 @@ public final class MapPainter {
                 MapTile tile = MapTile.of(page.tile(cx, cz));
                 if (tile.color != 0) {
                     float far = scale * 0.62F;
-                    quad(originX + cx * scale - far, originZ + cz * scale - far, scale + far * 2, 0, 0, 1, 1, 0xB0000000 | tile.color);
+                    quad(originX + cx * scale - far, originZ + cz * scale - far, scale + far * 2, 0, 0, 1, 1, 0x58000000 | tile.color);
                 }
             }
         }
@@ -108,6 +112,7 @@ public final class MapPainter {
         }
         finish(COAST);
 
+        seaCreatures(page, originX, originZ, minX, maxX, minZ, maxZ, scale);
         roads(page, originX, originZ, minX, maxX, minZ, maxZ, scale);
 
         begin();
@@ -137,7 +142,7 @@ public final class MapPainter {
 
     private void roads(AtlasPages.Page page, double originX, double originZ, int minX, int maxX, int minZ, int maxZ, float scale) {
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        float thick = Mth.clamp(scale * 0.09F, 0.6F, 1.6F);
+        float thick = Mth.clamp(scale * 0.09F, 0.55F, 1.1F);
         for (int cz = minZ; cz <= maxZ; cz++) {
             for (int cx = minX; cx <= maxX; cx++) {
                 List<Integer> pieces = page.roads.get(ChunkPos.asLong(cx, cz));
@@ -145,7 +150,7 @@ public final class MapPainter {
                     continue;
                 }
                 for (int piece : pieces) {
-                    line(originX + (cx + ((piece >> 12 & 15) + 0.5) / 16) * scale, originZ + (cz + ((piece >> 8 & 15) + 0.5) / 16) * scale,
+                    dashes(originX, originZ, scale, originX + (cx + ((piece >> 12 & 15) + 0.5) / 16) * scale, originZ + (cz + ((piece >> 8 & 15) + 0.5) / 16) * scale,
                             originX + (cx + ((piece >> 4 & 15) + 0.5) / 16) * scale, originZ + (cz + ((piece & 15) + 0.5) / 16) * scale, thick);
                 }
             }
@@ -157,15 +162,69 @@ public final class MapPainter {
         }
     }
 
+    /** Dashes are measured from the middle of the world, so they carry on from one chunk to the next. */
+    private void dashes(double originX, double originZ, float scale, double x0, double y0, double x1, double y1, float thick) {
+        boolean sideways = Math.abs(x1 - x0) >= Math.abs(y1 - y0);
+        double length = sideways ? x1 - x0 : y1 - y0;
+        if (Math.abs(length) < 0.05) {
+            return;
+        }
+        // Steep roads get longer dashes along their way, which evens out how they look.
+        double stretch = Math.hypot(x1 - x0, y1 - y0) / Math.abs(length);
+        double every = DASHES / stretch;
+        double from = sideways ? x0 - originX : y0 - originZ;
+        double low = Math.min(from, from + length);
+        double high = Math.max(from, from + length);
+        for (double start = Math.floor(low / every) * every; start < high; start += every) {
+            double a = Math.max(start, low);
+            double b = Math.min(start + DASH / stretch, high);
+            if (b - a > 0.05) {
+                double t = (a - from) / length;
+                double u = (b - from) / length;
+                line(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, thick);
+            }
+        }
+    }
+
+    private static boolean isOpenSea(AtlasPages.Page page, int cx, int cz) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -2; z <= 2; z++) {
+                MapTile tile = MapTile.of(page.tile(cx + x, cz + z));
+                if (tile != MapTile.WATER && tile != MapTile.DEEP_WATER) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Ships and monsters, far from land. Always the same ones in the same places. */
+    private void seaCreatures(AtlasPages.Page page, double originX, double originZ, int minX, int maxX, int minZ, int maxZ, float scale) {
+        begin();
+        float size = Math.max(scale * 5, 26);
+        for (int gz = Math.floorDiv(minZ, 14) - 1; gz <= Math.floorDiv(maxZ, 14) + 1; gz++) {
+            for (int gx = Math.floorDiv(minX, 14) - 1; gx <= Math.floorDiv(maxX, 14) + 1; gx++) {
+                int chance = Mth.murmurHash3Mixer(gx * 40503 ^ gz * 12289 ^ 77);
+                int cx = gx * 14 + Math.floorMod(chance >> 4, 14);
+                int cz = gz * 14 + Math.floorMod(chance >> 10, 14);
+                if (Math.floorMod(chance >> 16, 10) < 4 || !isOpenSea(page, cx, cz)) {
+                    continue;
+                }
+                float u = Math.floorMod(chance >> 20, 4) / 4F;
+                quad(originX + (cx + 0.5) * scale - size / 2, originZ + (cz + 0.5) * scale - size / 2, size, u, 0, u + 0.25F, 1, 0xE8FFFFFF);
+            }
+        }
+        finish(SEA);
+    }
+
     private void line(double x0, double y0, double x1, double y1, float thick) {
         double length = Math.max(Math.hypot(x1 - x0, y1 - y0), 0.01);
-        // A little longer than it is, so the pieces meet.
         double ax = (x1 - x0) / length * thick;
         double ay = (y1 - y0) / length * thick;
-        point(x0 - ax - ay, y0 - ay + ax);
-        point(x1 + ax - ay, y1 + ay + ax);
-        point(x1 + ax + ay, y1 + ay - ax);
-        point(x0 - ax + ay, y0 - ay - ax);
+        point(x0 - ay, y0 + ax);
+        point(x1 - ay, y1 + ax);
+        point(x1 + ay, y1 - ax);
+        point(x0 + ay, y0 - ax);
     }
 
     private void point(double x, double y) {

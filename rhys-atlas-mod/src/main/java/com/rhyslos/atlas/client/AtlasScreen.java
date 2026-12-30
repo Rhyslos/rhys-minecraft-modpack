@@ -1,5 +1,6 @@
 package com.rhyslos.atlas.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.rhyslos.atlas.Atlas;
 import com.rhyslos.atlas.map.Mark;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -24,8 +26,14 @@ public class AtlasScreen extends Screen {
     private static final ResourceLocation CENTER = Atlas.id("textures/gui/center.png");
     private static final int WIDTH = 320;
     private static final int HEIGHT = 212;
-    private static final int EDGE = 9;
-    private static final int INK = 0xFF422C1C;
+    private static final int EDGE = 16;
+    private static final ResourceLocation FRAME = Atlas.id("textures/gui/frame.png");
+    private static final int INK = 0xFF3A2416;
+    /** Important places were written in red. */
+    private static final int RED = 0xFF8A2418;
+    private static final int PAPER = 0xD8DEC596;
+    private static final Style LETTERS = Style.EMPTY.withFont(Atlas.id("old"));
+    private static final Style CAPITALS = Style.EMPTY.withFont(Atlas.id("old_capitals"));
     private static final float[] SCALES = {2, 3, 4, 6, 8, 12, 16, 24, 32};
 
     private final UUID atlas;
@@ -147,16 +155,16 @@ public class AtlasScreen extends Screen {
         graphics.enableScissor(left + EDGE, top + EDGE, left + WIDTH - EDGE, top + HEIGHT - EDGE);
         MapPainter.paint(graphics, page, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
         if (page.tiles.isEmpty()) {
-            Component empty = Component.translatable("screen.rhys_atlas.empty");
+            Component empty = Component.translatable("screen.rhys_atlas.empty").withStyle(LETTERS);
             graphics.drawString(font, empty, left + WIDTH / 4 - font.width(empty) / 2, top + HEIGHT / 2 - 4, INK, false);
         }
         for (Mark mark : page.marks) {
-            int size = mark.isOwn() ? 13 : 16;
+            int size = mark.isOwn() ? 13 : mark.kind().equals("village") ? 21 : 17;
             MapPainter.mark(graphics, mark.kind(), (int) Math.round(screenX(mark.x())) - size / 2, (int) Math.round(screenZ(mark.z())) - size / 2, size);
         }
         for (Mark mark : page.marks) {
             if (!mark.name().isEmpty() && (scale() >= 6 || !mark.isOwn() && scale() >= 3)) {
-                label(graphics, mark.name(), screenX(mark.x()), screenZ(mark.z()) + 9);
+                label(graphics, Component.literal(mark.name()).withStyle(mark.isOwn() ? LETTERS : CAPITALS), screenX(mark.x()), screenZ(mark.z()) + (mark.isOwn() ? 7 : 10), mark.isOwn() ? INK : RED);
             }
         }
         if (editing != null && editing.key().isEmpty()) {
@@ -177,16 +185,24 @@ public class AtlasScreen extends Screen {
             graphics.fill(middle - i - 1, top + EDGE, middle - i, top + HEIGHT - EDGE, shade);
         }
         graphics.disableScissor();
+        RenderSystem.enableBlend();
+        graphics.blit(FRAME, left, top, WIDTH, HEIGHT, 0, 0, WIDTH * 2, HEIGHT * 2, 1024, 512);
+        RenderSystem.disableBlend();
     }
 
-    private void label(GuiGraphics graphics, String text, double centerX, double y) {
+    private void label(GuiGraphics graphics, Component text, double centerX, double y, int color) {
         graphics.pose().pushPose();
-        graphics.pose().translate(centerX, y, 0);
-        graphics.pose().scale(0.75F, 0.75F, 1);
-        int half = font.width(text) / 2;
-        // A bit of paper behind it, so it can be read on top of a forest.
-        graphics.fill(-half - 2, -1, half + 2, 9, 0x90E2CDA2);
-        graphics.drawString(font, text, -half, 0, INK, false);
+        graphics.pose().translate(centerX - font.width(text) / 2.0, y, 0);
+        // The paper is scraped clean around the letters, so they can be read on top of a forest.
+        for (int i = 0; i < 9; i++) {
+            if (i != 4) {
+                graphics.pose().pushPose();
+                graphics.pose().translate((i % 3 - 1) * 0.8, (i / 3 - 1) * 0.8, 0);
+                graphics.drawString(font, text, 0, 0, PAPER, false);
+                graphics.pose().popPose();
+            }
+        }
+        graphics.drawString(font, text, 0, 0, color, false);
         graphics.pose().popPose();
     }
 
@@ -286,7 +302,7 @@ public class AtlasScreen extends Screen {
     private void renderEditor(GuiGraphics graphics, int mouseX, int mouseY) {
         int ex = editorX();
         int ey = editorY();
-        graphics.fill(ex, ey, ex + 122, ey + 82, 0xFFE2CDA2);
+        graphics.fill(ex, ey, ex + 122, ey + 82, 0xFFDEC596);
         graphics.renderOutline(ex, ey, 122, 82, INK);
         for (int i = 0; i < Mark.KINDS.size(); i++) {
             int px = ex + 6 + i % 5 * 22;

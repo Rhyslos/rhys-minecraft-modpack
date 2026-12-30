@@ -2,11 +2,13 @@ package com.rhyslos.survival;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.survival.bags.Bags;
 import com.rhyslos.survival.food.FoodEvents;
 import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.hides.HideEvents;
 import com.rhyslos.survival.light.PlantEvents;
 import com.rhyslos.survival.light.TorchEvents;
+import com.rhyslos.survival.registry.ModArmor;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModBlockEntities;
 import com.rhyslos.survival.registry.ModBlocks;
@@ -16,6 +18,7 @@ import com.rhyslos.survival.water.Drinking;
 import com.rhyslos.survival.water.ThirstEvents;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
+import com.rhyslos.survival.registry.ModMenus;
 import com.rhyslos.survival.registry.ModRecipes;
 import com.rhyslos.survival.sleep.SleepEvents;
 import com.rhyslos.survival.stone.StoneEvents;
@@ -40,6 +43,8 @@ public class Survival {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
+        ModArmor.MATERIALS.register(modBus);
+        ModMenus.MENUS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);
@@ -47,6 +52,7 @@ public class Survival {
         modBus.addListener(ModDataMaps::register);
         GroundItems.init();
         Drinking.init();
+        Bags.init();
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
         NeoForge.EVENT_BUS.register(PlantEvents.class);
@@ -57,6 +63,7 @@ public class Survival {
         NeoForge.EVENT_BUS.register(ThirstEvents.class);
         NeoForge.EVENT_BUS.register(FoodEvents.class);
         NeoForge.EVENT_BUS.register(HideEvents.class);
+        NeoForge.EVENT_BUS.register(Bags.class);
         LOGGER.info("Rhy's Survival Mod loaded");
     }
 }

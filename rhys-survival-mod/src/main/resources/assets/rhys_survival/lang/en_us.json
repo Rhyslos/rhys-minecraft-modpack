@@ -73,5 +73,20 @@
   "message.rhys_survival.rack_needs_fuel": "Add wood or coal to smoke it. Without fuel it dries slowly.",
   "message.rhys_survival.hide_rotten": "This hide is rotten.",
   "message.rhys_survival.hide_needs_scraping": "Scrape it with flint first.",
-  "message.rhys_survival.hide_needs_salt": "Rub it with salt first."
+  "message.rhys_survival.hide_needs_salt": "Rub it with salt first.",
+  "item.rhys_survival.rabbit_fur_hood": "Rabbit Fur Hood",
+  "item.rhys_survival.rabbit_fur_wraps": "Rabbit Fur Wraps",
+  "item.rhys_survival.fur_hood": "Fur Hood",
+  "item.rhys_survival.fur_cloak": "Fur Cloak",
+  "item.rhys_survival.bear_fur_hood": "Bear Fur Hood",
+  "item.rhys_survival.bear_fur_coat": "Bear Fur Coat",
+  "item.rhys_survival.goat_boots": "Goat Boots",
+  "item.rhys_survival.fur_lined_boots": "Fur-Lined Boots",
+  "item.rhys_survival.small_pouch": "Small Pouch",
+  "item.rhys_survival.backpack": "Backpack",
+  "container.rhys_survival.bags": "Bags",
+  "container.rhys_survival.pouch": "Pouch",
+  "key.rhys_survival.bags": "Open Backpack and Pouch",
+  "message.rhys_survival.already_wearing_bag": "You're already wearing one of these.",
+  "message.rhys_survival.open_bags": "Press %s to open it."
 }

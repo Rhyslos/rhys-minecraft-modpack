@@ -19,12 +19,12 @@ public final class Climate {
      * @param outside     whether the player is under open sky
      * @param wet         from 0 for dry to 1 for soaked
      * @param fire        warmth from nearby fires, from 0 to 60
-     * @param warmPieces  worn pieces of leather or fur
-     * @param metalPieces worn pieces of any other armour
+     * @param clothes     how warm the worn clothes are, where a piece of leather armour is 1
+     * @param metalPieces worn pieces of any other armour without a lining
      * @param fireProof   worn pieces with Fire Protection
      */
     public record Surroundings(float biome, boolean nether, boolean night, boolean outside, int height, float wet, float fire,
-                               int warmPieces, int metalPieces, int fireProof, boolean fireResistant) {
+                               float clothes, int metalPieces, int fireProof, boolean fireResistant) {
     }
 
     private Climate() {
@@ -46,11 +46,11 @@ public final class Climate {
 
         if (temperature < 0) {
             float metal = temperature < -20 ? s.metalPieces * 8 : 0;
-            temperature = Math.min(temperature + s.warmPieces * 12, 0) - metal;
+            temperature = Math.min(temperature + s.clothes * 12, 0) - metal;
             return s.fire > 0 ? Math.min(temperature + s.fire, 10) : temperature;
         }
         if (temperature > 15) {
-            temperature += s.warmPieces * 8 + s.metalPieces * 5;
+            temperature += s.clothes * 8 + s.metalPieces * 5;
         }
         // Heat outside the Nether never hurts by itself.
         return Math.min(temperature + s.fire * 0.2F, BURNING - 1);

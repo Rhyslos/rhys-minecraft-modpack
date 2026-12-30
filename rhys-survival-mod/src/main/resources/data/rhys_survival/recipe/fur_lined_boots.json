@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:leather_boots"
+    },
+    {
+      "tag": "rhys_survival:linings"
+    }
+  ],
+  "result": {
+    "id": "rhys_survival:fur_lined_boots",
+    "count": 1
+  }
+}

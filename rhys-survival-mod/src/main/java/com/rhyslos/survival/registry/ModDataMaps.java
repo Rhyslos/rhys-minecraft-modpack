@@ -21,6 +21,10 @@ public final class ModDataMaps {
     public static final DataMapType<Item, Item> DRIES_INTO = DataMapType.builder(ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "dries_into"), Registries.ITEM, BuiltInRegistries.ITEM.byNameCodec())
             .synced(BuiltInRegistries.ITEM.byNameCodec(), false).build();
 
+    /** How warm clothing is. One piece of leather armour is 1. */
+    public static final DataMapType<Item, Float> WARMTH = DataMapType.builder(ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "warmth"), Registries.ITEM, Codec.FLOAT)
+            .synced(Codec.FLOAT, false).build();
+
     private ModDataMaps() {
     }
 
@@ -28,5 +32,6 @@ public final class ModDataMaps {
         event.register(WATER);
         event.register(SHELF_LIFE);
         event.register(DRIES_INTO);
+        event.register(WARMTH);
     }
 }

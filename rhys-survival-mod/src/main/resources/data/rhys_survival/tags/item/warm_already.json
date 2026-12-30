@@ -1,5 +1,12 @@
 {
   "values": [
-    "#rhys_survival:warm_clothing"
+    "rhys_survival:rabbit_fur_hood",
+    "rhys_survival:rabbit_fur_wraps",
+    "rhys_survival:fur_hood",
+    "rhys_survival:fur_cloak",
+    "rhys_survival:bear_fur_hood",
+    "rhys_survival:bear_fur_coat",
+    "rhys_survival:fur_lined_boots",
+    "minecraft:leather_boots"
   ]
 }

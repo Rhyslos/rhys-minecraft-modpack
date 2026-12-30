@@ -1,6 +1,9 @@
 package com.rhyslos.survival.registry;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.bags.BagItem;
+import com.rhyslos.survival.bags.Bags;
+import com.rhyslos.survival.clothing.LinedBootsItem;
 import com.rhyslos.survival.light.ResinTorchItem;
 import com.rhyslos.survival.stone.StoneMalletItem;
 import com.rhyslos.survival.water.ClayPotItem;
@@ -8,6 +11,7 @@ import com.rhyslos.survival.water.WaterskinItem;
 import com.rhyslos.survival.wood.FlintAxeItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -63,6 +67,26 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CRUDE_CRATE = ITEMS.registerSimpleBlockItem(ModBlocks.CRUDE_CRATE);
     public static final DeferredItem<BlockItem> SALTED_BARREL = ITEMS.registerSimpleBlockItem(ModBlocks.SALTED_BARREL);
     public static final DeferredItem<BlockItem> ROCK_SALT = ITEMS.registerSimpleBlockItem(ModBlocks.ROCK_SALT);
+
+    public static final DeferredItem<ArmorItem> RABBIT_FUR_HOOD = ITEMS.register("rabbit_fur_hood",
+            () -> new ArmorItem(ModArmor.RABBIT_FUR, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(4))));
+    public static final DeferredItem<ArmorItem> RABBIT_FUR_WRAPS = ITEMS.register("rabbit_fur_wraps",
+            () -> new ArmorItem(ModArmor.RABBIT_FUR, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(4))));
+    public static final DeferredItem<ArmorItem> FUR_HOOD = ITEMS.register("fur_hood",
+            () -> new ArmorItem(ModArmor.FUR, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(8))));
+    public static final DeferredItem<ArmorItem> FUR_CLOAK = ITEMS.register("fur_cloak",
+            () -> new ArmorItem(ModArmor.FUR, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(8))));
+    public static final DeferredItem<ArmorItem> BEAR_FUR_HOOD = ITEMS.register("bear_fur_hood",
+            () -> new ArmorItem(ModArmor.BEAR_FUR, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(14))));
+    public static final DeferredItem<ArmorItem> BEAR_FUR_COAT = ITEMS.register("bear_fur_coat",
+            () -> new ArmorItem(ModArmor.BEAR_FUR, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(14))));
+    public static final DeferredItem<ArmorItem> GOAT_BOOTS = ITEMS.register("goat_boots",
+            () -> new ArmorItem(ModArmor.GOAT_LEATHER, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(10))));
+    public static final DeferredItem<LinedBootsItem> FUR_LINED_BOOTS = ITEMS.register("fur_lined_boots",
+            () -> new LinedBootsItem(ModArmor.FUR, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(7))));
+
+    public static final DeferredItem<BagItem> SMALL_POUCH = ITEMS.register("small_pouch", () -> new BagItem(Bags.Kind.POUCH));
+    public static final DeferredItem<BagItem> BACKPACK = ITEMS.register("backpack", () -> new BagItem(Bags.Kind.BACKPACK));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_survival"))

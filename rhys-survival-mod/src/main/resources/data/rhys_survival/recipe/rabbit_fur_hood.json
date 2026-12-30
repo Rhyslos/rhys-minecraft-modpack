@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " F ",
+    "FTF"
+  ],
+  "key": {
+    "F": {
+      "item": "rhys_survival:cured_rabbit_pelt"
+    },
+    "T": {
+      "item": "rhys_survival:twine"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:rabbit_fur_hood",
+    "count": 1
+  }
+}

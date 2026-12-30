@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "G G",
+    "G G"
+  ],
+  "key": {
+    "G": {
+      "item": "rhys_survival:goat_leather"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:goat_boots",
+    "count": 1
+  }
+}

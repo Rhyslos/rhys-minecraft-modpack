@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LTL",
+    "G G",
+    "LGL"
+  ],
+  "key": {
+    "T": {
+      "item": "rhys_survival:twine"
+    },
+    "G": {
+      "item": "rhys_survival:goat_leather"
+    },
+    "L": {
+      "tag": "rhys_survival:thick_leather"
+    }
+  },
+  "result": {
+    "id": "rhys_survival:backpack",
+    "count": 1
+  }
+}

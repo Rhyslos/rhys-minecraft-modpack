@@ -189,7 +189,7 @@ public class SmithTests {
         helper.assertTrue(best.is(item("bronze_pickaxe")) && best.getMaxDamage() == 322 && worst.getMaxDamage() == 184, "expected 322 and 184 uses, got " + best.getMaxDamage() + " and " + worst.getMaxDamage());
         helper.assertTrue(best.getDestroySpeed(Blocks.STONE.defaultBlockState()) > worst.getDestroySpeed(Blocks.STONE.defaultBlockState()), "the better one should be faster");
         helper.assertTrue(best.isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()) && !best.isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "bronze mines like iron");
-        helper.assertTrue(item("steel_pickaxe").asItem().getDefaultInstance().isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "steel should mine obsidian");
+        helper.assertTrue(item("steel_pickaxe").getDefaultInstance().isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "steel should mine obsidian");
         helper.succeed();
     }
 
@@ -231,10 +231,10 @@ public class SmithTests {
         SmithingMenu menu = menu(helper, player, Station.WATER_HAMMER);
         menu.getSlot(0).set(Hot.heat(new ItemStack(ModItems.STEEL_INGOT.get(), 7), helper.getLevel()));
         menu.start(Shape.BLADE);
-        helper.assertTrue(player.getInventory().countItem(item("steel_blade").asItem()) == 0, "it needs a water wheel");
+        helper.assertTrue(player.getInventory().countItem(item("steel_blade")) == 0, "it needs a water wheel");
         power(helper, BASE);
         menu.start(Shape.BLADE);
-        helper.assertTrue(player.getInventory().countItem(item("steel_blade").asItem()) == 3, "7 ingots should give 3 blades");
+        helper.assertTrue(player.getInventory().countItem(item("steel_blade")) == 3, "7 ingots should give 3 blades");
         helper.succeed();
     }
 
@@ -248,7 +248,7 @@ public class SmithTests {
 
     // Helpers
 
-    private static ItemLike item(String id) {
+    private static Item item(String id) {
         return BuiltInRegistries.ITEM.get(Blacksmithing.id(id));
     }
 

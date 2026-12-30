@@ -45,6 +45,10 @@ public final class SurvivalConfig {
             .comment("How much hunger a night's sleep costs. 2 is one drumstick.")
             .defineInRange("hungerFromSleep", 3, 0, 20);
 
+    public static final ModConfigSpec.BooleanValue PICK_UP_BLOCKS_BY_HAND = BUILDER
+            .comment("Whether dropped blocks lie on the ground until you right-click them.")
+            .define("pickUpBlocksByHand", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private SurvivalConfig() {

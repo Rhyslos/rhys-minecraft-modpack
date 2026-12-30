@@ -4,16 +4,20 @@ import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
+import com.rhyslos.survival.wood.FallingTree;
 import com.rhyslos.survival.wood.PlacedLogs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -36,9 +40,16 @@ public class WoodTests {
         }
         helper.assertBlockPresent(Blocks.AIR, BASE.above(4).north());
         helper.assertEntityPresent(ModEntities.FALLING_TREE.get());
+        FallingTree tree = helper.getEntities(ModEntities.FALLING_TREE.get()).getFirst();
+        helper.assertTrue(tree.parts().stream().anyMatch(part -> part.offset().equals(BlockPos.ZERO)), "the bottom block should fall with the tree");
         helper.succeedWhen(() -> {
             helper.assertEntityNotPresent(ModEntities.FALLING_TREE.get());
             helper.assertTrue(count(helper, Items.OAK_LOG) == 5, "expected 5 logs, got " + count(helper, Items.OAK_LOG));
+            // The test player faces south, so the logs should lie in a line that way.
+            var logs = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(BASE)).inflate(8), item -> item.getItem().is(Items.OAK_LOG));
+            double nearest = logs.stream().mapToDouble(Entity::getZ).min().orElse(0);
+            double farthest = logs.stream().mapToDouble(Entity::getZ).max().orElse(0);
+            helper.assertTrue(farthest - nearest > 3, "the logs should be spread out, but are only " + (farthest - nearest) + " apart");
         });
     }
 

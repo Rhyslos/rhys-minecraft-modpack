@@ -70,7 +70,11 @@ public final class WoodEvents {
         Player player = event.getPlayer();
         BlockPos pos = event.getPos();
         if (SurvivalConfig.TREES_FALL.get() && !player.isShiftKeyDown() && isAxe(player.getMainHandItem())) {
-            TreeFinder.find(level, pos).ifPresent(tree -> TreeFeller.fell(level, tree, pos, player));
+            TreeFinder.find(level, pos).ifPresent(tree -> {
+                // The feller takes the whole tree, including this block, so it isn't broken on its own.
+                event.setCanceled(true);
+                TreeFeller.fell(level, tree, pos, player);
+            });
         }
         PlacedLogs.remove(level, pos);
     }

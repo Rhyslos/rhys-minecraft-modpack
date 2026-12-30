@@ -6,29 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "rhys_survival:resin_torch",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "rhys_survival:resin_wall_torch",
-              "properties": {
-                "lit": "true"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "rhys_survival:unlit_resin_torch",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "rhys_survival:resin_wall_torch",
-              "properties": {
-                "lit": "false"
-              }
-            }
-          ]
+          "name": "rhys_survival:unlit_resin_torch"
         }
       ],
       "conditions": [

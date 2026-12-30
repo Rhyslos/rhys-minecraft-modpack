@@ -92,6 +92,16 @@ subprojects {
                 type = 'gameTestServer'
                 systemProperty 'neoforge.enabledGameTestNamespaces', modId
             }
+            // Plays a short scene and takes pictures of it.
+            clientScene {
+                client()
+                gameDirectory = project.file('run/scene')
+                systemProperty 'rhys.scene', 'true'
+            }
+        }
+        // The tests aren't part of the finished mod.
+        tasks.named('jar', Jar) {
+            exclude '**/gametest/**', 'data/*/structure/empty.nbt'
         }
         neoForge.mods {
             rhylib {

@@ -3,6 +3,7 @@ package com.rhyslos.survival.client;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.registry.ModEntities;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,11 +19,13 @@ public final class SurvivalClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.FALLING_TREE.get(), FallingTreeRenderer::new);
+        event.registerEntityRenderer(EntityType.ITEM, GroundItemRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "temperature_overlay"), TemperatureHud::renderOverlay);
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "heat_overlay"), TemperatureHud::renderHeat);
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "frost"), ColdEffects::renderFrost);
         event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "thermometer"), TemperatureHud::renderThermometer);
     }
 }

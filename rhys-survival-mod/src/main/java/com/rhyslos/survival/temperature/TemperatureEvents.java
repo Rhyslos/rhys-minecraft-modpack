@@ -7,6 +7,7 @@ import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.light.Fire;
 import com.rhyslos.survival.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -42,9 +44,26 @@ public final class TemperatureEvents {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
-            update(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (player.tickCount % 20 == 0) {
+                update(player);
+            }
+            breathe(player);
         }
+    }
+
+    /** Small clouds from the mouth in the cold, that everyone nearby can see. */
+    private static void breathe(ServerPlayer player) {
+        float temperature = player.getData(ModAttachments.BODY_TEMPERATURE).temperature;
+        // You breathe faster when you're freezing. Each breath is a few puffs in a row.
+        int pause = temperature < Climate.FREEZING ? 45 : 70;
+        if (temperature >= Climate.COLD || player.tickCount % pause > 6 || player.tickCount % 2 != 0 || player.isUnderWater()) {
+            return;
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 mouth = player.getEyePosition().add(look.scale(0.45)).add(0, -0.16, 0);
+        // With a count of 0, the next three numbers are the direction it moves in.
+        player.serverLevel().sendParticles(ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y, mouth.z, 0, look.x, look.y + 0.15, look.z, 0.06);
     }
 
     public static void update(ServerPlayer player) {

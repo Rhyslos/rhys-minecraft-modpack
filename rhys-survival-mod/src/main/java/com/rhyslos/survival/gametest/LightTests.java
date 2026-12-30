@@ -4,7 +4,6 @@ import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.light.ResinTorch;
 import com.rhyslos.survival.registry.ModBlocks;
 import com.rhyslos.survival.registry.ModItems;
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -57,29 +56,56 @@ public class LightTests {
         helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, "lighting should wear down the flint and steel");
         helper.assertTrue(player.getMainHandItem().getMaxDamage() == 10, "the small flint and steel should last 10 uses");
         breakBlock(helper, player, BASE);
-        helper.assertTrue(count(helper, ModItems.RESIN_TORCH.get()) == 1, "a lit torch should stay lit when broken");
+        helper.assertTrue(count(helper, ModItems.UNLIT_RESIN_TORCH.get()) == 1, "a broken torch should go out");
         helper.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void burningTorchLightsOthers(GameTestHelper helper) {
+    public static void emptyHandTakesABurningTorch(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
+        placeTorch(helper, true);
+        helper.useBlock(BASE, player);
+        helper.assertBlockPresent(Blocks.AIR, BASE);
+        assertHolds(helper, player, InteractionHand.MAIN_HAND, ModItems.RESIN_TORCH.get(), 1);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void torchesLightEachOther(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.RESIN_TORCH.get());
+        placeTorch(helper, false);
+        helper.useBlock(BASE, player);
+        helper.assertBlockProperty(BASE, ResinTorch.LIT, true);
+        assertHolds(helper, player, InteractionHand.MAIN_HAND, ModItems.RESIN_TORCH.get(), 1);
+
+        // The other way around: only one from the stack is lit, and it goes in the free hand.
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.UNLIT_RESIN_TORCH.get(), 12));
-        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.RESIN_TORCH.get()));
-        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        assertHolds(helper, player, InteractionHand.MAIN_HAND, ModItems.RESIN_TORCH.get(), 12);
+        helper.useBlock(BASE, player);
+        assertHolds(helper, player, InteractionHand.MAIN_HAND, ModItems.UNLIT_RESIN_TORCH.get(), 11);
         assertHolds(helper, player, InteractionHand.OFF_HAND, ModItems.RESIN_TORCH.get(), 1);
         helper.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void campfireLightsTorches(GameTestHelper helper) {
-        ServerPlayer player = player(helper, Items.AIR);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.UNLIT_RESIN_TORCH.get(), 3));
-        helper.setBlock(BASE, Blocks.CAMPFIRE);
-        helper.useBlock(BASE, player);
-        assertHolds(helper, player, InteractionHand.MAIN_HAND, ModItems.RESIN_TORCH.get(), 3);
+    public static void torchesOnlyBurnInTheHand(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.RESIN_TORCH.get());
+        player.getInventory().setItem(20, new ItemStack(ModItems.UNLIT_RESIN_TORCH.get(), 5));
+        player.getInventory().tick();
+        assertHolds(helper, player, InteractionHand.MAIN_HAND, ModItems.RESIN_TORCH.get(), 1);
+        player.getInventory().selected = 4;
+        player.getInventory().tick();
+        helper.assertTrue(player.getInventory().countItem(ModItems.RESIN_TORCH.get()) == 0, "a torch should go out when it's put away");
+        helper.assertTrue(player.getInventory().getItem(20).getCount() == 6, "it should join the other torches");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.RESIN_TORCH.get()));
+        player.drop(true);
+        helper.assertTrue(count(helper, ModItems.RESIN_TORCH.get()) == 0 && count(helper, ModItems.UNLIT_RESIN_TORCH.get()) == 1, "a dropped torch should go out");
         helper.succeed();
+    }
+
+    private static void placeTorch(GameTestHelper helper, boolean lit) {
+        helper.setBlock(BASE.below(), Blocks.DIRT);
+        helper.setBlock(BASE, ModBlocks.RESIN_TORCH.get().defaultBlockState().setValue(ResinTorch.LIT, lit));
     }
 
     private static void assertHolds(GameTestHelper helper, ServerPlayer player, InteractionHand hand, Item item, int count) {

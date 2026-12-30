@@ -2,8 +2,6 @@
   "values": [
     "minecraft:flint_and_steel",
     "rhys_survival:small_flint_and_steel",
-    "rhys_survival:resin_torch",
-    "minecraft:torch",
-    "minecraft:soul_torch"
+    "rhys_survival:resin_torch"
   ]
 }

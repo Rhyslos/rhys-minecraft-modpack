@@ -19,6 +19,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,9 +35,12 @@ public class FallingTree extends Entity {
     public record Part(BlockPos offset, BlockState state) {
     }
 
+    /** Something a part of the tree leaves behind, with where that part was. */
+    public record Drop(BlockPos offset, ItemStack stack) {
+    }
+
     private List<Part> parts;
-    private final List<ItemStack> drops = new ArrayList<>();
-    private int height = 1;
+    private final List<Drop> drops = new ArrayList<>();
 
     public FallingTree(EntityType<? extends FallingTree> type, Level level) {
         super(type, level);
@@ -45,12 +49,11 @@ public class FallingTree extends Entity {
         setNoGravity(true);
     }
 
-    public static FallingTree create(Level level, BlockPos base, Direction direction, int height, Map<BlockPos, BlockState> blocks, List<ItemStack> drops) {
+    public static FallingTree create(Level level, BlockPos base, Direction direction, Map<BlockPos, BlockState> blocks, List<Drop> drops) {
         FallingTree tree = new FallingTree(ModEntities.FALLING_TREE.get(), level);
         tree.setPos(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
         tree.entityData.set(BLOCKS, writeBlocks(base, blocks));
         tree.entityData.set(DIRECTION, direction);
-        tree.height = height;
         tree.drops.addAll(drops);
         return tree;
     }
@@ -116,16 +119,35 @@ public class FallingTree extends Entity {
     }
 
     private void land() {
-        Direction direction = fallDirection();
-        for (ItemStack stack : drops) {
-            double distance = 1.0 + random.nextDouble() * Math.max(height - 1, 1);
-            ItemEntity item = new ItemEntity(level(), getX() + direction.getStepX() * distance, getY() + 0.5, getZ() + direction.getStepZ() * distance, stack);
+        for (Drop drop : drops) {
+            Vec3 place = landingPlace(drop.offset());
+            ItemEntity item = new ItemEntity(level(), place.x, place.y, place.z, drop.stack(), 0, 0, 0);
             item.setDefaultPickUpDelay();
             level().addFreshEntity(item);
         }
         drops.clear();
-        level().playSound(null, blockPosition().relative(direction, Math.max(height / 2, 1)), SoundEvents.WOOD_FALL, SoundSource.BLOCKS, 3.0F, 0.5F);
+        level().playSound(null, blockPosition().relative(fallDirection(), 2), SoundEvents.WOOD_FALL, SoundSource.BLOCKS, 3.0F, 0.5F);
         discard();
+    }
+
+    /** Where a part of the tree ends up. What was high up lands far away. */
+    private Vec3 landingPlace(BlockPos offset) {
+        Direction forward = fallDirection();
+        Direction side = forward.getClockWise();
+        int ahead = offset.getX() * forward.getStepX() + offset.getZ() * forward.getStepZ();
+        int sideways = offset.getX() * side.getStepX() + offset.getZ() * side.getStepZ();
+        double away = offset.getY() + 1;
+        double x = getX() + forward.getStepX() * away + side.getStepX() * sideways;
+        double z = getZ() + forward.getStepZ() * away + side.getStepZ() * sideways;
+        // What pointed forwards ends up at the bottom, and what pointed back ends up on top.
+        double y = getY() + Math.max(0.25, 0.5 - ahead);
+        // On a slope, lift it out of the ground.
+        BlockPos.MutableBlockPos pos = BlockPos.containing(x, y, z).mutable();
+        for (int i = 0; i < 16 && level().getBlockState(pos).isCollisionShapeFullBlock(level(), pos); i++) {
+            pos.move(Direction.UP);
+            y = pos.getY() + 0.25;
+        }
+        return new Vec3(x, y, z);
     }
 
     @Override
@@ -151,9 +173,13 @@ public class FallingTree extends Entity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.put("Blocks", entityData.get(BLOCKS));
         tag.putInt("Direction", fallDirection().get3DDataValue());
-        tag.putInt("Height", height);
         ListTag items = new ListTag();
-        drops.forEach(stack -> items.add(stack.save(registryAccess())));
+        for (Drop drop : drops) {
+            CompoundTag item = new CompoundTag();
+            item.putLong("Offset", drop.offset().asLong());
+            item.put("Item", drop.stack().save(registryAccess()));
+            items.add(item);
+        }
         tag.put("Drops", items);
     }
 
@@ -161,10 +187,11 @@ public class FallingTree extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(BLOCKS, tag.getCompound("Blocks"));
         entityData.set(DIRECTION, Direction.from3DDataValue(tag.getInt("Direction")));
-        height = tag.getInt("Height");
         drops.clear();
-        for (Tag item : tag.getList("Drops", Tag.TAG_COMPOUND)) {
-            ItemStack.parse(registryAccess(), item).ifPresent(drops::add);
+        for (Tag entry : tag.getList("Drops", Tag.TAG_COMPOUND)) {
+            CompoundTag item = (CompoundTag) entry;
+            ItemStack.parse(registryAccess(), item.getCompound("Item"))
+                    .ifPresent(stack -> drops.add(new Drop(BlockPos.of(item.getLong("Offset")), stack)));
         }
     }
 }

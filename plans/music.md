@@ -1,36 +1,67 @@
 # Rhy's Music Mod
 
-A small mod that plays a soundtrack based on the type of biome you're in.
+Plays your own songs depending on where you are, and has a music player for the songs you've unlocked.
 
 Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods fit together.
 
 ## Design
 
-A small, separate mod that plays Old School RuneScape soundtracks based on biome type. The mod handles when each track plays, and the music files themselves aren't included. Music is set up once on the server, which is private, locally hosted and whitelisted, and everyone who joins hears it.
+- **No music in the mod.** It only knows how to play songs. The songs, their names and where they play are all in a folder on the server, and never in this repo.
+- **One setup for everyone.** The server sends the songs to everyone who joins, in the background while they play.
+- **Your own music.** Everyone's own game picks what plays, so two players in the same place can hear different songs.
+- **Something to explore for.** Songs are unlocked by hearing them out in the world.
+
+## Setting it up
+
+1. Start the server, or a world, once. The mod makes the folder `config/rhys_music/songs`.
+2. Put songs in it as `.ogg` files (Ogg Vorbis). The name of the file is the name players see. They show up after about 10 seconds, without a restart.
+3. Press `M` in the game, and then **Set up songs**. Pick a song on the left, and tick where it plays on the right.
+
+Only operators, and whoever owns the world, can set up songs. The choices are saved in `config/rhys_music/places.json`. A renamed song keeps its places and stays unlocked.
+
+## How it works in the game right now
+
+**Where songs play**
+
+A song can have as many places as you like. When several places fit, the most special one that has songs wins:
+
+1. Raids
+2. Taverns
+3. Villages
+4. Caves
+5. Night
+6. One particular biome, like Cherry Grove
+7. A kind of biome: plains, forest, taiga, jungle, savanna, desert, badlands, swamp, mountains, snow, beach, river, ocean, mushroom fields, the Nether, the End
+
+- **Crossing a border:** the music follows after 6 seconds in the new place, and fades. If the song fits both places, it just keeps playing. Raids start almost right away.
+- **After a song:** 5 to 15 seconds of silence before the next one.
+- **Places without songs:** normal Minecraft music.
+
+**The music player**
+
+- Opens with `M`. It has search, pause, skip, repeat and its own volume.
+- **Biome mode** follows where you are. **Picking a song** plays it to the end wherever you go, and then biome mode takes over again.
+- A song is unlocked after 10 seconds of listening out in the world. Locked songs are shown as `???` with a hint about where they play, and come up more often than the ones you have.
+- The server remembers what each player has unlocked.
+
+**Sending songs**
+
+- Songs that fit where you are come first. They're kept in `rhys_music_downloads`, so each song is only sent once.
+- The server sends 600 kB per second in total, which is about 5 Mbit/s. It can be changed in `rhys_music-server.toml`.
+- A download that's interrupted continues where it stopped.
 
 ## With and without the other mods
 
-Every mod has to work on its own. This is what changes when another mod is missing.
-
 | Missing mod | What happens |
 | --- | --- |
-| All other mods | Nothing changes. With Villagers installed, it could also play music for villages and raids. |
+| Villagers | Normal villages and raids still have music, but there are no taverns. |
+| Any other mod | Nothing changes. |
 
 ## Assets
 
-No art. The audio files are supplied separately and never go in this repo.
-
-## Suggested build order
-
-A proposal from Claude. Each step should be playable before the next one starts.
-
-1. Play a track from a resource pack, chosen by biome
-2. A simple list that says which track goes with which biome
-3. Fading between tracks, and a short wait so borders don't flip back and forth
-4. Falling back to normal Minecraft music when there are no files
+No art. The build tests the mod with beeps that it makes itself.
 
 ## Still to decide
 
-- **Which tracks go with which biomes.**
-- **Night, villages and raids:** should they have their own tracks?
-- **Music files don't go in this repo.** The Old School RuneScape soundtrack belongs to Jagex. The server owner adds the tracks to the server's resource pack.
+- **Which songs play where.** Rhy sets this up in the game.
+- **The numbers,** like the silence between songs and the 10 seconds to unlock.

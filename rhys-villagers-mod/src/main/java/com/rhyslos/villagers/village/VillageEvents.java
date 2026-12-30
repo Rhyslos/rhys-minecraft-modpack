@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.village;
 
+import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.RhyVillager;
 import com.rhyslos.villagers.quests.Quests;
@@ -245,5 +246,18 @@ public final class VillageEvents {
             event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
             player.displayClientMessage(Component.translatable("message.rhys_villagers.pay_first"), true);
         }
+    }
+
+    /** Lets other mods know when someone is in a village, its tavern or a raid. */
+    public static Places.Place placeAt(ServerLevel level, BlockPos pos) {
+        Village village = level.dimension() != Level.OVERWORLD ? null : Villages.of(level).at(pos, Village.RADIUS);
+        if (village == null || village.isAbandoned()) {
+            return Places.Place.NOWHERE;
+        }
+        if (village.isUnderAttack()) {
+            return Places.Place.RAID;
+        }
+        boolean inTavern = village.building(Kind.TAVERN) != null && village.building(Kind.TAVERN).isInside(pos);
+        return inTavern ? Places.Place.TAVERN : Places.Place.VILLAGE;
     }
 }

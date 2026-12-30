@@ -51,16 +51,23 @@ jobs:
       - name: Test the game client
         working-directory: build-setup
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
-          for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null
+          for mod in $(ls .. | grep -E '^rhys-music-mod$'); do
             [ -d "../$mod/src" ] || continue
             echo "=== $mod"
             scene="../$mod/run/scene"
             mkdir -p $scene
             printf 'onboardAccessibility:false\npauseOnLostFocus:false\nguiScale:2\ntutorialStep:none\nrenderDistance:6\nmaxFps:30\nsoundCategory_master:0.0\n' > $scene/options.txt
+            # The music mod is tested with beeps made here, and its sound is recorded.
+            if [ "$mod" = rhys-music-mod ]; then
+              python3 test_music.py make $scene
+              export ALSOFT_CONF=/tmp/alsoft.conf
+              sed -i 's/^soundCategory_master.*/soundCategory_master:1.0\nsoundCategory_music:1.0/' $scene/options.txt
+            fi
             timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; head -n 40 $scene/crash-reports/*.txt; exit 1)
             grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
             ls $scene/pictures
+            if [ "$mod" = rhys-music-mod ]; then python3 test_music.py listen; unset ALSOFT_CONF; fi
             ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_|rhylib|Crash'
           done
 

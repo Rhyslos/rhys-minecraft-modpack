@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, and Villagers are ready for playtesting. Magic and Combat and Music are planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, and Music are ready for playtesting. Magic and Combat is planned, but not started.
 
 ## The mods
 
@@ -18,7 +18,7 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Rhy's Blacksmithing Mod | Ore nuggets, bronze, steel and mithril, and three tiers of smithing | [blacksmithing.md](plans/blacksmithing.md) |
 | Rhy's Magic and Combat Mod | New weapons, stamina, abilities, archery and smarter enemies, plus six types of magic, shrines, workshops, alchemy, gems and enchanting | [magic-and-combat](plans/magic-and-combat/README.md) |
 | Rhy's Villagers Mod | Jobs, trading, dialogue, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
-| Rhy's Music Mod | A soundtrack that follows the biome | [music.md](plans/music.md) |
+| Rhy's Music Mod | Plays your own songs depending on where you are, and has a music player | [music.md](plans/music.md) |
 
 ## Trying the mods
 
@@ -36,7 +36,9 @@ Everyone on the server needs the same files.
 | `rhys-survival-mod` | Rhy's Survival Mod |
 | `rhys-blacksmithing-mod` | Rhy's Blacksmithing Mod |
 | `rhys-farming-and-cooking-mod` | Rhy's Farming and Cooking Mod |
-| The other `rhys-...-mod` folders | Only placeholder textures so far |
+| `rhys-villagers-mod` | Rhy's Villagers Mod |
+| `rhys-music-mod` | Rhy's Music Mod. Songs are never in this repo. |
+| `rhys-magic-and-combat-mod` | Only placeholder textures so far |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |
 | `build-setup` | The tools that turn the code into mod files. You never need to open this. |

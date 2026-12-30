@@ -1,6 +1,7 @@
 package com.rhyslos.villagers.gametest;
 
 import com.mojang.logging.LogUtils;
+import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.dialogue.Dialogue;
@@ -18,6 +19,7 @@ import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.Trading;
 import com.rhyslos.villagers.village.Buildings;
 import com.rhyslos.villagers.village.Village;
+import com.rhyslos.villagers.village.VillageEvents;
 import com.rhyslos.villagers.village.Villages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -509,6 +511,20 @@ public class VillageTests {
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
         zombie.setNoAi(true);
         helper.succeedWhen(() -> helper.assertFalse(zombie.isAlive(), "The zombie has " + zombie.getHealth()));
+    }
+
+    @GameTest(template = "empty")
+    public static void otherModsKnowWhereVillagesAre(GameTestHelper helper) {
+        Village village = village(helper);
+        ServerLevel level = helper.getLevel();
+        villager(helper, village, Job.GUARD, 1);
+        helper.assertTrue(Places.at(level, village.center()) == Places.Place.VILLAGE, "Not a village");
+        village.buildAt(level, Buildings.Kind.TAVERN, village.center().offset(0, 6000, 0).atY(200));
+        BlockPos inside = village.building(Buildings.Kind.TAVERN).getCenter();
+        helper.assertTrue(Places.at(level, inside) == Places.Place.TAVERN, "Not a tavern");
+        village.setAbandoned(true);
+        helper.assertTrue(VillageEvents.placeAt(level, village.center()) == Places.Place.NOWHERE, "An abandoned village has music");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

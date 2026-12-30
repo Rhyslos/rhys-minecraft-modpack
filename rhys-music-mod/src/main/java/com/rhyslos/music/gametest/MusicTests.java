@@ -1,0 +1,193 @@
+package com.rhyslos.music.gametest;
+
+import com.rhyslos.music.Music;
+import com.rhyslos.music.songs.Groups;
+import com.rhyslos.music.songs.Messages;
+import com.rhyslos.music.songs.OggInfo;
+import com.rhyslos.music.songs.SongLibrary;
+import com.rhyslos.music.songs.SongSender;
+import com.rhyslos.music.songs.SongServer;
+import com.rhyslos.music.songs.UnlockedSongs;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.rhyslos.music.gametest.TestHelp.player;
+
+@GameTestHolder(Music.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class MusicTests {
+    /** The first and last bits of a song, with nothing to hear in between. */
+    private static byte[] song(int seconds, int filler) {
+        ByteBuffer bytes = ByteBuffer.allocate(58 + filler + 28).order(ByteOrder.LITTLE_ENDIAN);
+        bytes.put(0, "OggS".getBytes(StandardCharsets.US_ASCII));
+        bytes.put(28, (byte) 1);
+        bytes.put(29, "vorbis".getBytes(StandardCharsets.US_ASCII));
+        bytes.put(39, (byte) 2);
+        bytes.putInt(40, 44100);
+        bytes.put(58 + filler, "OggS".getBytes(StandardCharsets.US_ASCII));
+        bytes.putLong(58 + filler + 6, 44100L * seconds);
+        return bytes.array();
+    }
+
+    private static Path folder() throws IOException {
+        return Files.createTempDirectory("rhys_music_test");
+    }
+
+    @GameTest(template = "empty")
+    public static void readsTheFolder(GameTestHelper helper) throws IOException {
+        Path root = folder();
+        SongLibrary library = new SongLibrary(root);
+        Files.write(library.folder().resolve("Beep Two.ogg"), song(125, 100));
+        Files.write(library.folder().resolve("beep one.ogg"), song(61, 200));
+        Files.write(library.folder().resolve("The same again.ogg"), song(61, 200));
+        Files.writeString(library.folder().resolve("Wrong kind.mp3"), "nothing");
+        Files.writeString(library.folder().resolve("Not really.ogg"), "nothing");
+        helper.assertTrue(library.scan(), "Found nothing");
+        List<String> names = library.songs().values().stream().map(SongLibrary.Entry::name).toList();
+        helper.assertTrue(names.equals(List.of("beep one", "Beep Two")), "Found " + names);
+        helper.assertTrue(library.songs().values().iterator().next().seconds() == 61, "Wrong length");
+        helper.assertTrue(library.problems().size() == 2, "Problems: " + library.problems());
+        helper.assertFalse(library.scan(), "Something changed by itself");
+
+        // A file that's still being copied has to wait until it stops growing.
+        Path late = library.folder().resolve("Late.ogg");
+        Files.write(late, song(10, 50));
+        helper.assertFalse(library.scan(), "Took a file that was being copied");
+        Files.write(late, song(10, 5000));
+        helper.assertFalse(library.scan(), "Took a file that was still growing");
+        helper.assertTrue(library.scan() && library.songs().size() == 3, "Never took the new file");
+        Files.delete(late);
+        helper.assertTrue(library.scan() && library.songs().size() == 2, "Still has the removed file");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void placesSurviveRenaming(GameTestHelper helper) throws IOException {
+        Path root = folder();
+        SongLibrary library = new SongLibrary(root);
+        Files.write(library.folder().resolve("Old name.ogg"), song(30, 10));
+        library.scan();
+        String id = library.songs().keySet().iterator().next();
+        library.setPlaces(id, List.of("night", "minecraft:cherry_grove", "forest", "forest", "Not A Place!"));
+        helper.assertTrue(library.places(id).equals(List.of("forest", "minecraft:cherry_grove", "night")), "Saved " + library.places(id));
+
+        Files.move(library.folder().resolve("Old name.ogg"), library.folder().resolve("New name.ogg"));
+        SongLibrary again = new SongLibrary(root);
+        again.scan();
+        helper.assertTrue(again.songs().get(id).name().equals("New name") && again.places(id).size() == 3, "Forgot where it plays");
+
+        // Someone made a mistake in the file. It's kept, and the mod still starts.
+        Files.writeString(root.resolve("places.json"), "[{oops");
+        SongLibrary broken = new SongLibrary(root);
+        helper.assertTrue(broken.places(id).isEmpty() && Files.exists(root.resolve("places-broken.json")), "Didn't keep the broken file");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sendsAtTheRightSpeed(GameTestHelper helper) {
+        UUID fast = UUID.randomUUID();
+        UUID slow = UUID.randomUUID();
+        Map<UUID, Integer> got = new HashMap<>();
+        SongSender[] sender = new SongSender[1];
+        SongLibrary.Entry song = new SongLibrary.Entry("a", "A", Path.of("a"), 3_000_001, 100);
+        sender[0] = new SongSender((player, id, file, start, length) -> {
+            helper.assertTrue(start == got.getOrDefault(player, 0), "Pieces came in the wrong order");
+            got.merge(player, length, Integer::sum);
+        });
+        sender[0].onWanted(fast, song, 0);
+        sender[0].onWanted(slow, song, 0);
+        for (int second = 1; second <= 20; second++) {
+            int before = got.values().stream().mapToInt(Integer::intValue).sum();
+            for (int tick = 0; tick < 20; tick++) {
+                sender[0].tick(600);
+                // One keeps telling how far they've got, and the other never answers.
+                sender[0].onWanted(fast, song, got.getOrDefault(fast, 0));
+            }
+            int sent = got.values().stream().mapToInt(Integer::intValue).sum() - before;
+            helper.assertTrue(sent <= 640 * 1024, "Sent " + sent / 1024 + " kB in a second");
+        }
+        helper.assertTrue(got.get(fast) == song.size(), "Only sent " + got.get(fast));
+        helper.assertTrue(got.get(slow) == SongSender.ON_THE_WAY, "Kept sending to someone who didn't answer: " + got.get(slow));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void lockedSongsStaySecret(GameTestHelper helper) throws IOException {
+        SongLibrary library = new SongLibrary(folder());
+        Files.write(library.folder().resolve("Secret.ogg"), song(30, 77));
+        library.scan();
+        String id = library.songs().keySet().iterator().next();
+        library.setPlaces(id, List.of("swamp"));
+        ServerPlayer player = player(helper, Items.AIR);
+        Messages.Song locked = SongServer.list(player, library, false).songs().getFirst();
+        helper.assertTrue(locked.name().isEmpty() && !locked.unlocked() && locked.places().equals(List.of("swamp")), "Showed " + locked);
+        helper.assertTrue(SongServer.list(player, library, true).songs().getFirst().name().equals("Secret"), "Those who set it up can't see the name");
+
+        UnlockedSongs unlocked = UnlockedSongs.of(player.server);
+        helper.assertTrue(unlocked.unlock(player.getUUID(), id) && !unlocked.unlock(player.getUUID(), id), "Unlocked twice");
+        helper.assertTrue(SongServer.list(player, library, false).songs().getFirst().name().equals("Secret"), "Still a secret");
+        UnlockedSongs again = UnlockedSongs.load(unlocked.save(new CompoundTag(), player.registryAccess()), player.registryAccess());
+        helper.assertTrue(again.has(player.getUUID(), id), "Forgot after a restart");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyOwnersSetUpSongs(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        helper.assertFalse(SongServer.canEdit(player), "Anyone can change the songs");
+        player.server.getPlayerList().op(player.getGameProfile());
+        boolean can = SongServer.canEdit(player);
+        player.server.getPlayerList().deop(player.getGameProfile());
+        helper.assertTrue(can, "An operator can't change the songs");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void biomesAreSorted(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        Map<ResourceKey<Biome>, String> wanted = new HashMap<>(Map.of(Biomes.PLAINS, "plains", Biomes.SUNFLOWER_PLAINS, "plains", Biomes.BIRCH_FOREST, "forest", Biomes.DARK_FOREST, "forest", Biomes.OLD_GROWTH_PINE_TAIGA, "taiga",
+                Biomes.SNOWY_TAIGA, "snow", Biomes.ICE_SPIKES, "snow", Biomes.MANGROVE_SWAMP, "swamp", Biomes.WINDSWEPT_HILLS, "mountain", Biomes.FROZEN_OCEAN, "ocean"));
+        wanted.putAll(Map.of(Biomes.BAMBOO_JUNGLE, "jungle", Biomes.DESERT, "desert", Biomes.ERODED_BADLANDS, "badlands", Biomes.SAVANNA_PLATEAU, "savanna", Biomes.MUSHROOM_FIELDS, "mushroom", Biomes.WARPED_FOREST, "nether", Biomes.END_HIGHLANDS, "end",
+                Biomes.LUSH_CAVES, "cave", Biomes.DEEP_DARK, "cave", Biomes.RIVER, "river"));
+        StringBuilder wrong = new StringBuilder();
+        wanted.forEach((key, group) -> {
+            Holder<Biome> biome = biomes.getHolderOrThrow(key);
+            if (!Groups.of(biome).equals(group)) {
+                wrong.append(key.location()).append(" is ").append(Groups.of(biome)).append("; ");
+            }
+        });
+        helper.assertTrue(wrong.isEmpty(), wrong.toString());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void lengthsAreRight(GameTestHelper helper) throws IOException {
+        Path file = folder().resolve("song.ogg");
+        Files.write(file, song(200, 200_000));
+        helper.assertTrue(OggInfo.seconds(file) == 200, "Got " + OggInfo.seconds(file));
+        Files.write(file, new byte[3]);
+        helper.assertTrue(OggInfo.seconds(file) == -1, "A tiny file counts as a song");
+        helper.succeed();
+    }
+}

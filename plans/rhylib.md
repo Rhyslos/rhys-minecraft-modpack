@@ -26,6 +26,7 @@ A proposal from Claude, based on what the plans share.
 | Three tiers | Shared progress through three tiers | Magic and Combat, Villagers |
 | Stations | Tells you which station a recipe needs, and lets one mod add recipes to another mod's station | All mods with stations |
 | Calendar | The four months, their length and the day count | Farming and cooking, Survival, Villagers |
+| Special places | Tells when someone is in a village, a tavern or a raid | Villagers, Music |
 | Catching up on time | Lets the world catch up on the hours skipped by sleeping | Survival, Farming and cooking, Blacksmithing |
 | Shared materials | Gears, the water wheel, twine, resin and other items that several mods need | Survival, Blacksmithing, Magic and Combat |
 | Is it installed? | Checks which of the other mods are present | All mods |

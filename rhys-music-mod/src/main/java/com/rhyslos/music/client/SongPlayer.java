@@ -1,0 +1,320 @@
+package com.rhyslos.music.client;
+
+import com.mojang.blaze3d.audio.Channel;
+import com.rhyslos.music.Music;
+import com.rhyslos.music.songs.Groups;
+import com.rhyslos.music.songs.Messages;
+import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.rhylib.shared.Places;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
+import net.neoforged.neoforge.client.event.sound.SelectMusicEvent;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Decides what plays right now. Everyone's own game does this for itself. */
+public final class SongPlayer {
+    /** How long you have to listen before a song is unlocked. */
+    private static final int HEARD = 200;
+    /** How long you have to be somewhere else before the music follows, so borders don't flip back and forth. */
+    private static final int AWAY = 120;
+    private static final int FADE = 50;
+
+    private static SongSound sound;
+    private static volatile Channel channel;
+    private static String playing;
+    private static String last;
+    private static int played;
+    private static int away;
+    private static int pause = 40;
+    private static boolean toldServer;
+
+    /** The player chose this one themselves, so it doesn't follow the biome. */
+    private static boolean picked;
+    private static boolean repeat;
+    private static boolean paused;
+
+    private static List<String> places = List.of();
+    private static List<String> fitting = List.of();
+
+    private SongPlayer() {
+    }
+
+    // What the screens show and do
+
+    public static Messages.Song playing() {
+        return playing == null ? null : SongFiles.song(playing);
+    }
+
+    public static int secondsPlayed() {
+        return played / 20;
+    }
+
+    public static boolean isPicked() {
+        return picked;
+    }
+
+    public static boolean isRepeating() {
+        return repeat;
+    }
+
+    public static boolean isPaused() {
+        return paused;
+    }
+
+    /** What the place you're in counts as, with the most special first. */
+    public static List<String> places() {
+        return places;
+    }
+
+    public static void pick(String song) {
+        if (SongFiles.isReady(song)) {
+            stop(10);
+            paused = false;
+            picked = true;
+            play(song);
+        }
+    }
+
+    public static void followPlaces() {
+        if (picked) {
+            stop(20);
+            picked = false;
+            pause = 20;
+        }
+        repeat = false;
+        paused = false;
+    }
+
+    public static void toggleRepeat() {
+        repeat = !repeat;
+    }
+
+    public static void togglePause() {
+        if (sound != null) {
+            paused = !paused;
+        }
+    }
+
+    public static void skip() {
+        stop(10);
+        paused = false;
+        picked = false;
+        pause = 10;
+    }
+
+    // Playing
+
+    private static void play(String song) {
+        Path file = SongFiles.file(song);
+        if (file == null) {
+            return;
+        }
+        playing = song;
+        last = song;
+        played = 0;
+        away = 0;
+        toldServer = false;
+        channel = null;
+        sound = new SongSound(file, picked ? 10 : FADE);
+        Minecraft.getInstance().getSoundManager().play(sound);
+    }
+
+    private static void stop(int fade) {
+        if (sound != null) {
+            if (paused && channel != null) {
+                channel.unpause();
+            }
+            sound.fadeOut(fade);
+        }
+        sound = null;
+        channel = null;
+        playing = null;
+    }
+
+    public static void leave() {
+        if (sound != null) {
+            Minecraft.getInstance().getSoundManager().stop(sound);
+        }
+        sound = null;
+        channel = null;
+        playing = null;
+        picked = false;
+        repeat = false;
+        paused = false;
+        pause = 40;
+        places = List.of();
+        fitting = List.of();
+        SongFiles.leave();
+    }
+
+    /** The game tells which speaker a song got, which is needed to pause it. */
+    public static void onStream(PlayStreamingSourceEvent event) {
+        if (event.getSound() == sound) {
+            channel = event.getChannel();
+        }
+    }
+
+    /** Minecraft's own music stays quiet while there's a song for this place. */
+    public static void onSelectMusic(SelectMusicEvent event) {
+        if (sound != null || fitting.stream().anyMatch(SongFiles::isReady)) {
+            event.setMusic(null);
+        }
+    }
+
+    public static void tick() {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null || minecraft.isPaused()) {
+            return;
+        }
+        if (player.tickCount % 10 == 0) {
+            places = findPlaces(player);
+            fitting = findFitting();
+        }
+        SongFiles.tick(fitting);
+        if (minecraft.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0) {
+            // Nobody would hear it, so it doesn't count either.
+            stop(1);
+            return;
+        }
+        if (sound == null) {
+            if (pause > 0) {
+                pause--;
+            } else {
+                String next = choose(player.getRandom());
+                if (next != null) {
+                    play(next);
+                }
+            }
+            return;
+        }
+        if (paused) {
+            // Coming back from the pause menu starts every sound again, so this is done all the time.
+            if (channel != null) {
+                channel.pause();
+            }
+            return;
+        }
+        if (channel != null) {
+            channel.unpause();
+        }
+        played++;
+        if (played > 40 && !minecraft.getSoundManager().isActive(sound)) {
+            ended(player.getRandom());
+            return;
+        }
+        Messages.Song song = playing();
+        if (!picked && !toldServer && song != null && !song.unlocked() && played >= Math.min(HEARD, song.seconds() * 20 / 2)) {
+            toldServer = true;
+            PacketDistributor.sendToServer(new Messages.Heard(playing));
+        }
+        if (!picked) {
+            away = fitting.contains(playing) ? 0 : away + 1;
+            boolean urgent = places.contains("raid") && !fitting.isEmpty();
+            if (away > (urgent ? 10 : AWAY)) {
+                stop(FADE);
+                pause = urgent ? 0 : FADE;
+            }
+        }
+    }
+
+    private static void ended(RandomSource random) {
+        String song = playing;
+        sound = null;
+        channel = null;
+        playing = null;
+        if (repeat && song != null) {
+            play(song);
+        } else {
+            // A little silence between songs.
+            pause = picked ? 40 : 100 + random.nextInt(200);
+            picked = false;
+        }
+    }
+
+    /** Songs you haven't heard yet come up more often. */
+    private static String choose(RandomSource random) {
+        List<String> tickets = new ArrayList<>();
+        List<String> here = fitting.stream().filter(SongFiles::isReady).toList();
+        for (String id : here) {
+            if (id.equals(last) && here.size() > 1) {
+                continue;
+            }
+            Messages.Song song = SongFiles.song(id);
+            for (int i = 0; song != null && i < (song.unlocked() ? 1 : 3); i++) {
+                tickets.add(id);
+            }
+        }
+        return tickets.isEmpty() ? null : tickets.get(random.nextInt(tickets.size()));
+    }
+
+    // Where the player is
+
+    private static List<String> findPlaces(LocalPlayer player) {
+        Level level = player.level();
+        BlockPos pos = player.blockPosition();
+        List<String> found = new ArrayList<>();
+        int special = (int) PlayerStats.received(Music.PLACE, 0);
+        if (special == Places.Place.RAID.ordinal()) {
+            found.add("raid");
+        }
+        if (special == Places.Place.TAVERN.ordinal()) {
+            found.add("tavern");
+        }
+        if (special >= Places.Place.VILLAGE.ordinal()) {
+            found.add("village");
+        }
+        Holder<Biome> biome = level.getBiome(pos);
+        String name = biome.unwrapKey().map(key -> key.location().toString()).orElse("");
+        boolean hasSky = level.dimensionType().hasSkyLight();
+        if (biome.is(Tags.Biomes.IS_CAVE)) {
+            // One particular kind of cave comes before caves in general.
+            found.add(name);
+        }
+        if (biome.is(Tags.Biomes.IS_CAVE) || hasSky && pos.getY() < level.getSeaLevel() - 8 && level.getBrightness(LightLayer.SKY, pos) == 0 && level.getBrightness(LightLayer.SKY, player.blockPosition().above()) == 0) {
+            found.add("cave");
+        }
+        long time = level.getDayTime() % 24000;
+        if (hasSky && time > 13000 && time < 23000) {
+            found.add("night");
+        }
+        if (!found.contains(name)) {
+            found.add(name);
+        }
+        String group = Groups.of(biome);
+        if (!found.contains(group)) {
+            found.add(group);
+        }
+        return found;
+    }
+
+    private static List<String> findFitting() {
+        for (String place : places) {
+            List<String> songs = SongFiles.songs().stream().filter(song -> song.places().contains(place)).map(Messages.Song::id).toList();
+            if (!songs.isEmpty()) {
+                return songs;
+            }
+        }
+        return List.of();
+    }
+
+    public static void onUnlocked(Messages.Unlocked message) {
+        SongFiles.onUnlocked(message);
+        SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.translatable("message.rhys_music.unlocked"), Component.literal(message.name()));
+    }
+}

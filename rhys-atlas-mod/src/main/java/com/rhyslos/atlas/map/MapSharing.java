@@ -22,6 +22,8 @@ public final class MapSharing {
     /** How much each atlas has told each of the others, so only new things have to be looked at. */
     private static final Map<Way, Told> TOLD = new HashMap<>();
 
+    private static boolean everything;
+
     private MapSharing() {
     }
 
@@ -29,8 +31,16 @@ public final class MapSharing {
         TOLD.clear();
     }
 
-    /** @param party the ones who are online */
-    public static void share(MinecraftServer server, List<ServerPlayer> party) {
+    /**
+     * @param party the ones who are online
+     * @param all   the whole map, and not only the marks that players chose to share
+     */
+    public static void share(MinecraftServer server, List<ServerPlayer> party, boolean all) {
+        if (all != everything) {
+            // The setting has been changed, so what they've told each other before doesn't count.
+            everything = all;
+            TOLD.clear();
+        }
         if (party.size() < 2) {
             return;
         }
@@ -39,19 +49,27 @@ public final class MapSharing {
         for (UUID from : ids) {
             for (UUID to : ids) {
                 if (!from.equals(to)) {
-                    tell(from, AtlasStore.map(server, from), to, AtlasStore.map(server, to));
+                    tell(from, AtlasStore.map(server, from), to, AtlasStore.map(server, to), all);
                 }
             }
         }
     }
 
-    private static void tell(UUID from, AtlasMap source, UUID to, AtlasMap target) {
+    private static void tell(UUID from, AtlasMap source, UUID to, AtlasMap target, boolean all) {
         for (Map.Entry<ResourceLocation, DimensionMap> entry : List.copyOf(source.dimensions().entrySet())) {
             Way way = new Way(from, to, entry.getKey());
             DimensionMap map = entry.getValue();
             Told told = TOLD.getOrDefault(way, new Told(0, 0));
-            Told now = new Told(map.changes(), map.markChanges());
+            Told now = new Told(all ? map.changes() : 0, map.markChanges());
             if (told.equals(now)) {
+                continue;
+            }
+            if (!all) {
+                // A world the other atlas has never seen only gets a page if there's something to put on it.
+                if ((target.dimensions().containsKey(entry.getKey()) || map.hasSharedMarks()) && target.in(entry.getKey()).addSharedMarks(map)) {
+                    target.setDirty();
+                }
+                TOLD.put(way, now);
                 continue;
             }
             DimensionMap other = target.in(entry.getKey());

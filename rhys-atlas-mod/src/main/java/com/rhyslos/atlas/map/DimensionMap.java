@@ -159,6 +159,36 @@ public final class DimensionMap {
         return changed;
     }
 
+    /**
+     * Only the marks players chose to share, for parties that don't share the rest. If someone stops sharing a mark,
+     * the others keep the one they have, and it doesn't come back changed.
+     */
+    public boolean addSharedMarks(DimensionMap other) {
+        boolean changed = false;
+        for (String key : other.removed) {
+            if (marks.containsKey(key) && marks.get(key).shared()) {
+                marks.remove(key);
+                removed.add(key);
+                changed = true;
+            }
+        }
+        for (Mark mark : other.marks.values()) {
+            Mark mine = marks.get(mark.key());
+            if (mark.isOwn() && mark.shared() && !removed.contains(mark.key()) && (mine == null || mine.shared() && mine.edits() < mark.edits())) {
+                marks.put(mark.key(), mark);
+                changed = true;
+            }
+        }
+        if (changed) {
+            markChanges++;
+        }
+        return changed;
+    }
+
+    public boolean hasSharedMarks() {
+        return marks.values().stream().anyMatch(Mark::shared);
+    }
+
     /** Collects every tile that's newer than a change. */
     public void newerThan(int since, TileOutput output) {
         for (Long2IntMap.Entry entry : tiles.long2IntEntrySet()) {

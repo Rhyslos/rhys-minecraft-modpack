@@ -267,31 +267,76 @@ public class AtlasTests {
         theirs.draw(new ChunkPos(2, 2), MapTile.DESERT, new int[0], false);
         String home = DimensionMap.newKey();
         mine.mark(new Mark(home, "house", "Home", 1, 1));
-        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party, true);
         helper.assertTrue(theirs.tile(new ChunkPos(1, 1)) == MapTile.FOREST && theirs.roads(new ChunkPos(1, 1)).length == 1 && mine.tile(new ChunkPos(2, 2)) == MapTile.DESERT && theirs.marks().containsKey(home), "Not shared");
         // When nothing happens, nothing is sent back and forth.
-        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party, true);
         int changes = mine.changes() + theirs.changes() + mine.markChanges() + theirs.markChanges();
-        MapSharing.share(me.server, party);
-        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party, true);
+        MapSharing.share(me.server, party, true);
         helper.assertTrue(changes == mine.changes() + theirs.changes() + mine.markChanges() + theirs.markChanges(), "They never stop telling each other");
 
         theirs.mark(new Mark(home, "heart", "Our home", 1, 1));
-        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party, true);
         helper.assertTrue(mine.marks().get(home).name().equals("Our home"), "The change didn't arrive");
         mine.mark(new Mark(home, "house", "Home", 1, 1));
-        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party, true);
         helper.assertTrue(theirs.marks().get(home).name().equals("Home"), "Changing it back didn't work");
         mine.unmark(home);
-        MapSharing.share(me.server, party);
-        MapSharing.share(me.server, party);
+        MapSharing.share(me.server, party, true);
+        MapSharing.share(me.server, party, true);
         helper.assertTrue(mine.marks().isEmpty() && theirs.marks().isEmpty(), "The mark came back");
 
         // After leaving, everyone keeps what they have, but gets nothing new.
-        MapSharing.share(me.server, List.of(me));
+        MapSharing.share(me.server, List.of(me), true);
         mine.draw(new ChunkPos(5, 5), MapTile.CHERRY, new int[0], false);
-        MapSharing.share(me.server, List.of(me));
+        MapSharing.share(me.server, List.of(me), true);
         helper.assertTrue(theirs.tile(new ChunkPos(5, 5)) == MapTile.EMPTY && theirs.tile(new ChunkPos(1, 1)) == MapTile.FOREST, "Still sharing");
+        helper.succeed();
+    }
+
+    /** With the normal setting, a party only gets the marks someone chose to share. */
+    @GameTest(template = "empty")
+    public static void chosenMarksAreShared(GameTestHelper helper) {
+        ServerPlayer me = player(helper, Items.AIR);
+        ServerPlayer friend = player(helper, Items.AIR);
+        ItemStack book = give(me);
+        DimensionMap mine = map(me, book);
+        DimensionMap theirs = map(friend, give(friend));
+        List<ServerPlayer> party = List.of(me, friend);
+        UUID id = AtlasItem.id(book);
+        ResourceLocation world = me.level().dimension().location();
+        mine.draw(new ChunkPos(1, 1), MapTile.FOREST, new int[0], false);
+        // The same way as when someone makes them on the screen.
+        Surveying.onSetMark(me, new Messages.SetMark(id, world, new Mark("", "chest", "Treasure", 5, 5).withShared(true)));
+        Surveying.onSetMark(me, new Messages.SetMark(id, world, new Mark("", "house", "My secret", 6, 6)));
+        MapSharing.share(me.server, party, false);
+        helper.assertTrue(theirs.marks().size() == 1 && theirs.marks().values().iterator().next().name().equals("Treasure"), "They got " + theirs.marks());
+        helper.assertTrue(theirs.tile(new ChunkPos(1, 1)) == MapTile.EMPTY, "They got the land too");
+
+        // My friend changes it, and I get the change.
+        Mark treasure = theirs.marks().values().iterator().next();
+        theirs.mark(treasure.withName("Empty now"));
+        MapSharing.share(me.server, party, false);
+        helper.assertTrue(mine.marks().get(treasure.key()).name().equals("Empty now"), "The change didn't come back");
+
+        // The secret is shared later, and the treasure is removed for both.
+        Mark secret = mine.marks().values().stream().filter(mark -> mark.name().equals("My secret")).findFirst().orElseThrow();
+        Surveying.onSetMark(me, new Messages.SetMark(id, world, secret.withShared(true)));
+        Surveying.onRemoveMark(me, new Messages.RemoveMark(id, world, treasure.key()));
+        MapSharing.share(me.server, party, false);
+        helper.assertTrue(theirs.marks().size() == 1 && theirs.marks().containsKey(secret.key()), "They have " + theirs.marks());
+
+        // I stop sharing it. They keep theirs, but can't change mine any more.
+        Surveying.onSetMark(me, new Messages.SetMark(id, world, mine.marks().get(secret.key()).withShared(false)));
+        theirs.mark(theirs.marks().get(secret.key()).withName("Changed"));
+        theirs.mark(theirs.marks().get(secret.key()).withName("Changed again"));
+        MapSharing.share(me.server, party, false);
+        helper.assertTrue(mine.marks().get(secret.key()).name().equals("My secret") && theirs.marks().containsKey(secret.key()), "Mine is " + mine.marks());
+
+        // It's remembered after a restart.
+        CompoundTag saved = AtlasStore.map(friend.server, AtlasItem.id(AtlasStore.books(friend).getFirst())).save(new CompoundTag(), me.registryAccess());
+        helper.assertTrue(AtlasMap.load(saved, me.registryAccess()).in(world).marks().get(secret.key()).shared(), "Forgot that it's shared");
         helper.succeed();
     }
 

@@ -86,6 +86,9 @@ public final class ClientScene {
             // There's only one real player here, so the others are made up. The server disagrees, so this is repeated.
             PartyClient.onMates(new PartyMessages.Mates(List.of(new PartyMessages.Mate(friend(3), "Astrid", OVERWORLD, X - 260, Z - 10), new PartyMessages.Mate(friend(9), "Bjørn", OVERWORLD, X + 10, Z - 70))));
         }
+        if (waited >= 170) {
+            PartyClient.onOverview(new PartyMessages.Overview(List.of(new PartyMessages.Someone(minecraft.player.getUUID(), "Rhy", 1), new PartyMessages.Someone(friend(3), "Astrid", 1)), List.of(), List.of()));
+        }
         switch (waited) {
             case 1 -> Scene.server(player -> {
                 player.teleportTo(player.serverLevel(), X, 160, Z, Set.of(), 135, 40);
@@ -146,6 +149,30 @@ public final class ClientScene {
             }
             case 170 -> {
                 Scene.picture("78-party");
+                minecraft.setScreen(null);
+            }
+            case 175 -> book.use(minecraft.level, minecraft.player, InteractionHand.MAIN_HAND);
+            case 185 -> {
+                ((AtlasScreen) minecraft.screen).look(X - 50, Z, 4);
+                int x = minecraft.screen.width / 2 - 40;
+                int y = minecraft.screen.height / 2;
+                minecraft.screen.mouseClicked(x, y, 1);
+                for (char letter : "Meet here".toCharArray()) {
+                    minecraft.screen.charTyped(letter, 0);
+                }
+                // The flag, and then the box under the pictures.
+                minecraft.screen.mouseClicked(x + 12 + 6 + 2 * 22 + 8, y - 30 + 25 + 6, 0);
+                minecraft.screen.mouseClicked(x + 12 + 12, y - 30 + 66, 0);
+            }
+            case 188 -> {
+                Scene.picture("79-sharing-a-mark");
+                minecraft.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            }
+            case 200 -> {
+                Mark made = AtlasPages.page(id, OVERWORLD).marks.stream().filter(mark -> mark.name().equals("Meet here")).findFirst().orElse(null);
+                if (made == null || !made.kind().equals("flag") || !made.shared()) {
+                    throw new IllegalStateException("The mark became " + made);
+                }
                 minecraft.stop();
             }
             default -> {

@@ -37,5 +37,7 @@
   "screen.rhys_atlas.taken": "In a party",
   "screen.rhys_atlas.sharing.party": "Your party's atlases share one map",
   "screen.rhys_atlas.sharing.link": "Maps are shared by linking atlases",
-  "screen.rhys_atlas.sharing.off": "Maps aren't shared on this server"
+  "screen.rhys_atlas.sharing.off": "Maps aren't shared on this server",
+  "screen.rhys_atlas.share": "Share with party",
+  "screen.rhys_atlas.is_shared": "Shared with your party"
 }

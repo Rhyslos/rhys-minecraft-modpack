@@ -55,8 +55,9 @@ public final class ClientScene {
         }
         Minecraft minecraft = Minecraft.getInstance();
         waited++;
-        if (waited > 6000) {
-            throw new IllegalStateException("Got stuck at step " + step + " with " + (village == null ? "no village" : village.population() + " people"));
+        if (waited > 4000) {
+            Scene.picture("40-stuck");
+            throw new IllegalStateException("Got stuck at step " + step + " with " + (village == null ? "no village" : village.population() + " people, " + village.quests.size() + " quests, a church: " + village.hasBuilding(Kind.CHURCH) + " and a tavern: " + village.hasBuilding(Kind.TAVERN) + " at " + village.center()));
         }
         switch (step) {
             case 0 -> {

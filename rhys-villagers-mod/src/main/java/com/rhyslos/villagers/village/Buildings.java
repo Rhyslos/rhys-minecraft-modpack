@@ -97,13 +97,19 @@ public final class Buildings {
 
     /** An open, fairly flat piece of natural ground near the middle, or null. */
     public static BlockPos findSpot(ServerLevel level, Kind kind, BlockPos center, int nearest, int farthest, Collection<BoundingBox> taken) {
+        // Even ground close by if there is any, or else whatever can be levelled a bit further out.
+        BlockPos spot = search(level, kind, center, nearest, farthest, 3, taken);
+        return spot != null ? spot : search(level, kind, center, nearest, farthest + 24, 7, taken);
+    }
+
+    private static BlockPos search(ServerLevel level, Kind kind, BlockPos center, int nearest, int farthest, int uneven, Collection<BoundingBox> taken) {
         RandomSource random = RandomSource.create(center.asLong() + kind.ordinal() * 31L + taken.size());
-        for (int i = 0; i < 260; i++) {
+        for (int i = 0; i < 500; i++) {
             double turn = random.nextDouble() * Math.PI * 2;
             // Starts close and slowly looks further away.
-            double distance = nearest + (farthest - nearest) * Math.min(i / 200.0 + random.nextDouble() * 0.2, 1);
+            double distance = nearest + (farthest - nearest) * Math.min(i / 400.0 + random.nextDouble() * 0.2, 1);
             BlockPos corner = center.offset((int) (Math.cos(turn) * distance) - kind.width / 2, 0, (int) (Math.sin(turn) * distance) - kind.depth / 2);
-            BlockPos spot = level(level, kind, corner);
+            BlockPos spot = level(level, kind, corner, uneven);
             if (spot != null && taken.stream().noneMatch(box -> box.inflatedBy(3).intersects(box(kind, spot)))) {
                 return spot;
             }
@@ -111,7 +117,7 @@ public final class Buildings {
         return null;
     }
 
-    private static BlockPos level(ServerLevel level, Kind kind, BlockPos corner) {
+    private static BlockPos level(ServerLevel level, Kind kind, BlockPos corner, int uneven) {
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
         long sum = 0;
@@ -131,7 +137,7 @@ public final class Buildings {
                 sum += ground;
             }
         }
-        return high - low > 3 ? null : corner.atY((int) (sum / ((kind.width + 2L) * (kind.depth + 2L))));
+        return high - low > uneven ? null : corner.atY((int) (sum / ((kind.width + 2L) * (kind.depth + 2L))));
     }
 
     /** Ground nobody has built on. Paths and fields count as built. */

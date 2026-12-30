@@ -1,9 +1,9 @@
 package com.rhyslos.survival.gametest;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModItems;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -77,10 +77,12 @@ public final class ClientScene {
             }
             case 100 -> picture("1-camp");
             case 101 -> run("tp @a 0.5 -60 0.5 facing 0 -59.85 3");
-            case 110 -> KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT));
+            case 110 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 118 -> {
                 if (minecraft.player.getInventory().countItem(Items.COBBLESTONE) != 20) {
-                    throw new IllegalStateException("Right-clicking the dropped cobblestone didn't pick it up");
+                    throw new IllegalStateException("Right-clicking the dropped cobblestone didn't pick it up. Aimed at "
+                            + GroundItems.lookedAt(minecraft.player, 4.5) + " from " + minecraft.player.getEyePosition() + " looking " + minecraft.player.getLookAngle()
+                            + ", in front of " + minecraft.hitResult.getLocation() + ", holding " + minecraft.player.getInventory().items);
                 }
                 run("clear @a", "tp @a 0.5 -60 0.5 0 25");
             }

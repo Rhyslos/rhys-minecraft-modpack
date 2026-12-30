@@ -172,7 +172,7 @@ Everything below is built. The numbers are first guesses, and most can be change
 - **Orders:** half now and half when you pick it up. After 10 days without paying, you lose 10 reputation.
 - **Reputation:** from -100 to 100. Prices go from 60% more to 20% less. Below -50, they won't trade at all. Reaching 60 opens the Grand Master quest.
 - **Losing reputation:** hitting (-4), killing (-40), breaking a promise (-8), giving up a quest (-3), not paying for an order (-10), and bad choices in quests.
-- **Services:** the smith repairs, the priest heals, the innkeeper has beds (3 coins) and free water, and the cartographer has maps to the next village (8 coins).
+- **Services:** the smith repairs, the priest heals, the innkeeper has beds (3 coins) and free water, and the cartographer has maps to the next village (8 coins). With the Atlas mod, the cartographer also [copies and links atlases](atlas.md).
 
 **Quests**
 

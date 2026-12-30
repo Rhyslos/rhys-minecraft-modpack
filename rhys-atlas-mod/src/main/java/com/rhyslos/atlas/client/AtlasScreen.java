@@ -24,7 +24,7 @@ public class AtlasScreen extends Screen {
     private static final ResourceLocation CENTER = Atlas.id("textures/gui/center.png");
     private static final int WIDTH = 320;
     private static final int HEIGHT = 212;
-    private static final int EDGE = 13;
+    private static final int EDGE = 9;
     private static final int INK = 0xFF422C1C;
     private static final float[] SCALES = {2, 3, 4, 6, 8, 12, 16, 24, 32};
 
@@ -164,7 +164,7 @@ public class AtlasScreen extends Screen {
         }
         if (isHere() && minecraft.player != null) {
             graphics.pose().pushPose();
-            graphics.pose().translate(screenX(Mth.lerp(partialTick, minecraft.player.xo, minecraft.player.getX())), screenZ(Mth.lerp(partialTick, minecraft.player.zo, minecraft.player.getZ())), 5);
+            graphics.pose().translate(screenX(Mth.lerp(partialTick, minecraft.player.xo, minecraft.player.getX())), screenZ(Mth.lerp(partialTick, minecraft.player.zo, minecraft.player.getZ())), 0);
             graphics.pose().mulPose(Axis.ZP.rotationDegrees(minecraft.player.getViewYRot(partialTick) + 180));
             MapPainter.mark(graphics, "player", -5, -5, 10);
             graphics.pose().popPose();
@@ -173,15 +173,15 @@ public class AtlasScreen extends Screen {
         int middle = left + WIDTH / 2;
         for (int i = 0; i < 9; i++) {
             int shade = (int) (70 * (1 - i / 9.0) * (1 - i / 9.0)) << 24 | 0x2A1A0E;
-            graphics.fill(middle + i, top + EDGE, middle + i + 1, top + HEIGHT - EDGE, 10, shade);
-            graphics.fill(middle - i - 1, top + EDGE, middle - i, top + HEIGHT - EDGE, 10, shade);
+            graphics.fill(middle + i, top + EDGE, middle + i + 1, top + HEIGHT - EDGE, shade);
+            graphics.fill(middle - i - 1, top + EDGE, middle - i, top + HEIGHT - EDGE, shade);
         }
         graphics.disableScissor();
     }
 
     private void label(GuiGraphics graphics, String text, double centerX, double y) {
         graphics.pose().pushPose();
-        graphics.pose().translate(centerX, y, 2);
+        graphics.pose().translate(centerX, y, 0);
         graphics.pose().scale(0.75F, 0.75F, 1);
         int half = font.width(text) / 2;
         // A bit of paper behind it, so it can be read on top of a forest.

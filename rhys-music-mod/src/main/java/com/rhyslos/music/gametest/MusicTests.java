@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -156,7 +157,7 @@ public class MusicTests {
     public static void onlyOwnersSetUpSongs(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
         helper.assertFalse(SongServer.canEdit(player), "Anyone can change the songs");
-        player.server.getPlayerList().op(player.getGameProfile());
+        player.server.getPlayerList().getOps().add(new ServerOpListEntry(player.getGameProfile(), 4, false));
         boolean can = SongServer.canEdit(player);
         player.server.getPlayerList().deop(player.getGameProfile());
         helper.assertTrue(can, "An operator can't change the songs");

@@ -33,7 +33,7 @@ public final class Groups {
         TAGS.put("snow", List.of(Tags.Biomes.IS_SNOWY, Tags.Biomes.IS_ICY));
         TAGS.put("savanna", List.of(BiomeTags.IS_SAVANNA));
         TAGS.put("desert", List.of(Tags.Biomes.IS_DESERT));
-        TAGS.put("mountain", List.of(BiomeTags.IS_MOUNTAIN));
+        TAGS.put("mountain", List.of(BiomeTags.IS_MOUNTAIN, BiomeTags.IS_HILL));
         TAGS.put("taiga", List.of(BiomeTags.IS_TAIGA));
         TAGS.put("forest", List.of(BiomeTags.IS_FOREST));
     }

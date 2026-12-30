@@ -1,9 +1,9 @@
 {
-  "feature": "rhys_survival:loose_flint",
+  "feature": "rhys_survival:gravel_flint",
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 8
+      "chance": 3
     },
     {
       "type": "minecraft:in_square"

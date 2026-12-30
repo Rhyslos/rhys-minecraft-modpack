@@ -3,7 +3,8 @@
   "biomes": "#minecraft:is_overworld",
   "features": [
     "rhys_survival:few_loose_stone",
-    "rhys_survival:few_loose_flint"
+    "rhys_survival:few_loose_flint",
+    "rhys_survival:gravel_flint"
   ],
   "step": "vegetal_decoration"
 }

@@ -65,18 +65,22 @@ public class GroundTests {
     /** Tries to place flint many times on different ground. */
     @GameTest(template = "empty")
     public static void flintOnlyLiesOnNaturalGround(GameTestHelper helper) {
-        helper.assertTrue(tryFlint(helper, Blocks.SAND) > 0, "flint should lie on sand");
-        helper.assertTrue(tryFlint(helper, Blocks.GRASS_BLOCK) > 0, "flint should lie on grass");
-        helper.assertTrue(tryFlint(helper, Blocks.OAK_PLANKS) == 0, "flint shouldn't lie on a roof");
-        helper.assertTrue(tryFlint(helper, Blocks.OAK_LEAVES) == 0, "flint shouldn't lie on leaves");
+        helper.assertTrue(tryFlint(helper, "river_flint", Blocks.GRASS_BLOCK) > 0, "flint should lie on river banks");
+        helper.assertTrue(tryFlint(helper, "gravel_flint", Blocks.GRAVEL) > 0, "flint should lie on gravel");
+        helper.assertTrue(tryFlint(helper, "gravel_flint", Blocks.GRASS_BLOCK) == 0, "the extra flint for gravel shouldn't lie on grass");
+        helper.assertTrue(tryFlint(helper, "river_flint", Blocks.SAND) == 0, "flint shouldn't lie on sand");
+        helper.assertTrue(tryFlint(helper, "river_flint", Blocks.OAK_PLANKS) == 0, "flint shouldn't lie on a roof");
+        helper.assertTrue(tryFlint(helper, "river_flint", Blocks.OAK_LEAVES) == 0, "flint shouldn't lie on leaves");
         helper.succeed();
     }
 
-    private static int tryFlint(GameTestHelper helper, Block ground) {
+    private static int tryFlint(GameTestHelper helper, String feature, Block ground) {
         var level = helper.getLevel();
         ConfiguredFeature<?, ?> flint = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
-                .get(ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "loose_flint"));
+                .get(ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, feature));
         var block = ModBlocks.LOOSE_FLINT.get();
+        // Gravel needs something to lie on.
+        BlockPos.betweenClosed(0, 0, 0, 6, 0, 6).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
         BlockPos.betweenClosed(0, 1, 0, 6, 1, 6).forEach(pos -> helper.setBlock(pos.immutable(), ground));
         int found = 0;
         for (int i = 0; i < 200; i++) {

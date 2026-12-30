@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_river",
+  "features": [
+    "rhys_survival:river_flint"
+  ],
+  "step": "vegetal_decoration"
+}

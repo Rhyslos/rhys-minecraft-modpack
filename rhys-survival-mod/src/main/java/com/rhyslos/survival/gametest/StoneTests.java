@@ -71,11 +71,11 @@ public class StoneTests {
     public static void looseRocksAreInTheWorld(GameTestHelper helper) {
         var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         var features = helper.getLevel().registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
-        for (String name : new String[]{"few_loose_stone", "many_loose_stone", "few_loose_flint", "many_loose_flint"}) {
+        for (String name : new String[]{"few_loose_stone", "many_loose_stone", "few_loose_flint", "gravel_flint", "river_flint"}) {
             var feature = features.get(ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, name));
             helper.assertTrue(feature != null, "missing " + name);
             helper.assertTrue(biomes.getOrThrow(Biomes.RIVER).getGenerationSettings().hasFeature(feature), name + " should be in rivers");
-            helper.assertTrue(biomes.getOrThrow(Biomes.PLAINS).getGenerationSettings().hasFeature(feature) == name.startsWith("few"), "plains should only have few, but check " + name);
+            helper.assertTrue(biomes.getOrThrow(Biomes.PLAINS).getGenerationSettings().hasFeature(feature) == (name.startsWith("few") || name.equals("gravel_flint")), "check whether plains should have " + name);
         }
         helper.succeed();
     }

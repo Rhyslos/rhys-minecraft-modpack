@@ -24,7 +24,7 @@ The start is slower than normal Minecraft, but it shouldn't be annoying.
 #### Keeping the start smooth
 
 - Only natural trees fall over, so buildings made of logs are safe.
-- Loose flint and stones can be found on the ground, mostly near rivers and hills, in case there's no gravel nearby.
+- Loose flint can be found on the ground, mostly near rivers and on gravel, and very rarely in woods and open plains. Loose stones are found all over, mostly near rivers and hills.
 - A flint axe should take a few minutes, and the mallet should be ready by the first evening.
 - The mallet drops 2 or 3 stones per block.
 
@@ -194,7 +194,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Punching wood:** works as normal, one log at a time.
 - **Woodcutting log:** any log and a flint axe. Right-click it with an axe to stand a log from your inventory on it, which is as thin as a stone wall post. One left click with the axe splits it into 2 crude planks, and you can swing once a second. Break the standing log without an axe to get it back.
 - **Crude planks:** make a crafting table or sticks, and work as furnace fuel.
-- **Loose stones and flint:** stones lie on natural ground all over the overworld, and more often by rivers, hills, mountains and beaches. Flint is rare, and only lies on sand, gravel and grass. Right-click to pick them up. Gravel also has a 25% chance to give a stone.
+- **Loose stones and flint:** stones lie on natural ground all over the overworld, and more often by rivers, hills, mountains and beaches. Flint is mostly found on river banks and on gravel. It's very rare on grass anywhere else, and never lies on sand. Right-click to pick them up. Gravel also has a 25% chance to give a stone.
 - **Stone mallet:** 2 stones and a stick, made in the inventory. Lasts for 120 blocks. It smashes natural stone into 2 or 3 stones, and mines everything a stone pickaxe could, so iron ore gives raw iron until the Blacksmithing mod adds nuggets.
 - **Cobblestone:** 4 stones. Placed cobblestone comes back whole.
 - **Pickaxes:** wooden and stone ones can't be crafted. Until the Blacksmithing mod is in, an iron pickaxe is the first.

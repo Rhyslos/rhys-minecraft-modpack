@@ -25,7 +25,7 @@ public final class SurvivalInput {
         if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isSpectator()) {
             return;
         }
-        double reach = player.entityInteractionRange();
+        double reach = player.blockInteractionRange();
         HitResult hit = minecraft.hitResult;
         if (hit != null && hit.getType() != HitResult.Type.MISS) {
             // Not through walls. The extra bit is for blocks lying right on the surface you look at.

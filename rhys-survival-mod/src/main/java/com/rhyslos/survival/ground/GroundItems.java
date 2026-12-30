@@ -61,7 +61,9 @@ public final class GroundItems {
 
     /** Takes the block, and any more of the same kind lying right next to it. */
     public static void pickUp(ServerPlayer player, ItemEntity clicked) {
-        if (!clicked.isAlive() || !isPickedUpByHand(clicked.getItem()) || player.isSpectator() || !player.canInteractWithEntity(clicked, 1.0)) {
+        // The same reach as for blocks, with a little extra in case of lag.
+        double extraReach = player.blockInteractionRange() - player.entityInteractionRange() + 1;
+        if (!clicked.isAlive() || !isPickedUpByHand(clicked.getItem()) || player.isSpectator() || !player.canInteractWithEntity(clicked, extraReach)) {
             return;
         }
         Item kind = clicked.getItem().getItem();

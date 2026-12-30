@@ -3,7 +3,9 @@ package com.rhyslos.survival.gametest;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModItems;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -13,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -73,26 +76,34 @@ public final class ClientScene {
                         "summon item 0 -60 2 {Item:{id:\"minecraft:stick\",count:1}}");
             }
             case 100 -> picture("1-camp");
-            case 105 -> server(player -> {
+            case 101 -> run("tp @a 0.5 -60 0.5 facing 0 -59.85 3");
+            case 110 -> KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT));
+            case 118 -> {
+                if (minecraft.player.getInventory().countItem(Items.COBBLESTONE) != 20) {
+                    throw new IllegalStateException("Right-clicking the dropped cobblestone didn't pick it up");
+                }
+                run("clear @a", "tp @a 0.5 -60 0.5 0 25");
+            }
+            case 125 -> server(player -> {
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.FLINT_AXE.get()));
                 player.gameMode.destroyBlock(new BlockPos(0, -59, 7));
             });
-            case 112 -> picture("2-tree-starts-to-fall");
-            case 126 -> picture("3-tree-falling");
-            case 140 -> run("tp @a 0.5 -54 5.5 0 45", "effect give @a slow_falling 5 0 true");
-            case 146 -> picture("4-tree-down");
-            case 185 -> {
+            case 132 -> picture("2-tree-starts-to-fall");
+            case 146 -> picture("3-tree-falling");
+            case 160 -> run("tp @a 0.5 -54 5.5 0 45", "effect give @a slow_falling 5 0 true");
+            case 166 -> picture("4-tree-down");
+            case 205 -> {
                 run("tp @a 0.5 -60 0.5 0 0", "clear @a", "fill -30 -61 -30 30 -61 40 snow_block", "kill @e[type=item]");
                 cold = -32;
             }
-            case 300 -> picture("5-shivering");
-            case 301 -> cold = -60;
-            case 440 -> {
+            case 340 -> picture("5-shivering");
+            case 341 -> cold = -60;
+            case 480 -> {
                 picture("6-freezing");
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             }
-            case 470, 474, 478, 482 -> picture("7-breath-" + time);
-            case 490 -> minecraft.stop();
+            case 510, 514, 518, 522 -> picture("7-breath-" + time);
+            case 530 -> minecraft.stop();
             default -> {
             }
         }

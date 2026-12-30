@@ -48,9 +48,9 @@ public final class PartyServer {
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % 40 == 0 && AtlasConfig.SHARING.get() == AtlasConfig.Sharing.PARTY) {
+        if (server.getTickCount() % 40 == 0) {
             for (List<UUID> party : Parties.of(server).all()) {
-                MapSharing.share(server, party.stream().map(server.getPlayerList()::getPlayer).filter(Objects::nonNull).toList());
+                MapSharing.share(server, party.stream().map(server.getPlayerList()::getPlayer).filter(Objects::nonNull).toList(), AtlasConfig.SHARING.get() == AtlasConfig.Sharing.PARTY);
             }
         }
         // Invitations run out by themselves.

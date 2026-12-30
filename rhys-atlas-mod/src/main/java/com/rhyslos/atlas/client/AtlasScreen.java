@@ -3,9 +3,11 @@ package com.rhyslos.atlas.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.rhyslos.atlas.Atlas;
+import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.party.PartyMessages;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -17,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -44,6 +47,8 @@ public class AtlasScreen extends Screen {
     private double x;
     private double z;
     private static int zoom = 4;
+    /** New marks start with what you chose the last time. */
+    private static boolean shareNext;
 
     /** The mark that's being made or changed, or null. */
     private Mark editing;
@@ -262,7 +267,11 @@ public class AtlasScreen extends Screen {
         } else if (hovered >= 0) {
             graphics.renderTooltip(font, hovered == 0 ? Component.translatable("screen.rhys_atlas.center") : worldName(worlds.get(hovered - 1)), mouseX, mouseY);
         } else if (mark != null && !mark.name().isEmpty()) {
-            graphics.renderTooltip(font, Component.literal(mark.name()), mouseX, mouseY);
+            List<Component> about = new ArrayList<>(List.of(Component.literal(mark.name())));
+            if (mark.shared()) {
+                about.add(Component.translatable("screen.rhys_atlas.is_shared").withStyle(ChatFormatting.GRAY));
+            }
+            graphics.renderComponentTooltip(font, about, mouseX, mouseY);
         }
     }
 
@@ -273,7 +282,20 @@ public class AtlasScreen extends Screen {
     }
 
     private int editorY() {
-        return Mth.clamp((int) screenZ(editing.z()) - 30, top + EDGE, top + HEIGHT - EDGE - 82);
+        return Mth.clamp((int) screenZ(editing.z()) - 30, top + EDGE, top + HEIGHT - EDGE - editorHeight());
+    }
+
+    /** There's only something to choose in a party that doesn't share everything already. */
+    private static boolean canShare() {
+        return !PartyClient.overview().party().isEmpty() && AtlasConfig.SHARING.get() != AtlasConfig.Sharing.PARTY;
+    }
+
+    private static int editorHeight() {
+        return canShare() ? 96 : 82;
+    }
+
+    private boolean isOnShare(double mouseX, double mouseY) {
+        return canShare() && mouseX >= editorX() + 6 && mouseX < editorX() + 116 && mouseY >= editorY() + 60 && mouseY < editorY() + 73;
     }
 
     private void showEditor() {
@@ -283,8 +305,8 @@ public class AtlasScreen extends Screen {
         remove.visible = open;
         if (open) {
             name.setPosition(editorX() + 6, editorY() + 6);
-            done.setPosition(editorX() + 6, editorY() + 60);
-            remove.setPosition(editorX() + 63, editorY() + 60);
+            done.setPosition(editorX() + 6, editorY() + editorHeight() - 22);
+            remove.setPosition(editorX() + 63, editorY() + editorHeight() - 22);
             remove.setMessage(Component.translatable(editing.key().isEmpty() ? "gui.cancel" : "screen.rhys_atlas.remove"));
         }
     }
@@ -297,7 +319,7 @@ public class AtlasScreen extends Screen {
     }
 
     private void save() {
-        PacketDistributor.sendToServer(new Messages.SetMark(atlas, dimension, new Mark(editing.key(), editing.kind(), name.getValue(), editing.x(), editing.z())));
+        PacketDistributor.sendToServer(new Messages.SetMark(atlas, dimension, editing.withName(name.getValue())));
         stopEditing();
     }
 
@@ -323,8 +345,15 @@ public class AtlasScreen extends Screen {
     private void renderEditor(GuiGraphics graphics, int mouseX, int mouseY) {
         int ex = editorX();
         int ey = editorY();
-        graphics.fill(ex, ey, ex + 122, ey + 82, 0xFFDEC596);
-        graphics.renderOutline(ex, ey, 122, 82, INK);
+        graphics.fill(ex, ey, ex + 122, ey + editorHeight(), 0xFFDEC596);
+        graphics.renderOutline(ex, ey, 122, editorHeight(), INK);
+        if (canShare()) {
+            graphics.renderOutline(ex + 7, ey + 62, 9, 9, isOnShare(mouseX, mouseY) ? RED : INK);
+            if (editing.shared()) {
+                graphics.fill(ex + 9, ey + 64, ex + 14, ey + 69, RED);
+            }
+            graphics.drawString(font, Component.translatable("screen.rhys_atlas.share").withStyle(LETTERS), ex + 20, ey + 63, INK, false);
+        }
         for (int i = 0; i < Mark.KINDS.size(); i++) {
             int px = ex + 6 + i % 5 * 22;
             int py = ey + 25 + i / 5 * 17;
@@ -347,10 +376,15 @@ public class AtlasScreen extends Screen {
         if (editing != null) {
             int picture = pictureAt(mouseX, mouseY);
             if (picture >= 0) {
-                editing = new Mark(editing.key(), Mark.KINDS.get(picture), editing.name(), editing.x(), editing.z());
+                editing = editing.withKind(Mark.KINDS.get(picture));
                 return true;
             }
-            boolean inside = mouseX >= editorX() && mouseX < editorX() + 122 && mouseY >= editorY() && mouseY < editorY() + 82;
+            if (isOnShare(mouseX, mouseY)) {
+                editing = editing.withShared(!editing.shared());
+                shareNext = editing.shared();
+                return true;
+            }
+            boolean inside = mouseX >= editorX() && mouseX < editorX() + 122 && mouseY >= editorY() && mouseY < editorY() + editorHeight();
             if (!inside) {
                 stopEditing();
             }
@@ -371,7 +405,7 @@ public class AtlasScreen extends Screen {
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && isOnPaper(mouseX, mouseY)) {
             Mark mark = markAt(mouseX, mouseY);
             if (mark == null) {
-                edit(new Mark("", Mark.KINDS.getFirst(), "", Mth.floor(x + (mouseX - left - WIDTH / 2.0) * 16 / scale()), Mth.floor(z + (mouseY - top - HEIGHT / 2.0) * 16 / scale())));
+                edit(new Mark("", Mark.KINDS.getFirst(), "", Mth.floor(x + (mouseX - left - WIDTH / 2.0) * 16 / scale()), Mth.floor(z + (mouseY - top - HEIGHT / 2.0) * 16 / scale())).withShared(shareNext && canShare()));
             } else if (mark.isOwn()) {
                 edit(mark);
             }

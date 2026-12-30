@@ -246,7 +246,7 @@ public final class Surveying {
         if (wanted.key().isEmpty() ? map.marks().size() >= MOST_MARKS : old == null || !old.isOwn()) {
             return;
         }
-        map.mark(new Mark(wanted.key().isEmpty() ? DimensionMap.newKey() : wanted.key(), wanted.kind(), name, wanted.x(), wanted.z()));
+        map.mark(new Mark(wanted.key().isEmpty() ? DimensionMap.newKey() : wanted.key(), wanted.kind(), name, wanted.x(), wanted.z()).withShared(wanted.shared()));
         atlas.setDirty();
         update(player);
     }

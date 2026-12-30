@@ -16,7 +16,7 @@ public final class AtlasConfig {
     }
 
     public static final ModConfigSpec.EnumValue<Sharing> SHARING = BUILDER
-            .comment("How players share maps. Party mates always see each other on the map.",
+            .comment("How players share maps. Party mates always see each other on the map, and the marks someone chose to share.",
                     "PARTY: atlases in a party share everything by themselves. Cartographers can link atlases too.",
                     "LINK: only atlases that a cartographer has linked share a map.",
                     "OFF: maps aren't shared, and atlases can't be linked. Ones that were linked before stay linked.")

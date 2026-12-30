@@ -43,6 +43,7 @@ Set on the server with `sharing` in `rhys_atlas-server.toml`:
 **Marks**
 
 - Right-click the map to make a mark, with a name and one of ten pictures. Right-click a mark to change or remove it.
+- In a party, a mark can be shared by ticking **Share with party**. It shows up in the others' atlases after a couple of seconds, whatever the map sharing is set to. Anyone who has it can change or remove it for everyone. If you stop sharing it, the others keep the one they have.
 - Villages you've been to get their name. With the Villagers mod, so do stops along the roads, abandoned villages, and Grand Masters you've met. Roads are drawn as dashed lines.
 
 **The cartographer**

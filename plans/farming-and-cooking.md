@@ -20,7 +20,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 #### Harvest seasons
 
-There are no full weather seasons. Instead, four months mimic the seasons, and each one lasts 10 Minecraft days. Winter season should make days shorter and nights colder and longer.
+There are no full weather seasons. Instead, four months mimic the seasons, and each one lasts 10 Minecraft days. Winter season should make days shorter and nights colder and longer. In winter it snows lightly, with some fog, but the snow doesn't settle on the ground. The top layer of water freezes at night.
 
 | Month | Harvest |
 | --- | --- |
@@ -101,7 +101,8 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | Dishes | 20 | 20 | 0 | A guess of 20 dishes, since they aren't listed yet |
 | Pantry | 2 | 2 | 1 | Model: pantry |
 | Brewery | 7 | 4 | 1 | Barrel and 5 drinks. Model: brewing barrel |
-| **Total** | **168** | **151** | **4** |  |
+| Winter | 2 | 2 | 0 | Thin ice, and a snowflake |
+| **Total** | **170** | **153** | **4** |  |
 
 ### Stand-ins until the 3D models are ready
 
@@ -120,6 +121,8 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Months:** spring, summer, fall and winter last 10 days each, and a new world starts in spring. The game tells you when a month begins, and the date when you log in.
 - **Growth:** a well-tended crop takes about 4 days in spring and fall. In summer and winter it's 3 times slower, but only 1.5 times for hardy crops: potatoes, carrots, beetroots, onions, garlic, leeks, cabbage, broccoli, barley, oats, thyme and parsley.
 - **Winter:** shorter days and longer, colder nights. Bushes don't grow berries.
+- **Snow and fog:** light snow falls all winter, sometimes a bit more and sometimes less, with fog. It doesn't settle on the ground. Rain becomes heavier snow, which doesn't make you or the soil wet. Deserts, savannas and jungles have no winter weather.
+- **Ice:** the top layer of lakes, ponds and rivers freezes on winter nights, from the shore and inwards, and melts in the morning. Break the ice to get to the water. A torch keeps the water around it open. The sea, streams, and water next to a water wheel or sugar cane don't freeze.
 - **Watering:** water next to the soil does nothing. A waterskin waters 1 block, and a bucket or watering can waters 9. The can holds 12 uses. Watered soil stays wet for about a day and a half, and rain waters it too. Crops in dry soil grow 4 times slower.
 - **Weeds:** grow on dry, neglected soil and make the crops beside them half as fast. Pull them for grass fibre.
 - **Harvest:** the game remembers how each plant was looked after. Neglected plants give about half as much, and poor food. Well-tended ones give one and a half times as much, and fine food.
@@ -174,7 +177,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 
 1. ~~Soil that dries out, watering and the watering can~~ (done)
 2. ~~Slower growth and harvest quality~~ (done)
-3. ~~The four months, and longer, colder winter nights~~ (done)
+3. ~~The four months, and longer, colder winter nights with snow, fog and ice~~ (done)
 4. ~~New crops~~ (done)
 5. ~~Oven, pan and pot~~ (done)
 6. ~~Weeds~~ (done)

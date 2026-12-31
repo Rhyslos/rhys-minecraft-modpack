@@ -3,9 +3,15 @@
   "package": "com.rhyslos.farming.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FarmBlockMixin"
+    "FarmBlockMixin",
+    "LevelMixin",
+    "ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "ClientLevelMixin",
+    "LevelRendererMixin"
+  ]
 }

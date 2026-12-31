@@ -9,6 +9,7 @@ import com.rhyslos.farming.registry.ModAttachments;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModComponents;
 import com.rhyslos.farming.registry.ModItems;
+import com.rhyslos.farming.registry.ModParticles;
 import com.rhyslos.farming.registry.ModRecipes;
 import com.rhyslos.farming.seasons.SeasonEvents;
 import com.rhyslos.rhylib.RhyMods;
@@ -31,6 +32,7 @@ public class Farming {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
         ModRecipes.MENUS.register(modBus);

@@ -5,6 +5,7 @@ import com.rhyslos.farming.brewing.Drunk;
 import com.rhyslos.farming.crops.Grade;
 import com.rhyslos.farming.crops.WateringCanItem;
 import com.rhyslos.farming.registry.ModComponents;
+import com.rhyslos.farming.registry.ModParticles;
 import com.rhyslos.farming.registry.ModRecipes;
 import com.rhyslos.rhylib.network.PlayerStats;
 import net.minecraft.ChatFormatting;
@@ -14,6 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -25,6 +27,11 @@ public final class FarmingClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModRecipes.OVEN_MENU.get(), OvenScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.SNOWFLAKE.get(), SnowflakeParticle::provider);
     }
 
     @SubscribeEvent

@@ -1,15 +1,19 @@
 package com.rhyslos.atlas.map;
 
+import com.rhyslos.atlas.Atlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -31,6 +35,8 @@ public enum MapTile {
         GRASS, TREE, PINE, BIRCH, DARK_TREE, JUNGLE, ACACIA, CACTUS, DUNE, MOUNTAIN, SNOWY_PEAK, HILL, MESA, REEDS, MUSHROOM, CHERRY, FLOWER, SNOWY_PINE, SNOW, WAVES, ICE, SPIKE, CRIMSON, WARPED, SOUL, BASALT, END, LAVA, DOTS
     }
 
+    /** Ice that's only there for a night. */
+    private static final TagKey<Block> DRAWN_AS_WATER = TagKey.create(Registries.BLOCK, Atlas.id("drawn_as_water"));
     private static final MapTile[] ALL = values();
 
     public final Drawing drawing;
@@ -83,7 +89,7 @@ public enum MapTile {
                 continue;
             }
             BlockState top = chunk.getBlockState(spot.set(x, y, z));
-            if (top.getFluidState().is(FluidTags.WATER)) {
+            if (top.getFluidState().is(FluidTags.WATER) || top.is(DRAWN_AS_WATER)) {
                 water++;
             } else if (top.is(BlockTags.ICE)) {
                 ice++;

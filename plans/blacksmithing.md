@@ -11,7 +11,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 ### Blacksmithing tiers
 
-The steps are the same at every tier: heat the metal, shape it, cool it in water and put the parts together. Only the equipment gets better. Hammering is about good timing: good hits give better gear, and bad hits still finish the job.
+The steps are the same at every tier: heat the metal, hammer it into shape on the anvil and cool it in water. Only the equipment gets better. You stand at the anvil with the hammer in one hand and tongs in the other, and strike the metal yourself. Hammering is about aim and timing: good hits give better gear, and bad hits still finish the job.
 
 |  | Crude | Mid | Advanced |
 | --- | --- | --- | --- |
@@ -71,14 +71,14 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | --- | --- | --- | --- | --- |
 | Ores, nuggets and ingots | 16 | 6 | 0 | Tin, bronze, steel and mithril, plus ore nuggets for the existing metals |
 | Crude smithing | 3 | 3 | 2 | Models: clay and stone furnace, flat stone anvil |
-| Mid smithing | 5 | 5 | 2 | Hammer. Models: brick forge, bellows |
+| Mid smithing | 9 | 9 | 2 | Hammer, tongs (empty and carrying), unfinished piece, spark. Models: brick forge, bellows |
 | Advanced smithing | 11 | 11 | 3 | 4 moulds, molten metal. Models: foundry, crucible, water-powered hammer |
 | Metal parts | 36 | 6 | 0 | 6 parts (such as axe head and blade) in 6 metals |
 | New tools and swords | 20 | 5 | 0 | 5 types in copper, bronze, steel and mithril |
 | New armour | 24 | 6 | 0 | 4 sets in copper, bronze, steel and mithril, icons and worn textures |
 | Armour lining and cooling inlay | 4 | 4 | 0 | 2 items and 2 overlays |
 | Small parts | 3 | 3 | 0 | Iron trigger, nails, straps |
-| **Total** | **122** | **49** | **7** |  |
+| **Total** | **126** | **53** | **7** |  |
 
 ### Stand-ins until the 3D models are ready
 
@@ -102,12 +102,16 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Brick forge:** bricks around a crude furnace. With bellows next to it, it also makes iron, and steel from an iron ingot and 2 coal or charcoal.
 - **Bellows:** wood, leather and nails. One pump lasts 30 seconds, and a water wheel next to it keeps it going.
 - **Foundry:** steel, gears and deepslate bricks around a forge. Needs a crucible beside it, bellows run by a water wheel, and a mould. Makes 4 at a time. The ingot mould makes ingots, including mithril, and netherite from 4 scrap and 4 gold. The plate mould casts armour plates, and the tool mould casts the part you pick.
-- **Heating:** ingots by themselves come out hot. Hot metal cools after 90 seconds.
-- **Hammering:** use a flat stone with a stone mallet for copper and bronze, or an anvil with a smithing hammer for everything. Pick a shape, then hit five times when the marker is in the green. You have 20 seconds.
+- **Heating:** ingots by themselves come out hot. Hot metal cools after 90 seconds, and gets darker while it does.
+- **Tongs:** 4 sticks and a copper ingot. Hold them in one hand to carry hot metal. Without them it burns you after a few seconds.
+- **Laying metal on the anvil:** right-click with hot ingots and tongs, and pick what to make from the list. Sticks and leather straps are taken at the same time, so the piece is finished when it's cooled. Copper and bronze can be done on a flat stone with a stone mallet. Everything else needs an anvil and a smithing hammer.
+- **Hammering:** a spot on the metal glows and fades. Aim at it, hold left click to lift the hammer, and let go when it glows the most. The spot moves after each hit, and each of the five hits changes the shape. A clear ring and lots of sparks mean a good hit.
+- **Too cold:** if the metal goes dark, pick it up and heat it again in a furnace. It remembers the hits it already got.
+- **Camera:** first person, or over the shoulder. Change it under Mods, Rhy's Blacksmithing Mod, Config.
 - **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger. Cast and machine-made parts are always plain.
-- **Quenching:** cool the hot part in water by using it on water or a cauldron, or throwing it in. If it cools by itself, it gets one step worse.
-- **Putting it together:** a head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.
-- **Repairs:** put the gear and ingots of the same metal on an anvil. One ingot fixes a third, as many times as you like. Sneak and use the anvil to get the normal screen for naming things.
+- **Cooling:** use the tongs on water or a cauldron, or throw the piece in water. If it cools by itself, it gets one step worse.
+- **Cast parts:** parts from the foundry and the water-powered hammer are put together at a crafting table. A head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.
+- **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 3 hits. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
 - **Water-powered hammer:** next to a water wheel, it shapes a whole stack of hot ingots at once.
 - **Metals:** copper tools are between stone and iron, bronze is almost iron, steel mines obsidian and mithril is the best. Mithril armour makes you a little faster, and netherite armour a little slower.
 - **Diamond tools and armour** can't be crafted, and netherite gear is smithed like the rest.

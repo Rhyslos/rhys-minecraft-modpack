@@ -29,6 +29,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -145,11 +147,16 @@ public final class TemperatureEvents {
         return Math.clamp((float) (60 * (1 - (Math.sqrt(nearest) - 2) / (FIRE_RANGE - 1))), 0, 60);
     }
 
+    /** A thin layer that lies everywhere all winter shouldn't slow anyone down. */
+    private static boolean isHeavySnow(BlockState state) {
+        return state.is(BlockTags.SNOW) && !(state.is(ModTags.EASY_WHEN_THIN) && state.hasProperty(BlockStateProperties.LAYERS) && state.getValue(BlockStateProperties.LAYERS) == 1);
+    }
+
     private static void applyEffects(ServerPlayer player, float before, float now, boolean affected) {
         boolean freezing = now < Climate.FREEZING;
         boolean burning = now > Climate.BURNING;
         slow(player, SLOWDOWN, freezing || burning ? -0.15 : 0);
-        slow(player, SNOW_SLOWDOWN, affected && player.getBlockStateOn().is(BlockTags.SNOW) || affected && player.getInBlockState().is(BlockTags.SNOW) ? -0.08 * heavyPieces(player) : 0);
+        slow(player, SNOW_SLOWDOWN, affected && (isHeavySnow(player.getBlockStateOn()) || isHeavySnow(player.getInBlockState())) ? -0.08 * heavyPieces(player) : 0);
         if (!affected) {
             return;
         }

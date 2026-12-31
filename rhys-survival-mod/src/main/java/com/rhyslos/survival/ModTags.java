@@ -37,6 +37,9 @@ public final class ModTags {
     /** Fires big enough to warm you. Torches are too small. */
     public static final TagKey<Block> WARMS_PLAYERS = block("warms_players");
 
+    /** Snow that only slows metal armour down when it's more than one layer deep. */
+    public static final TagKey<Block> EASY_WHEN_THIN = block("easy_when_thin");
+
     /** Biomes where the water is perfectly safe. */
     public static final TagKey<Biome> RUNNING_WATER = biome("has_running_water");
     /** Biomes where it always makes you sick. */

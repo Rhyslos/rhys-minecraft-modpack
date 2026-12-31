@@ -262,7 +262,7 @@ public class FarmTests {
     public static void weedsLoveDrySoil(GameTestHelper helper) {
         int dry = weeds(helper, 0);
         int wet = weeds(helper, 7);
-        helper.assertTrue(dry > 20 && dry > wet * 4, dry + " weeds on dry soil and " + wet + " on wet soil");
+        helper.assertTrue(dry > 300 && wet > 5 && dry > wet * 8, dry + " weeds on dry soil and " + wet + " on wet soil");
         helper.setBlock(BASE.below(), FARMLAND);
         helper.setBlock(BASE, ModBlocks.WEEDS.get());
         helper.assertTrue(GrowthEvents.hasWeedsBeside(helper.getLevel(), helper.absolutePos(BASE.east())), "the crop beside it should notice");
@@ -273,7 +273,7 @@ public class FarmTests {
 
     private static int weeds(GameTestHelper helper, int moisture) {
         int found = 0;
-        for (int i = 0; i < 4000; i++) {
+        for (int i = 0; i < 40000; i++) {
             helper.setBlock(BASE.below(), FARMLAND);
             WeedsBlock.maybeSprout(helper.getLevel(), helper.absolutePos(BASE.below()), moisture, helper.getLevel().random);
             if (!helper.getBlockState(BASE).isAir()) {

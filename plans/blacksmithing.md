@@ -73,12 +73,12 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | Crude smithing | 3 | 3 | 2 | Models: clay and stone furnace, flat stone anvil |
 | Mid smithing | 9 | 9 | 2 | Hammer, tongs (empty and carrying), unfinished piece, spark. Models: brick forge, bellows |
 | Advanced smithing | 11 | 11 | 3 | 4 moulds, molten metal. Models: foundry, crucible, water-powered hammer |
-| Metal parts | 36 | 6 | 0 | 6 parts (such as axe head and blade) in 6 metals |
+| Metal parts | 84 | 14 | 0 | 14 parts (such as axe head, blade and visor) in 6 metals |
 | New tools and swords | 20 | 5 | 0 | 5 types in copper, bronze, steel and mithril |
 | New armour | 24 | 6 | 0 | 4 sets in copper, bronze, steel and mithril, icons and worn textures |
 | Armour lining and cooling inlay | 4 | 4 | 0 | 2 items and 2 overlays |
 | Small parts | 3 | 3 | 0 | Iron trigger, nails, straps |
-| **Total** | **126** | **53** | **7** |  |
+| **Total** | **174** | **61** | **7** |  |
 
 ### Stand-ins until the 3D models are ready
 

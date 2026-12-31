@@ -130,7 +130,13 @@ public final class ClientScene {
             }
             case 525 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 535 -> Scene.picture("31-forge-needs-bellows");
-            case 540 -> minecraft.stop();
+            case 540 -> {
+                minecraft.player.closeContainer();
+                Scene.run("tp @a -3.5 -60 1.6 0 30");
+            }
+            case 555 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 565 -> Scene.picture("32-water-hammer");
+            case 570 -> minecraft.stop();
             default -> {
             }
         }

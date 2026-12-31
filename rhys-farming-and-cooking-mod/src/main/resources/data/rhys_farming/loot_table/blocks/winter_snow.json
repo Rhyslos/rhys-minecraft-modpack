@@ -46,6 +46,32 @@
                   }
                 }
               ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 5,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rhys_farming:winter_snow",
+                  "properties": {
+                    "layers": "5"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 6,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "rhys_farming:winter_snow",
+                  "properties": {
+                    "layers": "6"
+                  }
+                }
+              ]
             }
           ]
         }

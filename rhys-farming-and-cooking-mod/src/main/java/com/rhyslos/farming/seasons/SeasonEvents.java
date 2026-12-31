@@ -19,6 +19,8 @@ public final class SeasonEvents {
     private static final float WINTER_DAY = 1.5F;
     private static final float WINTER_NIGHT = 0.75F;
 
+    private static final int WINTER_DUSK = 12500;
+
     private static Month last;
 
     private SeasonEvents() {
@@ -35,7 +37,25 @@ public final class SeasonEvents {
         }
         last = month;
         long time = level.getDayTime() % 24000;
-        level.setDayTimePerTick(month != Month.WINTER || !FarmingConfig.LONG_WINTER_NIGHTS.get() ? -1 : time < 12500 ? WINTER_DAY : WINTER_NIGHT);
+        level.setDayTimePerTick(month != Month.WINTER || !FarmingConfig.LONG_WINTER_NIGHTS.get() ? -1 : time < WINTER_DUSK ? WINTER_DAY : WINTER_NIGHT);
+    }
+
+    /** What time it is after this many real ticks of winter. */
+    static float later(float time, float ticks) {
+        if (!FarmingConfig.LONG_WINTER_NIGHTS.get()) {
+            return time + ticks;
+        }
+        while (true) {
+            float ofDay = time % 24000;
+            boolean day = ofDay < WINTER_DUSK;
+            float speed = day ? WINTER_DAY : WINTER_NIGHT;
+            float left = (day ? WINTER_DUSK : 24000) - ofDay;
+            if (ticks * speed <= left) {
+                return time + ticks * speed;
+            }
+            time += left;
+            ticks -= left / speed;
+        }
     }
 
     /** The speed of the day is saved with the world, and shouldn't stay if the mod is taken out. */

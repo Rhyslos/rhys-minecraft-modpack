@@ -16,6 +16,7 @@ import com.rhyslos.farming.forage.Berry;
 import com.rhyslos.farming.forage.BerryBushBlock;
 import com.rhyslos.farming.forage.Fruit;
 import com.rhyslos.farming.forage.FruitLeavesBlock;
+import com.rhyslos.farming.forage.Mushroom;
 import com.rhyslos.farming.registry.ModAttachments;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModComponents;
@@ -31,6 +32,7 @@ import com.rhyslos.rhylib.shared.Warmth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -54,13 +56,19 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.rhyslos.farming.gametest.TestHelp.BASE;
 import static com.rhyslos.farming.gametest.TestHelp.breakBlock;
@@ -116,7 +124,7 @@ public class FarmTests {
             helper.setBlock(BASE.below(), Blocks.GRASS_BLOCK);
             settleSnow(level, pos, winter + 23000);
             helper.assertTrue(helper.getBlockState(BASE.below()).getValue(BlockStateProperties.SNOWY), "the grass should turn white");
-            settleSnow(level, pos, winter + 24000L * FarmingConfig.DAYS_PER_MONTH.get() + 23000);
+            settleSnow(level, pos, winter + 24000L * FarmingConfig.DAYS_PER_MONTH.get() + 90000);
             helper.assertTrue(helper.getBlockState(BASE).isAir() && !helper.getBlockState(BASE.below()).getValue(BlockStateProperties.SNOWY), "and green again in spring");
             helper.setBlock(BASE, Blocks.TORCH);
             settleSnow(level, pos, winter + 23000);
@@ -131,21 +139,58 @@ public class FarmTests {
 
     private static void settleSnow(ServerLevel level, BlockPos pos, long time) {
         level.setDayTime(time);
-        SnowCover.settle(level, level.getChunkAt(pos), pos.getX(), pos.getZ(), true, SnowCover.cover(level), 0);
+        SnowCover.settle(level, level.getChunkAt(pos), pos.getX(), pos.getZ(), true, SnowCover.cover(level), SnowCover.build(level), 1);
+    }
+
+    /** Nothing that lies or grows on the ground may disappear, however much it snows and melts. */
+    @GameTest(template = "empty", skyAccess = true)
+    public static void snowLeavesTheLandscapeAlone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(BASE);
+        long before = level.getDayTime();
+        long month = 24000L * FarmingConfig.DAYS_PER_MONTH.get();
+        List<Block> things = new ArrayList<>(List.of(Blocks.SHORT_GRASS, Blocks.FERN, Blocks.DANDELION, Blocks.POPPY, Blocks.OAK_SAPLING, Blocks.BROWN_MUSHROOM, Blocks.DEAD_BUSH, Blocks.SWEET_BERRY_BUSH, Blocks.STONE_BUTTON,
+                ModBlocks.bush(Berry.values()[0]), ModBlocks.mushroom(Mushroom.values()[0])));
+        // Only there together with the Survival mod.
+        BuiltInRegistries.BLOCK.stream().filter(block -> BuiltInRegistries.BLOCK.getKey(block).getPath().startsWith("loose_")).forEach(things::add);
+        helper.assertTrue(!ModList.get().isLoaded("rhys_survival") || things.size() > 12, "the loose stones and flint should be tested too");
+        try {
+            for (Block thing : things) {
+                helper.setBlock(BASE, Blocks.AIR);
+                helper.setBlock(BASE.below(), thing == Blocks.DEAD_BUSH ? Blocks.PODZOL : Blocks.GRASS_BLOCK);
+                BlockState state = thing == Blocks.STONE_BUTTON ? thing.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR) : thing.defaultBlockState();
+                helper.setBlock(BASE, state);
+                BlockState below = helper.getBlockState(BASE.below());
+                // From fall, through winter, until the end of spring. The snow beside it comes and goes at the same time.
+                for (long time = month * 3 - 6000; time < month * 5; time += 6000) {
+                    settleSnow(level, pos, time);
+                    settleSnow(level, pos.east(), time);
+                    level.tickPrecipitation(pos);
+                    helper.assertTrue(helper.getBlockState(BASE).equals(state) && helper.getBlockState(BASE.below()).equals(below), thing + " should still be there, not " + helper.getBlockState(BASE));
+                }
+            }
+        } finally {
+            level.setDayTime(before);
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
     public static void snowStaysShallow(GameTestHelper helper) {
         int deepest = 0;
+        int[] spots = new int[5];
         for (int x = 0; x < 200; x++) {
             for (int z = 0; z < 200; z++) {
-                helper.assertTrue(SnowCover.layers(x, z, 1, 0) == 1 && SnowCover.layers(x, z, 0, 0) == 0, "only one layer without a blizzard");
-                int layers = SnowCover.layers(x, z, 1, 1);
-                helper.assertTrue(layers >= 2 && layers <= 4, "a blizzard should leave 2 to 4 layers, not " + layers);
+                helper.assertTrue(SnowCover.layers(x, z, 1, 0, 0) == 1 && SnowCover.layers(x, z, 0, 1, 1) == 0, "it should start with one layer");
+                int usual = SnowCover.layers(x, z, 1, 1, 0);
+                helper.assertTrue(usual >= 1 && usual <= 4, "winter should leave 1 to 4 layers, not " + usual);
+                spots[usual]++;
+                int layers = SnowCover.layers(x, z, 1, 1, 1);
+                helper.assertTrue(layers > usual && layers <= SnowCover.DEEPEST, "a blizzard should add 1 or 2 layers to " + usual + ", not make it " + layers);
                 deepest = Math.max(deepest, layers);
             }
         }
-        helper.assertTrue(deepest == 4, "with some real drifts");
+        helper.assertTrue(deepest == SnowCover.DEEPEST && Arrays.stream(spots).skip(1).allMatch(count -> count > 2000), "every depth should be common, not " + Arrays.toString(spots));
         helper.succeed();
     }
 
@@ -155,6 +200,7 @@ public class FarmTests {
         long before = level.getDayTime();
         long month = 24000L * FarmingConfig.DAYS_PER_MONTH.get();
         try {
+            Set<Integer> lengths = new HashSet<>();
             for (int year = 0; year < 5; year++) {
                 int storms = 0;
                 boolean was = false;
@@ -165,6 +211,9 @@ public class FarmTests {
                     storms += is && !was ? 1 : 0;
                     was = is;
                 }
+                level.setDayTime(month * 4 * year);
+                int length = Blizzard.length(level);
+                helper.assertTrue(length >= Blizzard.SHORTEST && length <= Blizzard.LONGEST && lengths.add(length), "each should have its own length, up to 15 minutes, not " + length);
                 helper.assertTrue(storms == 1, storms + " blizzards in year " + year);
             }
         } finally {

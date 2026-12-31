@@ -100,23 +100,32 @@ public final class ClientScene {
                     throw new IllegalStateException("The ice should melt in the morning, but there are still " + ice(minecraft) + " blocks");
                 }
                 Scene.picture("37-melted");
-                Scene.run("gamerule randomTickSpeed 3", "time set 760000", "blizzard");
+                Scene.run("gamerule randomTickSpeed 3", "time set 760000", "blizzard 15");
             }
-            case 860 -> Scene.run("time set 769000");
+            case 860 -> Scene.run("time set 777000");
             case 1260 -> {
                 Scene.picture("38-blizzard");
-                Scene.run("time set 773000");
+                Scene.run("time set 794000");
             }
             case 1660 -> {
                 Scene.picture("39-after-the-blizzard");
                 int deepest = deepest(minecraft);
-                if (deepest < 2 || deepest > 4) {
-                    throw new IllegalStateException("A blizzard should leave 2 to 4 layers of snow, not " + deepest);
+                if (deepest < 2 || deepest > 6) {
+                    throw new IllegalStateException("A blizzard should leave 2 to 6 layers of snow, not " + deepest);
                 }
-                Scene.run("time set 985000");
+                // Far away, where the snow has to catch up.
+                Scene.run("time set 918000", "tp @a 1000.5 -58 0.5 0 20");
+            }
+            case 1860 -> {
+                Scene.picture("40-late-winter");
+                Scene.run("time set 1010000", "tp @a 2000.5 -58 0.5 0 20");
             }
             case 2060 -> {
-                Scene.picture("40-spring");
+                Scene.picture("41-melting");
+                Scene.run("time set 1062000", "tp @a 0.5 -60 0.5 0 12");
+            }
+            case 2800 -> {
+                Scene.picture("42-spring");
                 if (deepest(minecraft) > 0) {
                     throw new IllegalStateException("The snow should be gone in spring");
                 }

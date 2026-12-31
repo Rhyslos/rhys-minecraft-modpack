@@ -100,7 +100,7 @@ tell "execute positioned $x 70 $z if entity @e[type=rhys_villagers:villager,dist
 sleep 3
 echo "=== A normal world, with a village at $x, $z"
 echo "Making the land around it took $took seconds"
-grep -E 'Average time per tick|Percentiles|LIVES' server.log | sed 's/.*: //' || true
+grep -E 'Average time per tick|Percentiles|LIVES' server.log | sed -E 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //' || true
 stop
 kill $holder 2>/dev/null || true
 

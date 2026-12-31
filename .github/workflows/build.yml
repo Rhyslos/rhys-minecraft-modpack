@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +34,6 @@ jobs:
 
       # Plays the tests in the gametest folder on a real server. Fails if one of them fails.
       - name: Test on a server
-
         working-directory: build-setup
         run: |
           for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
@@ -50,8 +49,6 @@ jobs:
       # Starts the game itself without a screen, plays a short scene and takes pictures of it.
       # Fails if the game crashes, or if textures or models are missing.
       - name: Test the game client
-        if: false
-
         working-directory: build-setup
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null

@@ -215,6 +215,19 @@ There are six types, and more can be added later.
 | Curses | Binding enemies and draining their life over time. | Not decided yet |
 | Blood | Casts with mana like other types, but some spells, especially the stronger ones, also cost your own health. Siphoning health from mobs, though not from ones without blood, like skeletons. Necromancy: give up part of your own health to revive a dead player with that amount of health. | Not decided yet |
 
+#### What they're called
+
+Every type has a proper magic name, and some split into two branches with a name each. The rest of this plan still uses the short names.
+
+| Type | Name | Named branches |
+| --- | --- | --- |
+| Fire | Pyromancy | Not decided yet |
+| Water | Has no name of its own | Hydromancy (water) and cryomancy (ice) |
+| Air | Has no name of its own | Aeromancy (wind) and electromancy (lightning) |
+| Nature | Has no name of its own | Floramancy (plants) and faunamancy (animals) |
+| Curses | Hexomancy | Not decided yet |
+| Blood | Hemomancy | Not decided yet |
+
 ### How each type helps the group survive
 
 | Type | Looks after |
@@ -581,6 +594,7 @@ A proposal from Claude. Each step should be playable before the next one starts.
 ## Still to decide
 
 - **Three ultimates per type.** Each branch leads to one, but most types only have one so far. Fire has Meteor and Phoenix, Water has Tsunami, Air has Tornado and Nature has Heart of the forest. For Curses, Doom is the obvious one, and Blood has none picked.
+- **Names for the rest of the branches.** Every research tree has three branches, but Water, Air and Nature only have two names each. Fire, Curses and Blood have none. Ideas so far: solmancy (sun and rebirth) for Fire, voidmancy for Curses and necromancy for Blood.
 - **The research trees** for the other five types, and the five fire spells without a place.
 - **Which tier each spell belongs to,** and what you need to craft it.
 - **Two descriptions of research.** The Research section and the Unlocking section overlap. They agree on the main idea, but should become one list of steps.

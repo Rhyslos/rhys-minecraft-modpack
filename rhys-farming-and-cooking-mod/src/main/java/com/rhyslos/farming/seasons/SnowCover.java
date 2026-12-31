@@ -25,12 +25,17 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * A thin layer of snow on the ground in winter. It comes during the first day and melts during the first day of spring.
- * Only a blizzard makes it deeper.
+ * Snow on the ground in winter. It starts as a thin layer on the first day, builds up unevenly to between one and four layers,
+ * and melts over the first days of spring. Only a blizzard makes it deeper. It only ever fills empty air,
+ * so grass, flowers and loose stones stay where they are.
  */
 public final class SnowCover {
-    /** How long it takes for the snow to cover everything, and to melt again. */
-    private static final float COMES_AND_GOES = 18000;
+    /** How long it takes for the first snow to cover everything. */
+    private static final float COMES = 18000;
+    private static final int MELTS = 3 * 24000;
+    /** Layers a blizzard adds at most. */
+    private static final int DRIFTS = 2;
+    public static final int DEEPEST = 4 + DRIFTS;
     /** Snow keeps away from torches and fires. */
     private static final int WARM_LIGHT = 10;
     private static final int NEW_CHUNKS_PER_TICK = 6;
@@ -78,7 +83,7 @@ public final class SnowCover {
             settle(level, chunk, true);
         }
         Month month = Calendar.month(level);
-        if (month == Month.WINTER || month == Month.SPRING && Winter.sinceMonthBegan(level) < 48000) {
+        if (month == Month.WINTER || month == Month.SPRING && Winter.sinceMonthBegan(level) < melts() + 24000) {
             for (int i = Math.min(Mth.positiveCeilDiv(LOADED.size(), TICKS_PER_ROUND), LOADED.size()); i > 0; i--) {
                 long chunk = LOADED.firstLong();
                 LOADED.addAndMoveToLast(chunk);
@@ -93,10 +98,28 @@ public final class SnowCover {
             return;
         }
         float cover = cover(level);
+        float build = build(level);
         float depth = Blizzard.depth(level);
         for (int i = 0; i < 256; i++) {
-            settle(level, chunk, chunk.getPos().getMinBlockX() + (i & 15), chunk.getPos().getMinBlockZ() + (i >> 4), arrived, cover, depth);
+            settle(level, chunk, chunk.getPos().getMinBlockX() + (i & 15), chunk.getPos().getMinBlockZ() + (i >> 4), arrived, cover, build, depth);
         }
+    }
+
+    /** Three days, or less if the months are very short. */
+    private static float melts() {
+        return Math.min(MELTS, FarmingConfig.DAYS_PER_MONTH.get() * 12000F);
+    }
+
+    /** How much the usual snow has built up on top of the first layer, from 0 to 1. */
+    public static float build(ServerLevel level) {
+        float since = Winter.sinceMonthBegan(level);
+        return switch (Calendar.month(level)) {
+            // Done halfway through winter.
+            case WINTER -> Mth.clamp((since - COMES) / (FarmingConfig.DAYS_PER_MONTH.get() * 12000F), 0, 1);
+            // The deep snow shrinks first, and the last layer goes at the end.
+            case SPRING -> Mth.clamp(1 - since / (melts() * 0.6F), 0, 1);
+            default -> 0;
+        };
     }
 
     /** How much of the ground is white, from 0 to 1. */
@@ -104,28 +127,32 @@ public final class SnowCover {
         if (!FarmingConfig.WINTER_SNOW.get() || !FarmingConfig.SNOW_ON_GROUND.get()) {
             return 0;
         }
-        float progress = Mth.clamp(Winter.sinceMonthBegan(level) / COMES_AND_GOES, 0, 1);
+        float progress = Mth.clamp(Winter.sinceMonthBegan(level) / COMES, 0, 1);
         boolean firstSpring = level.getDayTime() < 24000L * FarmingConfig.DAYS_PER_MONTH.get();
         return switch (Calendar.month(level)) {
             case WINTER -> progress;
-            case SPRING -> firstSpring ? 0 : 1 - progress;
+            case SPRING -> firstSpring ? 0 : Mth.clamp((1 - Winter.sinceMonthBegan(level) / melts()) * 2, 0, 1);
             default -> 0;
         };
     }
 
-    /** How many layers belong here. One, or up to four after a blizzard. */
-    public static int layers(int x, int z, float cover, float depth) {
+    /** How many layers belong here. One to four, and up to six after a blizzard. */
+    public static int layers(int x, int z, float cover, float build, float depth) {
         // Every spot has its own moment, so the snow comes and goes in patches.
-        float moment = (Mth.getSeed(x, 0, z) >>> 8 & 0xFFFF) / 65536F;
+        long seed = Mth.getSeed(x, 0, z);
+        float moment = (seed >>> 8 & 0xFFFF) / 65536F;
         if (cover <= moment) {
             return 0;
         }
-        double drift = 2 + Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2) * 0.6 + Math.cos(z * 0.27 + Math.sin(x * 0.13) * 2) * 0.6;
-        return 1 + Mth.clamp((int) Math.round(drift * depth), 0, 3);
+        // Soft hills, with a bit of randomness on top. From about -1 to 1.
+        double hills = Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2) * 0.5 + Math.cos(z * 0.27 + Math.sin(x * 0.13) * 2) * 0.5;
+        double random = (seed >>> 24 & 0xFFFF) / 65536.0 - 0.5;
+        int usual = Mth.clamp((int) Math.round((1.4 + hills * 1.6 + random) * build), 0, 3);
+        return 1 + usual + Mth.clamp((int) Math.round((1.5 + hills * 0.5) * depth), 0, DRIFTS);
     }
 
     /** Makes one spot look like it should. */
-    public static void settle(ServerLevel level, LevelChunk chunk, int x, int z, boolean arrived, float cover, float depth) {
+    public static void settle(ServerLevel level, LevelChunk chunk, int x, int z, boolean arrived, float cover, float build, float depth) {
         BlockPos pos = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1, z);
         BlockState state = chunk.getBlockState(pos);
         boolean ours = state.is(ModBlocks.WINTER_SNOW);
@@ -133,14 +160,14 @@ public final class SnowCover {
         if (!ours && !usual && !state.isAir()) {
             return;
         }
-        int want = layers(x, z, cover, depth);
+        int want = layers(x, z, cover, build, depth);
         if (!ours && want <= (usual ? 1 : 0)) {
             return;
         }
         int has = ours ? state.getValue(SnowLayerBlock.LAYERS) : usual ? 1 : 0;
         if (!arrived && !Blizzard.isHere(level)) {
-            // Snow that someone cleared away comes back slowly, and never as a drift.
-            want = has > 0 ? Math.min(has, want) : level.random.nextInt(4) == 0 ? 1 : 0;
+            // One layer at a time, and slowly, so clearing the snow away is worth it.
+            want = want <= has ? want : level.random.nextInt(has == 0 ? 4 : 10) == 0 ? has + 1 : has;
         }
         boolean warm = level.getBrightness(LightLayer.BLOCK, pos) >= WARM_LIGHT;
         if (warm) {

@@ -37,10 +37,10 @@ public final class FarmingConfig {
             .comment("Whether it snows lightly all winter, except in warm places.")
             .define("winterSnow", true);
     public static final ModConfigSpec.BooleanValue SNOW_ON_GROUND = BUILDER
-            .comment("Whether a thin layer of snow covers the ground in winter. It melts in spring.")
+            .comment("Whether snow covers the ground in winter, up to four layers. It melts in spring.")
             .define("snowOnGround", true);
     public static final ModConfigSpec.BooleanValue BLIZZARD = BUILDER
-            .comment("Whether there's one blizzard every winter, which leaves deeper snow for a few days.")
+            .comment("Whether there's one blizzard every winter, up to 15 minutes long, which leaves deeper snow for a few days.")
             .define("blizzard", true);
     public static final ModConfigSpec.DoubleValue WINTER_FOG = BUILDER
             .comment("How foggy winter is. 0 turns the fog off.")

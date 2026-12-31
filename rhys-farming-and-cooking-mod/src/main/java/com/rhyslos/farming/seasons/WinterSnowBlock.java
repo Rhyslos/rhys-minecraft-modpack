@@ -8,6 +8,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /** Snow that melts in spring. You can build right through it. */
 public class WinterSnowBlock extends SnowLayerBlock {
@@ -24,6 +25,12 @@ public class WinterSnowBlock extends SnowLayerBlock {
     @Override
     protected boolean useShapeForLightOcclusion(BlockState state) {
         return false;
+    }
+
+    /** Drifts are low enough to walk over. Minecraft thinks animals and villagers can't get through five layers. */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return type == PathComputationType.LAND && state.getValue(LAYERS) <= SnowCover.DEEPEST;
     }
 
     /** Mostly for snow that ended up under a roof. {@link SnowCover} takes care of the rest. */

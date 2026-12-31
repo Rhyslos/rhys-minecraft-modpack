@@ -265,7 +265,6 @@ def blacksmithing():
         for n, f in dict(pickaxe=pickaxe, axe=axe, shovel=shovel, hoe=hoe, sword=sword, helmet=helmet, chestplate=chestplate, leggings=leggings, boots=boots).items():
             save(B, f'item/{m}_{n}', f(M[m]).image())
         armour_layers(B, m, M[m], mul(M[m], .7), .04)
-    save(B, 'item/fur_lining', folded('efe8d8').image())
     save(B, 'item/cooling_inlay', C().poly([(3, 3), (12, 3), (12, 9), (8, 13), (7, 13), (3, 9)], '5fc4c0').line([(5, 5), (10, 9)], 'c8f4f0').line([(10, 5), (5, 9)], 'c8f4f0').image())
     for n, c in (('fur_lining', 'efe8d8'), ('cooling_inlay', '5fc4c0')):
         im = Image.new('RGBA', (64, 32), (0, 0, 0, 0))

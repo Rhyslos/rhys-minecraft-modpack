@@ -146,6 +146,17 @@ subprojects {
                     gameDirectory = project.file('run/together')
                     systemProperty 'neoforge.enabledGameTestNamespaces', modId
                 }
+                // The one with every mod is also used by the two players in test_together.sh.
+                if (others.size() >= 5) {
+                    ['Ola', 'Kari'].each { name ->
+                        create("player${name}") {
+                            client()
+                            gameDirectory = project.file("run/player${name}")
+                            systemProperty 'rhys.together', name
+                            programArguments.addAll '--username', name, '--quickPlayMultiplayer', 'localhost:25565'
+                        }
+                    }
+                }
             }
         }
     }

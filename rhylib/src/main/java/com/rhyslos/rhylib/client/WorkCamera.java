@@ -40,10 +40,11 @@ public final class WorkCamera {
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        time = Math.max(time - 1, 0);
         if (time > 0 && before == null && minecraft.options.getCameraType().isFirstPerson()) {
             before = minecraft.options.getCameraType();
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        } else if (before != null && --time <= 0) {
+        } else if (before != null && time == 0) {
             stop();
         }
     }

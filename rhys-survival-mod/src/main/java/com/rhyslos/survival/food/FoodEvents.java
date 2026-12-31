@@ -104,7 +104,10 @@ public final class FoodEvents {
         Boolean cellar = null;
         boolean found = false;
         for (Slot slot : menu.slots) {
-            if (slot.container instanceof Inventory || !Spoiling.spoils(slot.getItem())) {
+            if (slot.container instanceof Inventory || !Spoiling.spoils(slot.getItem())
+                    // What a furnace has made only starts to get older when it's taken out. If it was marked in there,
+                    // it wouldn't be the same as the next piece any more, and the furnace would stop.
+                    || !slot.mayPlace(slot.getItem())) {
                 continue;
             }
             if (cellar == null) {

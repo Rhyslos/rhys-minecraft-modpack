@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.trade;
 
+import java.util.Comparator;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -102,6 +103,8 @@ public final class Goods extends SimpleJsonResourceReloadListener {
             goods.add(new Good(BuiltInRegistries.ITEM.get(id), GsonHelper.getAsInt(json, "count", 1), GsonHelper.getAsInt(json, "price"), GsonHelper.getAsInt(json, "limit", 4),
                     GsonHelper.getAsInt(json, "tier", 1), GsonHelper.getAsInt(json, "days", 3)));
         }
+        // New goods end up at the bottom when a villager gets better, so the list doesn't move while you're clicking.
+        goods.sort(Comparator.comparingInt(Good::tier));
         return List.copyOf(goods);
     }
 

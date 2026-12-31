@@ -96,7 +96,10 @@ public class GrapplingHook extends ThrowableProjectile {
     @Override
     public void remove(RemovalReason reason) {
         super.remove(reason);
-        THROWN.values().remove(this);
+        if (!level().isClientSide) {
+            // In singleplayer, the player's own copy of the hook is in the same game.
+            THROWN.values().remove(this);
+        }
     }
 
     public State state() {

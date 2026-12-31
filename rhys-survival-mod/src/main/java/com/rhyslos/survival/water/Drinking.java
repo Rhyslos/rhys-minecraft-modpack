@@ -1,5 +1,6 @@
 package com.rhyslos.survival.water;
 
+import com.rhyslos.survival.registry.ModComponents;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.shared.WaterCarriers;
@@ -57,6 +58,12 @@ public final class Drinking {
 
             @Override
             public ItemStack fill(ItemStack stack) {
+                if (ThirstEvents.isWaterBottle(stack) && !stack.has(ModComponents.WATER)) {
+                    // Fresh from a well.
+                    ItemStack bottle = stack.copy();
+                    WaterContents.set(bottle, WaterContents.of(Water.SAFE, 1));
+                    return bottle;
+                }
                 if (!(stack.getItem() instanceof WaterskinItem skin)) {
                     return null;
                 }

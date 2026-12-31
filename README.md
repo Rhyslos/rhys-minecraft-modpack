@@ -15,7 +15,7 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Rhylib | The core: networking and everything the mods share | [rhylib.md](plans/rhylib.md) |
 | Rhy's Survival Mod | Slower start, water, rotting food, temperature, leatherworking, sleep | [survival.md](plans/survival.md) |
 | Rhy's Farming and Cooking Mod | Tended farms, harvest months, new crops, a kitchen and a brewery | [farming-and-cooking.md](plans/farming-and-cooking.md) |
-| Rhy's Blacksmithing Mod | Ore nuggets, bronze, steel and mithril, and three tiers of smithing | [blacksmithing.md](plans/blacksmithing.md) |
+| Rhy's Blacksmithing Mod | Ore nuggets, bronze, steel, mithril and sinanite, and three tiers of smithing | [blacksmithing.md](plans/blacksmithing.md) |
 | Rhy's Magic and Combat Mod | New weapons, stamina, abilities, archery and smarter enemies, plus six types of magic, shrines, workshops, alchemy, gems and enchanting | [magic-and-combat](plans/magic-and-combat/README.md) |
 | Rhy's Villagers Mod | Jobs, trading, dialogue, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
 | Rhy's Music Mod | Plays your own songs depending on where you are, and has a music player | [music.md](plans/music.md) |
@@ -61,11 +61,11 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 | --- | --- | --- | --- | --- |
 | Survival | 75 | 65 | 15 | 0 |
 | Farming and cooking | 170 | 153 | 4 | 0 |
-| Blacksmithing | 173 | 60 | 7 | 0 |
+| Blacksmithing | 209 | 66 | 7 | 0 |
 | Magic and Combat | 359 | 283 | 36 | 1 |
 | Villagers | 22 | 22 | 2 | 15 |
 | Atlas | 9 | 9 | 0 | 0 |
-| **Total** | **808** | **592** | **64** | **16** |
+| **Total** | **844** | **598** | **64** | **16** |
 
 ## Working with the plans
 

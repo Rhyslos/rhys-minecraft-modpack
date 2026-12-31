@@ -1,6 +1,5 @@
 package com.rhyslos.blacksmithing.gametest;
 
-import net.minecraft.world.item.ArmorItem;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
@@ -23,8 +22,13 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,6 +43,7 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -149,6 +154,87 @@ public class SmithTests {
         forge.work(helper.getLevel(), 1);
         helper.assertTrue(forge.status() == SmelterBlockEntity.Status.TOO_COLD, "mithril should be too much for a forge");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void rhycoriumBurnsLonger(GameTestHelper helper) {
+        ItemStack rhycorium = new ItemStack(ModItems.RHYCORIUM.get());
+        helper.assertTrue(rhycorium.getBurnTime(RecipeType.SMELTING) == 4 * new ItemStack(Items.COAL).getBurnTime(RecipeType.SMELTING), "it should last four times as long as coal");
+        for (Item fuel : new Item[]{Items.COAL, ModItems.RHYCORIUM.get()}) {
+            SmelterBlockEntity furnace = smelter(helper, ModBlocks.CRUDE_FURNACE.get());
+            furnace.clearContent();
+            put(furnace, 0, ModItems.RAW_COPPER_NUGGET, 64);
+            put(furnace, 1, ModItems.RAW_COPPER_NUGGET, 64);
+            put(furnace, SmelterBlockEntity.FUEL, fuel, 1);
+            int ticks = 0;
+            do {
+                furnace.work(helper.getLevel(), 100);
+                ticks += 100;
+            } while (furnace.status() == SmelterBlockEntity.Status.WORKING && ticks < 10000);
+            int expected = fuel == Items.COAL ? 1200 : 4800;
+            helper.assertTrue(Math.abs(ticks - expected) <= 200, fuel + " should burn for " + expected + " ticks, not " + ticks);
+            helper.setBlock(BASE, Blocks.AIR);
+        }
+        for (String id : new String[]{"explosive_arrowhead", "explosive_arrow", "rhycorium_block"}) {
+            helper.assertTrue(hasRecipe(helper, Blacksmithing.id(id)), "missing recipe " + id);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sinaniteLastsTheLongest(GameTestHelper helper) {
+        for (String gear : new String[]{"pickaxe", "sword", "helmet", "chestplate", "leggings", "boots"}) {
+            int sinanite = item("sinanite_" + gear).getDefaultInstance().getMaxDamage();
+            helper.assertTrue(sinanite > 2 * item("mithril_" + gear).getDefaultInstance().getMaxDamage(), "sinanite " + gear + " should last far longer than mithril, not " + sinanite);
+        }
+        ItemStack chestplate = item("sinanite_chestplate").getDefaultInstance();
+        helper.assertTrue(chestplate.getAttributeModifiers().modifiers().stream().noneMatch(entry -> entry.attribute().is(Attributes.MOVEMENT_SPEED)), "only mithril is light");
+        if (RhyMods.isInstalled(RhyMods.SURVIVAL)) {
+            helper.assertTrue(chestplate.is(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(RhyMods.SURVIVAL, "suits_any_weather"))), "it shouldn't need a lining");
+            // The Survival mod isn't there when this is compiled.
+            float warmth = clothing("warmth", chestplate);
+            float cooling = clothing("cooling", chestplate);
+            helper.assertTrue(warmth == 2 && cooling == 31, "it should warm like a lining and cool like an inlay, not " + warmth + " and " + cooling);
+            helper.assertTrue(clothing("warmth", item("mithril_chestplate").getDefaultInstance()) == 0, "mithril still needs one");
+        }
+        helper.succeed();
+    }
+
+    private static float clothing(String method, ItemStack stack) {
+        try {
+            return (float) Class.forName("com.rhyslos.survival.clothing.Clothing").getMethod(method, ItemStack.class).invoke(null, stack);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void explosiveArrowsBurnCreatures(GameTestHelper helper) {
+        for (int x = 1; x < 6; x++) {
+            for (int z = 1; z < 6; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.GLASS);
+            }
+        }
+        var hit = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE);
+        var beside = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.east(2));
+        helper.spawnItem(Items.DIAMOND, BASE.west().getBottomCenter());
+        ServerPlayer player = player(helper, Items.BOW);
+        ItemStack ammo = new ItemStack(ModItems.EXPLOSIVE_ARROW.get());
+        helper.assertTrue(((BowItem) Items.BOW).getAllSupportedProjectiles().test(ammo), "bows should take it");
+        var arrow = ModItems.EXPLOSIVE_ARROW.get().createArrow(helper.getLevel(), ammo, player, player.getMainHandItem());
+        arrow.setPos(helper.absoluteVec(BASE.getBottomCenter().add(0, 1, -1.5)));
+        arrow.setDeltaMovement(helper.absoluteVec(new Vec3(0, 0, 1)).subtract(helper.absoluteVec(Vec3.ZERO)));
+        helper.getLevel().addFreshEntity(arrow);
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(arrow.isRemoved(), "the arrow should be used up");
+            helper.assertTrue(hit.isOnFire() && beside.isOnFire(), "both should burn");
+            helper.assertTrue(hit.getHealth() < hit.getMaxHealth() && beside.getHealth() < beside.getMaxHealth(), "both should be hurt");
+            helper.assertBlockPresent(Blocks.GLASS, new BlockPos(3, 0, 3));
+            helper.assertTrue(count(helper, Items.DIAMOND) == 1, "dropped items should survive");
+            hit.discard();
+            beside.discard();
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty")

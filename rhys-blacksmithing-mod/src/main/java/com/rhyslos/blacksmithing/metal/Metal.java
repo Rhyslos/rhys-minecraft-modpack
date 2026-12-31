@@ -16,6 +16,8 @@ public enum Metal {
     IRON(2, true, "minecraft"),
     STEEL(2, true, Blacksmithing.MOD_ID),
     MITHRIL(3, true, Blacksmithing.MOD_ID),
+    /** As strong as mithril, but it lasts far longer and isn't light. */
+    SINANITE(3, true, Blacksmithing.MOD_ID),
     NETHERITE(3, true, "minecraft");
 
     public final int heat;
@@ -31,6 +33,11 @@ public enum Metal {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** The top metals survive lava when you drop them. */
+    public boolean isFireproof() {
+        return this == MITHRIL || this == SINANITE || this == NETHERITE;
     }
 
     public Item ingot() {

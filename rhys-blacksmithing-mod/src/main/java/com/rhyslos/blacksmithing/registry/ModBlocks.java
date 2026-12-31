@@ -23,10 +23,16 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TIN_ORE = BLOCKS.registerSimpleBlock("tin_ore", ore(3, SoundType.STONE));
     public static final DeferredBlock<Block> DEEPSLATE_TIN_ORE = BLOCKS.registerSimpleBlock("deepslate_tin_ore", ore(4.5F, SoundType.DEEPSLATE));
     public static final DeferredBlock<Block> DEEPSLATE_MITHRIL_ORE = BLOCKS.registerSimpleBlock("deepslate_mithril_ore", ore(6, SoundType.DEEPSLATE));
+    public static final DeferredBlock<Block> DEEPSLATE_SINANITE_ORE = BLOCKS.registerSimpleBlock("deepslate_sinanite_ore", ore(6, SoundType.DEEPSLATE));
+    public static final DeferredBlock<Block> RHYCORIUM_ORE = BLOCKS.registerSimpleBlock("rhycorium_ore", ore(3, SoundType.STONE).lightLevel(state -> 4));
+    public static final DeferredBlock<Block> DEEPSLATE_RHYCORIUM_ORE = BLOCKS.registerSimpleBlock("deepslate_rhycorium_ore", ore(4.5F, SoundType.DEEPSLATE).lightLevel(state -> 4));
     public static final DeferredBlock<Block> TIN_BLOCK = BLOCKS.registerSimpleBlock("tin_block", metal(3));
     public static final DeferredBlock<Block> BRONZE_BLOCK = BLOCKS.registerSimpleBlock("bronze_block", metal(4));
     public static final DeferredBlock<Block> STEEL_BLOCK = BLOCKS.registerSimpleBlock("steel_block", metal(6));
     public static final DeferredBlock<Block> MITHRIL_BLOCK = BLOCKS.registerSimpleBlock("mithril_block", metal(8));
+    public static final DeferredBlock<Block> SINANITE_BLOCK = BLOCKS.registerSimpleBlock("sinanite_block", metal(10));
+    public static final DeferredBlock<Block> RHYCORIUM_BLOCK = BLOCKS.registerSimpleBlock("rhycorium_block",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.AMETHYST).strength(3, 6).requiresCorrectToolForDrops().lightLevel(state -> 8));
 
     public static final DeferredBlock<SmelterBlock> CRUDE_FURNACE = BLOCKS.registerBlock("crude_furnace", properties -> new SmelterBlock(properties, SmelterBlock.Kind.CRUDE_FURNACE), furnace());
     public static final DeferredBlock<SmelterBlock> BRICK_FORGE = BLOCKS.registerBlock("brick_forge", properties -> new SmelterBlock(properties, SmelterBlock.Kind.BRICK_FORGE), furnace());

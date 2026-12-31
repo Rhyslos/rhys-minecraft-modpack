@@ -1,6 +1,7 @@
 package com.rhyslos.survival.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.rhyslos.survival.ModTags;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.food.Freshness;
 import com.rhyslos.survival.food.Freshness.Stage;
@@ -61,6 +62,9 @@ public final class FoodLooks {
         ItemStack stack = event.getItemStack();
         if (stack.has(ModComponents.SCRAPED)) {
             event.getToolTip().add(line("scraped", ChatFormatting.GRAY));
+        }
+        if (stack.is(ModTags.SUITS_ANY_WEATHER)) {
+            event.getToolTip().add(line("any_weather", ChatFormatting.LIGHT_PURPLE));
         }
         if (stack.has(ModComponents.LINING)) {
             event.getToolTip().add(line("lined", ChatFormatting.GOLD));

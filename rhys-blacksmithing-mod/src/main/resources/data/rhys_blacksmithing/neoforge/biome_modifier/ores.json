@@ -3,7 +3,9 @@
   "biomes": "#minecraft:is_overworld",
   "features": [
     "rhys_blacksmithing:tin_ore",
-    "rhys_blacksmithing:mithril_ore"
+    "rhys_blacksmithing:mithril_ore",
+    "rhys_blacksmithing:sinanite_ore",
+    "rhys_blacksmithing:rhycorium_ore"
   ],
   "step": "underground_ores"
 }

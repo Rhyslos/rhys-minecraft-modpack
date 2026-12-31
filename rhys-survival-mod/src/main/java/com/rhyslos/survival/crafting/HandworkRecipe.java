@@ -51,8 +51,8 @@ public class HandworkRecipe extends CustomRecipe {
                 case SCRAPE -> rawHide && !stack.has(ModComponents.SCRAPED) && !Freshness.isRotten(stack);
                 case SALT -> (stack.is(ModTags.CAN_BE_SALTED) || rawHide && stack.has(ModComponents.SCRAPED) && !stack.is(Items.RABBIT_HIDE))
                         && !Freshness.isRotten(stack) && !Freshness.stageOf(stack).isPreserved();
-                case LINE -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.LINING) && !stack.is(ModTags.WARM_ALREADY);
-                case COOL -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.COOLING) && !stack.is(ModTags.WARM_CLOTHING);
+                case LINE -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.LINING) && !stack.is(ModTags.WARM_ALREADY) && !stack.is(ModTags.SUITS_ANY_WEATHER);
+                case COOL -> stack.getItem() instanceof ArmorItem && !stack.has(ModComponents.COOLING) && !stack.is(ModTags.WARM_CLOTHING) && !stack.is(ModTags.SUITS_ANY_WEATHER);
                 case LENGTHEN -> stack.is(ModItems.GRAPPLING_HOOK) && GrapplingHookItem.ropeLength(stack) < GrapplingHookItem.MOST_ROPE;
             };
         }

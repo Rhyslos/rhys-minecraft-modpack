@@ -6,7 +6,6 @@ import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
 import com.rhyslos.rhylib.network.PlayerActions;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,7 +37,7 @@ public class SmelterMenu extends AbstractContainerMenu {
         addSlot(new Slot(smelter, SmelterBlockEntity.FUEL, 35, 60) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return smelter.canPlaceItem(SmelterBlockEntity.FUEL, stack) && stack.is(ItemTags.COALS);
+                return smelter.canPlaceItem(SmelterBlockEntity.FUEL, stack) && stack.is(SmelterBlockEntity.FORGE_FUEL);
             }
         });
         addSlot(new Slot(smelter, SmelterBlockEntity.MOULD, 80, 60) {

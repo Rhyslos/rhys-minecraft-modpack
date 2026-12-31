@@ -25,6 +25,8 @@ public final class ModTags {
     public static final TagKey<Item> COOLING_INLAYS = item("cooling_inlays");
     /** Metal armour that's light enough not to sink in the snow. */
     public static final TagKey<Item> LIGHT_ARMOUR = item("light_armour");
+    /** Metal armour that's fine in the cold and the heat without a lining or an inlay. */
+    public static final TagKey<Item> SUITS_ANY_WEATHER = item("suits_any_weather");
     /** Clothing that's warm by itself and doesn't need a lining. */
     public static final TagKey<Item> WARM_ALREADY = item("warm_already");
 

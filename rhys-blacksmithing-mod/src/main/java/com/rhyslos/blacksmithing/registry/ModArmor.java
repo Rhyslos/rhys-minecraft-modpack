@@ -21,6 +21,7 @@ public final class ModArmor {
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> BRONZE = material(Metal.BRONZE, 2, 5, 4, 2, 0);
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> STEEL = material(Metal.STEEL, 3, 7, 5, 3, 1);
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> MITHRIL = material(Metal.MITHRIL, 3, 8, 6, 3, 2);
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SINANITE = material(Metal.SINANITE, 3, 8, 6, 3, 2);
 
     private ModArmor() {
     }

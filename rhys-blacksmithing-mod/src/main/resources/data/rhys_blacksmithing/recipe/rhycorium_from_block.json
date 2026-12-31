@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:rhycorium_block"
+    }
+  ],
+  "result": {
+    "id": "rhys_blacksmithing:rhycorium",
+    "count": 9
+  }
+}

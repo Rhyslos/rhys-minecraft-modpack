@@ -186,7 +186,7 @@ public final class TemperatureEvents {
     private static int heavyPieces(ServerPlayer player) {
         int pieces = 0;
         for (ItemStack armour : player.getArmorSlots()) {
-            if (Clothing.isBareMetal(armour) && !armour.is(ModTags.LIGHT_ARMOUR)) {
+            if (Clothing.isHeavy(armour)) {
                 pieces++;
             }
         }

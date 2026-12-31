@@ -1,6 +1,7 @@
 package com.rhyslos.blacksmithing.registry;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
+import com.rhyslos.blacksmithing.arrow.ExplosiveArrowItem;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.TongsItem;
@@ -34,10 +35,17 @@ public final class ModItems {
     public static final DeferredItem<Item> RAW_IRON_NUGGET = ITEMS.registerSimpleItem("raw_iron_nugget");
     public static final DeferredItem<Item> RAW_GOLD_NUGGET = ITEMS.registerSimpleItem("raw_gold_nugget");
     public static final DeferredItem<Item> RAW_MITHRIL_NUGGET = ITEMS.registerSimpleItem("raw_mithril_nugget");
+    public static final DeferredItem<Item> RAW_SINANITE_NUGGET = ITEMS.registerSimpleItem("raw_sinanite_nugget");
     public static final DeferredItem<Item> TIN_INGOT = ITEMS.registerSimpleItem("tin_ingot");
     public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
     public static final DeferredItem<Item> MITHRIL_INGOT = ITEMS.registerSimpleItem("mithril_ingot", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> SINANITE_INGOT = ITEMS.registerSimpleItem("sinanite_ingot", new Item.Properties().fireResistant());
+
+    /** Burns four times as long as coal. */
+    public static final DeferredItem<Item> RHYCORIUM = ITEMS.registerSimpleItem("rhycorium");
+    public static final DeferredItem<Item> EXPLOSIVE_ARROWHEAD = ITEMS.registerSimpleItem("explosive_arrowhead");
+    public static final DeferredItem<ExplosiveArrowItem> EXPLOSIVE_ARROW = ITEMS.registerItem("explosive_arrow", ExplosiveArrowItem::new);
 
     public static final DeferredItem<Item> SMITHING_HAMMER = ITEMS.registerSimpleItem("smithing_hammer", new Item.Properties().durability(400));
     public static final DeferredItem<TongsItem> TONGS = ITEMS.registerItem("tongs", TongsItem::new, new Item.Properties().stacksTo(1));
@@ -55,17 +63,19 @@ public final class ModItems {
     private static final Tier BRONZE = new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 230, 5.7F, 2, 12, () -> Ingredient.of(Metal.BRONZE.ingot()));
     private static final Tier STEEL = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 900, 7.5F, 3, 12, () -> Ingredient.of(Metal.STEEL.ingot()));
     private static final Tier MITHRIL = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2800, 10, 4, 18, () -> Ingredient.of(Metal.MITHRIL.ingot()));
+    private static final Tier SINANITE = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 7000, 9, 4, 12, () -> Ingredient.of(Metal.SINANITE.ingot()));
 
     static {
         for (Metal metal : Metal.values()) {
             for (Shape part : Shape.PARTS) {
-                ITEMS.registerSimpleItem(metal.id() + "_" + part.id(), metal == Metal.NETHERITE || metal == Metal.MITHRIL ? new Item.Properties().fireResistant() : new Item.Properties());
+                ITEMS.registerSimpleItem(metal.id() + "_" + part.id(), metal.isFireproof() ? new Item.Properties().fireResistant() : new Item.Properties());
             }
         }
         gear(Metal.COPPER, COPPER, ModArmor.COPPER, 11);
         gear(Metal.BRONZE, BRONZE, ModArmor.BRONZE, 14);
         gear(Metal.STEEL, STEEL, ModArmor.STEEL, 26);
         gear(Metal.MITHRIL, MITHRIL, ModArmor.MITHRIL, 45);
+        gear(Metal.SINANITE, SINANITE, ModArmor.SINANITE, 110);
         for (var block : ModBlocks.BLOCKS.getEntries()) {
             ITEMS.registerSimpleBlockItem(block);
         }
@@ -93,6 +103,6 @@ public final class ModItems {
     }
 
     private static Item.Properties properties(Metal metal) {
-        return metal == Metal.MITHRIL ? new Item.Properties().fireResistant() : new Item.Properties();
+        return metal.isFireproof() ? new Item.Properties().fireResistant() : new Item.Properties();
     }
 }

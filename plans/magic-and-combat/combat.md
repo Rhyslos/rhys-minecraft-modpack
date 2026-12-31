@@ -85,7 +85,7 @@ Arrows come in three categories:
 | --- | --- |
 | Basic | Flint arrow |
 | Hunting | Hunting arrow |
-| Fighting | Bodkin arrow, fire arrow |
+| Fighting | Bodkin arrow, fire arrow, explosive arrow (already made, in the Blacksmithing mod) |
 
 The hunting arrow does extra damage to animals, which also drop better pelts. It's poor against armour, so bodkins are still the choice for fighting.
 

@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.smithing;
 
+import net.minecraft.core.registries.Registries;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.blacksmithing.metal.Hot;
@@ -45,6 +46,10 @@ import java.util.function.Predicate;
 
 /** Everything that happens at an anvil: laying metal on it, hammering it and taking it off again. */
 public final class Forging {
+    /** Good enough for a flat stone. An iron anvil needs a real smithing hammer. */
+    public static final TagKey<Item> CRUDE_HAMMERS = TagKey.create(Registries.ITEM, Blacksmithing.id("crude_hammers"));
+    public static final TagKey<Item> HAMMERS = TagKey.create(Registries.ITEM, Blacksmithing.id("hammers"));
+
     public static final ResourceLocation BEGIN = Blacksmithing.id("begin_piece");
     public static final ResourceLocation RAISE = Blacksmithing.id("raise_hammer");
     public static final ResourceLocation STRIKE = Blacksmithing.id("strike");
@@ -103,7 +108,7 @@ public final class Forging {
     }
 
     public static TagKey<Item> hammersFor(Level level, BlockPos anvil) {
-        return isFlatStone(level, anvil) ? SmithingMenu.CRUDE_HAMMERS : SmithingMenu.HAMMERS;
+        return isFlatStone(level, anvil) ? CRUDE_HAMMERS : HAMMERS;
     }
 
     // Laying metal on the anvil
@@ -195,7 +200,7 @@ public final class Forging {
         choices.sort(Comparator.comparingInt(choice -> order(choice.made)));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack gear = player.getInventory().getItem(i);
-            if (gear.isDamaged() && !(gear.is(SmithingMenu.HAMMERS) && player.isHolding(held -> held == gear)) && !Hot.isHot(gear) && Metal.ofGear(gear) == metal) {
+            if (gear.isDamaged() && !(gear.is(HAMMERS) && player.isHolding(held -> held == gear)) && !Hot.isHot(gear) && Metal.ofGear(gear) == metal) {
                 // Each ingot fixes a third. The hammer in your hand can't hit itself.
                 int third = (int) Math.ceil(gear.getMaxDamage() / 3.0);
                 int cost = Math.clamp((gear.getDamageValue() + third - 1) / third, 1, Math.max(count(player, hot(metal)), 1));

@@ -5,7 +5,7 @@ import com.rhyslos.blacksmithing.smelting.BellowsBlock;
 import com.rhyslos.blacksmithing.smelting.CrucibleBlock;
 import com.rhyslos.blacksmithing.smelting.SmelterBlock;
 import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
-import com.rhyslos.blacksmithing.smithing.SmithingStationBlock;
+import com.rhyslos.blacksmithing.smithing.FlatStoneBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -42,10 +42,8 @@ public final class ModBlocks {
     public static final DeferredBlock<CrucibleBlock> CRUCIBLE = BLOCKS.registerBlock("crucible", CrucibleBlock::new,
             metal(3).noOcclusion().lightLevel(state -> state.getValue(CrucibleBlock.LIT) ? 12 : 0));
 
-    public static final DeferredBlock<SmithingStationBlock> FLAT_STONE_ANVIL = BLOCKS.registerBlock("flat_stone_anvil", properties -> new SmithingStationBlock(properties, false),
+    public static final DeferredBlock<FlatStoneBlock> FLAT_STONE_ANVIL = BLOCKS.registerBlock("flat_stone_anvil", FlatStoneBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(2, 6).requiresCorrectToolForDrops().noOcclusion());
-    public static final DeferredBlock<SmithingStationBlock> WATER_HAMMER = BLOCKS.registerBlock("water_hammer", properties -> new SmithingStationBlock(properties, true),
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(3, 6));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmelterBlockEntity>> SMELTER = BLOCK_ENTITIES.register("smelter",
             () -> BlockEntityType.Builder.of(SmelterBlockEntity::new, CRUDE_FURNACE.get(), BRICK_FORGE.get(), FOUNDRY.get()).build(null));

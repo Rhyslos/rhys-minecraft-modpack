@@ -42,7 +42,6 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SMELTER.get(), SmelterScreen::new);
-        event.register(ModMenus.SMITHING.get(), SmithingScreen::new);
     }
 
     @SubscribeEvent

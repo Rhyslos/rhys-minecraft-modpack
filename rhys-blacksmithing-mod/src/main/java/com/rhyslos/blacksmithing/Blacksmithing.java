@@ -12,7 +12,6 @@ import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smelting.SmelterMenu;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.SmithingEvents;
-import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -42,7 +41,6 @@ public class Blacksmithing {
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.EXPLOSIVE_ARROW.get())));
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
         SmelterMenu.init();
-        SmithingMenu.init();
         Forging.init();
         NeoForge.EVENT_BUS.register(MetalEvents.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);

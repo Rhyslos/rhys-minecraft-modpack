@@ -277,7 +277,6 @@ def blacksmithing():
         save(B, f'item/{n}_mould', v.image())
     save(B, 'block/molten_metal', over(noise('f07a1a', .1), C().line([(0, 4), (6, 5), (15, 3)], 'ffd54a').line([(0, 11), (9, 10), (15, 12)], 'ffd54a')))
     save(B, 'block/crucible', over(noise('5a5550', .07), C().rect(0, 0, 15, 2, '7d766e').rect(0, 13, 15, 15, '3f3b37')))
-    save(B, 'block/water_hammer', over(planks(WOOD, 4, 15), C().rect(5, 0, 10, 9, 'aab0b6').rect(4, 10, 11, 14, '7d848e')))
     for m in ('copper', 'bronze', 'iron', 'steel', 'mithril', 'sinanite', 'netherite'):
         for n, f in PARTS.items():
             save(B, f'item/{m}_{n}', f(M[m]).image())

@@ -450,9 +450,9 @@ public class VillageTests {
             from.quests.add(quest);
             Quests.accept(player, from, quest);
             if (i == 0) {
-                helper.assertTrue(Coins.count(player, Items.PAPER) == 1 && Coins.count(player, ModItems.QUEST_BOOK.get()) == 1, "No letter or quest book");
+                helper.assertTrue(player.getInventory().countItem(Items.PAPER) == 1 && Coins.count(player, ModItems.QUEST_BOOK.get()) == 1, "No letter or quest book");
                 Quests.deliver(player, to, Quests.letterFor(player, level, to));
-                helper.assertTrue(Coins.count(player) == 10 && Coins.count(player, Items.PAPER) == 0 && from.reputation(player) == 8 && to.reputation(player) == 5, "Delivering went wrong");
+                helper.assertTrue(Coins.count(player) == 10 && player.getInventory().countItem(Items.PAPER) == 0 && from.reputation(player) == 8 && to.reputation(player) == 5, "Delivering went wrong");
             } else {
                 from.newDay(level, Village.today(level) + Quests.DAYS + 1);
                 helper.assertTrue(from.quests.stream().noneMatch(q -> q.type == Quest.Type.LETTER && q.isTaken()) && from.reputation(player) == 0, "Breaking a promise left " + from.reputation(player));

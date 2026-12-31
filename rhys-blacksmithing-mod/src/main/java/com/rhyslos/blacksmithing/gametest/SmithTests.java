@@ -263,11 +263,11 @@ public class SmithTests {
         put(forge, SmelterBlockEntity.FUEL, Items.COAL, 8);
         forge.setItem(0, cold);
         run(helper, forge);
-        ItemStack hot = forge.getItem(SmelterBlockEntity.OUTPUT);
+        ItemStack hot = forge.getItem(SmelterBlockEntity.OUTPUT).copy();
         helper.assertTrue(hot.is(ModItems.UNFINISHED_PIECE) && Hot.isHot(hot), "the forge should heat it, got " + hot + " (" + forge.status() + ")");
 
         helper.setBlock(BASE, Blocks.ANVIL);
-        player.getInventory().add(hot.copy());
+        player.getInventory().add(hot);
         helper.assertTrue(Forging.use(player, helper.absolutePos(BASE)), "the anvil should take it");
         piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
         helper.assertTrue(piece != null && piece.work().hits() == 2, "it should remember its hits");

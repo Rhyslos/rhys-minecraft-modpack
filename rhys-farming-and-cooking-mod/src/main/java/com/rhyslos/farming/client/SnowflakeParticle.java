@@ -25,7 +25,7 @@ public class SnowflakeParticle extends TextureSheetParticle {
         yd = -0.05 - random.nextFloat() * 0.03;
         sway = random.nextFloat() * Mth.TWO_PI;
         lifetime = 400;
-        quadSize = 0.03F + random.nextFloat() * 0.035F;
+        quadSize = 0.035F + random.nextFloat() * 0.04F;
         alpha = 0;
     }
 

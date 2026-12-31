@@ -69,7 +69,6 @@ import static com.rhyslos.farming.gametest.TestHelp.player;
 public class FarmTests {
     private static final BlockState FARMLAND = Blocks.FARMLAND.defaultBlockState();
 
-    /** Counts how many days a crop takes, by asking for growth as often as Minecraft does. */
     @GameTest(template = "empty")
     public static void onlyStillWaterFreezes(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -126,6 +125,7 @@ public class FarmTests {
         helper.succeed();
     }
 
+    /** Counts how many days a crop takes, by asking for growth as often as Minecraft does. */
     @GameTest(template = "empty")
     public static void nothingIsLostOrMadeUp(GameTestHelper helper) {
         // Hoppers take the dish, and not the pan or the ingredients.

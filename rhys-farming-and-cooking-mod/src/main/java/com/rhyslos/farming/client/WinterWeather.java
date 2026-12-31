@@ -28,10 +28,10 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 @EventBusSubscriber(modid = Farming.MOD_ID, value = Dist.CLIENT)
 public final class WinterWeather {
     private static final int AROUND = 18;
-    private static final int FLAKES_PER_TICK = 14;
+    private static final int FLAKES_PER_TICK = 40;
     /** In blocks. */
-    private static final float FOG_STARTS = 8;
-    private static final float FOG_ENDS = 110;
+    private static final float FOG_STARTS = 0;
+    private static final float FOG_ENDS = 80;
 
     /** How much winter there is right here, from 0 to 1. It changes slowly when you walk between warm and cold places. */
     private static float winter;
@@ -89,7 +89,7 @@ public final class WinterWeather {
         if (level == null || camera.getFluidInCamera() != FogType.NONE || cannotSee || !FarmingConfig.SPEC.isLoaded()) {
             return 0;
         }
-        return Mth.lerp((float) partialTick, before, winter) * (0.55F + 0.45F * heaviness(level)) * FarmingConfig.WINTER_FOG.get().floatValue();
+        return Mth.lerp((float) partialTick, before, winter) * (0.7F + 0.3F * heaviness(level)) * FarmingConfig.WINTER_FOG.get().floatValue();
     }
 
     @SubscribeEvent
@@ -105,6 +105,13 @@ public final class WinterWeather {
         event.setFarPlaneDistance(Mth.lerp(amount, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), ends)));
         // Only counts when it's cancelled.
         event.setCanceled(true);
+    }
+
+    /** An overcast sky, or the fog would stop in the middle of a blue one. */
+    public static Vec3 sky(Vec3 color, float partialTick) {
+        float amount = Math.min(fog(Minecraft.getInstance().gameRenderer.getMainCamera(), partialTick), 1) * 0.85F;
+        double grey = color.x * 0.3 + color.y * 0.5 + color.z * 0.2;
+        return amount <= 0 ? color : color.lerp(new Vec3(grey, grey * 1.01, Math.min(grey * 1.05, 1)), amount);
     }
 
     /** Grey instead of blue. */

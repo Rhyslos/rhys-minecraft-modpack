@@ -86,13 +86,17 @@ public final class ClientScene {
                 if (!minecraft.level.getBlockState(new BlockPos(0, -60, 2)).isAir()) {
                     throw new IllegalStateException("The snow shouldn't settle, but there's " + minecraft.level.getBlockState(new BlockPos(0, -60, 2)));
                 }
-                Scene.run("time set 750000", "gamerule randomTickSpeed 200");
+                Scene.run("time set 750000");
             }
-            case 760 -> {
+            case 700 -> {
+                Scene.picture("36-ice-in-daylight");
+                Scene.run("gamerule randomTickSpeed 200");
+            }
+            case 820 -> {
                 if (ice(minecraft) > 5) {
                     throw new IllegalStateException("The ice should melt in the morning, but there are still " + ice(minecraft) + " blocks");
                 }
-                Scene.picture("36-melted");
+                Scene.picture("37-melted");
                 minecraft.stop();
             }
             default -> {

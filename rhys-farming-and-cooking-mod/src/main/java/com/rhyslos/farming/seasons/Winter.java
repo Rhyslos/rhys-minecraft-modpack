@@ -93,7 +93,7 @@ public final class Winter {
             }
             edge |= fluid.isEmpty();
         }
-        return edge && !runs(level.getFluidState(pos.below())) && level.getEntitiesOfClass(Entity.class, new AABB(pos).inflate(0.3, 0.5, 0.3)).isEmpty();
+        return edge && !runs(level.getFluidState(pos.below())) && level.getEntitiesOfClass(Entity.class, new AABB(pos).inflate(0.3, 0.5, 0.3), entity -> entity.blocksBuilding).isEmpty();
     }
 
     private static boolean runs(FluidState fluid) {

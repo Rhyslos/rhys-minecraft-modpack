@@ -8,9 +8,14 @@
     "rhys_blacksmithing:tin_ore",
     "rhys_blacksmithing:deepslate_tin_ore",
     "rhys_blacksmithing:deepslate_mithril_ore",
+    "rhys_blacksmithing:deepslate_sinanite_ore",
     "rhys_blacksmithing:tin_block",
     "rhys_blacksmithing:bronze_block",
     "rhys_blacksmithing:steel_block",
-    "rhys_blacksmithing:mithril_block"
+    "rhys_blacksmithing:mithril_block",
+    "rhys_blacksmithing:sinanite_block",
+    "rhys_blacksmithing:rhycorium_ore",
+    "rhys_blacksmithing:deepslate_rhycorium_ore",
+    "rhys_blacksmithing:rhycorium_block"
   ]
 }

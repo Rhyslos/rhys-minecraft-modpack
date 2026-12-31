@@ -65,6 +65,7 @@ public class WorkpieceRenderer extends EntityRenderer<WorkpieceEntity> {
             case IRON -> 0xB4B4B4;
             case STEEL -> 0x7F8994;
             case MITHRIL -> 0x74B4C8;
+            case SINANITE -> 0x7A62B0;
             case NETHERITE -> 0x4C4348;
         };
     }

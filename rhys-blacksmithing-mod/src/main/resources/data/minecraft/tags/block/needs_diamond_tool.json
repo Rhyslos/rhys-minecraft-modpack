@@ -1,6 +1,8 @@
 {
   "values": [
     "rhys_blacksmithing:deepslate_mithril_ore",
-    "rhys_blacksmithing:mithril_block"
+    "rhys_blacksmithing:deepslate_sinanite_ore",
+    "rhys_blacksmithing:mithril_block",
+    "rhys_blacksmithing:sinanite_block"
   ]
 }

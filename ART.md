@@ -18,7 +18,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-blacksmithing-mod
 
-**0 of 173** placeholder textures replaced.
+**0 of 209** placeholder textures replaced.
 
 - [ ] `block/bellows.png`
 - [ ] `block/brick_forge_front.png`
@@ -29,6 +29,8 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/crude_furnace_front.png`
 - [ ] `block/crude_furnace_side.png`
 - [ ] `block/deepslate_mithril_ore.png`
+- [ ] `block/deepslate_rhycorium_ore.png`
+- [ ] `block/deepslate_sinanite_ore.png`
 - [ ] `block/deepslate_tin_ore.png`
 - [ ] `block/flat_stone_anvil.png`
 - [ ] `block/foundry_front.png`
@@ -37,10 +39,14 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/foundry_top.png`
 - [ ] `block/mithril_block.png`
 - [ ] `block/molten_metal.png`
+- [ ] `block/rhycorium_block.png`
+- [ ] `block/rhycorium_ore.png`
+- [ ] `block/sinanite_block.png`
 - [ ] `block/steel_block.png`
 - [ ] `block/tin_block.png`
 - [ ] `block/tin_ore.png`
 - [ ] `block/water_hammer.png`
+- [ ] `entity/projectiles/explosive_arrow.png`
 - [ ] `item/arrowhead_mould.png`
 - [ ] `item/bronze_armour_plate.png`
 - [ ] `item/bronze_axe.png`
@@ -90,6 +96,8 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/copper_skull_cap.png`
 - [ ] `item/copper_sword.png`
 - [ ] `item/copper_visor.png`
+- [ ] `item/explosive_arrow.png`
+- [ ] `item/explosive_arrowhead.png`
 - [ ] `item/ingot_mould.png`
 - [ ] `item/iron_armour_plate.png`
 - [ ] `item/iron_axe_head.png`
@@ -151,7 +159,33 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/raw_gold_nugget.png`
 - [ ] `item/raw_iron_nugget.png`
 - [ ] `item/raw_mithril_nugget.png`
+- [ ] `item/raw_sinanite_nugget.png`
 - [ ] `item/raw_tin_nugget.png`
+- [ ] `item/rhycorium.png`
+- [ ] `item/sinanite_armour_plate.png`
+- [ ] `item/sinanite_axe.png`
+- [ ] `item/sinanite_axe_head.png`
+- [ ] `item/sinanite_blade.png`
+- [ ] `item/sinanite_boots.png`
+- [ ] `item/sinanite_breastplate.png`
+- [ ] `item/sinanite_chestplate.png`
+- [ ] `item/sinanite_cuisses.png`
+- [ ] `item/sinanite_gauntlets.png`
+- [ ] `item/sinanite_greaves.png`
+- [ ] `item/sinanite_helmet.png`
+- [ ] `item/sinanite_hoe.png`
+- [ ] `item/sinanite_hoe_head.png`
+- [ ] `item/sinanite_ingot.png`
+- [ ] `item/sinanite_leggings.png`
+- [ ] `item/sinanite_pauldrons.png`
+- [ ] `item/sinanite_pickaxe.png`
+- [ ] `item/sinanite_pickaxe_head.png`
+- [ ] `item/sinanite_sabatons.png`
+- [ ] `item/sinanite_shovel.png`
+- [ ] `item/sinanite_shovel_head.png`
+- [ ] `item/sinanite_skull_cap.png`
+- [ ] `item/sinanite_sword.png`
+- [ ] `item/sinanite_visor.png`
 - [ ] `item/smithing_hammer.png`
 - [ ] `item/steel_armour_plate.png`
 - [ ] `item/steel_axe.png`
@@ -190,6 +224,8 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `models/armor/fur_lining_overlay.png`
 - [ ] `models/armor/mithril_layer_1.png`
 - [ ] `models/armor/mithril_layer_2.png`
+- [ ] `models/armor/sinanite_layer_1.png`
+- [ ] `models/armor/sinanite_layer_2.png`
 - [ ] `models/armor/steel_layer_1.png`
 - [ ] `models/armor/steel_layer_2.png`
 - [ ] `particle/spark.png`

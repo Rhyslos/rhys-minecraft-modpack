@@ -2,7 +2,7 @@
 from draw import Canvas, mul
 
 WOOD, DARK_WOOD = '8a6236', '5f4124'
-METALS = dict(copper='c8704a', bronze='b98a3c', iron='c9ccd0', steel='7f8a98', mithril='9fd8e6', netherite='4b4148', tin='d5dbd8', gold='f0c840')
+METALS = dict(copper='c8704a', bronze='b98a3c', iron='c9ccd0', steel='7f8a98', mithril='9fd8e6', sinanite='8a70c4', netherite='4b4148', tin='d5dbd8', gold='f0c840')
 
 
 def C():

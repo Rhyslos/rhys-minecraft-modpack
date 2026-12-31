@@ -25,6 +25,13 @@ public final class BlacksmithingConfig {
             .comment("The chance of finding a bit of tin when digging gravel by a river.")
             .defineInRange("tinFromGravelChance", 0.1, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue EXPLOSIVE_ARROW_RADIUS = BUILDER
+            .comment("How big the blast of an explosive arrow is. A creeper is 3 and TNT is 4.")
+            .defineInRange("explosiveArrowRadius", 1.5, 0.5, 5.0);
+    public static final ModConfigSpec.BooleanValue EXPLOSIVE_ARROWS_BREAK_BLOCKS = BUILDER
+            .comment("Whether explosive arrows also break blocks.")
+            .define("explosiveArrowsBreakBlocks", false);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private BlacksmithingConfig() {

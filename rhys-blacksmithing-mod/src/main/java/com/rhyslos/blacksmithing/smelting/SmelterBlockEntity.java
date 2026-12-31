@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.smelting;
 
+import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
@@ -7,24 +8,27 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
-import com.rhyslos.blacksmithing.smithing.Work;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smelting.SmelterBlock.Kind;
+import com.rhyslos.blacksmithing.smithing.Work;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -40,8 +44,8 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     public static final int MOULD = 5;
     public static final int OUTPUT = 6;
     public static final int SIZE = 7;
-    /** Coal and charcoal last this long. */
-    private static final int BURN_TICKS = 1200;
+    /** Coal and charcoal, and rhycorium that lasts longer. */
+    public static final TagKey<Item> FORGE_FUEL = TagKey.create(Registries.ITEM, Blacksmithing.id("forge_fuel"));
 
     /** What the furnace is up to, or what it's missing. Shown on its screen. */
     public enum Status {
@@ -55,6 +59,8 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private int progress;
     private int burning;
+    /** How long the last piece of fuel burns in total. */
+    private int burnTime = 1;
     private Status status = Status.IDLE;
     /** Which part the tool mould makes. */
     private Shape shape = Shape.PICKAXE_HEAD;
@@ -64,7 +70,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         public int get(int index) {
             return switch (index) {
                 case 0 -> progress * 100 / kind().ticks;
-                case 1 -> burning * 100 / BURN_TICKS;
+                case 1 -> burning * 100 / burnTime;
                 case 2 -> status.ordinal();
                 case 3 -> shape.ordinal();
                 default -> kind().ordinal();
@@ -120,8 +126,8 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         status = job == null ? noJobStatus() : check(level, job);
         if (status == Status.WORKING) {
             if (burning <= 0) {
+                burning = burnTime = burnTime(items.get(FUEL));
                 items.get(FUEL).shrink(1);
-                burning = BURN_TICKS;
             }
             progress += ticks;
             if (progress >= kind().ticks) {
@@ -149,6 +155,11 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         }
     }
 
+    /** These fires are hotter than a normal furnace, so fuel lasts three quarters as long. */
+    private static int burnTime(ItemStack fuel) {
+        return Math.max(fuel.getBurnTime(RecipeType.SMELTING) * 3 / 4, 1);
+    }
+
     private Status noJobStatus() {
         boolean empty = items.subList(0, INPUTS).stream().allMatch(ItemStack::isEmpty);
         return !empty && kind() == Kind.FOUNDRY && items.get(MOULD).isEmpty() ? Status.NEEDS_MOULD : Status.IDLE;
@@ -171,7 +182,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         if (!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out, job.result) || out.getCount() + job.result.getCount() * job.times > out.getMaxStackSize())) {
             return Status.FULL;
         }
-        return burning > 0 || items.get(FUEL).is(ItemTags.COALS) ? Status.WORKING : Status.NO_FUEL;
+        return burning > 0 || items.get(FUEL).is(FORGE_FUEL) ? Status.WORKING : Status.NO_FUEL;
     }
 
     private BlockPos crucible(Level level) {
@@ -287,7 +298,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot < INPUTS || slot == FUEL && stack.is(ItemTags.COALS) || slot == MOULD && isMould(stack);
+        return slot < INPUTS || slot == FUEL && stack.is(FORGE_FUEL) || slot == MOULD && isMould(stack);
     }
 
     public static boolean isMould(ItemStack stack) {
@@ -317,6 +328,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putInt("Progress", progress);
         tag.putInt("Burning", burning);
+        tag.putInt("BurnTime", burnTime);
         tag.putInt("Shape", shape.ordinal());
     }
 
@@ -327,6 +339,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         ContainerHelper.loadAllItems(tag, items, registries);
         progress = tag.getInt("Progress");
         burning = tag.getInt("Burning");
+        burnTime = Math.max(tag.contains("BurnTime") ? tag.getInt("BurnTime") : 1200, 1);
         shape = Shape.PARTS.get(Math.clamp(tag.getInt("Shape"), 0, 4));
     }
 }

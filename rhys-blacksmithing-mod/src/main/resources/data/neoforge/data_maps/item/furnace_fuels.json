@@ -1,0 +1,10 @@
+{
+  "values": {
+    "rhys_blacksmithing:rhycorium": {
+      "burn_time": 6400
+    },
+    "rhys_blacksmithing:rhycorium_block": {
+      "burn_time": 57600
+    }
+  }
+}

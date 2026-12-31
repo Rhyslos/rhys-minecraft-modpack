@@ -136,7 +136,28 @@ public final class ClientScene {
             }
             case 555 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 565 -> Scene.picture("32-water-hammer");
-            case 570 -> minecraft.stop();
+            case 570 -> {
+                minecraft.player.closeContainer();
+                Scene.run("clear @a", "tp @a 0.5 -60 0.5 0 18", "fill -5 -60 2 5 -58 7 air", "setblock 3 -60 5" + m + "rhycorium_ore", "setblock 2 -60 5" + m + "deepslate_rhycorium_ore", "setblock 1 -60 5" + m + "rhycorium_block",
+                        "setblock -1 -60 5" + m + "deepslate_sinanite_ore", "setblock -2 -60 5" + m + "sinanite_block", "summon armor_stand -3.5 -60 4.5 {Rotation:[180f,0f],ArmorItems:[{id:\"rhys_blacksmithing:sinanite_boots\"},{id:\"rhys_blacksmithing:sinanite_leggings\"},{id:\"rhys_blacksmithing:sinanite_chestplate\"},{id:\"rhys_blacksmithing:sinanite_helmet\"}]}",
+                        "give @a" + m + "sinanite_pickaxe", "give @a" + m + "sinanite_sword", "give @a" + m + "sinanite_ingot", "give @a" + m + "raw_sinanite_nugget", "give @a" + m + "rhycorium 12", "give @a" + m + "explosive_arrowhead 4", "give @a" + m + "explosive_arrow 16");
+            }
+            case 600 -> {
+                Scene.picture("33-new-ores");
+                Scene.run("fill -5 -60 2 5 -58 7 air", "kill @e[type=armor_stand]", "kill @e[type=item]", "summon husk 0.5 -60 6.5 {NoAI:1b,Rotation:[180f,0f]}", "summon husk 2.5 -60 6.5 {NoAI:1b,Rotation:[180f,0f]}");
+            }
+            case 620 -> {
+                Scene.run("summon rhys_blacksmithing:explosive_arrow 1.2 -58.8 3 {NoGravity:1b,Motion:[0.0,0.0,0.02],Rotation:[0f,0f]}");
+            }
+            case 624 -> {
+                Scene.picture("34-arrow-in-flight");
+                Scene.run("kill @e[type=rhys_blacksmithing:explosive_arrow]", "summon rhys_blacksmithing:explosive_arrow 0.5 -58.8 3 {Motion:[0.0,0.0,1.5]}");
+            }
+            case 632 -> Scene.picture("35-explosion");
+            case 650 -> {
+                Scene.picture("36-burning");
+                minecraft.stop();
+            }
             default -> {
             }
         }

@@ -227,16 +227,26 @@ def farming():
 
 
 def blacksmithing():
+    from magic_combat_villagers import flying
     M = METALS
-    for m in ('iron', 'copper', 'gold', 'tin', 'mithril'):
+    for m in ('iron', 'copper', 'gold', 'tin', 'mithril', 'sinanite'):
         save(B, f'item/raw_{m}_nugget', raw_nugget(M[m]).image())
-    for m in ('tin', 'bronze', 'steel', 'mithril'):
+    for m in ('tin', 'bronze', 'steel', 'mithril', 'sinanite'):
         save(B, f'item/{m}_ingot', ingot(M[m]).image())
         save(B, f'block/{m}_block', over(frame(noise(M[m], .03), M[m], 1), C().line([(2, 5), (13, 5)], mul(M[m], .85)).line([(2, 10), (13, 10)], mul(M[m], .85))))
     ore = lambda back, c: over(back, C().poly([(2, 3), (5, 2), (6, 5), (3, 6)], c).poly([(9, 6), (13, 5), (12, 9), (9, 9)], c).poly([(4, 10), (7, 10), (7, 13), (3, 13)], c).dots([(12, 13), (11, 2)], c))
     save(B, 'block/tin_ore', ore(stone('7d7d80', 1), M['tin']))
     save(B, 'block/deepslate_tin_ore', ore(stone('4a4a50', 2), M['tin']))
     save(B, 'block/deepslate_mithril_ore', ore(stone('4a4a50', 3), M['mithril']))
+    save(B, 'block/deepslate_sinanite_ore', ore(stone('4a4a50', 8), M['sinanite']))
+    ember = lambda back: over(back, C().poly([(3, 6), (5, 2), (7, 6), (5, 7)], 'ff7a1e').poly([(9, 9), (12, 5), (13, 10), (11, 11)], 'ff7a1e').poly([(4, 13), (6, 9), (8, 13)], 'ff7a1e').dots([(5, 4), (12, 7), (6, 11)], 'ffe080'))
+    save(B, 'block/rhycorium_ore', ember(stone('7d7d80', 9)))
+    save(B, 'block/deepslate_rhycorium_ore', ember(stone('4a4a50', 10)))
+    save(B, 'block/rhycorium_block', over(noise('d8541a', .08), C().poly([(1, 7), (5, 1), (8, 7), (5, 10)], 'ff7a1e').poly([(8, 14), (12, 5), (14, 12)], 'ff8f30').poly([(1, 14), (4, 11), (6, 15)], 'ff8f30').dots([(5, 4), (12, 9), (4, 13)], 'ffe080')))
+    save(B, 'item/rhycorium', C().poly([(3, 11), (5, 4), (8, 10), (7, 13), (4, 13)], 'e85c18').poly([(7, 11), (10, 2), (13, 10), (11, 13), (8, 13)], 'ff7a1e').line([(10, 4), (10, 9)], 'ffe080').line([(5, 7), (5, 10)], 'ffb050').image())
+    save(B, 'item/explosive_arrowhead', C().poly([(8, 1), (12, 8), (9, 9), (9, 14), (6, 14), (6, 9), (3, 8)], 'ff7a1e').rect(6, 10, 9, 12, '4a4a4a').line([(8, 3), (8, 7)], 'ffe080').image())
+    save(B, 'item/explosive_arrow', arrow('ff7a1e', '5a4a44').image())
+    flying(B, 'entity/projectiles/explosive_arrow', 'ff7a1e', '5a4a44')
     fire = lambda c: c.poly([(4, 13), (6, 8), (8, 11), (10, 7), (12, 13)], 'f08a24').poly([(6, 13), (8, 11), (10, 13)], 'ffe070')
     save(B, 'block/crude_furnace_front', over(stone('9a7a66', 5), fire(C().rect(3, 6, 12, 13, '221c1a'))))
     save(B, 'block/crude_furnace_side', stone('9a7a66', 6))
@@ -266,10 +276,10 @@ def blacksmithing():
     save(B, 'block/molten_metal', over(noise('f07a1a', .1), C().line([(0, 4), (6, 5), (15, 3)], 'ffd54a').line([(0, 11), (9, 10), (15, 12)], 'ffd54a')))
     save(B, 'block/crucible', over(noise('5a5550', .07), C().rect(0, 0, 15, 2, '7d766e').rect(0, 13, 15, 15, '3f3b37')))
     save(B, 'block/water_hammer', over(planks(WOOD, 4, 15), C().rect(5, 0, 10, 9, 'aab0b6').rect(4, 10, 11, 14, '7d848e')))
-    for m in ('copper', 'bronze', 'iron', 'steel', 'mithril', 'netherite'):
+    for m in ('copper', 'bronze', 'iron', 'steel', 'mithril', 'sinanite', 'netherite'):
         for n, f in PARTS.items():
             save(B, f'item/{m}_{n}', f(M[m]).image())
-    for m in ('copper', 'bronze', 'steel', 'mithril'):
+    for m in ('copper', 'bronze', 'steel', 'mithril', 'sinanite'):
         for n, f in dict(pickaxe=pickaxe, axe=axe, shovel=shovel, hoe=hoe, sword=sword, helmet=helmet, chestplate=chestplate, leggings=leggings, boots=boots).items():
             save(B, f'item/{m}_{n}', f(M[m]).image())
         armour_layers(B, m, M[m], mul(M[m], .7), .04)

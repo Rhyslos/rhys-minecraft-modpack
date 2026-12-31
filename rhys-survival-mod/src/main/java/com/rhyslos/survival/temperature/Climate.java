@@ -12,6 +12,8 @@ public final class Climate {
     public static final float HOT = 25;
     /** Only reached in the Nether. */
     public static final float BURNING = 50;
+    /** What warm clothes add when it's already hot. */
+    public static final float HEAT_PER_WARMTH = 8;
 
     /**
      * @param biome       the biome's own temperature: 0 is snowy, 0.8 is plains and 2 is desert
@@ -50,7 +52,7 @@ public final class Climate {
             return s.fire > 0 ? Math.min(temperature + s.fire, 10) : temperature;
         }
         if (temperature > 15) {
-            temperature += s.clothes * 8 + s.metalPieces * 5;
+            temperature += s.clothes * HEAT_PER_WARMTH + s.metalPieces * 5;
         }
         // Heat outside the Nether never hurts by itself.
         return Math.min(temperature + s.fire * 0.2F, BURNING - 1);

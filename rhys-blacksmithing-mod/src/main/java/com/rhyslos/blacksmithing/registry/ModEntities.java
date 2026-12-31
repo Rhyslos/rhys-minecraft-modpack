@@ -1,6 +1,7 @@
 package com.rhyslos.blacksmithing.registry;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
+import com.rhyslos.blacksmithing.arrow.ExplosiveArrow;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -14,6 +15,9 @@ public final class ModEntities {
     /** Metal lying on an anvil. */
     public static final DeferredHolder<EntityType<?>, EntityType<WorkpieceEntity>> WORKPIECE = ENTITIES.register("workpiece",
             () -> EntityType.Builder.<WorkpieceEntity>of(WorkpieceEntity::new, MobCategory.MISC).sized(0.7F, 0.14F).fireImmune().clientTrackingRange(4).updateInterval(20).build("workpiece"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ExplosiveArrow>> EXPLOSIVE_ARROW = ENTITIES.register("explosive_arrow",
+            () -> EntityType.Builder.<ExplosiveArrow>of(ExplosiveArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).build("explosive_arrow"));
 
     private ModEntities() {
     }

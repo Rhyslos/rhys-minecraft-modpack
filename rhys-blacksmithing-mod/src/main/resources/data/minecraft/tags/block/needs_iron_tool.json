@@ -1,5 +1,7 @@
 {
   "values": [
-    "rhys_blacksmithing:steel_block"
+    "rhys_blacksmithing:steel_block",
+    "rhys_blacksmithing:rhycorium_ore",
+    "rhys_blacksmithing:deepslate_rhycorium_ore"
   ]
 }

@@ -69,6 +69,7 @@
   "tooltip.rhys_survival.dried": "Dried, keeps forever",
   "tooltip.rhys_survival.keeps_here": "Keeps fresh in here",
   "tooltip.rhys_survival.scraped": "Scraped clean",
+  "tooltip.rhys_survival.any_weather": "Comfortable in heat and cold",
   "tooltip.rhys_survival.lined": "Warm lining",
   "message.rhys_survival.rack_needs_fuel": "Add wood or coal to smoke it. Without fuel it dries slowly.",
   "message.rhys_survival.hide_rotten": "This hide is rotten.",

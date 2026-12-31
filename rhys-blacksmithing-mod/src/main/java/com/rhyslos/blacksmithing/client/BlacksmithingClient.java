@@ -45,6 +45,7 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WORKPIECE.get(), WorkpieceRenderer::new);
+        event.registerEntityRenderer(ModEntities.EXPLOSIVE_ARROW.get(), ExplosiveArrowRenderer::new);
     }
 
     @SubscribeEvent

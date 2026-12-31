@@ -45,11 +45,11 @@ public final class ClientScene {
         if (tick > 2400 && tick % 20 == 0 && deepest(minecraft) == 0) {
             Scene.picture("42-spring");
             minecraft.stop();
-        } else if (tick == 5000) {
+        } else if (tick == 3000) {
             var server = minecraft.getSingleplayerServer().overworld();
-            String left = BlockPos.betweenClosedStream(-20, -60, -10, 20, -60, 30).filter(pos -> minecraft.level.getBlockState(pos).is(ModBlocks.WINTER_SNOW)).limit(400)
+            String left = BlockPos.betweenClosedStream(-20, -60, -10, 20, -60, 30).filter(pos -> minecraft.level.getBlockState(pos).is(ModBlocks.WINTER_SNOW)).limit(6)
                     .map(pos -> pos.getX() + "," + pos.getZ() + "=" + minecraft.level.getBlockState(pos).getValue(SnowLayerBlock.LAYERS) + "/" + server.getBlockState(pos).getBlock() + "/h" + server.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ())).collect(java.util.stream.Collectors.joining(" "));
-            throw new IllegalStateException("The snow should be gone in spring, time " + server.getDayTime() + " cover " + com.rhyslos.farming.seasons.SnowCover.cover(server) + " LEFT " + left);
+            throw new IllegalStateException("The snow should be gone in spring, time " + server.getDayTime() + " cover " + com.rhyslos.farming.seasons.SnowCover.cover(server) + " LEFT " + left + " QUEUE " + com.rhyslos.farming.seasons.SnowCover.debug(server));
         }
         switch (tick) {
             case 40 -> {

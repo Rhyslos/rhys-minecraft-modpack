@@ -50,6 +50,17 @@ public final class SnowCover {
     private SnowCover() {
     }
 
+    private static final java.util.Map<Long, String> SEEN = new java.util.HashMap<>();
+
+    public static String debug(ServerLevel level) {
+        StringBuilder text = new StringBuilder("loaded " + LOADED.size() + " arrived " + ARRIVED.size() + " now " + level.getGameTime() + " month " + Calendar.month(level));
+        for (int x = -2; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            long at = ChunkPos.asLong(x, z);
+            text.append(" [").append(x).append(",").append(z).append(LOADED.contains(at) ? " in" : " OUT").append(level.getChunkSource().getChunkNow(x, z) == null ? " null " : " here ").append(SEEN.get(at)).append("]");
+        }
+        return text.toString();
+    }
+
     @SubscribeEvent
     public static void onLoad(ChunkEvent.Load event) {
         // Too early to change anything in it, so it has to wait for the next tick.
@@ -98,6 +109,7 @@ public final class SnowCover {
             return;
         }
         float cover = cover(level);
+        if (arrived || !String.valueOf(SEEN.get(at)).endsWith("c" + cover)) SEEN.merge(at, " " + level.getGameTime() + (arrived ? "A" : "r") + "c" + cover, (a, b) -> (a + b).substring(Math.max(0, a.length() + b.length() - 90)));
         float build = build(level);
         float depth = Blizzard.depth(level);
         for (int i = 0; i < 256; i++) {

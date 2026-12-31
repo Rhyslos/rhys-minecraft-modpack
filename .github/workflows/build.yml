@@ -75,7 +75,7 @@ jobs:
       fail-fast: false
       matrix:
         mod: ${{ fromJSON(needs.build.outputs.mods) }}
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     name: ${{ matrix.mod }} ${{ matrix.n }}
     env:
       mod: ${{ matrix.mod }}

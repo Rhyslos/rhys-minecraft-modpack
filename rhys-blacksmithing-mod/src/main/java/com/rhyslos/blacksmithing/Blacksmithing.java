@@ -7,6 +7,7 @@ import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModEntities;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
+import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smelting.SmelterMenu;
 import com.rhyslos.blacksmithing.smithing.Forging;
@@ -32,6 +33,7 @@ public class Blacksmithing {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);

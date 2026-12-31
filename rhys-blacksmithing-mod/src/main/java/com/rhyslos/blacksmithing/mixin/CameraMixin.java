@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 public abstract class CameraMixin {
     @Shadow
-    protected abstract void move(float forwards, float up, float left);
+    protected abstract void move(float forwards, float up, float sideways);
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void overShoulder(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo info) {
         if (detached && Hammering.overShoulder()) {
-            move(0, 0.35F, -0.85F);
+            move(0, 0.45F, -1.1F);
         }
     }
 }

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.BlacksmithingClientConfig;
+import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
@@ -16,7 +17,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -131,11 +131,11 @@ public final class Hammering {
         Vec3 at = aim(player, piece, 1);
         at = at == null ? piece.position() : at;
         if (piece.canBeHit()) {
-            for (int i = 0; i < 2 + score * 5; i++) {
-                player.level().addParticle(ParticleTypes.LAVA, at.x, piece.getY() + 0.12, at.z, 0, 0, 0);
-            }
-            for (int i = 0; i < score * 14; i++) {
-                player.level().addParticle(ParticleTypes.ELECTRIC_SPARK, at.x, piece.getY() + 0.14, at.z, player.getRandom().nextGaussian() * 0.9, 0.4 + player.getRandom().nextDouble() * 0.8, player.getRandom().nextGaussian() * 0.9);
+            // The better the hit, the more it sparks.
+            for (int i = 0; i < 4 + score * score * 36; i++) {
+                double angle = player.getRandom().nextDouble() * Math.PI * 2;
+                double speed = 0.05 + player.getRandom().nextDouble() * (0.08 + score * 0.16);
+                player.level().addParticle(ModParticles.SPARK.get(), at.x, piece.getY() + 0.12, at.z, Math.cos(angle) * speed, 0.06 + player.getRandom().nextDouble() * 0.2, Math.sin(angle) * speed);
             }
         }
         PlayerActions.send(Forging.STRIKE, piece.getId() << 7 | Math.round(score * 100));
@@ -180,11 +180,12 @@ public final class Hammering {
         float weight = SWING.weight(event.getPartialTick());
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        // Towards the middle, where you're aiming.
-        pose.translate(-side * 0.32F * weight, 0.05F * weight + down * 0.12F, -0.25F * down);
+        float up = Math.max(height, 0);
+        // Up beside your head, and then down in the middle where you're aiming.
+        pose.translate(-side * (0.06F * weight + 0.26F * down), up * 0.34F + down * 0.17F, -0.25F * down);
         pose.translate(side * 0.5F, -0.9F, -0.2F);
-        pose.mulPose(Axis.XP.rotationDegrees(height > 0 ? height * 48 : height * 42));
-        pose.mulPose(Axis.ZP.rotationDegrees(side * 10 * weight));
+        pose.mulPose(Axis.XP.rotationDegrees(up * 14 - down * 42));
+        pose.mulPose(Axis.ZP.rotationDegrees(side * 10 * down));
         pose.translate(-side * 0.5F, 0.9F, 0.2F);
 
         pose.pushPose();

@@ -109,8 +109,8 @@ public class WorkpieceEntity extends Entity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            if (heat() > 0.2F && random.nextInt(12) == 0) {
-                level().addParticle(ParticleTypes.SMOKE, getRandomX(0.4), getY() + 0.12, getRandomZ(0.4), 0, 0.02, 0);
+            if (heat() > 0.2F && random.nextInt(25) == 0) {
+                level().addParticle(ParticleTypes.WHITE_SMOKE, getRandomX(0.4), getY() + 0.12, getRandomZ(0.4), 0, 0.02, 0);
             }
         } else if (tickCount % 5 == 0 && !Forging.isAnvil(level().getBlockState(anvil()))) {
             spawnAtLocation(taken());

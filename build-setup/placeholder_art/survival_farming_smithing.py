@@ -239,6 +239,7 @@ def blacksmithing():
     save(B, 'item/tongs', tongs().image())
     save(B, 'item/tongs_carrying', tongs().poly([(10, 2), (13, 1), (14, 4), (11, 5)], 'ff9a24').dots([(12, 3), (13, 3)], 'ffe070').image())
     save(B, 'item/unfinished_piece', C().poly([(2, 8), (5, 5), (12, 4), (14, 7), (11, 11), (4, 12)], '8b8f96').line([(5, 7), (10, 6)], 'b9bec4').dots([(6, 10), (9, 9)], '5b6066').image())
+    save(B, 'particle/spark', C().rect(5, 5, 10, 10, 'ffffff').rect(6, 4, 9, 11, 'ffffff').rect(4, 6, 11, 9, 'ffffff').image(outline=False))
     fb = bricks('8a4a3e', '4a4644', 2)
     save(B, 'block/brick_forge_front', over(fb, fire(C().rect(2, 5, 13, 13, '1e1816'))))
     save(B, 'block/brick_forge_side', fb)

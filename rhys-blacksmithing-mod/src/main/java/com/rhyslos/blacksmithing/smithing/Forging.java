@@ -7,10 +7,10 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerLooks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -301,7 +301,7 @@ public final class Forging {
         }
         for (ServerPlayer other : level.players()) {
             if (other != player) {
-                level.sendParticles(other, ParticleTypes.LAVA, false, piece.getX(), piece.getY() + 0.15, piece.getZ(), 1 + (int) (score * 4), 0.1, 0, 0.1, 0);
+                level.sendParticles(other, ModParticles.SPARK.get(), false, piece.getX(), piece.getY() + 0.15, piece.getZ(), 4 + (int) (score * score * 36), 0.05, 0.02, 0.05, 0.13);
             }
         }
         piece.hit(score);

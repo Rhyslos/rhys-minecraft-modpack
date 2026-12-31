@@ -21,6 +21,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -52,7 +53,7 @@ public final class ClientScene {
             }
             case 90 -> Scene.picture("20-smithy");
             case 91 -> {
-                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2 water_cauldron[level=3]", "tp @a 0.5 -60 1.5 0 32");
+                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2 water_cauldron[level=3]", "tp @a 0.5 -60 1.5 0 32", "summon armor_stand 3.1 -60.2 0.7 {Invisible:1b,NoGravity:1b,Marker:1b,Rotation:[68f,12f]}");
                 Scene.server(player -> {
                     player.getInventory().setItem(0, new ItemStack(ModItems.SMITHING_HAMMER.get()));
                     player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
@@ -142,26 +143,41 @@ public final class ClientScene {
         Vec3 spot = WorkpieceRenderer.spot(piece);
         if (spot == null) {
             minecraft.options.keyAttack.setDown(false);
+            minecraft.setCameraEntity(minecraft.player);
             return;
         }
         minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.add(0, 0.08, 0));
         int hits = piece.work().hits();
         switch ((piece.tickCount - piece.spotSince) % 34) {
             case 2 -> {
-                // The third hit from the front, and the fourth over the shoulder.
-                minecraft.options.setCameraType(hits == 2 ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
+                // The third hit from the side, and the fourth over the shoulder.
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 BlacksmithingClientConfig.OVER_THE_SHOULDER.set(hits == 3);
             }
             case 5 -> {
                 KeyMapping.set(minecraft.options.keyAttack.getKey(), true);
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
+            case 7 -> {
+                if (hits == 2) {
+                    minecraft.level.entitiesForRendering().forEach(entity -> {
+                        if (entity instanceof ArmorStand stand) {
+                            minecraft.setCameraEntity(stand);
+                        }
+                    });
+                }
+            }
             case 13 -> {
                 Scene.picture("2" + (2 + hits) + "-hammer-up");
                 KeyMapping.set(minecraft.options.keyAttack.getKey(), false);
             }
+            case 3 -> {
+                if (hits > 0) {
+                    Scene.picture("2" + (1 + hits) + "-hammer-landed");
+                    minecraft.setCameraEntity(minecraft.player);
+                }
+            }
             case 15 -> Scene.picture("2" + (2 + hits) + "-hammer-falling");
-            case 16 -> Scene.picture("2" + (2 + hits) + "-hammer-hits");
             default -> {
             }
         }

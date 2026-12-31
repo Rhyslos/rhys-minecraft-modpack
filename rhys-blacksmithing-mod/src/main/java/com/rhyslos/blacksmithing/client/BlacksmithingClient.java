@@ -8,6 +8,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.client.renderer.item.ItemProperties;
 import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.blacksmithing.registry.ModParticles;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import com.rhyslos.blacksmithing.registry.ModEntities;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
@@ -43,6 +45,11 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WORKPIECE.get(), WorkpieceRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.SPARK.get(), SparkParticle::provider);
     }
 
     @SubscribeEvent

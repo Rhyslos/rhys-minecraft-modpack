@@ -130,7 +130,8 @@ public final class ClientScene {
             }
             case 2060 -> {
                 Scene.picture("41-melting");
-                Scene.run("time set 1062000", "tp @a 0.5 -60 0.5 0 12");
+                // Snow under the trees melts at random, which can take minutes, so that goes faster here.
+                Scene.run("gamerule randomTickSpeed 100", "time set 1062000", "tp @a 0.5 -60 0.5 0 12");
             }
             default -> {
             }

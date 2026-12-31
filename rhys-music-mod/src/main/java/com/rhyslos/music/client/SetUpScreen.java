@@ -313,7 +313,9 @@ public class SetUpScreen extends Screen {
     private void renderPlaying(GuiGraphics graphics) {
         int y = top + BOTTOM + 7;
         if (SongPlayer.isMuted()) {
-            graphics.drawWordWrap(font, Component.translatable("screen.rhys_music.muted"), left + 12, y, panelWidth - 100, Look.WARNING);
+            Component text = Component.translatable("screen.rhys_music.muted");
+            // In the middle, on one line or two.
+            graphics.drawWordWrap(font, text, left + 14, y + 8 - font.wordWrapHeight(text, panelWidth - 100) / 2, panelWidth - 100, Look.WARNING);
             return;
         }
         Messages.Song playing = SongPlayer.playing();

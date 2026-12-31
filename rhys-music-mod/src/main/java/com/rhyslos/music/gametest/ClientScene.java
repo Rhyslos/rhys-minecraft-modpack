@@ -113,7 +113,22 @@ public final class ClientScene {
             case 10 -> when(waited > 40 && song("Beep Menu").places().equals(List.of("menu")), "has a song for the main menu", () -> {
                 Scene.picture("65-main-menu-song");
             });
-            case 11 -> when(waited == 20, "left the world", () -> {
+            case 11 -> {
+                if (waited == 1) {
+                    clickPlace(minecraft, 11);
+                }
+                if (waited == 5) {
+                    "cherry".chars().forEach(letter -> minecraft.screen.charTyped((char) letter, 0));
+                }
+                if (waited == 10) {
+                    clickPlace(minecraft, 0);
+                }
+                when(waited > 30 && song("Beep Menu").places().equals(List.of("menu", "minecraft:cherry_grove")), "has one particular biome", () -> {
+                    Scene.picture("67-one-biome");
+                    minecraft.screen.onClose();
+                });
+            }
+            case 12 -> when(waited == 20, "left the world", () -> {
                 leaving = true;
                 minecraft.tell(() -> {
                     minecraft.level.disconnect();
@@ -146,6 +161,11 @@ public final class ClientScene {
     private static void click(Minecraft minecraft, int x, int row) {
         int wide = Math.min(minecraft.screen.width - 6, 420);
         minecraft.screen.mouseClicked((minecraft.screen.width - wide) / 2.0 + x, Math.max((minecraft.screen.height - 236) / 2, 0) + 63 + row * 14 + 7, 0);
+    }
+
+    private static void clickPlace(Minecraft minecraft, int row) {
+        int wide = Math.min(minecraft.screen.width - 6, 420);
+        minecraft.screen.mouseClicked((minecraft.screen.width - wide) / 2.0 + wide * 2 / 5 + 12, Math.max((minecraft.screen.height - 236) / 2, 0) + 67 + row * 11 + 5, 0);
     }
 
     private static void press(Minecraft minecraft, String text) {

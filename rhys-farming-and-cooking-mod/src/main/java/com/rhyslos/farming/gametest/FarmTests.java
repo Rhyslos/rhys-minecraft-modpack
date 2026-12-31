@@ -65,6 +65,37 @@ public class FarmTests {
 
     /** Counts how many days a crop takes, by asking for growth as often as Minecraft does. */
     @GameTest(template = "empty")
+    public static void nothingIsLostOrMadeUp(GameTestHelper helper) {
+        // Hoppers take the dish, and not the pan or the ingredients.
+        helper.setBlock(BASE, ModBlocks.COOKING_OVEN.get());
+        OvenBlockEntity oven = (OvenBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE));
+        helper.assertFalse(oven.canTakeItem(oven, OvenBlockEntity.BASE, new ItemStack(ModItems.PAN.get())), "a hopper shouldn't take the pan");
+        helper.assertTrue(oven.canTakeItem(oven, OvenBlockEntity.OUTPUT, new ItemStack(Items.BREAD)), "a hopper should take the dish");
+
+        // Breaking the oven drops what's in it.
+        oven.setItem(OvenBlockEntity.FUEL, new ItemStack(Items.COAL));
+        oven.setItem(OvenBlockEntity.BASE, new ItemStack(ModItems.PAN.get()));
+        oven.setItem(0, new ItemStack(Items.POTATO));
+        oven.setItem(1, new ItemStack(Items.BEEF));
+        helper.assertTrue(oven.cook(null), "it should start");
+        helper.setBlock(BASE, Blocks.AIR);
+        helper.assertItemEntityPresent(ModItems.dish("beef_and_potatoes"), BASE, 3);
+
+        // A honey bottle gives its glass back once, when it's used.
+        helper.setBlock(BASE, ModBlocks.BREWING_BARREL.get());
+        BrewingBarrelBlockEntity barrel = (BrewingBarrelBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE));
+        barrel.add(new ItemStack(Items.HONEY_BOTTLE));
+        helper.assertTrue(barrel.empty().getFirst().is(Items.HONEY_BOTTLE), "the honey should come back");
+        helper.assertItemEntityNotPresent(Items.GLASS_BOTTLE, BASE, 3);
+        barrel.add(new ItemStack(Items.HONEY_BOTTLE));
+        barrel.add(new ItemStack(Items.HONEY_BOTTLE));
+        barrel.addWater();
+        helper.assertTrue(barrel.isBrewing(), "it should make mead");
+        helper.assertItemEntityPresent(Items.GLASS_BOTTLE, BASE, 3);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void cropsTakeAboutFourDays(GameTestHelper helper) {
         for (BlockState crop : new BlockState[]{Blocks.WHEAT.defaultBlockState(), ModBlocks.crop(Crop.TOMATO).defaultBlockState(), ModBlocks.crop(Crop.BASIL).defaultBlockState()}) {
             float stages = ((CropBlock) crop.getBlock()).getMaxAge();

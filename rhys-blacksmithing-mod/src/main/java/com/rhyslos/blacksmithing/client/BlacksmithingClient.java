@@ -95,8 +95,9 @@ public final class BlacksmithingClient {
                 default -> ChatFormatting.GOLD;
             }));
         }
-        if (Shape.isTorso(stack)) {
-            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.torso").withStyle(ChatFormatting.GRAY));
+        Shape shape = Shape.of(stack);
+        if (shape != null && shape.armour() != null) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing." + shape.armour().getName() + "_piece").withStyle(ChatFormatting.GRAY));
         }
         if (Hot.isHot(stack)) {
             event.getToolTip().add(Component.translatable(Metal.ofIngot(stack) == null && !stack.has(ModComponents.WORK) ? "tooltip.rhys_blacksmithing.quench" : "tooltip.rhys_blacksmithing.hot").withStyle(ChatFormatting.GOLD));

@@ -1,5 +1,7 @@
 package com.rhyslos.villagers.village;
 
+import org.slf4j.Logger;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +20,7 @@ import java.util.UUID;
 
 /** Every village that has been found in a world. */
 public class Villages extends SavedData {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Factory<Villages> FACTORY = new Factory<>(Villages::new, Villages::load, null);
 
     private final Map<UUID, Village> villages = new LinkedHashMap<>();
@@ -87,8 +90,13 @@ public class Villages extends SavedData {
     private static Villages load(CompoundTag tag, HolderLookup.Provider registries) {
         Villages data = new Villages();
         for (Tag entry : tag.getList("Villages", Tag.TAG_COMPOUND)) {
-            Village village = Village.load((CompoundTag) entry, registries);
-            data.villages.put(village.id(), village);
+            try {
+                Village village = Village.load((CompoundTag) entry, registries);
+                data.villages.put(village.id(), village);
+            } catch (RuntimeException e) {
+                // One broken village shouldn't take all the others with it.
+                LOGGER.error("Couldn't load a village", e);
+            }
         }
         for (long pos : tag.getLongArray("Hamlets")) {
             data.hamlets.add(pos);

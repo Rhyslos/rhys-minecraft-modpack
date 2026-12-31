@@ -17,7 +17,7 @@ public record Order(UUID player, Job job, ItemStack item, int left, long ready) 
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Player", player);
         tag.putString("Job", job.name());
-        tag.put("Item", item.save(registries));
+        tag.put("Item", item.saveOptional(registries));
         tag.putInt("Left", left);
         tag.putLong("Ready", ready);
         return tag;

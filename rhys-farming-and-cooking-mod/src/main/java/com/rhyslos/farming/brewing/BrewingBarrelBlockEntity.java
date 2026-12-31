@@ -66,6 +66,8 @@ public class BrewingBarrelBlockEntity extends ShownBlockEntity {
     private void maybeStart() {
         brew = water ? Brew.of(ingredients) : null;
         if (brew != null && level != null) {
+            // Now you get the empty bottles back. Not before, because you can still take the full ones out.
+            ingredients.forEach(stack -> Block.popResource(level, worldPosition, stack.getCraftingRemainingItem()));
             ingredients.clear();
             started = level.getDayTime();
         }

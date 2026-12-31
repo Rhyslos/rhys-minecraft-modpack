@@ -1,5 +1,7 @@
 package com.rhyslos.survival.crafting;
 
+import net.minecraft.world.inventory.CraftingContainer;
+import com.rhyslos.survival.food.Freshness;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.survival.ModTags;
 import com.rhyslos.survival.Survival;
@@ -26,12 +28,13 @@ public final class Stations {
         return SurvivalConfig.WOODWORKING_BENCH.get() && result.is(ModTags.MADE_AT_WOODWORKING_BENCH);
     }
 
-    public static void check(AbstractContainerMenu menu, Player player, ResultContainer result) {
+    public static void check(AbstractContainerMenu menu, Player player, CraftingContainer grid, ResultContainer result) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
         boolean wrong = !(menu instanceof WoodworkingMenu) && needsBench(result.getItem(0));
-        if (wrong) {
+        // Some recipes only look at what kind of item it is, so rotten food has to be stopped here too.
+        if (wrong || !result.getItem(0).isEmpty() && grid.getItems().stream().anyMatch(Freshness::isRotten)) {
             result.setItem(0, ItemStack.EMPTY);
             menu.setRemoteSlot(0, ItemStack.EMPTY);
             serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, ItemStack.EMPTY));

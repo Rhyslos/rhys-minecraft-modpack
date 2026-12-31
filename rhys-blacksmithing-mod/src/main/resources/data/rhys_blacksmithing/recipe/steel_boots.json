@@ -2,12 +2,11 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    "P P",
-    "S S"
+    "SBS"
   ],
   "key": {
-    "P": {
-      "item": "rhys_blacksmithing:steel_armour_plate"
+    "B": {
+      "item": "rhys_blacksmithing:steel_sabatons"
     },
     "S": {
       "item": "rhys_blacksmithing:leather_straps"

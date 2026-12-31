@@ -316,11 +316,16 @@ public final class Quests {
     }
 
     private static void finishMasterpiece(ServerLevel level, Village village, Quest quest) {
-        village.villagers(level).stream().filter(villager -> villager.getUUID().equals(quest.giver)).findFirst().ifPresentOrElse(master -> {
+        if (!village.residents().containsKey(quest.giver)) {
+            village.quests.remove(quest);
+            return;
+        }
+        // If the master is out of sight, it waits until tomorrow.
+        village.villagers(level).stream().filter(villager -> villager.getUUID().equals(quest.giver)).findFirst().ifPresent(master -> {
             village.quests.remove(quest);
             village.setGrandMaster(master);
             village.tell(level, Component.translatable("message.rhys_villagers.grand_master", master.getName(), village.name()).withStyle(ChatFormatting.GOLD));
-        }, () -> village.quests.remove(quest));
+        });
     }
 
     /** The right village for a letter this player carries, or null. */

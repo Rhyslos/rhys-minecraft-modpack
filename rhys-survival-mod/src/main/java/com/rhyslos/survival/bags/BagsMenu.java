@@ -1,5 +1,7 @@
 package com.rhyslos.survival.bags;
 
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import com.mojang.datafixers.util.Pair;
 import com.rhyslos.survival.registry.ModMenus;
 import net.minecraft.core.NonNullList;
@@ -178,6 +180,12 @@ public class BagsMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             return stack.canEquip(worn, player);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            // Cursed armour stays on, just like in the normal inventory.
+            return (getItem().isEmpty() || player.isCreative() || !EnchantmentHelper.has(getItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) && super.mayPickup(player);
         }
 
         @Override

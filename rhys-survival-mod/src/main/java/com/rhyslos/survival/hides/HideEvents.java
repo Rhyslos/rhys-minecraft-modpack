@@ -1,5 +1,7 @@
 package com.rhyslos.survival.hides;
 
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.player.Player;
 import com.rhyslos.survival.registry.ModItems;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,8 +20,13 @@ public final class HideEvents {
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
         LivingEntity animal = event.getEntity();
+        // Players drop what they carry, and that isn't theirs by birth.
+        if (animal instanceof Player) {
+            return;
+        }
+        boolean carries = animal instanceof AbstractChestedHorse horse && horse.hasChest();
         for (ItemEntity drop : event.getDrops()) {
-            if (drop.getItem().is(Items.LEATHER)) {
+            if (!carries && drop.getItem().is(Items.LEATHER)) {
                 drop.setItem(new ItemStack(ModItems.RAW_COW_HIDE.get(), drop.getItem().getCount()));
             }
         }

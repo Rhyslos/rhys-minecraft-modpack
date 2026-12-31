@@ -52,6 +52,8 @@ public final class Forging {
     public static final ResourceLocation HAMMERING = Blacksmithing.id("hammering");
 
     private static final int REPAIRS = 10_000;
+    private static final List<String> ORDER = List.of("sword", "pickaxe", "axe", "shovel", "hoe",
+            "skull_cap", "visor", "pauldrons", "breastplate", "gauntlets", "cuisses", "greaves", "sabatons");
     private static final Map<Player, Integer> SWINGS = new WeakHashMap<>();
     /** Opens the list of things to make. Set by the player's game. */
     public static Consumer<BlockPos> openList = pos -> {
@@ -77,7 +79,7 @@ public final class Forging {
         PlayerActions.handle(RAISE, (player, up) -> swing(player, up != 0));
         PlayerActions.handle(STRIKE, (player, value) -> {
             swing(player, false);
-            if (player.level().getEntity(value >> 7) instanceof WorkpieceEntity piece) {
+            if (player.level().getEntity(value >>> 7) instanceof WorkpieceEntity piece) {
                 strike(player, piece, Math.min(value & 127, 100) / 100F);
             }
         });
@@ -185,7 +187,7 @@ public final class Forging {
             }
         }
         for (Shape shape : Shape.values()) {
-            ItemStack made = shape.isPart() && !Shape.TORSO.contains(shape) ? ItemStack.EMPTY : shape.made(metal);
+            ItemStack made = shape.isPart() && shape.armour() == null ? ItemStack.EMPTY : shape.made(metal);
             if (!made.isEmpty()) {
                 choices.add(new Choice(recipes.size() + shape.ordinal(), made, made.getItem(), metal, shape.cost, Work.withSettings(shape.hits), List.of(), false));
             }
@@ -207,15 +209,19 @@ public final class Forging {
 
     private static int order(ItemStack made) {
         String path = BuiltInRegistries.ITEM.getKey(made.getItem()).getPath();
-        int index = List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "pauldrons", "breastplate", "gauntlets", "leggings", "boots").indexOf(path.substring(path.lastIndexOf('_') + 1));
-        return index < 0 ? 99 : index;
+        for (int i = 0; i < ORDER.size(); i++) {
+            if (path.endsWith("_" + ORDER.get(i))) {
+                return i;
+            }
+        }
+        return ORDER.size();
     }
 
     private static Choice fromRecipe(int number, AssemblyRecipe recipe, Metal metal) {
         ItemStack made = recipe.getResultItem(null).copy();
         Item look = made.getItem();
-        // Chestplates are made in pieces, and plates for them only come from moulds and machines.
-        if (made.getItem() instanceof ArmorItem armour && armour.getType() == ArmorItem.Type.CHESTPLATE) {
+        // Armour is made in pieces, and plates for it only come from moulds and machines.
+        if (made.getItem() instanceof ArmorItem) {
             return null;
         }
         int cost = 0;
@@ -229,9 +235,8 @@ public final class Forging {
             Shape part = Shape.PARTS.stream().filter(shape -> ingredient.test(shape.made(metal))).findFirst().orElse(null);
             if (part != null) {
                 cost += part.cost;
-                // Armour is hammered in one go, so more metal means more hits.
-                hits = part == Shape.ARMOUR_PLATE ? 2 + cost : part.hits;
-                look = part == Shape.ARMOUR_PLATE ? look : part.made(metal).getItem();
+                hits = part.hits;
+                look = part.made(metal).getItem();
                 continue;
             }
             int same = -1;
@@ -297,10 +302,9 @@ public final class Forging {
     /** @param score 1 when both the aim and the timing were perfect */
     public static void strike(ServerPlayer player, WorkpieceEntity piece, float score) {
         ServerLevel level = player.serverLevel();
-        if (!player.isAlive() || player.isSpectator() || piece.distanceToSqr(player) > 36 || level.getGameTime() - piece.lastHit < 4) {
+        if (!player.isAlive() || player.isSpectator() || piece.distanceToSqr(player) > 36 || !piece.canTakeHit(level.getGameTime())) {
             return;
         }
-        piece.lastHit = level.getGameTime();
         String problem = problem(player, piece);
         // The one with the hammer has heard and seen it already, without waiting for the server.
         strikeSound(level, player, piece, problem == null ? score : 0);

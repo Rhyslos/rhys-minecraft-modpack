@@ -1,5 +1,10 @@
 package com.rhyslos.survival.gametest;
 
+import java.util.List;
+import java.util.ArrayList;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.minecraft.world.entity.item.ItemEntity;
+import com.rhyslos.survival.hides.HideEvents;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.food.FoodEvents;
 import com.rhyslos.survival.food.Freshness;
@@ -39,6 +44,18 @@ import static com.rhyslos.survival.gametest.TestHelp.player;
 @PrefixGameTestTemplate(false)
 public class FoodTests {
     private static final long DAY = 24000;
+
+    @GameTest(template = "empty")
+    public static void playersKeepTheirLeather(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        ItemEntity leather = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), new ItemStack(Items.LEATHER, 5));
+        HideEvents.onDrops(new LivingDropsEvent(player, player.damageSources().generic(), new ArrayList<>(List.of(leather)), false));
+        helper.assertTrue(leather.getItem().is(Items.LEATHER), "dying shouldn't turn leather into hides");
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, BASE);
+        HideEvents.onDrops(new LivingDropsEvent(cow, cow.damageSources().generic(), new ArrayList<>(List.of(leather)), false));
+        helper.assertTrue(leather.getItem().is(ModItems.RAW_COW_HIDE), "a cow should still give raw hides");
+        helper.succeed();
+    }
 
     @GameTest(template = "empty")
     public static void meatRotsInThreeDays(GameTestHelper helper) {

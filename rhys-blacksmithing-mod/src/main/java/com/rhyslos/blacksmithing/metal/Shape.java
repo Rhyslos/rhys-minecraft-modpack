@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.metal;
 
+import net.minecraft.world.item.ArmorItem;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -8,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 import static com.rhyslos.blacksmithing.metal.Metal.BRONZE;
@@ -15,15 +17,20 @@ import static com.rhyslos.blacksmithing.metal.Metal.COPPER;
 import static com.rhyslos.blacksmithing.metal.Metal.IRON;
 import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 
-/** What you can shape hot metal into. The first nine are parts that get a quality and are put together afterwards. */
+/** What you can shape hot metal into. The first fourteen are parts that get a quality and are put together afterwards. */
 public enum Shape {
     PICKAXE_HEAD(3, 5), AXE_HEAD(3, 5), SHOVEL_HEAD(1, 3), HOE_HEAD(2, 4), BLADE(2, 5), ARMOUR_PLATE(2, 4),
-    PAULDRONS(2, 4), BREASTPLATE(4, 8), GAUNTLETS(2, 4),
+    SKULL_CAP(3, 5), VISOR(1, 3), PAULDRONS(2, 4), BREASTPLATE(4, 8), GAUNTLETS(2, 4), CUISSES(4, 6), GREAVES(2, 4), SABATONS(4, 6),
     SMITHING_HAMMER(3, 4), NAILS(1, 2), SAW_BLADE(2, 4), GEAR(2, 4);
 
-    public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE, ARMOUR_PLATE, PAULDRONS, BREASTPLATE, GAUNTLETS);
-    /** A chestplate is too big to make in one go. These are strapped together afterwards. */
-    public static final List<Shape> TORSO = List.of(PAULDRONS, BREASTPLATE, GAUNTLETS);
+    public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE, ARMOUR_PLATE,
+            SKULL_CAP, VISOR, PAULDRONS, BREASTPLATE, GAUNTLETS, CUISSES, GREAVES, SABATONS);
+    /** Armour is made in pieces, which are strapped together afterwards. */
+    public static final Map<ArmorItem.Type, List<Shape>> ARMOUR = Map.of(
+            ArmorItem.Type.HELMET, List.of(SKULL_CAP, VISOR),
+            ArmorItem.Type.CHESTPLATE, List.of(PAULDRONS, BREASTPLATE, GAUNTLETS),
+            ArmorItem.Type.LEGGINGS, List.of(CUISSES, GREAVES),
+            ArmorItem.Type.BOOTS, List.of(SABATONS));
 
     /** How many ingots it takes. */
     public final int cost;
@@ -45,17 +52,18 @@ public enum Shape {
 
     /** Whether this is a loose part, which has a quality of its own. */
     public static boolean isPart(ItemStack stack) {
-        return isOneOf(PARTS, stack);
+        return of(stack) != null;
     }
 
-    /** One of the pieces of a chestplate. */
-    public static boolean isTorso(ItemStack stack) {
-        return isOneOf(TORSO, stack);
+    /** Which armour this is a piece of, or null. */
+    public ArmorItem.Type armour() {
+        return ARMOUR.entrySet().stream().filter(entry -> entry.getValue().contains(this)).map(Map.Entry::getKey).findFirst().orElse(null);
     }
 
-    private static boolean isOneOf(List<Shape> shapes, ItemStack stack) {
+    /** The shape of a loose part, or null for anything else. */
+    public static Shape of(ItemStack stack) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return id.getNamespace().equals(Blacksmithing.MOD_ID) && shapes.stream().anyMatch(shape -> id.getPath().endsWith("_" + shape.id()));
+        return !id.getNamespace().equals(Blacksmithing.MOD_ID) ? null : PARTS.stream().filter(shape -> id.getPath().endsWith("_" + shape.id())).findFirst().orElse(null);
     }
 
     /** What you get, or nothing if this metal can't be made into it. Saw blades and gears belong to the Survival mod. */

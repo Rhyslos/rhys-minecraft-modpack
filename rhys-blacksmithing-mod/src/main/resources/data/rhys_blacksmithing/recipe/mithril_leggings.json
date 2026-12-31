@@ -2,12 +2,15 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    " P ",
-    "PSP"
+    "CS",
+    "G "
   ],
   "key": {
-    "P": {
-      "item": "rhys_blacksmithing:mithril_armour_plate"
+    "C": {
+      "item": "rhys_blacksmithing:mithril_cuisses"
+    },
+    "G": {
+      "item": "rhys_blacksmithing:mithril_greaves"
     },
     "S": {
       "item": "rhys_blacksmithing:leather_straps"

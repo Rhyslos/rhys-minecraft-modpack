@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.trade;
 
+import net.minecraft.core.component.DataComponents;
 import com.rhyslos.villagers.registry.ModItems;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -19,12 +20,18 @@ public final class Coins {
         Inventory inventory = player.getInventory();
         int count = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
-            // A worn-out sword isn't worth the same as a new one.
-            if (inventory.getItem(i).is(item) && !inventory.getItem(i).isDamaged()) {
+            if (counts(inventory, i, item)) {
                 count += inventory.getItem(i).getCount();
             }
         }
         return count;
+    }
+
+    /** Nobody sells what they're wearing, or something special. And a worn-out sword isn't worth the same as a new one. */
+    private static boolean counts(Inventory inventory, int slot, Item item) {
+        ItemStack stack = inventory.getItem(slot);
+        boolean worn = slot >= inventory.items.size() && slot < inventory.items.size() + inventory.armor.size();
+        return stack.is(item) && !worn && !stack.isDamaged() && !stack.isEnchanted() && !stack.has(DataComponents.CUSTOM_NAME);
     }
 
     /** Takes all of it or nothing. */
@@ -35,7 +42,7 @@ public final class Coins {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize() && amount > 0; i++) {
             ItemStack stack = inventory.getItem(i);
-            if (stack.is(item) && !stack.isDamaged()) {
+            if (counts(inventory, i, item)) {
                 int taken = Math.min(amount, stack.getCount());
                 stack.shrink(taken);
                 amount -= taken;

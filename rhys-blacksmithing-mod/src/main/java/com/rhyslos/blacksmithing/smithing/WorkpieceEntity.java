@@ -28,10 +28,12 @@ public class WorkpieceEntity extends Entity {
     /** An unfinished piece. It knows how hot it is and how many hits it got. */
     private static final EntityDataAccessor<ItemStack> PIECE = SynchedEntityData.defineId(WorkpieceEntity.class, EntityDataSerializers.ITEM_STACK);
 
+    private static final int TICKS_PER_HIT = 6;
+
     /** When the glowing spot last moved. Every player's game keeps its own time, so a slow connection doesn't matter. */
     public int spotSince;
-    /** When it was last hit, so nobody can hammer faster than a hammer goes. */
-    public long lastHit;
+    /** When the next hit is expected at the earliest. */
+    private long nextHit;
 
     public WorkpieceEntity(EntityType<? extends WorkpieceEntity> type, Level level) {
         super(type, level);
@@ -79,6 +81,20 @@ public class WorkpieceEntity extends Entity {
 
     public boolean canBeHit() {
         return work() != null && !work().isDone() && heat() > 0;
+    }
+
+    /** Nobody can hammer faster than a hammer goes. Hits that were held up on the way may still arrive together. */
+    boolean canTakeHit(long now) {
+        if (nextHit - now > 3L * TICKS_PER_HIT) {
+            return false;
+        }
+        nextHit = Math.max(nextHit, now) + TICKS_PER_HIT;
+        return true;
+    }
+
+    /** For tests, which can't wait. */
+    public void rest() {
+        nextHit = 0;
     }
 
     void hit(float score) {

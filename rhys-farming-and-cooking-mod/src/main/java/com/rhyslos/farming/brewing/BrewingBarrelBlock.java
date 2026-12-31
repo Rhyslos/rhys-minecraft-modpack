@@ -68,12 +68,8 @@ public class BrewingBarrelBlock extends BaseEntityBlock {
         }
         if (barrel.canAdd(held)) {
             if (!level.isClientSide) {
-                ItemStack remainder = held.getCraftingRemainingItem();
                 barrel.add(held.copyWithCount(1));
                 held.consume(1, player);
-                if (!remainder.isEmpty() && !player.hasInfiniteMaterials() && !player.getInventory().add(remainder)) {
-                    player.drop(remainder, false);
-                }
                 level.playSound(null, pos, SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 0.8F);
                 player.displayClientMessage(barrel.describe(), true);
             }

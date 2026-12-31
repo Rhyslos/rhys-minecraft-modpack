@@ -2,11 +2,15 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    "PSP"
+    "CS",
+    "V "
   ],
   "key": {
-    "P": {
-      "item": "rhys_blacksmithing:iron_armour_plate"
+    "C": {
+      "item": "rhys_blacksmithing:iron_skull_cap"
+    },
+    "V": {
+      "item": "rhys_blacksmithing:iron_visor"
     },
     "S": {
       "item": "rhys_blacksmithing:leather_straps"

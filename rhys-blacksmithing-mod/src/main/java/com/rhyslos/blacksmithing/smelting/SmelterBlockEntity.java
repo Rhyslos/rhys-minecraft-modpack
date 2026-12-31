@@ -109,6 +109,13 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     public void work(ServerLevel level, int ticks) {
         boolean wasBurning = burning > 0;
         burning = Math.max(burning - ticks, 0);
+        if (level.getGameTime() % 20 == 0) {
+            // It keeps warm as long as there's a fire.
+            if (burning > 0 && Hot.isHot(items.get(OUTPUT))) {
+                Hot.heat(items.get(OUTPUT), level);
+            }
+            items.forEach(stack -> Hot.coolDown(stack, level));
+        }
         Job job = findJob(level);
         status = job == null ? noJobStatus() : check(level, job);
         if (status == Status.WORKING) {
@@ -199,14 +206,14 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     }
 
     /** A single kind of metal, and how much of it there is. Null if it's a mix. */
-    private static Metal only(List<ItemStack> inputs, boolean hotToo) {
+    private static Metal only(List<ItemStack> inputs) {
         Metal metal = null;
         for (ItemStack stack : inputs) {
             if (stack.isEmpty()) {
                 continue;
             }
             Metal found = Metal.ofIngot(stack);
-            if (found == null || metal != null && metal != found || !hotToo && Hot.isHot(stack)) {
+            if (found == null || metal != null && metal != found) {
                 return null;
             }
             metal = found;
@@ -218,11 +225,11 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     private static Job heat(ServerLevel level, List<ItemStack> inputs) {
         List<ItemStack> filled = inputs.stream().filter(stack -> !stack.isEmpty()).toList();
         Work work = filled.size() == 1 ? filled.getFirst().get(ModComponents.WORK) : null;
-        if (work != null && !Hot.isHot(filled.getFirst())) {
+        if (work != null) {
             // A piece that went cold on the anvil.
             return new Job(work.metal().heat, Hot.heat(filled.getFirst().copyWithCount(1), level), 1, () -> take(inputs, 1));
         }
-        Metal metal = only(inputs, false);
+        Metal metal = only(inputs);
         if (metal == null) {
             return null;
         }
@@ -232,7 +239,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     /** Pours metal into a mould. It's quick, but never better than plain. */
     private Job cast(List<ItemStack> inputs, Shape shape) {
-        Metal metal = only(inputs, true);
+        Metal metal = only(inputs);
         int count = inputs.stream().mapToInt(ItemStack::getCount).sum();
         ItemStack part = metal == null ? ItemStack.EMPTY : shape.made(metal);
         int times = Math.min(count / shape.cost, kind().atOnce);

@@ -1,5 +1,6 @@
 package com.rhyslos.farming.seasons;
 
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.rhyslos.farming.FarmingConfig;
 import com.rhyslos.rhylib.shared.Calendar;
@@ -35,6 +36,12 @@ public final class SeasonEvents {
         last = month;
         long time = level.getDayTime() % 24000;
         level.setDayTimePerTick(month != Month.WINTER || !FarmingConfig.LONG_WINTER_NIGHTS.get() ? -1 : time < 12500 ? WINTER_DAY : WINTER_NIGHT);
+    }
+
+    /** The speed of the day is saved with the world, and shouldn't stay if the mod is taken out. */
+    @SubscribeEvent
+    public static void onStopping(ServerStoppingEvent event) {
+        event.getServer().overworld().setDayTimePerTick(-1);
     }
 
     @SubscribeEvent

@@ -1,5 +1,6 @@
 package com.rhyslos.farming.cooking;
 
+import net.minecraft.world.Container;
 import com.rhyslos.farming.cooking.DishRecipe.Base;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModItems;
@@ -144,7 +145,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
         ItemStack out = items.get(OUTPUT);
         if (out.isEmpty()) {
             items.set(OUTPUT, cooking);
-        } else if (ItemStack.isSameItem(out, cooking) && out.getCount() + cooking.getCount() <= out.getMaxStackSize()) {
+        } else if (ItemStack.isSameItemSameComponents(out, cooking) && out.getCount() + cooking.getCount() <= out.getMaxStackSize()) {
             out.grow(cooking.getCount());
         } else {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), cooking);
@@ -186,6 +187,19 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot < INGREDIENTS || slot == BASE && isBase(stack) || slot == FUEL && burnTime(stack) > 0;
+    }
+
+    /** Hoppers only take what's done. */
+    @Override
+    public boolean canTakeItem(Container target, int slot, ItemStack stack) {
+        return slot == OUTPUT;
+    }
+
+    /** What's in the oven falls out with the rest when it's broken. */
+    public ItemStack takeCooking() {
+        ItemStack taken = cooking;
+        cooking = ItemStack.EMPTY;
+        return taken;
     }
 
     @Override

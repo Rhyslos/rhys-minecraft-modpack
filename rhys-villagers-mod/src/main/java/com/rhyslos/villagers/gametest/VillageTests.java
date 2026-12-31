@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.gametest;
 
+import com.rhyslos.villagers.trade.Order;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.shared.Cartography;
 import com.rhyslos.rhylib.shared.Places;
@@ -96,6 +97,19 @@ public class VillageTests {
         Dialogue.Reply reply = Talk.replies(player).stream().filter(r -> r.topic().equals(topicOrAction) || r.action().equals(topicOrAction)).findFirst().orElse(null);
         helper.assertTrue(reply != null, "Can't answer " + topicOrAction + ", only " + Talk.replies(player));
         Talk.reply(player, villager, reply);
+    }
+
+    @GameTest(template = "empty")
+    public static void villagesSurviveMissingMods(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        Village village = new Village(UUID.randomUUID(), "Test", BlockPos.ZERO, 0);
+        village.orders.add(new Order(UUID.randomUUID(), Job.BLACKSMITH, new ItemStack(Items.IRON_SWORD), 5, 3));
+        village.orders.add(new Order(UUID.randomUUID(), Job.BLACKSMITH, ItemStack.EMPTY, 5, 3));
+        village.residents().put(UUID.randomUUID(), new Village.Resident("Ola", Job.PRIEST, false));
+        Village loaded = Village.load(village.save(registries), registries);
+        helper.assertTrue(loaded.orders.size() == 1, "an order for something that's gone should be dropped, got " + loaded.orders);
+        helper.assertTrue(loaded.has(Job.PRIEST), "people should keep their jobs");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

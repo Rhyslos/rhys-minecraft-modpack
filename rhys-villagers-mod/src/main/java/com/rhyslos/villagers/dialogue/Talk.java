@@ -83,7 +83,7 @@ public final class Talk {
     /** The villager this player is talking to, if they're still close enough. */
     public static RhyVillager partner(ServerPlayer player) {
         Conversation conversation = TALKING.get(player.getUUID());
-        if (conversation == null || !conversation.villager.isAlive() || conversation.villager.isRemoved() || conversation.villager.distanceToSqr(player) > 100) {
+        if (conversation == null || !conversation.villager.isAlive() || conversation.villager.isRemoved() || conversation.villager.level() != player.level() || conversation.villager.distanceToSqr(player) > 100) {
             return null;
         }
         return conversation.villager;

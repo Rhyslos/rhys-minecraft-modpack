@@ -46,13 +46,15 @@ public final class SongSender {
     }
 
     /** Someone wants a song, or tells how far they've got. */
+    /** Asking again without having got further means that something was lost, so it starts over from there. */
     public void onWanted(UUID player, SongLibrary.Entry song, int received) {
         if (received < 0 || received >= song.size()) {
             downloads.remove(player);
             return;
         }
         Download download = downloads.get(player);
-        if (download == null || !download.song.equals(song.id()) || received < download.received || received > download.sent) {
+        if (download == null || !download.song.equals(song.id()) || !download.file.equals(song.file())
+                || received <= download.received || received > download.sent) {
             downloads.put(player, new Download(song.id(), song.file(), song.size(), received));
         } else {
             download.received = received;

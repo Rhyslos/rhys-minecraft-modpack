@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.metal;
 
+import net.minecraft.world.item.Items;
 import java.util.WeakHashMap;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
@@ -157,6 +158,8 @@ public final class MetalEvents {
                 && level.random.nextDouble() < BlacksmithingConfig.TIN_FROM_GRAVEL_CHANCE.get()) {
             ItemEntity tin = new ItemEntity(level, event.getPos().getX() + 0.5, event.getPos().getY() + 0.5, event.getPos().getZ() + 0.5, new ItemStack(ModItems.RAW_TIN_NUGGET.get()));
             tin.setDefaultPickUpDelay();
+            // It takes the place of the gravel, like flint does, so the same gravel can't be dug forever.
+            event.getDrops().removeIf(drop -> drop.getItem().is(Items.GRAVEL));
             event.getDrops().add(tin);
         }
     }

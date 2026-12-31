@@ -95,6 +95,7 @@ public class Village {
     private long attacked = -100;
     private boolean raidTonight;
     private final Set<UUID> raiders = new HashSet<>();
+    private final Set<UUID> fallen = new HashSet<>();
 
     public Village(UUID id, String name, BlockPos center, long today) {
         this.id = id;
@@ -280,6 +281,10 @@ public class Village {
         Village old = villager.village();
         if (old != null) {
             old.residents.remove(villager.getUUID());
+            if (villager.tier() == 4 && old != this) {
+                old.grandMaster = null;
+                grandMaster = grandMaster == null ? villager.job() : grandMaster;
+            }
         }
         villager.settle(id, null, villager.mood());
         if (vacancies.containsKey(villager.job())) {
@@ -292,14 +297,7 @@ public class Village {
             villager.setJob(nextJob(), 1);
         }
         if (abandoned) {
-            // The first one to move back in.
-            abandoned = false;
-            vacancies.clear();
-            lastDay = today(level);
-            food = 20;
-            if (buildings.isEmpty()) {
-                plan(START);
-            }
+            revive(level);
             if (helper != null) {
                 changeReputation(helper, 20);
             }
@@ -446,6 +444,8 @@ public class Village {
                 Job job = nextJob();
                 if (job != Job.NONE) {
                     villager.setJob(job, villager.isApprenticeOf(job) ? 2 : 1);
+                    // So the next one doesn't get the same job.
+                    update(villager);
                 }
             }
             if (villager.job() == Job.FARMER) {
@@ -457,8 +457,9 @@ public class Village {
         fillJobs(level, villagers, day);
         for (Project project : List.copyOf(projects)) {
             if (project.ready <= day) {
-                projects.remove(project);
+                // If there's no room right now, they try again tomorrow. It has been paid for.
                 if (build(level, project.kind)) {
+                    projects.remove(project);
                     tell(level, Component.translatable("message.rhys_villagers.built", name, project.kind.title()).withStyle(ChatFormatting.GOLD));
                     if (project.kind == Kind.HOUSE) {
                         workplaces.remove(Kind.HOUSE);
@@ -542,7 +543,13 @@ public class Village {
         if (raiders.isEmpty()) {
             return;
         }
-        raiders.removeIf(raider -> level.getEntity(raider) == null || !level.getEntity(raider).isAlive());
+        raiders.removeAll(fallen);
+        fallen.clear();
+        if (!raiders.isEmpty() && today(level) > lastRaid + 1) {
+            // Whoever is left has wandered off, so nobody won anything.
+            raiders.clear();
+            return;
+        }
         if (raiders.isEmpty()) {
             tell(level, Component.translatable("message.rhys_villagers.raid_won", name).withStyle(ChatFormatting.GREEN));
             level.players().stream().filter(player -> player.blockPosition().closerThan(center, RADIUS)).forEach(player -> changeReputation(player, 15));
@@ -577,6 +584,24 @@ public class Village {
             raiders.add(raider.getUUID());
         }
         tell(level, Component.translatable("message.rhys_villagers.raid", name).withStyle(ChatFormatting.RED));
+    }
+
+    /** The first one to move back in. */
+    void revive(ServerLevel level) {
+        abandoned = false;
+        vacancies.clear();
+        lastDay = today(level);
+        food = 20;
+        if (buildings.isEmpty()) {
+            plan(START);
+        }
+    }
+
+    /** One of the raiders died. Those who are just out of sight still count. */
+    void onRaiderDeath(UUID raider) {
+        if (raiders.contains(raider)) {
+            fallen.add(raider);
+        }
     }
 
     /** Something everyone in the village would hear about. */
@@ -619,7 +644,7 @@ public class Village {
             CompoundTag entry = new CompoundTag();
             entry.putUUID("Id", uuid);
             entry.putString("Name", resident.name);
-            entry.putInt("Job", resident.job.ordinal());
+            entry.putString("Job", resident.job.name());
             entry.putBoolean("Child", resident.child);
             people.add(entry);
         });
@@ -678,7 +703,7 @@ public class Village {
         village.nextQuest = tag.getInt("NextQuest");
         for (Tag entry : tag.getList("Residents", Tag.TAG_COMPOUND)) {
             CompoundTag person = (CompoundTag) entry;
-            village.residents.put(person.getUUID("Id"), new Resident(person.getString("Name"), Job.values()[Math.clamp(person.getInt("Job"), 0, Job.values().length - 1)], person.getBoolean("Child")));
+            village.residents.put(person.getUUID("Id"), new Resident(person.getString("Name"), readJob(person), person.getBoolean("Child")));
         }
         readNumbers(tag.getCompound("Reputation"), village.reputation);
         readNumbers(tag.getCompound("Banked"), village.bankedToday);
@@ -697,10 +722,24 @@ public class Village {
         for (Tag entry : tag.getList("Projects", Tag.TAG_COMPOUND)) {
             village.projects.add(new Project(Kind.valueOf(((CompoundTag) entry).getString("Kind")), ((CompoundTag) entry).getLong("Ready")));
         }
-        tag.getList("Orders", Tag.TAG_COMPOUND).forEach(order -> village.orders.add(Order.load((CompoundTag) order, registries)));
+        tag.getList("Orders", Tag.TAG_COMPOUND).forEach(order -> {
+            Order loaded = Order.load((CompoundTag) order, registries);
+            // The mod it came from may be gone.
+            if (!loaded.item().isEmpty()) {
+                village.orders.add(loaded);
+            }
+        });
         tag.getList("Quests", Tag.TAG_COMPOUND).forEach(quest -> village.quests.add(Quest.load((CompoundTag) quest)));
         tag.getList("Raiders", Tag.TAG_INT_ARRAY).forEach(raider -> village.raiders.add(NbtUtils.loadUUID(raider)));
         return village;
+    }
+
+    private static Job readJob(CompoundTag person) {
+        if (person.contains("Job", Tag.TAG_STRING)) {
+            return Job.valueOf(person.getString("Job"));
+        }
+        // Older worlds saved a number.
+        return Job.values()[Math.clamp(person.getInt("Job"), 0, Job.values().length - 1)];
     }
 
     private static CompoundTag numbers(Map<UUID, Integer> numbers) {

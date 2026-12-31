@@ -62,7 +62,8 @@ public final class Trading {
 
     public static void pick(ServerPlayer player, int value) {
         RhyVillager villager = Talk.partner(player);
-        if (villager == null || value < 0) {
+        boolean hated = villager != null && villager.village() != null && Village.feeling(villager.village().reputation(player)).equals("hated");
+        if (villager == null || value < 0 || hated) {
             return;
         }
         int tab = value / 1000;

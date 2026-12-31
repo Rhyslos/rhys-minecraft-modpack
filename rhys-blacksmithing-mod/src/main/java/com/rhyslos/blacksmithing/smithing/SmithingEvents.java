@@ -13,7 +13,7 @@ public final class SmithingEvents {
 
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getLevel().getBlockState(event.getPos()).is(BlockTags.ANVIL) || event.isCanceled()) {
+        if (!event.getLevel().getBlockState(event.getPos()).is(BlockTags.ANVIL) || event.isCanceled() || event.getEntity().isSpectator()) {
             return;
         }
         if (event.getEntity().isShiftKeyDown()) {

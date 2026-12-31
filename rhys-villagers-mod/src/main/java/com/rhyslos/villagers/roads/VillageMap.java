@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.roads;
 
+import net.minecraft.Util;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.village.Village;
@@ -101,6 +102,7 @@ public final class VillageMap {
     private final Map<Long, Optional<Spot>> spots = new ConcurrentHashMap<>();
     private final Map<Long, List<Spot>> neighbours = new ConcurrentHashMap<>();
     private final Map<Long, List<Road>> roads = new ConcurrentHashMap<>();
+    private final Set<Long> prepared = ConcurrentHashMap.newKeySet();
     private final Map<Long, boolean[]> open = new ConcurrentHashMap<>();
 
     public VillageMap(long seed, RegistryAccess registries, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, boolean structures) {
@@ -274,6 +276,13 @@ public final class VillageMap {
             maxZ = Math.max(maxZ, z[i]);
         }
         return new Road(from, to, x, z, minX, minZ, maxX, maxZ);
+    }
+
+    /** Works out the roads around here in the background, long before anyone reaches them. */
+    public void prepare(ChunkPos chunk) {
+        if (placement != null && VillagersConfig.ROADS.get() && prepared.add(ChunkPos.asLong(region(chunk.x), region(chunk.z)))) {
+            Util.backgroundExecutor().execute(() -> roadsNear(chunk).forEach(this::open));
+        }
     }
 
     /** Which parts of a road can be built. Cliffs and wide water are left alone, and so are short bits between them. */

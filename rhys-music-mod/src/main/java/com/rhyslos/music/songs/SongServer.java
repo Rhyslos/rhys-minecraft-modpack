@@ -170,12 +170,12 @@ public final class SongServer {
     // Sending
 
     private static void send(UUID id, String song, Path file, int start, int length) {
+        MinecraftServer server = running;
+        ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(id);
+        if (player == null) {
+            return;
+        }
         SENDING.execute(() -> {
-            MinecraftServer server = running;
-            ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(id);
-            if (player == null) {
-                return;
-            }
             byte[] bytes = new byte[length];
             try (RandomAccessFile in = new RandomAccessFile(file.toFile(), "r")) {
                 in.seek(start);

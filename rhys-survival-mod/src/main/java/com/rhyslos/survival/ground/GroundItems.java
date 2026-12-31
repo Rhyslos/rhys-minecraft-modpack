@@ -60,14 +60,19 @@ public final class GroundItems {
     }
 
     /** Takes the block, and any more of the same kind lying right next to it. */
+    /** Something that still can't be picked up after a while was put there to be looked at. */
+    private static boolean isOnDisplay(ItemEntity item) {
+        return item.hasPickUpDelay() && item.tickCount > 60;
+    }
+
     public static void pickUp(ServerPlayer player, ItemEntity clicked) {
         // The same reach as for blocks, with a little extra in case of lag.
         double extraReach = player.blockInteractionRange() - player.entityInteractionRange() + 1;
-        if (!clicked.isAlive() || !isPickedUpByHand(clicked.getItem()) || player.isSpectator() || !player.canInteractWithEntity(clicked, extraReach)) {
+        if (!clicked.isAlive() || isOnDisplay(clicked) || !isPickedUpByHand(clicked.getItem()) || player.isSpectator() || !player.canInteractWithEntity(clicked, extraReach)) {
             return;
         }
         Item kind = clicked.getItem().getItem();
-        List<ItemEntity> pile = player.level().getEntitiesOfClass(ItemEntity.class, clicked.getBoundingBox().inflate(1), item -> item.isAlive() && item.getItem().is(kind));
+        List<ItemEntity> pile = player.level().getEntitiesOfClass(ItemEntity.class, clicked.getBoundingBox().inflate(1), item -> item.isAlive() && !isOnDisplay(item) && item.getItem().is(kind));
         for (ItemEntity item : pile) {
             ItemStack stack = item.getItem();
             int before = stack.getCount();

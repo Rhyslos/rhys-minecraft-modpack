@@ -29,6 +29,8 @@ public final class PlantEvents {
                 add(event, new ItemStack(ModItems.GRASS_FIBRE.get()));
             }
         } else if (event.getState().is(Blocks.GRAVEL) && level.random.nextDouble() < SurvivalConfig.NUGGET_FROM_GRAVEL_CHANCE.get()) {
+            // It takes the place of the gravel, like flint does, so the same gravel can't be dug forever.
+            event.getDrops().removeIf(drop -> drop.getItem().is(Items.GRAVEL));
             add(event, new ItemStack(Items.IRON_NUGGET));
         }
     }

@@ -1,5 +1,6 @@
 package com.rhyslos.music.gametest;
 
+import java.util.ArrayList;
 import com.rhyslos.music.Music;
 import com.rhyslos.music.songs.Groups;
 import com.rhyslos.music.songs.Messages;
@@ -53,6 +54,26 @@ public class MusicTests {
 
     private static Path folder() throws IOException {
         return Files.createTempDirectory("rhys_music_test");
+    }
+
+    @GameTest(template = "empty")
+    public static void lostPiecesAreSentAgain(GameTestHelper helper) {
+        UUID player = UUID.randomUUID();
+        List<Integer> starts = new ArrayList<>();
+        SongSender sender = new SongSender((to, id, file, start, length) -> starts.add(start));
+        SongLibrary.Entry song = new SongLibrary.Entry("a", "A", Path.of("a"), 3_000_001, 100);
+        sender.onWanted(player, song, 0);
+        for (int i = 0; i < 60; i++) {
+            sender.tick(600);
+        }
+        int before = starts.size();
+        // Nothing came through, so it asks from the start again.
+        sender.onWanted(player, song, 0);
+        for (int i = 0; i < 20; i++) {
+            sender.tick(600);
+        }
+        helper.assertTrue(starts.size() > before && starts.get(before) == 0, "it should start over, but sent " + starts.subList(before, starts.size()));
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

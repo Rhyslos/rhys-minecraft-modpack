@@ -1,0 +1,20 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "P P",
+    "S S"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_blacksmithing:iron_armour_plate"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:leather_straps"
+    }
+  },
+  "result": {
+    "id": "minecraft:iron_boots",
+    "count": 1
+  }
+}

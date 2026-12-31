@@ -1,5 +1,7 @@
 package com.rhyslos.villagers.village;
 
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.MobSpawnType;
 import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.RhyVillager;
@@ -93,8 +95,12 @@ public final class VillageEvents {
         if (level.dimension() == Level.OVERWORLD) {
             Village village = findOrStart(level, old.blockPosition());
             if (village.isAbandoned() && village.population() == 0) {
-                // Nobody lives here any more, so nobody moves in either.
-                return null;
+                if (old.getSpawnType() == MobSpawnType.STRUCTURE) {
+                    // Nobody has lived here for a long time.
+                    return null;
+                }
+                // Someone who was cured or brought here is a new beginning.
+                village.revive(level);
             }
             village.welcome(level, villager, true);
         }
@@ -119,13 +125,14 @@ public final class VillageEvents {
             // Someone else's village, so nothing is built without being asked.
             return village;
         }
-        // Some villages have had a hard time.
-        if (spot != null && spot.isAbandoned()) {
+        // Some villages have had a hard time. Not the ones where players have already settled down.
+        boolean isNew = !level.isLoaded(center) || level.getChunkAt(center).getInhabitedTime() < 20 * 60 * 10;
+        if (isNew && spot != null && spot.isAbandoned()) {
             village.setAbandoned(true);
             leaveRuins(level, center, random);
             return village;
         }
-        if (spot != null && spot.isAttacked()) {
+        if (isNew && spot != null && spot.isAttacked()) {
             village.setAttacked(Village.today(level));
             village.vacancies().put(random.nextBoolean() ? Job.BLACKSMITH : Job.PRIEST, Village.today(level));
             burn(level, center, random);
@@ -195,6 +202,7 @@ public final class VillageEvents {
     // Crossroads
 
     private static void findCrossroads(ServerLevel level, ServerPlayer player) {
+        VillageMap.of(level).prepare(player.chunkPosition());
         for (BlockPos spot : VillageMap.of(level).crossroadsNear(player.blockPosition(), 110)) {
             if (!level.isLoaded(spot) || !level.isPositionEntityTicking(spot)) {
                 continue;
@@ -230,6 +238,9 @@ public final class VillageEvents {
 
     @SubscribeEvent
     public static void onKill(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Enemy && event.getEntity().level() instanceof ServerLevel level) {
+            Villages.of(level).all().forEach(village -> village.onRaiderDeath(event.getEntity().getUUID()));
+        }
         if (event.getSource().getEntity() instanceof ServerPlayer player && RhyVillager.isEnemy(event.getEntity())) {
             Quests.onKill(player, event.getEntity());
         }

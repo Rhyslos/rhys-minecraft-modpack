@@ -123,7 +123,7 @@ public class SmithingMenu extends AbstractContainerMenu {
     public int repairCost() {
         ItemStack gear = table.getItem(GEAR);
         Metal metal = Metal.ofGear(gear);
-        if (metal == null || !gear.isDamaged() || metal != metal()) {
+        if (metal == null || !gear.isDamaged() || metal != metal() || !Hot.isHot(table.getItem(METAL))) {
             return 0;
         }
         return Math.min((int) Math.ceil(gear.getDamageValue() / (gear.getMaxDamage() / 3.0)), table.getItem(METAL).getCount());
@@ -135,8 +135,7 @@ public class SmithingMenu extends AbstractContainerMenu {
         if (!canMake(shape)) {
             return;
         }
-        if (!access.evaluate(WaterPower::isPowered, false)) {
-            player.displayClientMessage(Component.translatable("message.rhys_blacksmithing.needs_water_wheel"), true);
+        if (!hasPower()) {
             return;
         }
         Metal metal = metal();
@@ -147,6 +146,14 @@ public class SmithingMenu extends AbstractContainerMenu {
         }
         sound(0.7F);
         table.setChanged();
+    }
+
+    private boolean hasPower() {
+        boolean powered = access.evaluate(WaterPower::isPowered, false);
+        if (!powered) {
+            player.displayClientMessage(Component.translatable("message.rhys_blacksmithing.needs_water_wheel"), true);
+        }
+        return powered;
     }
 
     private ItemStack finished(Shape shape, Metal metal) {
@@ -160,7 +167,7 @@ public class SmithingMenu extends AbstractContainerMenu {
 
     public void repair() {
         int cost = repairCost();
-        if (cost == 0) {
+        if (cost == 0 || !hasPower()) {
             return;
         }
         ItemStack gear = table.getItem(GEAR);

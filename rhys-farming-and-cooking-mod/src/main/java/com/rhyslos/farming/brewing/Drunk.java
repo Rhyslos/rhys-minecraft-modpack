@@ -1,5 +1,7 @@
 package com.rhyslos.farming.brewing;
 
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import com.rhyslos.farming.Farming;
 import com.rhyslos.farming.registry.ModAttachments;
 import com.rhyslos.rhylib.network.PlayerStats;
@@ -31,6 +33,23 @@ public final class Drunk {
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200));
         }
         PlayerStats.send(player, STAT, drunk);
+    }
+
+    /** Dying sobers you up, and the screen has to know. */
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        tell(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onLogIn(PlayerEvent.PlayerLoggedInEvent event) {
+        tell(event.getEntity());
+    }
+
+    private static void tell(Player someone) {
+        if (someone instanceof ServerPlayer player) {
+            PlayerStats.send(player, STAT, player.getData(ModAttachments.DRUNK));
+        }
     }
 
     @SubscribeEvent

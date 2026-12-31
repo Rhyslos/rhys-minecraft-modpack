@@ -57,6 +57,10 @@ public class GrapplingHook extends ThrowableProjectile {
         noCulling = true;
     }
 
+    public static void forgetAll() {
+        THROWN.clear();
+    }
+
     public static void init() {
         PlayerActions.handle(REEL, (player, length) -> {
             GrapplingHook hook = of(player);

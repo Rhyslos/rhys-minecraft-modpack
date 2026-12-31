@@ -1,5 +1,6 @@
 package com.rhyslos.survival.stone;
 
+import net.minecraft.world.item.Items;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.registry.ModItems;
@@ -36,6 +37,7 @@ public final class StoneEvents {
             event.getDrops().clear();
             event.getDrops().add(stones(level, event.getPos(), Mth.nextInt(level.random, SurvivalConfig.MIN_STONES.get(), most)));
         } else if (event.getState().is(Blocks.GRAVEL) && level.random.nextDouble() < SurvivalConfig.STONE_FROM_GRAVEL_CHANCE.get()) {
+            event.getDrops().removeIf(drop -> drop.getItem().is(Items.GRAVEL));
             event.getDrops().add(stones(level, event.getPos(), 1));
         }
     }

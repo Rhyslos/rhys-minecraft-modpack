@@ -19,6 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class CraftingMenuMixin {
     @Inject(method = "slotChangedCraftingGrid", at = @At("TAIL"))
     private static void checkStation(AbstractContainerMenu menu, Level level, Player player, CraftingContainer grid, ResultContainer result, RecipeHolder<CraftingRecipe> recipe, CallbackInfo info) {
-        Stations.check(menu, player, result);
+        Stations.check(menu, player, grid, result);
     }
 }

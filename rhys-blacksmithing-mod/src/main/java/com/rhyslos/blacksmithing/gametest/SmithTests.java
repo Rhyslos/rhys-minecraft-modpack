@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.gametest;
 
+import net.minecraft.world.item.ArmorItem;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
@@ -208,7 +209,7 @@ public class SmithTests {
     public static void chestplatesAreMadeInPieces(GameTestHelper helper) {
         ServerPlayer player = smith(helper, ModBlocks.FLAT_STONE_ANVIL.get());
         List<ItemStack> pieces = new ArrayList<>();
-        for (Shape shape : Shape.TORSO) {
+        for (Shape shape : Shape.ARMOUR.get(ArmorItem.Type.CHESTPLATE)) {
             player.getInventory().add(Hot.heat(new ItemStack(ModItems.BRONZE_INGOT.get(), shape.cost), helper.getLevel()));
             WorkpieceEntity piece = lay(helper, player, item("bronze_" + shape.id()));
             helper.assertTrue(piece != null && piece.work().needed() == shape.hits, "couldn't start on " + shape);
@@ -228,6 +229,10 @@ public class SmithTests {
         helper.assertTrue(chestplate.is(item("bronze_chestplate")) && Quality.of(chestplate) == Quality.MASTERWORK, "two masterwork pieces and a fine one should make a masterwork chestplate, got " + chestplate);
         ItemStack plate = new ItemStack(item("bronze_armour_plate"));
         helper.assertTrue(craft(helper, CraftingInput.of(3, 2, List.of(plate, none, plate, plate, new ItemStack(ModItems.LEATHER_STRAPS.get()), plate))).is(item("bronze_chestplate")), "cast plates should still work");
+        ItemStack straps = new ItemStack(ModItems.LEATHER_STRAPS.get());
+        helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("steel_skull_cap")), straps, new ItemStack(item("steel_visor")), none))).is(item("steel_helmet")), "a skull cap and a visor should make a helmet");
+        helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("iron_cuisses")), straps, new ItemStack(item("iron_greaves")), none))).is(Items.IRON_LEGGINGS), "cuisses and greaves should make leggings");
+        helper.assertTrue(craft(helper, CraftingInput.of(3, 1, List.of(straps, new ItemStack(item("netherite_sabatons")), straps))).is(Items.NETHERITE_BOOTS), "sabatons and straps should make boots");
         helper.succeed();
     }
 
@@ -236,14 +241,14 @@ public class SmithTests {
         ServerPlayer player = player(helper, Items.AIR);
         for (Metal metal : Metal.values()) {
             List<Forging.Choice> choices = Forging.choices(player, metal);
-            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == 8 && choices.stream().filter(choice -> Shape.isTorso(choice.made())).count() == 3, "expected 8 finished things and 3 chestplate pieces of " + metal + " tools and armour, got " + choices);
+            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == 5 && choices.stream().filter(choice -> Shape.isPart(choice.made())).count() == 8, "expected 5 tools and 8 pieces of armour in " + metal + " tools and armour, got " + choices);
         }
         List<Forging.Choice> bronze = Forging.choices(player, Metal.BRONZE);
         helper.assertTrue(bronze.getFirst().made().is(item("bronze_sword")) && bronze.getFirst().cost() == 2 && bronze.getFirst().look() == item("bronze_blade")
                 && bronze.getFirst().extras().size() == 1 && bronze.getFirst().extras().getFirst().count() == 1, "a sword should take 2 ingots and a stick, got " + bronze.getFirst());
         Forging.Choice breastplate = bronze.stream().filter(choice -> choice.made().is(item("bronze_breastplate"))).findFirst().orElseThrow();
         helper.assertTrue(breastplate.hits() > bronze.getFirst().hits(), "a breastplate should take more hits than a sword");
-        helper.assertTrue(Shape.TORSO.stream().mapToInt(shape -> shape.cost).sum() == 4 * Shape.ARMOUR_PLATE.cost, "the pieces should cost the same metal as before");
+        helper.assertTrue(cost(ArmorItem.Type.HELMET) == 4 && cost(ArmorItem.Type.CHESTPLATE) == 8 && cost(ArmorItem.Type.LEGGINGS) == 6 && cost(ArmorItem.Type.BOOTS) == 4, "the pieces should cost the same metal as before");
         helper.succeed();
     }
 
@@ -354,6 +359,25 @@ public class SmithTests {
     }
 
     @GameTest(template = "empty")
+    public static void repairsByWaterNeedPowerAndHeat(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        helper.setBlock(BASE, ModBlocks.WATER_HAMMER.get());
+        SmithingMenu menu = menu(helper, player);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.setDamageValue(200);
+        menu.getSlot(1).set(sword);
+        menu.getSlot(0).set(new ItemStack(Items.IRON_INGOT, 5));
+        helper.assertTrue(menu.repairCost() == 0, "cold metal can't repair anything");
+        Hot.heat(menu.getSlot(0).getItem(), helper.getLevel());
+        menu.repair();
+        helper.assertTrue(sword.getDamageValue() == 200, "it needs a water wheel");
+        power(helper, BASE);
+        menu.repair();
+        helper.assertTrue(sword.getDamageValue() == 0, "it should be repaired now");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void normalWorldsCanBeMade(GameTestHelper helper) {
         var presets = helper.getLevel().registryAccess().registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST);
         List<Holder<Biome>> biomes = List.copyOf(MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)).possibleBiomes());
@@ -418,8 +442,12 @@ public class SmithTests {
         return WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
     }
 
+    private static int cost(ArmorItem.Type armour) {
+        return Shape.ARMOUR.get(armour).stream().mapToInt(shape -> shape.cost).sum();
+    }
+
     private static void strike(ServerPlayer player, WorkpieceEntity piece, float score) {
-        piece.lastHit = -10;
+        piece.rest();
         Forging.strike(player, piece, score);
     }
 

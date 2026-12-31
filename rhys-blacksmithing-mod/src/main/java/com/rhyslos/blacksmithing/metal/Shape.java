@@ -15,18 +15,24 @@ import static com.rhyslos.blacksmithing.metal.Metal.COPPER;
 import static com.rhyslos.blacksmithing.metal.Metal.IRON;
 import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 
-/** What you can shape hot metal into. The first six are parts that get a quality and are put together afterwards. */
+/** What you can shape hot metal into. The first nine are parts that get a quality and are put together afterwards. */
 public enum Shape {
-    PICKAXE_HEAD(3), AXE_HEAD(3), SHOVEL_HEAD(1), HOE_HEAD(2), BLADE(2), ARMOUR_PLATE(2),
-    SMITHING_HAMMER(3), NAILS(1), SAW_BLADE(2), GEAR(2);
+    PICKAXE_HEAD(3, 5), AXE_HEAD(3, 5), SHOVEL_HEAD(1, 3), HOE_HEAD(2, 4), BLADE(2, 5), ARMOUR_PLATE(2, 4),
+    PAULDRONS(2, 4), BREASTPLATE(4, 8), GAUNTLETS(2, 4),
+    SMITHING_HAMMER(3, 4), NAILS(1, 2), SAW_BLADE(2, 4), GEAR(2, 4);
 
-    public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE, ARMOUR_PLATE);
+    public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE, ARMOUR_PLATE, PAULDRONS, BREASTPLATE, GAUNTLETS);
+    /** A chestplate is too big to make in one go. These are strapped together afterwards. */
+    public static final List<Shape> TORSO = List.of(PAULDRONS, BREASTPLATE, GAUNTLETS);
 
     /** How many ingots it takes. */
     public final int cost;
+    /** How many hits it takes on the anvil. */
+    public final int hits;
 
-    Shape(int cost) {
+    Shape(int cost, int hits) {
         this.cost = cost;
+        this.hits = hits;
     }
 
     public String id() {
@@ -35,6 +41,21 @@ public enum Shape {
 
     public boolean isPart() {
         return PARTS.contains(this);
+    }
+
+    /** Whether this is a loose part, which has a quality of its own. */
+    public static boolean isPart(ItemStack stack) {
+        return isOneOf(PARTS, stack);
+    }
+
+    /** One of the pieces of a chestplate. */
+    public static boolean isTorso(ItemStack stack) {
+        return isOneOf(TORSO, stack);
+    }
+
+    private static boolean isOneOf(List<Shape> shapes, ItemStack stack) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return id.getNamespace().equals(Blacksmithing.MOD_ID) && shapes.stream().anyMatch(shape -> id.getPath().endsWith("_" + shape.id()));
     }
 
     /** What you get, or nothing if this metal can't be made into it. Saw blades and gears belong to the Survival mod. */

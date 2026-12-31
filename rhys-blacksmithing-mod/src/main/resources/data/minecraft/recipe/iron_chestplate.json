@@ -2,12 +2,19 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    "P P",
-    "PSP"
+    "P ",
+    "BS",
+    "G "
   ],
   "key": {
     "P": {
-      "item": "rhys_blacksmithing:iron_armour_plate"
+      "item": "rhys_blacksmithing:iron_pauldrons"
+    },
+    "B": {
+      "item": "rhys_blacksmithing:iron_breastplate"
+    },
+    "G": {
+      "item": "rhys_blacksmithing:iron_gauntlets"
     },
     "S": {
       "item": "rhys_blacksmithing:leather_straps"

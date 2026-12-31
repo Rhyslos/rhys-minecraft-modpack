@@ -6,6 +6,7 @@ import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
+import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,29 +25,34 @@ import java.util.List;
  *
  * @param made   what it turns into
  * @param look   the shape the metal gets, like a blade for a sword
+ * @param needed how many hits it takes
  * @param total  all hits added up, each from 0 to 1
  * @param repair whether it's old gear being fixed
  */
-public record Work(ItemContainerContents made, Item look, Metal metal, int hits, float total, boolean repair) {
+public record Work(ItemContainerContents made, Item look, Metal metal, int hits, int needed, float total, boolean repair) {
+    private static final StreamCodec<RegistryFriendlyByteBuf, Item> LOOK = ByteBufCodecs.registry(Registries.ITEM);
     public static final Codec<Work> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ItemContainerContents.CODEC.fieldOf("made").forGetter(Work::made),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("look").forGetter(Work::look),
             Codec.STRING.xmap(name -> Metal.valueOf(name), Metal::name).fieldOf("metal").forGetter(Work::metal),
             Codec.INT.fieldOf("hits").forGetter(Work::hits),
+            Codec.INT.optionalFieldOf("needed", 5).forGetter(Work::needed),
             Codec.FLOAT.fieldOf("total").forGetter(Work::total),
             Codec.BOOL.fieldOf("repair").forGetter(Work::repair)).apply(instance, Work::new));
-    public static final StreamCodec<RegistryFriendlyByteBuf, Work> STREAM_CODEC = StreamCodec.composite(
-            ItemContainerContents.STREAM_CODEC, Work::made,
-            ByteBufCodecs.registry(Registries.ITEM), Work::look,
-            ByteBufCodecs.VAR_INT.map(i -> Metal.values()[i], Metal::ordinal), Work::metal,
-            ByteBufCodecs.VAR_INT, Work::hits,
-            ByteBufCodecs.FLOAT, Work::total,
-            ByteBufCodecs.BOOL, Work::repair,
-            Work::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Work> STREAM_CODEC = StreamCodec.of((buffer, work) -> {
+        ItemContainerContents.STREAM_CODEC.encode(buffer, work.made);
+        LOOK.encode(buffer, work.look);
+        buffer.writeEnum(work.metal);
+        buffer.writeVarInt(work.hits);
+        buffer.writeVarInt(work.needed);
+        buffer.writeFloat(work.total);
+        buffer.writeBoolean(work.repair);
+    }, buffer -> new Work(ItemContainerContents.STREAM_CODEC.decode(buffer), LOOK.decode(buffer), buffer.readEnum(Metal.class),
+            buffer.readVarInt(), buffer.readVarInt(), buffer.readFloat(), buffer.readBoolean()));
 
-    public static ItemStack start(ItemStack made, Item look, Metal metal, boolean repair, Hot hot) {
+    public static ItemStack start(ItemStack made, Item look, Metal metal, int hits, boolean repair, Hot hot) {
         ItemStack piece = new ItemStack(ModItems.UNFINISHED_PIECE.get());
-        piece.set(ModComponents.WORK, new Work(ItemContainerContents.fromItems(List.of(made)), look, metal, 0, 0, repair));
+        piece.set(ModComponents.WORK, new Work(ItemContainerContents.fromItems(List.of(made)), look, metal, 0, hits, 0, repair));
         piece.set(ModComponents.HOT, hot);
         return piece;
     }
@@ -55,8 +61,9 @@ public record Work(ItemContainerContents made, Item look, Metal metal, int hits,
         return made.copyOne();
     }
 
-    public int needed() {
-        return repair ? BlacksmithingConfig.REPAIR_HITS.get() : BlacksmithingConfig.HITS.get();
+    /** How many hits something takes with the current settings. */
+    public static int withSettings(int hits) {
+        return Math.max((int) Math.round(hits * BlacksmithingConfig.HITS_MULTIPLIER.get()), 1);
     }
 
     public boolean isDone() {
@@ -64,7 +71,7 @@ public record Work(ItemContainerContents made, Item look, Metal metal, int hits,
     }
 
     public Work hit(float score) {
-        return new Work(made, look, metal, hits + 1, total + score, repair);
+        return new Work(made, look, metal, hits + 1, needed, total + score, repair);
     }
 
     /** The finished thing, still as hot as the piece was. */
@@ -73,7 +80,7 @@ public record Work(ItemContainerContents made, Item look, Metal metal, int hits,
         if (repair) {
             return stack;
         }
-        if (Metal.ofGear(stack) != null && !stack.is(ModItems.SMITHING_HAMMER)) {
+        if (Shape.isPart(stack) || Metal.ofGear(stack) != null && !stack.is(ModItems.SMITHING_HAMMER)) {
             Quality quality = Quality.fromHits(total / needed());
             stack.set(ModComponents.QUALITY, hot == null ? quality.worse() : quality);
         }

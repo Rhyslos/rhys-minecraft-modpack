@@ -1,0 +1,20 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "P P",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_blacksmithing:bronze_armour_plate"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:leather_straps"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:bronze_chestplate",
+    "count": 1
+  }
+}

@@ -70,6 +70,11 @@ public final class ClientScene {
             }
             case 120 -> {
                 Scene.picture("21-pick-from-the-list");
+                ((AnvilScreen) minecraft.screen).pick(BuiltInRegistries.ITEM.get(Blacksmithing.id("steel_breastplate")).getDefaultInstance());
+            }
+            case 122 -> {
+                Scene.picture("21-breastplate");
+                ((AnvilScreen) minecraft.screen).pick(BuiltInRegistries.ITEM.get(Blacksmithing.id("steel_pickaxe")).getDefaultInstance());
                 ((AnvilScreen) minecraft.screen).make();
             }
             case 130 -> {
@@ -103,12 +108,12 @@ public final class ClientScene {
                 Scene.run("clear @a", "setblock 1 -60 2 air", "tp @a 2.5 -58.6 0.6 0 38", "fill 0 -60 2 4 -60 2 anvil[facing=east]", "fill 0 -60 3 4 -60 3 anvil[facing=east]", "gamemode spectator @a", "kill @e[type=rhys_blacksmithing:workpiece]");
             }
             case 485 -> Scene.server(player -> {
-                String[] made = {"sword", "axe", "chestplate", "shovel", "hoe"};
+                String[] made = {"sword", "axe", "breastplate", "pauldrons", "gauntlets"};
                 for (int i = 0; i < 10; i++) {
                     Metal metal = i < 5 ? Metal.BRONZE : Metal.MITHRIL;
                     String name = metal.id() + "_" + made[i % 5];
                     Forging.Choice choice = Forging.choices(player, metal).stream().filter(found -> found.made().is(BuiltInRegistries.ITEM.get(Blacksmithing.id(name)))).findFirst().orElseThrow();
-                    ItemStack piece = Work.start(choice.made(), choice.look(), metal, false, new Hot(player.level().getGameTime() + 1800 - 360L * (i % 5)));
+                    ItemStack piece = Work.start(choice.made(), choice.look(), metal, 5, false, new Hot(player.level().getGameTime() + 1800 - 360L * (i % 5)));
                     for (int hit = 0; hit < (i < 5 ? 5 - i : 5); hit++) {
                         piece.set(ModComponents.WORK, piece.get(ModComponents.WORK).hit(1));
                     }

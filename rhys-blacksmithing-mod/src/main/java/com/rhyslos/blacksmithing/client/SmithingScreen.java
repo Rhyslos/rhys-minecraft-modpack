@@ -17,7 +17,10 @@ import net.minecraft.world.item.ItemStack;
 public class SmithingScreen extends AbstractContainerScreen<SmithingMenu> {
     private static final int GRID_X = 44;
     private static final int GRID_Y = 22;
+    private static final int COLUMNS = 7;
+    private static final int CELL = 18;
     private Button repair;
+
     public SmithingScreen(SmithingMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageHeight = 180;
@@ -38,10 +41,10 @@ public class SmithingScreen extends AbstractContainerScreen<SmithingMenu> {
     }
 
     private Shape shapeAt(double mouseX, double mouseY) {
-        int column = Mth.floor((mouseX - leftPos - GRID_X) / 24);
+        int column = Mth.floor((mouseX - leftPos - GRID_X) / CELL);
         int row = Mth.floor((mouseY - topPos - GRID_Y) / 20);
-        int index = column + row * 5;
-        return column >= 0 && column < 5 && row >= 0 && row < 2 ? Shape.values()[index] : null;
+        int index = column + row * COLUMNS;
+        return column >= 0 && column < COLUMNS && row >= 0 && index < Shape.values().length ? Shape.values()[index] : null;
     }
 
     private ItemStack icon(Shape shape) {
@@ -58,16 +61,16 @@ public class SmithingScreen extends AbstractContainerScreen<SmithingMenu> {
             if (icon.isEmpty()) {
                 continue;
             }
-            int x = leftPos + GRID_X + shape.ordinal() % 5 * 24;
-            int y = topPos + GRID_Y + shape.ordinal() / 5 * 20;
+            int x = leftPos + GRID_X + shape.ordinal() % COLUMNS * CELL;
+            int y = topPos + GRID_Y + shape.ordinal() / COLUMNS * 20;
             boolean can = menu.canMake(shape);
             boolean over = can && shapeAt(mouseX, mouseY) == shape;
-            graphics.fill(x, y, x + 22, y + 18, over ? 0xFFE8E8A0 : can ? 0xFFDADADA : 0xFF9A9A9A);
-            graphics.renderItem(icon, x + 3, y + 1);
+            graphics.fill(x, y, x + CELL - 1, y + 18, over ? 0xFFE8E8A0 : can ? 0xFFDADADA : 0xFF9A9A9A);
+            graphics.renderItem(icon, x, y + 1);
             if (!can) {
                 graphics.pose().pushPose();
                 graphics.pose().translate(0, 0, 200);
-                graphics.fill(x, y, x + 22, y + 18, 0xA0909090);
+                graphics.fill(x, y, x + CELL - 1, y + 18, 0xA0909090);
                 graphics.pose().popPose();
             }
         }

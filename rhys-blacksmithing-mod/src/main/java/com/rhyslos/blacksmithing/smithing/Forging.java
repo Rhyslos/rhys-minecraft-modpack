@@ -1,6 +1,7 @@
 package com.rhyslos.blacksmithing.smithing;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
+import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
@@ -23,6 +24,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -60,7 +62,7 @@ public final class Forging {
     }
 
     /** One line in the list of things to make. The number is how the player's game tells the server which one. */
-    public record Choice(int number, ItemStack made, Item look, Metal metal, int cost, List<Extra> extras, boolean repair) {
+    public record Choice(int number, ItemStack made, Item look, Metal metal, int cost, int hits, List<Extra> extras, boolean repair) {
     }
 
     private Forging() {
@@ -182,13 +184,13 @@ public final class Forging {
                 choices.add(choice);
             }
         }
-        choices.sort(Comparator.comparingInt(choice -> order(choice.made)));
         for (Shape shape : Shape.values()) {
-            ItemStack made = shape.isPart() ? ItemStack.EMPTY : shape.made(metal);
+            ItemStack made = shape.isPart() && !Shape.TORSO.contains(shape) ? ItemStack.EMPTY : shape.made(metal);
             if (!made.isEmpty()) {
-                choices.add(new Choice(recipes.size() + shape.ordinal(), made, made.getItem(), metal, shape.cost, List.of(), false));
+                choices.add(new Choice(recipes.size() + shape.ordinal(), made, made.getItem(), metal, shape.cost, Work.withSettings(shape.hits), List.of(), false));
             }
         }
+        choices.sort(Comparator.comparingInt(choice -> order(choice.made)));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack gear = player.getInventory().getItem(i);
             if (gear.isDamaged() && !(gear.is(SmithingMenu.HAMMERS) && player.isHolding(held -> held == gear)) && !Hot.isHot(gear) && Metal.ofGear(gear) == metal) {
@@ -197,7 +199,7 @@ public final class Forging {
                 int cost = Math.clamp((gear.getDamageValue() + third - 1) / third, 1, Math.max(count(player, hot(metal)), 1));
                 ItemStack fixed = gear.copy();
                 fixed.setDamageValue(Math.max(gear.getDamageValue() - third * cost, 0));
-                choices.add(new Choice(REPAIRS + i, fixed, gear.getItem(), metal, cost, List.of(), true));
+                choices.add(new Choice(REPAIRS + i, fixed, gear.getItem(), metal, cost, BlacksmithingConfig.REPAIR_HITS.get(), List.of(), true));
             }
         }
         return choices;
@@ -205,14 +207,19 @@ public final class Forging {
 
     private static int order(ItemStack made) {
         String path = BuiltInRegistries.ITEM.getKey(made.getItem()).getPath();
-        int index = List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots").indexOf(path.substring(path.lastIndexOf('_') + 1));
+        int index = List.of("sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "pauldrons", "breastplate", "gauntlets", "leggings", "boots").indexOf(path.substring(path.lastIndexOf('_') + 1));
         return index < 0 ? 99 : index;
     }
 
     private static Choice fromRecipe(int number, AssemblyRecipe recipe, Metal metal) {
         ItemStack made = recipe.getResultItem(null).copy();
         Item look = made.getItem();
+        // Chestplates are made in pieces, and plates for them only come from moulds and machines.
+        if (made.getItem() instanceof ArmorItem armour && armour.getType() == ArmorItem.Type.CHESTPLATE) {
+            return null;
+        }
         int cost = 0;
+        int hits = 0;
         List<Extra> extras = new ArrayList<>();
         for (Ingredient ingredient : recipe.getIngredients()) {
             if (ingredient.isEmpty() || ingredient.getItems().length == 0) {
@@ -222,6 +229,8 @@ public final class Forging {
             Shape part = Shape.PARTS.stream().filter(shape -> ingredient.test(shape.made(metal))).findFirst().orElse(null);
             if (part != null) {
                 cost += part.cost;
+                // Armour is hammered in one go, so more metal means more hits.
+                hits = part == Shape.ARMOUR_PLATE ? 2 + cost : part.hits;
                 look = part == Shape.ARMOUR_PLATE ? look : part.made(metal).getItem();
                 continue;
             }
@@ -235,7 +244,7 @@ public final class Forging {
                 extras.set(same, new Extra(ingredient, extras.get(same).count + 1));
             }
         }
-        return cost == 0 ? null : new Choice(number, made, look, metal, cost, extras, false);
+        return cost == 0 ? null : new Choice(number, made, look, metal, cost, Work.withSettings(hits), extras, false);
     }
 
     public static boolean canMake(Player player, Choice choice) {
@@ -260,7 +269,7 @@ public final class Forging {
         if (choice.repair) {
             player.getInventory().setItem(number - REPAIRS, ItemStack.EMPTY);
         }
-        lay(player, pos, Work.start(choice.made, choice.look, metal, choice.repair, hot));
+        lay(player, pos, Work.start(choice.made, choice.look, metal, choice.hits, choice.repair, hot));
     }
 
     private static void remove(Player player, Predicate<ItemStack> wanted, int count) {

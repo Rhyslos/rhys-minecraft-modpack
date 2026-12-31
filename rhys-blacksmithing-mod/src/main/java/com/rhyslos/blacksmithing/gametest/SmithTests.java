@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -204,17 +205,45 @@ public class SmithTests {
     }
 
     @GameTest(template = "empty")
+    public static void chestplatesAreMadeInPieces(GameTestHelper helper) {
+        ServerPlayer player = smith(helper, ModBlocks.FLAT_STONE_ANVIL.get());
+        List<ItemStack> pieces = new ArrayList<>();
+        for (Shape shape : Shape.TORSO) {
+            player.getInventory().add(Hot.heat(new ItemStack(ModItems.BRONZE_INGOT.get(), shape.cost), helper.getLevel()));
+            WorkpieceEntity piece = lay(helper, player, item("bronze_" + shape.id()));
+            helper.assertTrue(piece != null && piece.work().needed() == shape.hits, "couldn't start on " + shape);
+            while (!piece.work().isDone()) {
+                strike(player, piece, shape == Shape.GAUNTLETS ? 0.75F : 1);
+            }
+            Forging.take(player, piece);
+            ItemStack made = find(player, item("bronze_" + shape.id()));
+            helper.assertTrue(made.has(ModComponents.QUALITY) && Hot.isHot(made), shape + " should be hot and have a quality, got " + made);
+            Hot.quench(made);
+            pieces.add(made.copy());
+        }
+        helper.assertTrue(player.getInventory().countItem(ModItems.BRONZE_INGOT.get()) == 0, "all the metal should be used");
+        ItemStack none = ItemStack.EMPTY;
+        CraftingInput input = CraftingInput.of(2, 3, List.of(pieces.get(0), none, pieces.get(1), new ItemStack(ModItems.LEATHER_STRAPS.get()), pieces.get(2), none));
+        ItemStack chestplate = craft(helper, input);
+        helper.assertTrue(chestplate.is(item("bronze_chestplate")) && Quality.of(chestplate) == Quality.MASTERWORK, "two masterwork pieces and a fine one should make a masterwork chestplate, got " + chestplate);
+        ItemStack plate = new ItemStack(item("bronze_armour_plate"));
+        helper.assertTrue(craft(helper, CraftingInput.of(3, 2, List.of(plate, none, plate, plate, new ItemStack(ModItems.LEATHER_STRAPS.get()), plate))).is(item("bronze_chestplate")), "cast plates should still work");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void everythingIsOnTheList(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
         for (Metal metal : Metal.values()) {
             List<Forging.Choice> choices = Forging.choices(player, metal);
-            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == 9, "expected 9 " + metal + " tools and armour, got " + choices);
+            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == 8 && choices.stream().filter(choice -> Shape.isTorso(choice.made())).count() == 3, "expected 8 finished things and 3 chestplate pieces of " + metal + " tools and armour, got " + choices);
         }
         List<Forging.Choice> bronze = Forging.choices(player, Metal.BRONZE);
         helper.assertTrue(bronze.getFirst().made().is(item("bronze_sword")) && bronze.getFirst().cost() == 2 && bronze.getFirst().look() == item("bronze_blade")
                 && bronze.getFirst().extras().size() == 1 && bronze.getFirst().extras().getFirst().count() == 1, "a sword should take 2 ingots and a stick, got " + bronze.getFirst());
-        Forging.Choice chestplate = bronze.stream().filter(choice -> choice.made().is(item("bronze_chestplate"))).findFirst().orElseThrow();
-        helper.assertTrue(chestplate.cost() == 8 && chestplate.extras().getFirst().ingredient().test(new ItemStack(ModItems.LEATHER_STRAPS.get())), "a chestplate should take 8 ingots and straps, got " + chestplate);
+        Forging.Choice breastplate = bronze.stream().filter(choice -> choice.made().is(item("bronze_breastplate"))).findFirst().orElseThrow();
+        helper.assertTrue(breastplate.hits() > bronze.getFirst().hits(), "a breastplate should take more hits than a sword");
+        helper.assertTrue(Shape.TORSO.stream().mapToInt(shape -> shape.cost).sum() == 4 * Shape.ARMOUR_PLATE.cost, "the pieces should cost the same metal as before");
         helper.succeed();
     }
 
@@ -250,10 +279,9 @@ public class SmithTests {
         player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 1), helper.getLevel()));
         WorkpieceEntity piece = lay(helper, player, ModItems.NAILS.get());
         strike(player, piece, 1);
-        strike(player, piece, 1);
         piece.piece().set(ModComponents.HOT, new Hot(0));
         strike(player, piece, 1);
-        helper.assertTrue(piece.work().hits() == 2, "cold metal can't be shaped");
+        helper.assertTrue(piece.work().hits() == 1, "cold metal can't be shaped");
         Forging.take(player, piece);
         ItemStack cold = find(player, ModItems.UNFINISHED_PIECE.get());
         helper.assertTrue(piece.isRemoved() && !cold.isEmpty() && !Hot.isHot(cold), "you should get a cold unfinished piece, got " + cold);
@@ -270,10 +298,8 @@ public class SmithTests {
         player.getInventory().add(hot);
         helper.assertTrue(Forging.use(player, helper.absolutePos(BASE)), "the anvil should take it");
         piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
-        helper.assertTrue(piece != null && piece.work().hits() == 2, "it should remember its hits");
-        for (int i = 0; i < 3; i++) {
-            strike(player, piece, 1);
-        }
+        helper.assertTrue(piece != null && piece.work().hits() == 1, "it should remember its hits");
+        strike(player, piece, 1);
         Forging.take(player, piece);
         helper.assertTrue(player.getInventory().countItem(ModItems.NAILS.get()) == 8, "and then become 8 nails");
         helper.succeed();
@@ -405,7 +431,7 @@ public class SmithTests {
         if (piece == null) {
             return ItemStack.EMPTY;
         }
-        for (int i = 0; i < 5; i++) {
+        while (!piece.work().isDone()) {
             strike(player, piece, score);
         }
         Forging.take(player, piece);
@@ -421,6 +447,10 @@ public class SmithTests {
 
     private static ItemStack assemble(GameTestHelper helper, ItemStack head) {
         CraftingInput input = CraftingInput.of(1, 3, Arrays.asList(head, new ItemStack(Items.STICK), new ItemStack(Items.STICK)));
+        return craft(helper, input);
+    }
+
+    private static ItemStack craft(GameTestHelper helper, CraftingInput input) {
         return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
                 .map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
     }

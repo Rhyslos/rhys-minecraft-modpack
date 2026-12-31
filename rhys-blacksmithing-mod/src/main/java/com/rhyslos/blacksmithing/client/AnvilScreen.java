@@ -1,6 +1,7 @@
 package com.rhyslos.blacksmithing.client;
 
 import com.rhyslos.blacksmithing.metal.Metal;
+import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.Forging.Choice;
 import com.rhyslos.rhylib.network.PlayerActions;
@@ -138,6 +139,14 @@ public class AnvilScreen extends Screen {
         y = need(graphics, x, y, new ItemStack(picked.metal().ingot()), Forging.count(minecraft.player, Forging.hot(picked.metal())), picked.cost());
         for (Forging.Extra extra : picked.extras()) {
             y = need(graphics, x, y, extra.ingredient().getItems()[0], Forging.count(minecraft.player, extra.ingredient()), extra.count());
+        }
+        graphics.drawString(font, Component.translatable("gui.rhys_blacksmithing.hits", picked.hits()), x, y + 2, 0x404040, false);
+        if (Shape.isTorso(picked.made())) {
+            y += 14;
+            for (var line : font.split(Component.translatable("gui.rhys_blacksmithing.one_of_three"), WIDTH - LIST_WIDTH - 22)) {
+                graphics.drawString(font, line, x, y, 0x5A5A5A, false);
+                y += 9;
+            }
         }
     }
 

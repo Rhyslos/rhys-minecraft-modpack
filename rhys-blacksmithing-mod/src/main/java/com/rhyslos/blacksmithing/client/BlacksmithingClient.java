@@ -15,6 +15,7 @@ import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
+import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModMenus;
 import net.minecraft.ChatFormatting;
@@ -102,6 +103,9 @@ public final class BlacksmithingClient {
                 case FINE -> ChatFormatting.GREEN;
                 default -> ChatFormatting.GOLD;
             }));
+        }
+        if (Shape.isTorso(stack)) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.torso").withStyle(ChatFormatting.GRAY));
         }
         if (Hot.isHot(stack)) {
             event.getToolTip().add(Component.translatable(Metal.ofIngot(stack) == null && !stack.has(ModComponents.WORK) ? "tooltip.rhys_blacksmithing.quench" : "tooltip.rhys_blacksmithing.hot").withStyle(ChatFormatting.GOLD));

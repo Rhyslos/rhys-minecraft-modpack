@@ -2,12 +2,19 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    "P P",
-    "PSP"
+    "P ",
+    "BS",
+    "G "
   ],
   "key": {
     "P": {
-      "item": "rhys_blacksmithing:netherite_armour_plate"
+      "item": "rhys_blacksmithing:netherite_pauldrons"
+    },
+    "B": {
+      "item": "rhys_blacksmithing:netherite_breastplate"
+    },
+    "G": {
+      "item": "rhys_blacksmithing:netherite_gauntlets"
     },
     "S": {
       "item": "rhys_blacksmithing:leather_straps"

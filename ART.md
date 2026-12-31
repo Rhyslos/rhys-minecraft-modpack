@@ -18,7 +18,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-blacksmithing-mod
 
-**0 of 126** placeholder textures replaced.
+**0 of 144** placeholder textures replaced.
 
 - [ ] `block/bellows.png`
 - [ ] `block/brick_forge_front.png`
@@ -47,12 +47,15 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/bronze_axe_head.png`
 - [ ] `item/bronze_blade.png`
 - [ ] `item/bronze_boots.png`
+- [ ] `item/bronze_breastplate.png`
 - [ ] `item/bronze_chestplate.png`
+- [ ] `item/bronze_gauntlets.png`
 - [ ] `item/bronze_helmet.png`
 - [ ] `item/bronze_hoe.png`
 - [ ] `item/bronze_hoe_head.png`
 - [ ] `item/bronze_ingot.png`
 - [ ] `item/bronze_leggings.png`
+- [ ] `item/bronze_pauldrons.png`
 - [ ] `item/bronze_pickaxe.png`
 - [ ] `item/bronze_pickaxe_head.png`
 - [ ] `item/bronze_shovel.png`
@@ -64,11 +67,14 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/copper_axe_head.png`
 - [ ] `item/copper_blade.png`
 - [ ] `item/copper_boots.png`
+- [ ] `item/copper_breastplate.png`
 - [ ] `item/copper_chestplate.png`
+- [ ] `item/copper_gauntlets.png`
 - [ ] `item/copper_helmet.png`
 - [ ] `item/copper_hoe.png`
 - [ ] `item/copper_hoe_head.png`
 - [ ] `item/copper_leggings.png`
+- [ ] `item/copper_pauldrons.png`
 - [ ] `item/copper_pickaxe.png`
 - [ ] `item/copper_pickaxe_head.png`
 - [ ] `item/copper_shovel.png`
@@ -79,7 +85,10 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/iron_armour_plate.png`
 - [ ] `item/iron_axe_head.png`
 - [ ] `item/iron_blade.png`
+- [ ] `item/iron_breastplate.png`
+- [ ] `item/iron_gauntlets.png`
 - [ ] `item/iron_hoe_head.png`
+- [ ] `item/iron_pauldrons.png`
 - [ ] `item/iron_pickaxe_head.png`
 - [ ] `item/iron_shovel_head.png`
 - [ ] `item/iron_trigger.png`
@@ -89,12 +98,15 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/mithril_axe_head.png`
 - [ ] `item/mithril_blade.png`
 - [ ] `item/mithril_boots.png`
+- [ ] `item/mithril_breastplate.png`
 - [ ] `item/mithril_chestplate.png`
+- [ ] `item/mithril_gauntlets.png`
 - [ ] `item/mithril_helmet.png`
 - [ ] `item/mithril_hoe.png`
 - [ ] `item/mithril_hoe_head.png`
 - [ ] `item/mithril_ingot.png`
 - [ ] `item/mithril_leggings.png`
+- [ ] `item/mithril_pauldrons.png`
 - [ ] `item/mithril_pickaxe.png`
 - [ ] `item/mithril_pickaxe_head.png`
 - [ ] `item/mithril_shovel.png`
@@ -104,7 +116,10 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/netherite_armour_plate.png`
 - [ ] `item/netherite_axe_head.png`
 - [ ] `item/netherite_blade.png`
+- [ ] `item/netherite_breastplate.png`
+- [ ] `item/netherite_gauntlets.png`
 - [ ] `item/netherite_hoe_head.png`
+- [ ] `item/netherite_pauldrons.png`
 - [ ] `item/netherite_pickaxe_head.png`
 - [ ] `item/netherite_shovel_head.png`
 - [ ] `item/plate_mould.png`
@@ -119,12 +134,15 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/steel_axe_head.png`
 - [ ] `item/steel_blade.png`
 - [ ] `item/steel_boots.png`
+- [ ] `item/steel_breastplate.png`
 - [ ] `item/steel_chestplate.png`
+- [ ] `item/steel_gauntlets.png`
 - [ ] `item/steel_helmet.png`
 - [ ] `item/steel_hoe.png`
 - [ ] `item/steel_hoe_head.png`
 - [ ] `item/steel_ingot.png`
 - [ ] `item/steel_leggings.png`
+- [ ] `item/steel_pauldrons.png`
 - [ ] `item/steel_pickaxe.png`
 - [ ] `item/steel_pickaxe_head.png`
 - [ ] `item/steel_shovel.png`

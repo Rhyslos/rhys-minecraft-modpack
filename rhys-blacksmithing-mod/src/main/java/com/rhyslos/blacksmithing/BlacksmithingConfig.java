@@ -9,9 +9,9 @@ public final class BlacksmithingConfig {
     public static final ModConfigSpec.IntValue HOT_SECONDS = BUILDER
             .comment("How long metal stays hot after you take it out of the fire.")
             .defineInRange("hotSeconds", 90, 5, 3600);
-    public static final ModConfigSpec.IntValue HITS = BUILDER
-            .comment("How many hits it takes to shape a piece.")
-            .defineInRange("hits", 5, 1, 20);
+    public static final ModConfigSpec.DoubleValue HITS_MULTIPLIER = BUILDER
+            .comment("Bigger pieces take more hits. This multiplies all of them, so 2 means twice as many.")
+            .defineInRange("hitsMultiplier", 1.0, 0.1, 10.0);
     public static final ModConfigSpec.IntValue REPAIR_HITS = BUILDER
             .comment("How many hits it takes to repair something.")
             .defineInRange("repairHits", 3, 1, 20);

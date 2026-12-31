@@ -182,7 +182,7 @@ public final class Hammering {
         pose.pushPose();
         float up = Math.max(height, 0);
         // Up beside your head, and then down in the middle where you're aiming.
-        pose.translate(-side * (0.06F * weight + 0.26F * down), up * 0.34F + down * 0.17F, -0.25F * down);
+        pose.translate(-side * (0.06F * weight + 0.26F * down), up * 0.34F + down * 0.3F, -0.45F * down);
         pose.translate(side * 0.5F, -0.9F, -0.2F);
         pose.mulPose(Axis.XP.rotationDegrees(up * 14 - down * 42));
         pose.mulPose(Axis.ZP.rotationDegrees(side * 10 * down));

@@ -53,7 +53,7 @@ public final class ClientScene {
             }
             case 90 -> Scene.picture("20-smithy");
             case 91 -> {
-                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2 water_cauldron[level=3]", "tp @a 0.5 -60 1.5 0 32", "summon armor_stand 3.1 -60.2 0.7 {Invisible:1b,NoGravity:1b,Marker:1b,Rotation:[68f,12f]}");
+                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2 water_cauldron[level=3]", "tp @a 0.5 -60 1.5 0 32", "summon armor_stand 2.9 -60 0.4 {Invisible:1b,NoGravity:1b,Rotation:[62f,14f]}");
                 Scene.server(player -> {
                     player.getInventory().setItem(0, new ItemStack(ModItems.SMITHING_HAMMER.get()));
                     player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));

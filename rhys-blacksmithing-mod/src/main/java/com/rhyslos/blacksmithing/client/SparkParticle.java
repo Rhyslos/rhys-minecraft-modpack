@@ -19,7 +19,7 @@ public class SparkParticle extends TextureSheetParticle {
         gravity = 0.9F;
         friction = 0.96F;
         lifetime = 8 + random.nextInt(12);
-        quadSize = 0.02F + random.nextFloat() * 0.025F;
+        quadSize = 0.012F + random.nextFloat() * 0.018F;
         setColor(1, 0.95F, 0.6F);
     }
 

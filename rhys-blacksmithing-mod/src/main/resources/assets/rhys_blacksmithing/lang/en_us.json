@@ -133,7 +133,7 @@
   "shape.rhys_blacksmithing.gear": "Gear",
   "status.rhys_blacksmithing.idle": "",
   "status.rhys_blacksmithing.working": "Working",
-  "status.rhys_blacksmithing.no_fuel": "Needs coal or rhycorium",
+  "status.rhys_blacksmithing.no_fuel": "Needs fuel",
   "status.rhys_blacksmithing.needs_bellows": "Pump the bellows",
   "status.rhys_blacksmithing.too_cold": "Not hot enough",
   "status.rhys_blacksmithing.needs_crucible": "Needs a crucible",
@@ -252,5 +252,10 @@
   "item.rhys_blacksmithing.rhycorium": "Rhycorium",
   "item.rhys_blacksmithing.explosive_arrowhead": "Explosive Arrowhead",
   "item.rhys_blacksmithing.explosive_arrow": "Explosive Arrow",
-  "entity.rhys_blacksmithing.explosive_arrow": "Explosive Arrow"
+  "entity.rhys_blacksmithing.explosive_arrow": "Explosive Arrow",
+  "item.rhys_blacksmithing.rhycorium_briquette": "Rhycorium Briquette",
+  "item.rhys_blacksmithing.blazing_rhycorium": "Blazing Rhycorium",
+  "tooltip.rhys_blacksmithing.hot_fuel": "Gets a foundry hot enough for mithril, sinanite and netherite",
+  "tooltip.rhys_blacksmithing.fast_fuel": "Three times as fast",
+  "status.rhys_blacksmithing.needs_hot_fuel": "Needs briquettes"
 }

@@ -1,35 +1,38 @@
 package com.rhyslos.blacksmithing.client;
 
-import java.util.Arrays;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.client.renderer.item.ItemProperties;
-import com.rhyslos.blacksmithing.registry.ModItems;
-import com.rhyslos.blacksmithing.registry.ModParticles;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import com.rhyslos.blacksmithing.registry.ModEntities;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModComponents;
+import com.rhyslos.blacksmithing.registry.ModEntities;
+import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
+import com.rhyslos.blacksmithing.registry.ModParticles;
+import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
+import com.rhyslos.rhylib.shared.Fuel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+import java.util.Arrays;
 
 @EventBusSubscriber(modid = Blacksmithing.MOD_ID, value = Dist.CLIENT)
 public final class BlacksmithingClient {
@@ -95,6 +98,12 @@ public final class BlacksmithingClient {
                 case FINE -> ChatFormatting.GREEN;
                 default -> ChatFormatting.GOLD;
             }));
+        }
+        if (stack.is(SmelterBlockEntity.HOT_FUEL)) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.hot_fuel").withStyle(ChatFormatting.GOLD));
+        }
+        if (Fuel.speed(stack) > 1) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.fast_fuel").withStyle(ChatFormatting.GOLD));
         }
         Shape shape = Shape.of(stack);
         if (shape != null && shape.armour() != null) {

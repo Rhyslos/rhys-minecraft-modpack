@@ -2,7 +2,9 @@
   "required": true,
   "package": "com.rhyslos.rhylib.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "AbstractFurnaceBlockEntityMixin"
+  ],
   "client": [
     "CameraMixin",
     "HumanoidModelMixin"

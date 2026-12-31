@@ -23,6 +23,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -181,6 +182,36 @@ public class SmithTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void blazingRhycoriumIsThreeTimesAsFast(GameTestHelper helper) {
+        SmelterBlockEntity furnace = smelter(helper, ModBlocks.CRUDE_FURNACE.get());
+        put(furnace, 0, ModItems.RAW_COPPER_NUGGET, 30);
+        put(furnace, SmelterBlockEntity.FUEL, ModItems.BLAZING_RHYCORIUM, 1);
+        run(helper, furnace);
+        run(helper, furnace);
+        int made = furnace.getItem(SmelterBlockEntity.OUTPUT).getCount();
+        helper.assertTrue(made == 5 || made == 6, "it should make 6 in the time of 2, not " + made);
+        for (String id : new String[]{"blazing_rhycorium", "rhycorium_briquette"}) {
+            helper.assertTrue(hasRecipe(helper, Blacksmithing.id(id)), "missing recipe " + id);
+        }
+        // Normal furnaces take 200 ticks for one item.
+        BlockPos[] places = {BASE.east(2), BASE.west(2)};
+        Item[] fuels = {ModItems.BLAZING_RHYCORIUM.get(), Items.COAL};
+        for (int i = 0; i < 2; i++) {
+            helper.setBlock(places[i], Blocks.FURNACE);
+            Container normal = (Container) helper.getLevel().getBlockEntity(helper.absolutePos(places[i]));
+            normal.setItem(0, new ItemStack(Items.SAND, 8));
+            normal.setItem(1, new ItemStack(fuels[i], 2));
+        }
+        helper.runAfterDelay(150, () -> {
+            Container fast = (Container) helper.getLevel().getBlockEntity(helper.absolutePos(places[0]));
+            Container slow = (Container) helper.getLevel().getBlockEntity(helper.absolutePos(places[1]));
+            helper.assertTrue(fast.getItem(2).getCount() == 2 && fast.getItem(1).getCount() == 1, "a furnace should have made 2 glass by now, not " + fast.getItem(2));
+            helper.assertTrue(slow.getItem(2).isEmpty(), "coal shouldn't be faster than before");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty")
     public static void sinaniteLastsTheLongest(GameTestHelper helper) {
         for (String gear : new String[]{"pickaxe", "sword", "helmet", "chestplate", "leggings", "boots"}) {
@@ -252,8 +283,29 @@ public class SmithTests {
         foundry.work(helper.getLevel(), 1);
         helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_WATER_BELLOWS, "pumping by hand isn't enough, but it says " + foundry.status());
         power(helper, BASE.east());
+        foundry.work(helper.getLevel(), 1);
+        helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_HOT_FUEL, "coal isn't hot enough for mithril, but it says " + foundry.status());
+        // Steel is fine with coal, and leaves a normal fire burning.
+        put(foundry, 0, ModItems.STEEL_INGOT, 2);
+        put(foundry, SmelterBlockEntity.MOULD, ModItems.PLATE_MOULD, 1);
+        run(helper, foundry);
+        assertOutput(helper, foundry, item("steel_armour_plate"), 1);
+        foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
+        put(foundry, 0, ModItems.RAW_MITHRIL_NUGGET, 16);
+        put(foundry, SmelterBlockEntity.MOULD, ModItems.INGOT_MOULD, 1);
+        foundry.work(helper.getLevel(), 1);
+        helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_HOT_FUEL, "a coal fire that's already burning isn't enough either");
+        put(foundry, SmelterBlockEntity.FUEL, ModItems.RHYCORIUM_BRIQUETTE, 1);
         run(helper, foundry);
         assertOutput(helper, foundry, ModItems.MITHRIL_INGOT, 4);
+        helper.assertTrue(foundry.getItem(SmelterBlockEntity.FUEL).isEmpty(), "it should have used the briquette");
+        // One briquette lasts for more than one batch.
+        put(foundry, 0, Items.NETHERITE_SCRAP, 4);
+        put(foundry, 1, Items.GOLD_INGOT, 4);
+        foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
+        run(helper, foundry);
+        assertOutput(helper, foundry, Items.NETHERITE_INGOT, 1);
+        put(foundry, 1, Items.AIR, 0);
 
         foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
         put(foundry, 0, ModItems.STEEL_INGOT, 9);

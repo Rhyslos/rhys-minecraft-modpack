@@ -244,6 +244,8 @@ def blacksmithing():
     save(B, 'block/deepslate_rhycorium_ore', ember(stone('4a4a50', 10)))
     save(B, 'block/rhycorium_block', over(noise('d8541a', .08), C().poly([(1, 7), (5, 1), (8, 7), (5, 10)], 'ff7a1e').poly([(8, 14), (12, 5), (14, 12)], 'ff8f30').poly([(1, 14), (4, 11), (6, 15)], 'ff8f30').dots([(5, 4), (12, 9), (4, 13)], 'ffe080')))
     save(B, 'item/rhycorium', C().poly([(3, 11), (5, 4), (8, 10), (7, 13), (4, 13)], 'e85c18').poly([(7, 11), (10, 2), (13, 10), (11, 13), (8, 13)], 'ff7a1e').line([(10, 4), (10, 9)], 'ffe080').line([(5, 7), (5, 10)], 'ffb050').image())
+    save(B, 'item/rhycorium_briquette', C().poly([(2, 8), (5, 5), (13, 5), (13, 9), (10, 12), (2, 12)], '4a3a36').line([(2, 8), (10, 8)], '6b5650').line([(10, 8), (13, 5)], '6b5650').dots([(4, 10), (7, 10), (6, 6), (9, 6), (12, 8)], 'ff7a1e').line([(8, 11), (9, 9)], 'ff7a1e').image())
+    save(B, 'item/blazing_rhycorium', C().poly([(4, 13), (2, 9), (5, 3), (7, 7), (9, 1), (13, 8), (12, 13)], 'ffb020').poly([(6, 13), (5, 10), (8, 6), (11, 10), (10, 13)], 'fff0a0').rect(5, 12, 10, 14, '3a3030').image())
     save(B, 'item/explosive_arrowhead', C().poly([(8, 1), (12, 8), (9, 9), (9, 14), (6, 14), (6, 9), (3, 8)], 'ff7a1e').rect(6, 10, 9, 12, '4a4a4a').line([(8, 3), (8, 7)], 'ffe080').image())
     save(B, 'item/explosive_arrow', arrow('ff7a1e', '5a4a44').image())
     flying(B, 'entity/projectiles/explosive_arrow', 'ff7a1e', '5a4a44')

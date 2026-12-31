@@ -140,7 +140,7 @@ public final class ClientScene {
                 minecraft.player.closeContainer();
                 Scene.run("clear @a", "tp @a 0.5 -60 0.5 0 18", "fill -5 -60 2 5 -58 7 air", "setblock 3 -60 5" + m + "rhycorium_ore", "setblock 2 -60 5" + m + "deepslate_rhycorium_ore", "setblock 1 -60 5" + m + "rhycorium_block",
                         "setblock -1 -60 5" + m + "deepslate_sinanite_ore", "setblock -2 -60 5" + m + "sinanite_block", "summon armor_stand -3.5 -60 4.5 {Rotation:[180f,0f],ArmorItems:[{id:\"rhys_blacksmithing:sinanite_boots\"},{id:\"rhys_blacksmithing:sinanite_leggings\"},{id:\"rhys_blacksmithing:sinanite_chestplate\"},{id:\"rhys_blacksmithing:sinanite_helmet\"}]}",
-                        "give @a" + m + "sinanite_pickaxe", "give @a" + m + "sinanite_sword", "give @a" + m + "sinanite_ingot", "give @a" + m + "raw_sinanite_nugget", "give @a" + m + "rhycorium 12", "give @a" + m + "explosive_arrowhead 4", "give @a" + m + "explosive_arrow 16");
+                        "give @a" + m + "sinanite_pickaxe", "give @a" + m + "sinanite_sword", "give @a" + m + "sinanite_ingot", "give @a" + m + "raw_sinanite_nugget", "give @a" + m + "rhycorium 12", "give @a" + m + "explosive_arrowhead 4", "give @a" + m + "explosive_arrow 16", "give @a" + m + "rhycorium_briquette 3", "give @a" + m + "blazing_rhycorium 2");
             }
             case 600 -> {
                 Scene.picture("33-new-ores");

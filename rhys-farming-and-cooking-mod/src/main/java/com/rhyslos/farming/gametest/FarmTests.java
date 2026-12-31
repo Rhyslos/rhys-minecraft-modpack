@@ -1,6 +1,7 @@
 package com.rhyslos.farming.gametest;
 
 import com.rhyslos.farming.Farming;
+import com.rhyslos.farming.FarmingConfig;
 import com.rhyslos.farming.brewing.Brew;
 import com.rhyslos.farming.brewing.BrewingBarrelBlockEntity;
 import com.rhyslos.farming.brewing.Drunk;
@@ -20,8 +21,9 @@ import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModComponents;
 import com.rhyslos.farming.registry.ModItems;
 import com.rhyslos.farming.registry.ModRecipes;
-import com.rhyslos.rhylib.shared.Calendar;
+import com.rhyslos.farming.seasons.Winter;
 import com.rhyslos.rhylib.shared.Calendar.Month;
+import com.rhyslos.rhylib.shared.Calendar;
 import com.rhyslos.rhylib.shared.Discoveries;
 import com.rhyslos.rhylib.shared.Warmth;
 import net.minecraft.core.BlockPos;
@@ -30,20 +32,24 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -64,6 +70,62 @@ public class FarmTests {
     private static final BlockState FARMLAND = Blocks.FARMLAND.defaultBlockState();
 
     /** Counts how many days a crop takes, by asking for growth as often as Minecraft does. */
+    @GameTest(template = "empty")
+    public static void onlyStillWaterFreezes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(BASE);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(BASE.relative(direction), Blocks.STONE);
+        }
+        helper.setBlock(BASE.below(), Blocks.STONE);
+        helper.setBlock(BASE, Blocks.WATER);
+        helper.assertTrue(Winter.canFreeze(level, pos), "a puddle should freeze");
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, BASE);
+        helper.assertFalse(Winter.canFreeze(level, pos), "not with a cow in it");
+        cow.discard();
+        helper.setBlock(BASE.east(), Blocks.DIRT);
+        helper.setBlock(BASE.east().above(), Blocks.SUGAR_CANE);
+        helper.assertFalse(Winter.canFreeze(level, pos), "sugar cane needs its water");
+        helper.setBlock(BASE.east().above(), Blocks.AIR);
+        helper.setBlock(BASE.east(), Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 1));
+        helper.assertFalse(Winter.canFreeze(level, pos), "streams should keep running");
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(BASE.relative(direction), Blocks.WATER);
+        }
+        helper.assertFalse(Winter.canFreeze(level, pos), "ice should grow from the shore");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void thinIceMeltsAgain(GameTestHelper helper) {
+        helper.setBlock(BASE.below(), Blocks.STONE);
+        helper.setBlock(BASE, ModBlocks.WINTER_ICE.get());
+        helper.getBlockState(BASE).randomTick(helper.getLevel(), helper.absolutePos(BASE), helper.getLevel().random);
+        helper.assertBlockPresent(Blocks.WATER, BASE);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void winterWeatherOnlyInWinter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Biome plains = level.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+        Biome jungle = level.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(Biomes.JUNGLE);
+        long before = level.getDayTime();
+        try {
+            level.setDayTime(24000L * FarmingConfig.DAYS_PER_MONTH.get() * 3 + 15000);
+            helper.assertTrue(Winter.snows(level, plains) && Winter.isFrostyNight(level), "it should be winter");
+            helper.assertTrue(Winter.weather(level, plains, Biome.Precipitation.RAIN) == Biome.Precipitation.SNOW, "rain should become snow");
+            helper.assertTrue(Winter.weather(level, jungle, Biome.Precipitation.RAIN) == Biome.Precipitation.RAIN, "but not in the jungle");
+            level.setDayTime(24000L * FarmingConfig.DAYS_PER_MONTH.get() * 3 + 6000);
+            helper.assertFalse(Winter.isFrostyNight(level), "days are milder");
+            level.setDayTime(15000);
+            helper.assertFalse(Winter.snows(level, plains) || Winter.isFrostyNight(level), "there's no snow in spring");
+        } finally {
+            level.setDayTime(before);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void nothingIsLostOrMadeUp(GameTestHelper helper) {
         // Hoppers take the dish, and not the pan or the ingredients.

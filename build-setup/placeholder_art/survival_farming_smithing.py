@@ -125,6 +125,12 @@ def plant(stage, last, c, leaf='5f9a3c', style='bush'):
     return v.image(outline=False)
 
 
+def thin_ice():
+    im = over(noise('a9cdf0', .04), C().line([(1, 11), (6, 7), (9, 8), (14, 3)], 'dceefc').line([(6, 7), (5, 2)], 'dceefc').line([(9, 8), (12, 13)], 'cde4f8')).convert('RGBA')
+    im.putalpha(165)
+    return im
+
+
 def farming():
     item = dict(
         onion=(C().oval(3, 5, 12, 13, 'c98a3a').line([(7, 5), (6, 2)], '8fae4a').line([(8, 5), (9, 2)], '8fae4a').line([(7, 6), (7, 12)], 'a86c28'), 'root', 'c98a3a'),
@@ -212,6 +218,8 @@ def farming():
     save(F, 'block/brewing_barrel_side', over(planks(WOOD, 4, 14), C().rect(2, 0, 3, 15, '6a6e74').rect(12, 0, 13, 15, '6a6e74')))
     for n, c in dict(beer='d99a24', mead='f0b83a', berry_cider='a8305a', apple_cider='d8a040', pear_cider='c8cc6a').items():
         save(F, f'item/{n}', mug(c, 'f6f0de' if n == 'beer' else mul(c, 1.3)).image())
+    save(F, 'block/winter_ice', thin_ice())
+    save(F, 'particle/snowflake', C().rect(6, 4, 9, 11, 'ffffff').rect(4, 6, 11, 9, 'ffffff').rect(5, 5, 10, 10, 'ffffff').image(outline=False))
     save(F, 'item/copper_watering_can', C().rect(4, 6, 10, 13, METALS['copper']).line([(10, 11), (14, 6)], METALS['copper'], 2).arc(1, 5, 7, 12, 90, 270, METALS['copper']).line([(4, 5), (10, 5)], mul(METALS['copper'], .7)).image())
     save(F, 'block/watered_soil', over(noise('4a3020', .12), C().line([(0, 3), (15, 3)], '38241a').line([(0, 8), (15, 8)], '38241a').line([(0, 13), (15, 13)], '38241a')))
     save(F, 'block/small_weeds', C().line([(4, 15), (3, 11)], '6f8f3a').line([(5, 15), (6, 10)], '86a84a').line([(11, 15), (12, 11)], '6f8f3a').line([(10, 15), (9, 12)], '86a84a').image(outline=False))

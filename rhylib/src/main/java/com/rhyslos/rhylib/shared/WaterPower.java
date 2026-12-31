@@ -22,6 +22,17 @@ public final class WaterPower {
         WHEELS.add(isTurningAt);
     }
 
+    /** Whether a turning wheel touches this. */
+    public static boolean hasWheelBeside(Level level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos beside = pos.relative(direction);
+            if (WHEELS.stream().anyMatch(wheel -> wheel.test(level, beside))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether a turning wheel stands right next to this. Without any mod that adds wheels, flowing water is enough. */
     public static boolean isPowered(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {

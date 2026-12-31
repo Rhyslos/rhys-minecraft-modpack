@@ -33,6 +33,15 @@ public final class FarmingConfig {
     public static final ModConfigSpec.BooleanValue LONG_WINTER_NIGHTS = BUILDER
             .comment("Whether winter has shorter days and longer nights.")
             .define("longWinterNights", true);
+    public static final ModConfigSpec.BooleanValue WINTER_SNOW = BUILDER
+            .comment("Whether it snows lightly all winter, except in warm places. The snow doesn't settle on the ground.")
+            .define("winterSnow", true);
+    public static final ModConfigSpec.DoubleValue WINTER_FOG = BUILDER
+            .comment("How foggy winter is. 0 turns the fog off.")
+            .defineInRange("winterFog", 1.0, 0.0, 2.0);
+    public static final ModConfigSpec.BooleanValue WINTER_ICE = BUILDER
+            .comment("Whether lakes and ponds freeze over on winter nights. The ice melts in the morning.")
+            .define("winterIce", true);
     public static final ModConfigSpec.IntValue BREW_DAYS = BUILDER
             .comment("How many Minecraft days drinks need in the brewing barrel.")
             .defineInRange("brewDays", 2, 1, 100);

@@ -118,7 +118,7 @@
   "month.rhys_farming.spring.begins": "Spring has begun. Crops grow well.",
   "month.rhys_farming.summer.begins": "Summer has begun. It's dry, so crops grow slowly.",
   "month.rhys_farming.fall.begins": "Fall has begun. Crops grow well, and the forests are full of mushrooms.",
-  "month.rhys_farming.winter.begins": "Winter has begun. Nights are long and cold, and crops barely grow.",
+  "month.rhys_farming.winter.begins": "Winter has begun. Snow is in the air, nights are long and cold, and crops barely grow.",
   "grade.rhys_farming.poor": "Poor harvest",
   "grade.rhys_farming.fine": "Fine harvest",
   "tooltip.rhys_farming.water": "Water: %s of %s",
@@ -138,5 +138,6 @@
   "message.rhys_farming.barrel_empty": "Empty. Add water and ingredients.",
   "message.rhys_farming.barrel_needs_ingredients": "There's water in it. Add ingredients.",
   "message.rhys_farming.barrel_needs_more": "%s x %s and water. It needs more.",
-  "message.rhys_farming.barrel_needs_water": "%s x %s. It still needs water."
+  "message.rhys_farming.barrel_needs_water": "%s x %s. It still needs water.",
+  "block.rhys_farming.winter_ice": "Thin Ice"
 }

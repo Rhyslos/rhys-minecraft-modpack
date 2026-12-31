@@ -196,7 +196,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-farming-and-cooking-mod
 
-**0 of 168** placeholder textures replaced.
+**0 of 170** placeholder textures replaced.
 
 - [ ] `block/barley_stage0.png`
 - [ ] `block/barley_stage1.png`
@@ -296,6 +296,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/tomato_stage2.png`
 - [ ] `block/tomato_stage3.png`
 - [ ] `block/watered_soil.png`
+- [ ] `block/winter_ice.png`
 - [ ] `item/apple_cider.png`
 - [ ] `item/baked_potato.png`
 - [ ] `item/barley.png`
@@ -366,6 +367,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/tomato_soup.png`
 - [ ] `item/vegetable_soup.png`
 - [ ] `item/yeast.png`
+- [ ] `particle/snowflake.png`
 
 ## rhys-magic-and-combat-mod
 

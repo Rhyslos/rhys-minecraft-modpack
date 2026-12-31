@@ -5,11 +5,13 @@ import com.rhyslos.farming.client.OvenScreen;
 import com.rhyslos.farming.cooking.OvenMenu;
 import com.rhyslos.farming.crops.Crop;
 import com.rhyslos.farming.registry.ModAttachments;
+import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.scene.Scene;
 import com.rhyslos.rhylib.shared.Discoveries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +24,10 @@ import java.util.List;
 @EventBusSubscriber(modid = Farming.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
     private ClientScene() {
+    }
+
+    private static long ice(Minecraft minecraft) {
+        return BlockPos.betweenClosedStream(-9, -61, 3, 9, -61, 16).filter(pos -> minecraft.level.getBlockState(pos).is(ModBlocks.WINTER_ICE)).count();
     }
 
     @SubscribeEvent
@@ -56,7 +62,39 @@ public final class ClientScene {
                 Scene.server(player -> player.setData(ModAttachments.DRUNK, 5F));
             }
             case 195 -> Scene.picture("32-kitchen-while-drunk");
-            case 200 -> minecraft.stop();
+            case 200 -> {
+                minecraft.player.closeContainer();
+                Scene.server(player -> player.setData(ModAttachments.DRUNK, 0F));
+                Scene.run("clear @a", "fill -4 -60 1 4 -58 5 air", "fill -9 -61 3 9 -61 16 water", "fill -9 -62 3 9 -62 16 dirt", "setblock 3 -61 2 torch", "place feature minecraft:oak -8 -60 20", "place feature minecraft:oak 7 -60 22", "place feature minecraft:oak 0 -60 30",
+                        "tp @a 0.5 -60 0.5 0 12", "time set 726000");
+            }
+            case 380 -> {
+                Scene.picture("33-winter-day");
+                Scene.run("weather rain");
+            }
+            case 500 -> {
+                Scene.picture("34-winter-shower");
+                Scene.run("weather clear", "time set 735000", "gamerule randomTickSpeed 200");
+            }
+            case 640 -> Scene.run("time set 742500", "gamerule randomTickSpeed 0");
+            case 650 -> {
+                Scene.picture("35-frozen-lake");
+                long ice = ice(minecraft);
+                if (ice < 60) {
+                    throw new IllegalStateException("The lake should freeze at night, but there are only " + ice + " blocks of ice");
+                }
+                if (!minecraft.level.getBlockState(new BlockPos(0, -60, 2)).isAir()) {
+                    throw new IllegalStateException("The snow shouldn't settle, but there's " + minecraft.level.getBlockState(new BlockPos(0, -60, 2)));
+                }
+                Scene.run("time set 750000", "gamerule randomTickSpeed 200");
+            }
+            case 760 -> {
+                if (ice(minecraft) > 5) {
+                    throw new IllegalStateException("The ice should melt in the morning, but there are still " + ice(minecraft) + " blocks");
+                }
+                Scene.picture("36-melted");
+                minecraft.stop();
+            }
             default -> {
             }
         }

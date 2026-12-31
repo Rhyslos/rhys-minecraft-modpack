@@ -43,6 +43,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
@@ -415,6 +416,27 @@ public class FarmTests {
     public static void monthsFollowEachOther(GameTestHelper helper) {
         helper.assertTrue(Calendar.month(0) == Month.SPRING && Calendar.month(24000L * 9) == Month.SPRING && Calendar.month(24000L * 10) == Month.SUMMER, "spring should last ten days");
         helper.assertTrue(Calendar.month(24000L * 25) == Month.FALL && Calendar.month(24000L * 39) == Month.WINTER && Calendar.month(24000L * 40) == Month.SPRING, "and then the others");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fastFuelCooksFaster(GameTestHelper helper) {
+        // Only there together with the Blacksmithing mod.
+        Item blazing = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("rhys_blacksmithing", "blazing_rhycorium"));
+        helper.assertTrue(!ModList.get().isLoaded("rhys_blacksmithing") || blazing != Items.AIR, "the fast fuel is missing");
+        for (Item fuel : blazing == Items.AIR ? new Item[]{Items.COAL} : new Item[]{Items.COAL, blazing}) {
+            helper.setBlock(BASE, Blocks.AIR);
+            helper.setBlock(BASE, ModBlocks.COOKING_OVEN.get());
+            OvenBlockEntity oven = (OvenBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE));
+            oven.setItem(OvenBlockEntity.FUEL, new ItemStack(fuel, 1));
+            oven.setItem(0, new ItemStack(Items.POTATO));
+            oven.setItem(1, new ItemStack(Items.BEEF));
+            helper.assertTrue(oven.cook(player(helper, Items.AIR)), "it should start");
+            for (int i = 0; i < 70; i++) {
+                oven.work(helper.getLevel(), 1);
+            }
+            helper.assertTrue(oven.getItem(OvenBlockEntity.OUTPUT).isEmpty() == (fuel == Items.COAL), "after 70 ticks with " + fuel + " there's " + oven.getItem(OvenBlockEntity.OUTPUT));
+        }
         helper.succeed();
     }
 

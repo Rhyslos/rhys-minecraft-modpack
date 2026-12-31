@@ -46,7 +46,7 @@ public final class ClientScene {
             case 40 -> {
                 Scene.prepare();
                 Scene.run("setblock 3 -60 4" + m + "crude_furnace[facing=north,lit=true]", "setblock 2 -60 4" + m + "flat_stone_anvil", "setblock 0 -60 4" + m + "brick_forge[facing=north]", "setblock 1 -60 4" + m + "bellows",
-                        "setblock -2 -60 4" + m + "foundry[facing=north,lit=true]", "setblock -1 -60 4" + m + "crucible[lit=true]", "setblock -3 -60 4" + m + "bellows", "setblock -4 -60 3" + m + "water_hammer",
+                        "setblock -2 -60 4" + m + "foundry[facing=north,lit=true]", "setblock -1 -60 4" + m + "crucible[lit=true]", "setblock -3 -60 4" + m + "bellows",
                         "setblock 3 -60 6" + m + "tin_ore", "setblock 2 -60 6" + m + "deepslate_mithril_ore", "setblock 1 -60 6" + m + "bronze_block", "setblock 0 -60 6" + m + "steel_block", "setblock -1 -60 6" + m + "mithril_block",
                         "item replace entity @a armor.head with" + m + "bronze_helmet", "item replace entity @a armor.chest with" + m + "mithril_chestplate", "give @a" + m + "steel_pickaxe", "give @a" + m + "bronze_axe", "give @a" + m + "mithril_sword",
                         "give @a" + m + "copper_pickaxe_head");
@@ -130,12 +130,6 @@ public final class ClientScene {
             }
             case 525 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 535 -> Scene.picture("31-forge-needs-bellows");
-            case 540 -> {
-                minecraft.player.closeContainer();
-                Scene.run("tp @a -3.5 -60 1.6 0 30");
-            }
-            case 555 -> KeyMapping.click(minecraft.options.keyUse.getKey());
-            case 565 -> Scene.picture("32-water-hammer");
             case 570 -> {
                 minecraft.player.closeContainer();
                 Scene.run("clear @a", "tp @a 0.5 -60 0.5 0 18", "fill -5 -60 2 5 -58 7 air", "setblock 3 -60 5" + m + "rhycorium_ore", "setblock 2 -60 5" + m + "deepslate_rhycorium_ore", "setblock 1 -60 5" + m + "rhycorium_block",

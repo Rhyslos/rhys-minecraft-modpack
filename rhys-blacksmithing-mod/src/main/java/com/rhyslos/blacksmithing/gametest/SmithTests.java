@@ -11,7 +11,6 @@ import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.smelting.BellowsBlock;
 import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
 import com.rhyslos.blacksmithing.smithing.Forging;
-import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.BlockPos;
@@ -27,7 +26,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
@@ -483,39 +481,6 @@ public class SmithTests {
     }
 
     @GameTest(template = "empty")
-    public static void waterHammerWorksAlone(GameTestHelper helper) {
-        ServerPlayer player = player(helper, Items.AIR);
-        helper.setBlock(BASE, ModBlocks.WATER_HAMMER.get());
-        SmithingMenu menu = menu(helper, player);
-        menu.getSlot(0).set(Hot.heat(new ItemStack(ModItems.STEEL_INGOT.get(), 7), helper.getLevel()));
-        menu.start(Shape.BLADE);
-        helper.assertTrue(player.getInventory().countItem(item("steel_blade")) == 0, "it needs a water wheel");
-        power(helper, BASE);
-        menu.start(Shape.BLADE);
-        helper.assertTrue(player.getInventory().countItem(item("steel_blade")) == 3, "7 ingots should give 3 blades");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void repairsByWaterNeedPowerAndHeat(GameTestHelper helper) {
-        ServerPlayer player = player(helper, Items.AIR);
-        helper.setBlock(BASE, ModBlocks.WATER_HAMMER.get());
-        SmithingMenu menu = menu(helper, player);
-        ItemStack sword = new ItemStack(Items.IRON_SWORD);
-        sword.setDamageValue(200);
-        menu.getSlot(1).set(sword);
-        menu.getSlot(0).set(new ItemStack(Items.IRON_INGOT, 5));
-        helper.assertTrue(menu.repairCost() == 0, "cold metal can't repair anything");
-        Hot.heat(menu.getSlot(0).getItem(), helper.getLevel());
-        menu.repair();
-        helper.assertTrue(sword.getDamageValue() == 200, "it needs a water wheel");
-        power(helper, BASE);
-        menu.repair();
-        helper.assertTrue(sword.getDamageValue() == 0, "it should be repaired now");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void normalWorldsCanBeMade(GameTestHelper helper) {
         var presets = helper.getLevel().registryAccess().registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST);
         List<Holder<Biome>> biomes = List.copyOf(MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)).possibleBiomes());
@@ -559,10 +524,6 @@ public class SmithTests {
     private static void assertOutput(GameTestHelper helper, SmelterBlockEntity smelter, ItemLike item, int count) {
         ItemStack out = smelter.getItem(SmelterBlockEntity.OUTPUT);
         helper.assertTrue(out.is(item.asItem()) && out.getCount() == count, "expected " + count + " " + item.asItem() + ", got " + out + " (" + smelter.status() + ")");
-    }
-
-    private static SmithingMenu menu(GameTestHelper helper, ServerPlayer player) {
-        return new SmithingMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BASE)));
     }
 
     /** Someone with a hammer and tongs in front of an anvil. */

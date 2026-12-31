@@ -16,7 +16,7 @@ The steps are the same at every tier: heat the metal, hammer it into shape on th
 |  | Crude | Mid | Advanced |
 | --- | --- | --- | --- |
 | **Heat** | Clay and stone furnace, burning charcoal | Brick forge with leather bellows | Foundry, with bellows run by a water wheel |
-| **Shape** | Stone mallet on a big flat stone | Metal hammer on an iron anvil | Moulds for casting, and a water-powered hammer |
+| **Shape** | Stone mallet on a big flat stone | Metal hammer on an iron anvil | Metal hammer on an iron anvil, and moulds for casting |
 | **Metal** | Copper, then bronze, and tiny bits of iron | Iron | Steel and the special ores |
 | **You make** | First tools, first saw blade, iron arrowheads | Iron tools, weapons, armour, crossbow triggers, gears | The best gear, heavy crossbow arms, large batches |
 | **Feel** | Slow, one piece at a time | You do the hammering yourself, so a good blacksmith shines | Simple things are cast in batches, but the best weapons are finished by hand |
@@ -74,14 +74,14 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | Ores, nuggets and ingots | 26 | 11 | 0 | Tin, bronze, steel, mithril, sinanite and rhycorium, plus the two rhycorium fuels and ore nuggets for the existing metals |
 | Crude smithing | 3 | 3 | 2 | Models: clay and stone furnace, flat stone anvil |
 | Mid smithing | 9 | 9 | 2 | Hammer, tongs (empty and carrying), unfinished piece, spark. Models: brick forge, bellows |
-| Advanced smithing | 11 | 11 | 3 | 4 moulds, molten metal. Models: foundry, crucible, water-powered hammer |
+| Advanced smithing | 10 | 10 | 2 | 4 moulds, molten metal. Models: foundry, crucible |
 | Metal parts | 98 | 14 | 0 | 14 parts (such as axe head, blade and visor) in 7 metals |
 | New tools and swords | 25 | 5 | 0 | 5 types in copper, bronze, steel, mithril and sinanite |
 | New armour | 30 | 6 | 0 | 5 sets in copper, bronze, steel, mithril and sinanite, icons and worn textures |
 | Armour lining and cooling inlay | 3 | 3 | 0 | 1 item and 2 overlays |
 | Small parts | 3 | 3 | 0 | Iron trigger, nails, straps |
 | Explosive arrow | 3 | 3 | 0 | Arrowhead, and the arrow as icon and in flight |
-| **Total** | **211** | **68** | **7** |  |
+| **Total** | **210** | **67** | **6** |  |
 
 ### Stand-ins until the 3D models are ready
 
@@ -95,7 +95,6 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 | Bellows | Loom |
 | Foundry | Blast furnaces, 2x2 |
 | Crucible | Cauldron |
-| Water-powered hammer | Grindstone |
 
 ## How it works in the game right now
 
@@ -125,11 +124,11 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 
 - **Too cold:** if the metal goes dark, pick it up and heat it again in a furnace. It remembers the hits it already got.
 - **Camera:** first person, or over the shoulder. Change it under Mods, Rhylib, Config. It will count for cooking and woodworking as well.
-- **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger. Cast and machine-made parts are always plain.
+- **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger. Cast parts are always plain.
 - **Cooling:** use the tongs on water or a cauldron, or throw the piece in water. If it cools by itself, it gets one step worse.
-- **Cast parts:** parts from the foundry and the water-powered hammer are put together at a crafting table. A head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.
-- **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 3 hits. The water-powered hammer can also repair with hot ingots. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
-- **Water-powered hammer:** next to a water wheel, it shapes a whole stack of hot ingots at once.
+- **Cast parts:** parts from the foundry are put together at a crafting table. A head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.
+- **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 3 hits. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
+- **No water-powered hammer:** all hammering is done by hand.
 - **Metals:** copper tools are between stone and iron, bronze is almost iron, steel mines obsidian and mithril and sinanite are the best. Mithril armour makes you a little faster, and netherite armour a little slower.
 - **Diamond tools and armour** can't be crafted, and netherite gear is smithed like the rest.
 - **Cooling inlay:** a copper ingot, a tin ingot and packed ice. Craft it onto armour to stay cool in the desert. It replaces a warm lining.

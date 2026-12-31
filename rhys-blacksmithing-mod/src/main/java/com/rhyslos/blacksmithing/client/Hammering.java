@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.smithing.Forging;
-import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.client.WorkCamera;
 import com.rhyslos.rhylib.network.PlayerActions;
@@ -60,7 +59,7 @@ public final class Hammering {
     }
 
     private static boolean holdsHammer(Player player) {
-        return player.getMainHandItem().is(SmithingMenu.CRUDE_HAMMERS);
+        return player.getMainHandItem().is(Forging.CRUDE_HAMMERS);
     }
 
     @SubscribeEvent

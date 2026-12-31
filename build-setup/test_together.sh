@@ -70,7 +70,7 @@ stop
 # Everything should still be there after a restart.
 start
 sleep 5
-wait_for 'Done \\(' 240
+wait_for 'Done \(' 240
 tell 'forceload add 0 0 30 30'
 sleep 10
 tell 'execute if entity @e[type=rhys_villagers:villager] run say KEPT the villager'
@@ -84,7 +84,7 @@ sed -i 's/^level-type.*/level-type=minecraft\\:normal/; s/^generate-structures.*
 printf 'level-name=natural\nlevel-seed=12345\n' >> server.properties
 start
 sleep 5
-wait_for 'Done \\(' 300
+wait_for 'Done \(' 300
 tell 'locate structure #minecraft:village'
 wait_for 'nearest .*village.* is at|Could not find' 60 || true
 spot=$(grep -oE 'is at \[-?[0-9]+, [^]]+\]' server.log | grep -oE -- '-?[0-9]+' | tr '\n' ' ')

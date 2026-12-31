@@ -3,14 +3,13 @@ package com.rhyslos.blacksmithing.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.rhyslos.blacksmithing.Blacksmithing;
-import com.rhyslos.blacksmithing.BlacksmithingClientConfig;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
+import com.rhyslos.rhylib.client.WorkCamera;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerLooks;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -49,8 +48,6 @@ public final class Hammering {
 
     private static WorkpieceEntity piece;
     private static float shake;
-    private static CameraType cameraBefore;
-    private static int shoulderTime;
     /** How good the last hit was, for the build's own test. */
     public static float lastScore = -1;
 
@@ -120,7 +117,9 @@ public final class Hammering {
                 }
             }
         }
-        followShoulder(minecraft, player);
+        if (holdsHammer(player) && (aimedAt() != null || !SWING.isResting())) {
+            WorkCamera.working();
+        }
     }
 
     private static void land(LocalPlayer player) {
@@ -233,25 +232,6 @@ public final class Hammering {
         tongs.zRot = Mth.lerp(weight, tongs.zRot, 0);
     }
 
-    // The camera
-
-    /** Whether the camera should be over the shoulder right now. */
-    public static boolean overShoulder() {
-        return cameraBefore != null;
-    }
-
-    private static void followShoulder(Minecraft minecraft, LocalPlayer player) {
-        boolean working = BlacksmithingClientConfig.OVER_THE_SHOULDER.get() && holdsHammer(player) && (aimedAt() != null || !SWING.isResting());
-        shoulderTime = working ? 15 : Math.max(shoulderTime - 1, 0);
-        if (shoulderTime > 0 && cameraBefore == null && minecraft.options.getCameraType().isFirstPerson()) {
-            cameraBefore = minecraft.options.getCameraType();
-            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        } else if (shoulderTime == 0 && cameraBefore != null) {
-            minecraft.options.setCameraType(cameraBefore);
-            cameraBefore = null;
-        }
-    }
-
     @SubscribeEvent
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         if (shake > 0.02F) {
@@ -263,6 +243,7 @@ public final class Hammering {
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         OTHERS.clear();
         SEEN.clear();
+        SWING.stop();
         piece = null;
     }
 }

@@ -74,10 +74,11 @@ public class SawmillBlock extends BaseEntityBlock {
 
         public void saw(ServerLevel level, int ticks) {
             ItemStack log = items.get(LOGS);
-            ItemStack cut = log.isEmpty() ? ItemStack.EMPTY : planksFrom(level, log);
+            // Looking up the recipe is the slow part, so only when it can run.
+            ItemStack cut = log.isEmpty() || !WaterPower.isPowered(level, worldPosition) ? ItemStack.EMPTY : planksFrom(level, log);
             ItemStack done = items.get(PLANKS);
             boolean fits = done.isEmpty() || ItemStack.isSameItemSameComponents(done, cut) && done.getCount() + cut.getCount() <= done.getMaxStackSize();
-            if (cut.isEmpty() || !fits || !WaterPower.isPowered(level, worldPosition)) {
+            if (cut.isEmpty() || !fits) {
                 progress = 0;
                 return;
             }

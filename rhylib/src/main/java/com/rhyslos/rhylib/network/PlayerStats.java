@@ -7,7 +7,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import java.util.Map;
@@ -42,10 +41,12 @@ public final class PlayerStats {
     }
 
     public static void send(ServerPlayer player, ResourceLocation stat, float value) {
-        // Fake players, like the ones in tests, can't receive anything.
-        if (player.connection != null && player.connection.hasChannel(Payload.TYPE)) {
-            PacketDistributor.sendToPlayer(player, new Payload(stat, value));
-        }
+        Send.to(player, new Payload(stat, value));
+    }
+
+    /** What one server said means nothing on the next one. */
+    public static void forget() {
+        RECEIVED.clear();
     }
 
     public static float received(ResourceLocation stat, float fallback) {

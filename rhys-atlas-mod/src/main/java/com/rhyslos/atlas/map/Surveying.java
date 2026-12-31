@@ -1,5 +1,6 @@
 package com.rhyslos.atlas.map;
 
+import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.party.PartyServer;
 import com.rhyslos.rhylib.RhyMods;
@@ -179,11 +180,11 @@ public final class Surveying {
         // Asking about a world the atlas knows nothing about shouldn't add a page for it.
         DimensionMap map = atlas.dimensions().getOrDefault(reader.dimension, new DimensionMap());
         if (reader.changes < map.changes()) {
-            newTiles(reader.atlas, reader.dimension, map, reader.changes).forEach(message -> Messages.send(player, message));
+            newTiles(reader.atlas, reader.dimension, map, reader.changes).forEach(message -> Send.to(player, message));
             reader.changes = map.changes();
         }
         if (reader.fresh || reader.markChanges != map.markChanges() || reader.pages != atlas.dimensions().size()) {
-            Messages.send(player, new Messages.Marks(reader.atlas, reader.dimension, map.markChanges(), List.copyOf(map.marks().values()), List.copyOf(atlas.dimensions().keySet())));
+            Send.to(player, new Messages.Marks(reader.atlas, reader.dimension, map.markChanges(), List.copyOf(map.marks().values()), List.copyOf(atlas.dimensions().keySet())));
             reader.markChanges = map.markChanges();
             reader.fresh = false;
             reader.pages = atlas.dimensions().size();

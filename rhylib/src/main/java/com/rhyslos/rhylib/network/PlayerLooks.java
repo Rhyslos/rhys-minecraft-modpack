@@ -53,15 +53,13 @@ public final class PlayerLooks {
     /** Tells the player and everyone who can see them. Call it when the number has changed. */
     public static void update(ServerPlayer player, ResourceLocation look) {
         Payload payload = new Payload(player.getId(), look, LOOKS.get(look).applyAsInt(player));
-        send(player, payload);
+        Send.to(player, payload);
         PacketDistributor.sendToPlayersTrackingEntity(player, payload);
     }
 
-    private static void send(ServerPlayer to, Payload payload) {
-        // Fake players, like the ones in tests, can't receive anything.
-        if (to.connection != null && to.connection.hasChannel(Payload.TYPE)) {
-            PacketDistributor.sendToPlayer(to, payload);
-        }
+    /** The numbers of players start over in every world. */
+    public static void forget() {
+        RECEIVED.clear();
     }
 
     public static int received(Player player, ResourceLocation look) {
@@ -71,7 +69,7 @@ public final class PlayerLooks {
     @SubscribeEvent
     public static void onSee(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer watcher && event.getTarget() instanceof ServerPlayer seen) {
-            LOOKS.forEach((look, value) -> send(watcher, new Payload(seen.getId(), look, value.applyAsInt(seen))));
+            LOOKS.forEach((look, value) -> Send.to(watcher, new Payload(seen.getId(), look, value.applyAsInt(seen))));
         }
     }
 

@@ -1,5 +1,6 @@
 package com.rhyslos.atlas.party;
 
+import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.map.MapSharing;
 import com.rhyslos.atlas.party.Parties.Person;
@@ -65,7 +66,7 @@ public final class PartyServer {
         }
         List<ServerPlayer> online = server.getPlayerList().getPlayers().stream().filter(player -> !player.getUUID().equals(leaving)).toList();
         Parties parties = Parties.of(server);
-        online.forEach(player -> PartyMessages.send(player, overview(parties, player.getUUID(), online.stream().map(PartyServer::person).toList(), server.getTickCount())));
+        online.forEach(player -> Send.to(player, overview(parties, player.getUUID(), online.stream().map(PartyServer::person).toList(), server.getTickCount())));
     }
 
     public static PartyMessages.Overview overview(Parties parties, UUID me, List<Person> online, long now) {
@@ -147,6 +148,6 @@ public final class PartyServer {
                 mates.add(new PartyMessages.Mate(mate.getUUID(), person.name(), mate.level().dimension().location(), mate.getBlockX(), mate.getBlockZ()));
             }
         }
-        PartyMessages.send(player, new PartyMessages.Mates(mates));
+        Send.to(player, new PartyMessages.Mates(mates));
     }
 }

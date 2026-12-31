@@ -89,6 +89,12 @@ public class GrapplingHook extends ThrowableProjectile {
         return hook == null || hook.isRemoved() || hook.state() == State.HANGING ? null : hook;
     }
 
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        THROWN.values().remove(this);
+    }
+
     public State state() {
         return State.values()[entityData.get(STATE)];
     }
@@ -214,7 +220,7 @@ public class GrapplingHook extends ThrowableProjectile {
         boolean holds = BlockPos.betweenClosedStream(AABB.ofSize(position(), 0.3, 0.3, 0.3)).anyMatch(pos -> !level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty());
         if (state() == State.HANGING) {
             if (!holds) {
-                level().addFreshEntity(new ItemEntity(level(), getX(), getY(), getZ(), item));
+                level().addFreshEntity(new ItemEntity(level(), getX(), getY(), getZ(), item.isEmpty() ? new ItemStack(ModItems.GRAPPLING_HOOK.get()) : item));
                 discard();
                 return;
             }

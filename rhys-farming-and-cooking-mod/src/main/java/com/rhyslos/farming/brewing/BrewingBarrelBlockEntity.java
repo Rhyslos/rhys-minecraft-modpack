@@ -1,5 +1,6 @@
 package com.rhyslos.farming.brewing;
 
+import com.rhyslos.rhylib.block.ShownBlockEntity;
 import com.rhyslos.farming.FarmingConfig;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModItems;
@@ -9,19 +10,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Goes by the time of day, so it keeps brewing while you sleep or are away. */
-public class BrewingBarrelBlockEntity extends BlockEntity {
+public class BrewingBarrelBlockEntity extends ShownBlockEntity {
     public static final int DRINKS = 4;
 
     private final List<ItemStack> ingredients = new ArrayList<>();
@@ -121,13 +118,6 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         return Component.translatable(water ? "message.rhys_farming.barrel_needs_more" : "message.rhys_farming.barrel_needs_water", ingredients.size(), ingredients.getFirst().getHoverName());
     }
 
-    private void changed() {
-        setChanged();
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -154,13 +144,4 @@ public class BrewingBarrelBlockEntity extends BlockEntity {
         left = tag.getInt("Left");
     }
 
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
 }

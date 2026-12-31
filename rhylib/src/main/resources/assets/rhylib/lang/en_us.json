@@ -1,0 +1,5 @@
+{
+  "rhylib.configuration.title": "Rhylib",
+  "rhylib.configuration.overTheShoulder": "Camera over the shoulder when working",
+  "rhylib.configuration.overTheShoulder.tooltip": "See yourself from over your shoulder while you work at an anvil."
+}

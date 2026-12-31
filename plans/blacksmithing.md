@@ -108,7 +108,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Hammering:** a spot on the metal glows and fades. Aim at it, hold left click to lift the hammer, and let go when it glows the most. The spot moves after each hit, and each hit changes the shape. Nails take 2 hits, a sword 5, a helmet 6 and a breastplate 8, because bigger pieces have more metal. A clear ring and lots of sparks mean a good hit.
 - **Chestplates are made in pieces:** pauldrons (2 ingots, 4 hits), a breastplate (4 ingots, 8 hits) and gauntlets (2 ingots, 4 hits). Strap all three together at a crafting table with leather straps. It's the same amount of metal as before, and the chestplate gets the average quality of its pieces.
 - **Too cold:** if the metal goes dark, pick it up and heat it again in a furnace. It remembers the hits it already got.
-- **Camera:** first person, or over the shoulder. Change it under Mods, Rhy's Blacksmithing Mod, Config.
+- **Camera:** first person, or over the shoulder. Change it under Mods, Rhylib, Config. It will count for cooking and woodworking as well.
 - **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger. Cast and machine-made parts are always plain.
 - **Cooling:** use the tongs on water or a cauldron, or throw the piece in water. If it cools by itself, it gets one step worse.
 - **Cast parts:** parts from the foundry and the water-powered hammer are put together at a crafting table. A head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.

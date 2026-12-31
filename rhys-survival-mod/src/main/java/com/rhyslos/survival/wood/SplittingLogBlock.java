@@ -1,5 +1,6 @@
 package com.rhyslos.survival.wood;
 
+import com.rhyslos.rhylib.block.ShownBlockEntity;
 import com.mojang.serialization.MapCodec;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.registry.ModBlockEntities;
@@ -11,9 +12,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -53,7 +51,7 @@ public class SplittingLogBlock extends BaseEntityBlock {
     }
 
     /** Remembers which kind of log it is. */
-    public static class Entity extends BlockEntity {
+    public static class Entity extends ShownBlockEntity {
         private ItemStack log = new ItemStack(Items.OAK_LOG);
 
         public Entity(BlockPos pos, BlockState state) {
@@ -71,10 +69,7 @@ public class SplittingLogBlock extends BaseEntityBlock {
 
         public void setLog(ItemStack log) {
             this.log = log;
-            setChanged();
-            if (level != null) {
-                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            }
+            changed();
         }
 
         @Override
@@ -89,15 +84,6 @@ public class SplittingLogBlock extends BaseEntityBlock {
             ItemStack.parse(registries, tag.getCompound("Log")).ifPresent(stack -> log = stack);
         }
 
-        @Override
-        public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-            return saveWithoutMetadata(registries);
-        }
-
-        @Override
-        public Packet<ClientGamePacketListener> getUpdatePacket() {
-            return ClientboundBlockEntityDataPacket.create(this);
-        }
     }
 
     /** Runs once for each left click. */

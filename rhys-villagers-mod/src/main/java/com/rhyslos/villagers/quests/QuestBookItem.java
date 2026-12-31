@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.quests;
 
+import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.dialogue.Facts;
 import com.rhyslos.villagers.village.Village;
@@ -51,7 +52,7 @@ public class QuestBookItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer) {
-            Villagers.send(serverPlayer, new Payload(entries(serverPlayer)));
+            Send.to(serverPlayer, new Payload(entries(serverPlayer)));
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }

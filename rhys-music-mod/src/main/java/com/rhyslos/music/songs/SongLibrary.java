@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
 /** The folder with songs, and the file that says where each of them plays. Both stay on the server's computer. */
 public final class SongLibrary {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final long BIGGEST = 64L * 1024 * 1024;
+    public static final long BIGGEST = 64L * 1024 * 1024;
     private static final Pattern PLACE = Pattern.compile("[a-z0-9_:/.-]{1,100}");
     private static final String HELP = """
             Put your songs in the "songs" folder, as .ogg files (Ogg Vorbis).

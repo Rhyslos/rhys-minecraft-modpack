@@ -112,6 +112,9 @@ public class WorkpieceEntity extends Entity {
             if (heat() > 0.2F && random.nextInt(25) == 0) {
                 level().addParticle(ParticleTypes.WHITE_SMOKE, getRandomX(0.4), getY() + 0.12, getRandomZ(0.4), 0, 0.02, 0);
             }
+        } else if (work() == null) {
+            // Nothing sensible was saved.
+            discard();
         } else if (tickCount % 5 == 0 && !Forging.isAnvil(level().getBlockState(anvil()))) {
             spawnAtLocation(taken());
             discard();

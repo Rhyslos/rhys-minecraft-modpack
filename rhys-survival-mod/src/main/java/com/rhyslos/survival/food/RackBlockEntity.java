@@ -1,5 +1,6 @@
 package com.rhyslos.survival.food;
 
+import com.rhyslos.rhylib.block.ShownBlockEntity;
 import com.rhyslos.survival.ModTags;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.food.Freshness.Stage;
@@ -11,9 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.ContainerHelper;
@@ -22,15 +20,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** What hangs on a rack, and how far along it is. It follows the time of day, so it keeps going while you sleep or are away. */
-public class RackBlockEntity extends BlockEntity {
+public class RackBlockEntity extends ShownBlockEntity {
     public static final int SIZE = 4;
     /** Fuel lasts longer than in a furnace, because it only has to smoulder. A log is enough for two pieces of a full rack. */
     private static final int FUEL_LASTS = 8;
@@ -194,13 +190,6 @@ public class RackBlockEntity extends BlockEntity {
 
     // Saving, and telling players' games what to show
 
-    private void changed() {
-        setChanged();
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -226,13 +215,4 @@ public class RackBlockEntity extends BlockEntity {
         smoking = tag.getBoolean("Smoking");
     }
 
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
 }

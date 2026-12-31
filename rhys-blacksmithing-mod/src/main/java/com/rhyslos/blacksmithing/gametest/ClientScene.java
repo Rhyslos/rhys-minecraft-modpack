@@ -1,7 +1,7 @@
 package com.rhyslos.blacksmithing.gametest;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
-import com.rhyslos.blacksmithing.BlacksmithingClientConfig;
+import com.rhyslos.rhylib.RhylibClientConfig;
 import com.rhyslos.blacksmithing.client.AnvilScreen;
 import com.rhyslos.blacksmithing.client.Hammering;
 import com.rhyslos.blacksmithing.client.WorkpieceRenderer;
@@ -157,7 +157,7 @@ public final class ClientScene {
             case 2 -> {
                 // The third hit from the side, and the fourth over the shoulder.
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
-                BlacksmithingClientConfig.OVER_THE_SHOULDER.set(hits == 3);
+                RhylibClientConfig.OVER_THE_SHOULDER.set(hits == 3);
             }
             case 5 -> {
                 KeyMapping.set(minecraft.options.keyAttack.getKey(), true);

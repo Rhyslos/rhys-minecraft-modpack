@@ -242,7 +242,7 @@ public final class Quests {
 
     /** Hands over what they asked for. */
     public static boolean finish(ServerPlayer player, Village village, Quest quest) {
-        if (!quest.isReady(player)) {
+        if (!quest.isFor(player) || !quest.isReady(player)) {
             return false;
         }
         quest.needs.forEach((item, count) -> Coins.take(player, item, count));

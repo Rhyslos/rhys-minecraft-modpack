@@ -1,5 +1,6 @@
 package com.rhyslos.rhylib.shared;
 
+import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.rhylib.Rhylib;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -10,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -60,14 +60,16 @@ public final class Discoveries {
         return player.getData(KNOWN).contains(recipe);
     }
 
+    public static void forget() {
+        received = List.of();
+    }
+
     public static List<ResourceLocation> received() {
         return received;
     }
 
     private static void send(ServerPlayer player) {
-        if (player.connection != null && player.connection.hasChannel(Payload.TYPE)) {
-            PacketDistributor.sendToPlayer(player, new Payload(List.copyOf(player.getData(KNOWN))));
-        }
+        Send.to(player, new Payload(List.copyOf(player.getData(KNOWN))));
     }
 
     @SubscribeEvent

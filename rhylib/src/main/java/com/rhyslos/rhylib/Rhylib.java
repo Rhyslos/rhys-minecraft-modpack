@@ -1,5 +1,6 @@
 package com.rhyslos.rhylib;
 
+import com.rhyslos.rhylib.shared.Warmth;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerLooks;
@@ -24,6 +25,7 @@ public class Rhylib {
         Discoveries.ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.register(PlayerLooks.class);
         NeoForge.EVENT_BUS.register(Discoveries.class);
+        NeoForge.EVENT_BUS.register(Warmth.class);
         LOGGER.info("Rhylib loaded");
     }
 }

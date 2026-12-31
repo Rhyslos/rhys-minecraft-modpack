@@ -1,11 +1,11 @@
 package com.rhyslos.music.songs;
 
+import com.rhyslos.rhylib.network.Send;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.music.Music;
 import com.rhyslos.music.MusicConfig;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.shared.Places;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,7 +14,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -137,7 +136,7 @@ public final class SongServer {
     private static void sendList(ServerPlayer player) {
         SongLibrary songs = library;
         if (songs != null) {
-            send(player, list(player, songs, canEdit(player)));
+            Send.to(player, list(player, songs, canEdit(player)));
         }
     }
 
@@ -157,7 +156,7 @@ public final class SongServer {
     public static void onHeard(ServerPlayer player, String id) {
         SongLibrary.Entry song = library == null ? null : library.songs().get(id);
         if (song != null && UnlockedSongs.of(player.server).unlock(player.getUUID(), id)) {
-            send(player, new Messages.Unlocked(id, song.name()));
+            Send.to(player, new Messages.Unlocked(id, song.name()));
         }
     }
 
@@ -185,13 +184,7 @@ public final class SongServer {
                 LOGGER.warn("Couldn't read a song, so it isn't sent: {}", e.toString());
                 return;
             }
-            send(player, new Messages.Piece(song, start, bytes));
+            Send.to(player, new Messages.Piece(song, start, bytes));
         });
-    }
-
-    private static void send(ServerPlayer player, CustomPacketPayload message) {
-        if (player.connection != null && player.connection.hasChannel(message.type())) {
-            PacketDistributor.sendToPlayer(player, message);
-        }
     }
 }

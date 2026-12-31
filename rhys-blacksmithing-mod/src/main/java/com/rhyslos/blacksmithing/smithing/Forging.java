@@ -255,7 +255,7 @@ public final class Forging {
     /** Takes the materials and lays the hot metal on the anvil. */
     public static void begin(ServerPlayer player, BlockPos pos, int number) {
         Metal metal = hotMetal(player);
-        if (metal == null || !TongsItem.isHeldBy(player) || !isAnvil(player.level().getBlockState(pos)) || !player.canInteractWithBlock(pos, 1)
+        if (metal == null || !player.isAlive() || player.isSpectator() || !TongsItem.isHeldBy(player) || !isAnvil(player.level().getBlockState(pos)) || !player.canInteractWithBlock(pos, 1)
                 || metal.needsAnvil && isFlatStone(player.level(), pos) || WorkpieceEntity.at(player.level(), pos) != null) {
             return;
         }
@@ -297,7 +297,7 @@ public final class Forging {
     /** @param score 1 when both the aim and the timing were perfect */
     public static void strike(ServerPlayer player, WorkpieceEntity piece, float score) {
         ServerLevel level = player.serverLevel();
-        if (piece.distanceToSqr(player) > 36 || level.getGameTime() - piece.lastHit < 4) {
+        if (!player.isAlive() || player.isSpectator() || piece.distanceToSqr(player) > 36 || level.getGameTime() - piece.lastHit < 4) {
             return;
         }
         piece.lastHit = level.getGameTime();
@@ -343,14 +343,17 @@ public final class Forging {
             tell(player, "needs_tongs");
             return;
         }
+        // Putting it in the inventory empties this stack, so look first.
+        boolean hot = Hot.isHot(taken);
+        boolean unfinished = taken.is(ModItems.UNFINISHED_PIECE);
         piece.discard();
         if (!player.getInventory().add(taken)) {
             player.drop(taken, false);
         }
         player.level().playSound(null, piece.anvil(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 0.7F, 1.2F);
-        if (Hot.isHot(taken) && !taken.is(ModItems.UNFINISHED_PIECE)) {
+        if (hot && !unfinished) {
             tell(player, "cool_it");
-        } else if (taken.is(ModItems.UNFINISHED_PIECE) && !Hot.isHot(taken)) {
+        } else if (unfinished && !hot) {
             tell(player, "too_cold");
         }
     }

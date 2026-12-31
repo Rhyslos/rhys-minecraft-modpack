@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -34,7 +35,7 @@ public record Work(ItemContainerContents made, Item look, Metal metal, int hits,
     public static final Codec<Work> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ItemContainerContents.CODEC.fieldOf("made").forGetter(Work::made),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("look").forGetter(Work::look),
-            Codec.STRING.xmap(name -> Metal.valueOf(name), Metal::name).fieldOf("metal").forGetter(Work::metal),
+            Codec.STRING.xmap(Work::readMetal, Metal::name).fieldOf("metal").forGetter(Work::metal),
             Codec.INT.fieldOf("hits").forGetter(Work::hits),
             Codec.INT.optionalFieldOf("needed", 5).forGetter(Work::needed),
             Codec.FLOAT.fieldOf("total").forGetter(Work::total),
@@ -55,6 +56,11 @@ public record Work(ItemContainerContents made, Item look, Metal metal, int hits,
         piece.set(ModComponents.WORK, new Work(ItemContainerContents.fromItems(List.of(made)), look, metal, 0, hits, 0, repair));
         piece.set(ModComponents.HOT, hot);
         return piece;
+    }
+
+    /** Bad saved data shouldn't break a whole chunk. */
+    private static Metal readMetal(String name) {
+        return Arrays.stream(Metal.values()).filter(metal -> metal.name().equals(name)).findFirst().orElse(Metal.IRON);
     }
 
     public ItemStack result() {

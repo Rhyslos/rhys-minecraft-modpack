@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 public final class SongFiles {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern ID = Pattern.compile("[0-9a-f]{40}");
+    private static final int MOST_SONGS = 500;
     private static final int TELL_EVERY = SongSender.ON_THE_WAY / 4;
     private static final ExecutorService WRITING = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "Song downloads");
@@ -95,7 +96,8 @@ public final class SongFiles {
     // News from the server
 
     public static void onSongs(Messages.SongList list) {
-        songs = list.songs().stream().filter(song -> ID.matcher(song.id()).matches()).toList();
+        // Never more than makes sense, whatever a server says.
+        songs = list.songs().stream().filter(song -> ID.matcher(song.id()).matches() && song.size() > 0 && song.size() <= SongLibrary.BIGGEST).limit(MOST_SONGS).toList();
         canEdit = list.canEdit();
         problems = list.problems();
         for (Messages.Song song : songs) {

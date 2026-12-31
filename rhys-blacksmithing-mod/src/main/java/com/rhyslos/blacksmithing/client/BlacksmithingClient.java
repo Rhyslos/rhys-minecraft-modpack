@@ -3,7 +3,6 @@ package com.rhyslos.blacksmithing.client;
 import java.util.Arrays;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -61,14 +60,6 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void onReload(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) manager -> MetalShape.forget());
-    }
-
-    /** Pulling the camera back a bit less than normal, so you see the metal. */
-    @SubscribeEvent
-    public static void onCameraDistance(CalculateDetachedCameraDistanceEvent event) {
-        if (Hammering.overShoulder()) {
-            event.setDistance(1.7F);
-        }
     }
 
     /** Hot metal glows. */

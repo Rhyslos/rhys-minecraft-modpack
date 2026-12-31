@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.dialogue;
 
+import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.rhylib.shared.Cartography;
 import com.rhyslos.rhylib.shared.WaterCarriers;
 import com.rhyslos.villagers.Villagers;
@@ -15,7 +16,6 @@ import com.rhyslos.villagers.trade.Trading;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.Villages;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -108,7 +108,7 @@ public final class Talk {
         int step = old == null ? 1 : old.step + 1;
         TALKING.put(player.getUUID(), new Conversation(villager, replies, step));
         String about = villager.isBaby() ? "child" : "job." + villager.job().id() + "." + villager.tier();
-        Villagers.send(player, new DialoguePayload(villager.getId(), about + "." + facts.facts.get("feeling"), text, replies.stream().map(reply -> Dialogue.fill(reply.text(), facts.words)).toList(), step));
+        Send.to(player, new DialoguePayload(villager.getId(), about + "." + facts.facts.get("feeling"), text, replies.stream().map(reply -> Dialogue.fill(reply.text(), facts.words)).toList(), step));
     }
 
     /** What the player can answer right now. */
@@ -163,7 +163,7 @@ public final class Talk {
         Conversation conversation = TALKING.remove(player.getUUID());
         if (conversation != null) {
             conversation.villager.talkWith(null);
-            Villagers.send(player, new DialoguePayload(0, "", "", List.of(), 0));
+            Send.to(player, new DialoguePayload(0, "", "", List.of(), 0));
         }
     }
 

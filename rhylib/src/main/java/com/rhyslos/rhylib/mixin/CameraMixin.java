@@ -1,6 +1,6 @@
-package com.rhyslos.blacksmithing.mixin;
+package com.rhyslos.rhylib.mixin;
 
-import com.rhyslos.blacksmithing.client.Hammering;
+import com.rhyslos.rhylib.client.WorkCamera;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -18,7 +18,7 @@ public abstract class CameraMixin {
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void overShoulder(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo info) {
-        if (detached && Hammering.overShoulder()) {
+        if (detached && WorkCamera.isOn()) {
             move(0, 0.45F, -1.1F);
         }
     }

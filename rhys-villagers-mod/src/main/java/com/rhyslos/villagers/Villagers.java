@@ -17,9 +17,7 @@ import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.TradePayload;
 import com.rhyslos.villagers.trade.Trading;
 import com.rhyslos.villagers.village.VillageEvents;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -28,7 +26,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 @Mod(Villagers.MOD_ID)
@@ -64,12 +61,5 @@ public class Villagers {
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
-    }
-
-    /** Fake players, like the ones in tests, can't receive anything. */
-    public static void send(ServerPlayer player, CustomPacketPayload payload) {
-        if (player.connection != null && player.connection.hasChannel(payload.type())) {
-            PacketDistributor.sendToPlayer(player, payload);
-        }
     }
 }

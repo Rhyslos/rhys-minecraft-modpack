@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.rhyslos.blacksmithing.mixin",
+  "package": "com.rhyslos.rhylib.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [

@@ -1,5 +1,7 @@
 package com.rhyslos.rhylib.shared;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
@@ -18,6 +20,12 @@ public final class Warmth {
 
     public static void give(Player player, float degrees, int ticks) {
         GLOWING.put(player.getUUID(), new Glow(Math.max(degrees, of(player)), player.level().getGameTime() + ticks));
+    }
+
+    /** Time starts over in every world, so nobody should stay warm from the last one. */
+    @SubscribeEvent
+    public static void onStop(ServerStoppedEvent event) {
+        GLOWING.clear();
     }
 
     public static float of(Player player) {

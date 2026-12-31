@@ -1,5 +1,6 @@
 package com.rhyslos.farming.seasons;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.rhyslos.farming.FarmingConfig;
 import com.rhyslos.rhylib.shared.Calendar;
 import com.rhyslos.rhylib.shared.Calendar.Month;
@@ -34,6 +35,11 @@ public final class SeasonEvents {
         last = month;
         long time = level.getDayTime() % 24000;
         level.setDayTimePerTick(month != Month.WINTER || !FarmingConfig.LONG_WINTER_NIGHTS.get() ? -1 : time < 12500 ? WINTER_DAY : WINTER_NIGHT);
+    }
+
+    @SubscribeEvent
+    public static void onStop(ServerStoppedEvent event) {
+        last = null;
     }
 
     @SubscribeEvent

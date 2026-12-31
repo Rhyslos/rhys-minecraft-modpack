@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.client;
 
+import com.rhyslos.rhylib.client.WorkCamera;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -113,7 +114,7 @@ public class WorkpieceRenderer extends EntityRenderer<WorkpieceEntity> {
             drawSpot(piece, partialTick, pose, buffers, shape, thick);
         }
         pose.popPose();
-        if (Hammering.overShoulder() && Hammering.aimedAt() == piece) {
+        if (WorkCamera.isOn() && Hammering.aimedAt() == piece) {
             Vec3 aim = Hammering.aim(Minecraft.getInstance().player, piece, partialTick);
             if (aim != null) {
                 pose.pushPose();

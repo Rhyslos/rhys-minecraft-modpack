@@ -39,6 +39,8 @@ A proposal from Claude, based on what the plans share.
 - **Calendar:** the four months
 - **Water power:** lets machines from any mod run on the water wheel
 - **Discoveries:** recipes players find out by trying
+- **Working with your hands:** moving players' arms so others see what you do, and the camera over your shoulder. Only the anvil uses it now, but cooking and sawing will too.
+- **Blocks with something in them:** racks, chopping blocks and barrels tell everyone nearby what they hold
 - **Small links between mods:** warmth from drinks, watering with a waterskin, and containers that keep food
 
 ## Placeholder textures

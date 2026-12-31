@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.trade;
 
+import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.dialogue.Talk;
@@ -44,7 +45,7 @@ public final class Trading {
             int price = Goods.price(villager, player, good);
             order.add(new TradePayload.Row(good.stack(), price, good.days(), coins >= upFront(price)));
         }
-        Villagers.send(player, new TradePayload(Component.translatable("screen.rhys_villagers.trade_with", villager.getName()), coins, buy, sell, order));
+        Send.to(player, new TradePayload(Component.translatable("screen.rhys_villagers.trade_with", villager.getName()), coins, buy, sell, order));
     }
 
     private static int wanted(ServerPlayer player, RhyVillager villager, Goods.Good good) {

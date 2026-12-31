@@ -8,7 +8,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -86,11 +85,5 @@ public final class PartyMessages {
         registrar.playToClient(Overview.TYPE, Overview.CODEC, (message, context) -> onOverview.accept(message));
         registrar.playToClient(Mates.TYPE, Mates.CODEC, (message, context) -> onMates.accept(message));
         registrar.playToServer(Act.TYPE, Act.CODEC, (message, context) -> PartyServer.onAct((ServerPlayer) context.player(), message));
-    }
-
-    static void send(ServerPlayer player, CustomPacketPayload message) {
-        if (player.connection != null && player.connection.hasChannel(message.type())) {
-            PacketDistributor.sendToPlayer(player, message);
-        }
     }
 }

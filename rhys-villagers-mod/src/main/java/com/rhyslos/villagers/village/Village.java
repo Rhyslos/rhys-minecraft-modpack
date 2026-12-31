@@ -678,7 +678,7 @@ public class Village {
         village.nextQuest = tag.getInt("NextQuest");
         for (Tag entry : tag.getList("Residents", Tag.TAG_COMPOUND)) {
             CompoundTag person = (CompoundTag) entry;
-            village.residents.put(person.getUUID("Id"), new Resident(person.getString("Name"), Job.values()[person.getInt("Job")], person.getBoolean("Child")));
+            village.residents.put(person.getUUID("Id"), new Resident(person.getString("Name"), Job.values()[Math.clamp(person.getInt("Job"), 0, Job.values().length - 1)], person.getBoolean("Child")));
         }
         readNumbers(tag.getCompound("Reputation"), village.reputation);
         readNumbers(tag.getCompound("Banked"), village.bankedToday);

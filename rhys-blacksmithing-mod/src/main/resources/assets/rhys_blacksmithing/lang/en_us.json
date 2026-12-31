@@ -154,8 +154,6 @@
   "message.rhys_blacksmithing.repaired": "Good as it gets. Pick it up again.",
   "message.rhys_blacksmithing.cool_it": "Now cool it in water.",
   "tooltip.rhys_blacksmithing.hits": "%s of %s hits",
-  "rhys_blacksmithing.configuration.title": "Rhy's Blacksmithing Mod",
-  "rhys_blacksmithing.configuration.overTheShoulder": "Camera over the shoulder at the anvil",
   "shape.rhys_blacksmithing.pauldrons": "Pauldrons",
   "item.rhys_blacksmithing.copper_pauldrons": "Copper Pauldrons",
   "item.rhys_blacksmithing.bronze_pauldrons": "Bronze Pauldrons",

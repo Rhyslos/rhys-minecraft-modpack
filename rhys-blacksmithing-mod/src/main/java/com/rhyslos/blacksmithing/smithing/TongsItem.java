@@ -19,9 +19,12 @@ public class TongsItem extends Item {
     /** Shows a glowing piece in the tongs when there's something hot to carry. */
     public static void update(Player player) {
         boolean hot = player.getInventory().contains(Hot::isHot);
-        for (ItemStack stack : player.getHandSlots()) {
-            if (stack.getItem() instanceof TongsItem && stack.has(ModComponents.CARRYING) != hot) {
-                stack.set(ModComponents.CARRYING, hot ? true : null);
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            // Tongs that have been put away are empty.
+            boolean carrying = hot && (stack == player.getMainHandItem() || stack == player.getOffhandItem());
+            if (stack.getItem() instanceof TongsItem && stack.has(ModComponents.CARRYING) != carrying) {
+                stack.set(ModComponents.CARRYING, carrying ? true : null);
             }
         }
     }

@@ -5,6 +5,12 @@
     },
     "rhys_blacksmithing:rhycorium_block": {
       "burn_time": 57600
+    },
+    "rhys_blacksmithing:rhycorium_briquette": {
+      "burn_time": 6400
+    },
+    "rhys_blacksmithing:blazing_rhycorium": {
+      "burn_time": 1600
     }
   }
 }

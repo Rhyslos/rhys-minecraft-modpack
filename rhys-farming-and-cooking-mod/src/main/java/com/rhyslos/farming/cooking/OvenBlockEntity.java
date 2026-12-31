@@ -1,11 +1,11 @@
 package com.rhyslos.farming.cooking;
 
-import net.minecraft.world.Container;
 import com.rhyslos.farming.cooking.DishRecipe.Base;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModItems;
 import com.rhyslos.farming.registry.ModRecipes;
 import com.rhyslos.rhylib.shared.Discoveries;
+import com.rhyslos.rhylib.shared.Fuel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
@@ -45,6 +46,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
     private int progress;
     private int burning;
     private int burnTime = 1;
+    private int fireSpeed = 1;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -122,6 +124,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
         if (!cooking.isEmpty()) {
             if (burning <= 0 && burnTime(items.get(FUEL)) > 0) {
                 burning = burnTime = burnTime(items.get(FUEL));
+                fireSpeed = Fuel.speed(items.get(FUEL));
                 ItemStack remainder = items.get(FUEL).getCraftingRemainingItem();
                 items.get(FUEL).shrink(1);
                 if (items.get(FUEL).isEmpty()) {
@@ -129,7 +132,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
                 }
             }
             if (burning > 0) {
-                progress += ticks;
+                progress += ticks * fireSpeed;
             }
             if (progress >= COOK_TICKS) {
                 finish(level);
@@ -210,6 +213,7 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
         tag.putInt("Progress", progress);
         tag.putInt("Burning", burning);
         tag.putInt("BurnTime", burnTime);
+        tag.putInt("FireSpeed", fireSpeed);
     }
 
     @Override
@@ -221,5 +225,6 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
         progress = tag.getInt("Progress");
         burning = tag.getInt("Burning");
         burnTime = tag.getInt("BurnTime");
+        fireSpeed = Math.max(tag.getInt("FireSpeed"), 1);
     }
 }

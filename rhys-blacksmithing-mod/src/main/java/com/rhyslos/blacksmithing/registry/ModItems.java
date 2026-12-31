@@ -44,6 +44,10 @@ public final class ModItems {
 
     /** Burns four times as long as coal. */
     public static final DeferredItem<Item> RHYCORIUM = ITEMS.registerSimpleItem("rhycorium");
+    /** For the foundry. Only this gets it hot enough for the top metals. */
+    public static final DeferredItem<Item> RHYCORIUM_BRIQUETTE = ITEMS.registerSimpleItem("rhycorium_briquette");
+    /** Burns as briefly as coal, but three times as fast. */
+    public static final DeferredItem<Item> BLAZING_RHYCORIUM = ITEMS.registerSimpleItem("blazing_rhycorium");
     public static final DeferredItem<Item> EXPLOSIVE_ARROWHEAD = ITEMS.registerSimpleItem("explosive_arrowhead");
     public static final DeferredItem<ExplosiveArrowItem> EXPLOSIVE_ARROW = ITEMS.registerItem("explosive_arrow", ExplosiveArrowItem::new);
 

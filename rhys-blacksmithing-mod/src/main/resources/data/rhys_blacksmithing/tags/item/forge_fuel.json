@@ -2,6 +2,8 @@
   "values": [
     "#minecraft:coals",
     "rhys_blacksmithing:rhycorium",
-    "rhys_blacksmithing:rhycorium_block"
+    "rhys_blacksmithing:rhycorium_block",
+    "rhys_blacksmithing:rhycorium_briquette",
+    "rhys_blacksmithing:blazing_rhycorium"
   ]
 }

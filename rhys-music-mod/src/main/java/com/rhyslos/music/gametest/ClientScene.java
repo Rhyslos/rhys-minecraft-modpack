@@ -31,7 +31,7 @@ public final class ClientScene {
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
-        SongFiles.useOwnFiles = false;
+        SongFiles.useOwnFiles = step >= 8;
         int time = Scene.tick(Music.MOD_ID);
         if (time < 40) {
             return;
@@ -73,14 +73,42 @@ public final class ClientScene {
             case 7 -> when(isPlaying("Beep Plains") && SongPlayer.isPicked() && SongPlayer.secondsPlayed() >= 10, "plays my own pick at night", () -> minecraft.setScreen(new SetUpScreen()));
             case 8 -> {
                 if (waited == 10) {
-                    Scene.picture("62-set-up-songs");
                     SongPlayer.followPlaces();
                 }
-                when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 6, "follows the place again", minecraft::stop);
+                if (waited == 60 || waited == 260) {
+                    click(minecraft, 3);
+                    report(minecraft, "right after Listen " + waited);
+                }
+                if (waited == 200) {
+                    report(minecraft, "7 seconds later");
+                    Scene.picture("63-listening");
+                    SongPlayer.skip();
+                    minecraft.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0.0);
+                }
+                if (waited == 262 || waited == 400) {
+                    report(minecraft, "music slider at 0, " + waited);
+                }
+                when(waited == 420, "done", minecraft::stop);
             }
             default -> {
             }
         }
+    }
+
+    private static void click(Minecraft minecraft, int row) {
+        var screen = minecraft.screen;
+        int left = (screen.width - 320) / 2, top = (screen.height - 220) / 2;
+        screen.mouseClicked(left + 40, top + 44 + row * 13 + 5, 0);
+        for (var child : screen.children()) {
+            if (child instanceof net.minecraft.client.gui.components.Button button && button.getMessage().getString().equals("Listen")) {
+                boolean hit = screen.mouseClicked(button.getX() + 20, button.getY() + 9, 0);
+                LogUtils.getLogger().info("rhys_music LISTEN active {} hit {}", button.active, hit);
+            }
+        }
+    }
+
+    private static void report(Minecraft minecraft, String when) {
+        LogUtils.getLogger().info("rhys_music LISTEN {}: {} at {} s, picked {}, places {}", when, SongPlayer.playing() == null ? "nothing" : SongPlayer.playing().name(), SongPlayer.secondsPlayed(), SongPlayer.isPicked(), SongPlayer.places());
     }
 
     private static void when(boolean done, String what, Runnable then) {

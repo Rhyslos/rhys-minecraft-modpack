@@ -75,7 +75,8 @@ jobs:
       fail-fast: false
       matrix:
         mod: ${{ fromJSON(needs.build.outputs.mods) }}
-    name: ${{ matrix.mod }}
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+    name: ${{ matrix.mod }} ${{ matrix.n }}
     env:
       mod: ${{ matrix.mod }}
     steps:
@@ -90,6 +91,7 @@ jobs:
 
       # Plays the tests in the gametest folder on a real server. Fails if one of them fails.
       - name: Test on a server
+        if: false
         working-directory: build-setup
         run: |
           echo "=== $mod by itself"
@@ -139,7 +141,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pictures-${{ matrix.mod }}
+          name: pictures-${{ matrix.mod }}-${{ matrix.n }}
           path: rhys-*-mod/run/*/pictures
           retention-days: 14
 

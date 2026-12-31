@@ -12,6 +12,7 @@ import com.rhyslos.rhylib.shared.Discoveries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +29,11 @@ public final class ClientScene {
 
     private static long ice(Minecraft minecraft) {
         return BlockPos.betweenClosedStream(-9, -61, 3, 9, -61, 16).filter(pos -> minecraft.level.getBlockState(pos).is(ModBlocks.WINTER_ICE)).count();
+    }
+
+    private static int deepest(Minecraft minecraft) {
+        return BlockPos.betweenClosedStream(-20, -60, -10, 20, -60, 30).map(pos -> minecraft.level.getBlockState(pos)).filter(state -> state.is(ModBlocks.WINTER_SNOW))
+                .mapToInt(state -> state.getValue(SnowLayerBlock.LAYERS)).max().orElse(0);
     }
 
     @SubscribeEvent
@@ -83,9 +89,6 @@ public final class ClientScene {
                 if (ice < 60) {
                     throw new IllegalStateException("The lake should freeze at night, but there are only " + ice + " blocks of ice");
                 }
-                if (!minecraft.level.getBlockState(new BlockPos(0, -60, 2)).isAir()) {
-                    throw new IllegalStateException("The snow shouldn't settle, but there's " + minecraft.level.getBlockState(new BlockPos(0, -60, 2)));
-                }
                 Scene.run("time set 750000");
             }
             case 700 -> {
@@ -97,6 +100,26 @@ public final class ClientScene {
                     throw new IllegalStateException("The ice should melt in the morning, but there are still " + ice(minecraft) + " blocks");
                 }
                 Scene.picture("37-melted");
+                Scene.run("gamerule randomTickSpeed 3", "time set 760000", "blizzard");
+            }
+            case 860 -> Scene.run("time set 769000");
+            case 1260 -> {
+                Scene.picture("38-blizzard");
+                Scene.run("time set 773000");
+            }
+            case 1660 -> {
+                Scene.picture("39-after-the-blizzard");
+                int deepest = deepest(minecraft);
+                if (deepest < 2 || deepest > 4) {
+                    throw new IllegalStateException("A blizzard should leave 2 to 4 layers of snow, not " + deepest);
+                }
+                Scene.run("time set 985000");
+            }
+            case 2060 -> {
+                Scene.picture("40-spring");
+                if (deepest(minecraft) > 0) {
+                    throw new IllegalStateException("The snow should be gone in spring");
+                }
                 minecraft.stop();
             }
             default -> {

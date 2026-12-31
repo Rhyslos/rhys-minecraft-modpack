@@ -17,6 +17,7 @@ import com.rhyslos.farming.forage.FruitSaplingBlock;
 import com.rhyslos.farming.forage.Mushroom;
 import com.rhyslos.farming.forage.WildMushroomBlock;
 import com.rhyslos.farming.seasons.WinterIceBlock;
+import com.rhyslos.farming.seasons.WinterSnowBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -60,6 +61,7 @@ public final class ModBlocks {
     public static final DeferredBlock<WeedsBlock> WEEDS = BLOCKS.registerBlock("weeds", WeedsBlock::new, plant().randomTicks());
     /** Breaks easily, so nobody gets stuck under it. */
     public static final DeferredBlock<WinterIceBlock> WINTER_ICE = BLOCKS.registerBlock("winter_ice", WinterIceBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.ICE).strength(0.2F).noLootTable());
+    public static final DeferredBlock<WinterSnowBlock> WINTER_SNOW = BLOCKS.registerBlock("winter_snow", WinterSnowBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SNOW));
     public static final DeferredBlock<OvenBlock> COOKING_OVEN = BLOCKS.registerBlock("cooking_oven", OvenBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(3, 6).requiresCorrectToolForDrops().lightLevel(state -> state.getValue(OvenBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<PantryBlock> PANTRY = BLOCKS.registerBlock("pantry", PantryBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2.5F).ignitedByLava());

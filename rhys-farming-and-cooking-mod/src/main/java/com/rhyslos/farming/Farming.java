@@ -11,7 +11,9 @@ import com.rhyslos.farming.registry.ModComponents;
 import com.rhyslos.farming.registry.ModItems;
 import com.rhyslos.farming.registry.ModParticles;
 import com.rhyslos.farming.registry.ModRecipes;
+import com.rhyslos.farming.seasons.Blizzard;
 import com.rhyslos.farming.seasons.SeasonEvents;
+import com.rhyslos.farming.seasons.SnowCover;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.shared.Calendar;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +44,8 @@ public class Farming {
         NeoForge.EVENT_BUS.register(GrowthEvents.class);
         NeoForge.EVENT_BUS.register(WateringEvents.class);
         NeoForge.EVENT_BUS.register(SeasonEvents.class);
+        NeoForge.EVENT_BUS.register(SnowCover.class);
+        NeoForge.EVENT_BUS.register(Blizzard.class);
         NeoForge.EVENT_BUS.register(Foraging.class);
         NeoForge.EVENT_BUS.register(Drunk.class);
     }

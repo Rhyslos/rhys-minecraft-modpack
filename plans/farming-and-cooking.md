@@ -20,7 +20,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 #### Harvest seasons
 
-There are no full weather seasons. Instead, four months mimic the seasons, and each one lasts 10 Minecraft days. Winter season should make days shorter and nights colder and longer. In winter it snows lightly, with some fog, but the snow doesn't settle on the ground. The top layer of water freezes at night.
+There are no full weather seasons. Instead, four months mimic the seasons, and each one lasts 10 Minecraft days. Winter season should make days shorter and nights colder and longer. In winter it snows lightly, with some fog, and a thin layer of snow covers the ground everywhere except in warm places. It shouldn't build up much, except in a blizzard, which is a one-time event. The top layer of water freezes at night.
 
 | Month | Harvest |
 | --- | --- |
@@ -121,7 +121,9 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Months:** spring, summer, fall and winter last 10 days each, and a new world starts in spring. The game tells you when a month begins, and the date when you log in.
 - **Growth:** a well-tended crop takes about 4 days in spring and fall. In summer and winter it's 3 times slower, but only 1.5 times for hardy crops: potatoes, carrots, beetroots, onions, garlic, leeks, cabbage, broccoli, barley, oats, thyme and parsley.
 - **Winter:** shorter days and longer, colder nights. Bushes don't grow berries.
-- **Snow and fog:** light snow falls all winter, sometimes a bit more and sometimes less, with fog. It doesn't settle on the ground. Rain becomes heavier snow, which doesn't make you or the soil wet. Deserts, savannas and jungles have no winter weather.
+- **Snow and fog:** light snow falls all winter, sometimes a bit more and sometimes less, with fog. Rain becomes heavier snow, which doesn't make you or the soil wet. Deserts, savannas and jungles have no winter weather.
+- **Snow on the ground:** one thin layer comes in patches during the first day of winter and melts during the first day of spring. It doesn't lie on farmland, paths, workstations or near torches, and you can build right through it. Digging it with a shovel gives snowballs. Places that are cold all year keep their own snow.
+- **Blizzard:** once every winter, on a different day each year. You get a warning first. It lasts about 7 minutes, with thick fog, wind and more cold, and leaves 2 to 4 layers of snow, which is half a block at most. The drifts shrink back to one layer over the next two days. Operators can start it early with `/blizzard`.
 - **Ice:** the top layer of lakes, ponds and rivers freezes on winter nights, from the shore and inwards, and melts in the morning. Break the ice to get to the water. A torch keeps the water around it open. The sea, streams, and water next to a water wheel or sugar cane don't freeze.
 - **Watering:** water next to the soil does nothing. A waterskin waters 1 block, and a bucket or watering can waters 9. The can holds 12 uses. Watered soil stays wet for about a day and a half, and rain waters it too. Crops in dry soil grow 4 times slower.
 - **Weeds:** grow on dry, neglected soil and make the crops beside them half as fast. Pull them for grass fibre.

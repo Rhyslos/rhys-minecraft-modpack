@@ -139,5 +139,10 @@
   "message.rhys_farming.barrel_needs_ingredients": "There's water in it. Add ingredients.",
   "message.rhys_farming.barrel_needs_more": "%s x %s and water. It needs more.",
   "message.rhys_farming.barrel_needs_water": "%s x %s. It still needs water.",
-  "block.rhys_farming.winter_ice": "Thin Ice"
+  "block.rhys_farming.winter_ice": "Thin Ice",
+  "block.rhys_farming.winter_snow": "Snow",
+  "blizzard.rhys_farming.coming": "Dark clouds are gathering. A blizzard is coming, so find shelter.",
+  "blizzard.rhys_farming.here": "The blizzard is here.",
+  "blizzard.rhys_farming.over": "The blizzard is over.",
+  "blizzard.rhys_farming.not_now": "Blizzards only come in winter."
 }

@@ -14,10 +14,140 @@ concurrency:
 permissions:
   contents: read
 
+# Every mod is tested at the same time, each on its own computer, so more mods don't make it slower.
+# With "[only survival atlas]" in the commit message, only those mods are tested and nothing is handed out.
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 15
+    outputs:
+      mods: ${{ steps.pick.outputs.mods }}
+      all: ${{ steps.pick.outputs.all }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pick the mods to test
+        id: pick
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import glob, json, os, re
+          mods = sorted(p.split('/')[0] for p in glob.glob('rhys-*-mod/src'))
+          only = re.search(r'\[only ([a-z -]+)\]', os.environ['MESSAGE'])
+          if only:
+              mods = [m for m in mods if m[5:-4] in only[1].split()]
+              assert mods, 'No mod has that name'
+          print('mods=' + json.dumps(mods))
+          print('all=' + ('false' if only else 'true'))
+          EOF
+
+      - name: Build all mods
+        working-directory: build-setup
+        run: ./gradlew build
+
+      # Finds mistakes in recipes, texts and pictures.
+      - name: Check the files
+        run: python3 build-setup/check_files.py
+
+      - name: Collect the mod files
+        run: mkdir builds && cp */build/libs/*.jar builds/ && ls builds
+
+      - name: Pass them on
+        uses: actions/upload-artifact@v4
+        with:
+          name: not-tested-yet
+          path: builds
+          retention-days: 1
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJSON(needs.build.outputs.mods) }}
+    name: ${{ matrix.mod }}
+    env:
+      mod: ${{ matrix.mod }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Plays the tests in the gametest folder on a real server. Fails if one of them fails.
+      - name: Test on a server
+        working-directory: build-setup
+        run: |
+          echo "=== $mod by itself"
+          ./gradlew ":$mod:runGameTestServer" --console=plain
+          if grep -q '^tested_with=' "../$mod/gradle.properties"; then
+            echo "=== $mod together with others"
+            ./gradlew ":$mod:runGameTestTogether" --console=plain
+          fi
+
+      # Starts the game itself without a screen, plays a short scene and takes pictures of it.
+      # Fails if the game crashes, or if textures or models are missing.
+      - name: Test the game client
+        working-directory: build-setup
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null
+          echo "=== $mod"
+          scene="../$mod/run/scene"
+          mkdir -p $scene
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nguiScale:2\ntutorialStep:none\nrenderDistance:6\nmaxFps:30\nsoundCategory_master:0.0\n' > $scene/options.txt
+          # The music mod is tested with beeps made here, and its sound is recorded.
+          if [ "$mod" = rhys-music-mod ]; then
+            python3 test_music.py make $scene
+            export ALSOFT_CONF=/tmp/alsoft.conf
+            sed -i 's/^soundCategory_master.*/soundCategory_master:1.0\nsoundCategory_music:1.0/' $scene/options.txt
+          fi
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; head -n 40 $scene/crash-reports/*.txt; exit 1)
+          grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
+          ls $scene/pictures
+          if [ "$mod" = rhys-music-mod ]; then python3 test_music.py listen; unset ALSOFT_CONF; fi
+          ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_|rhylib|Crash'
+
+      # Small copies of the pictures in the log, because that's where Claude can see them.
+      - name: Show the pictures
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'EOF'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('rhys-*-mod/run/*/pictures/*.png')):
+              b = io.BytesIO()
+              Image.open(f).convert('RGB').resize((854, 480)).save(b, 'JPEG', quality=80)
+              print('PICTURE', os.path.basename(f), base64.b64encode(b.getvalue()).decode())
+          EOF
+
+      - name: Save the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.mod }}
+          path: rhys-*-mod/run/*/pictures
+          retention-days: 14
+
+  together:
+    needs: build
+    if: needs.build.outputs.all == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -31,49 +161,6 @@ jobs:
       - name: Build all mods
         working-directory: build-setup
         run: ./gradlew build
-
-      # Plays the tests in the gametest folder on a real server. Fails if one of them fails.
-      - name: Test on a server
-        working-directory: build-setup
-        run: |
-          for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
-            [ -d "../$mod/src" ] || continue
-            echo "=== $mod by itself"
-            ./gradlew ":$mod:runGameTestServer" --console=plain
-            if grep -q '^tested_with=' "../$mod/gradle.properties"; then
-              echo "=== $mod together with others"
-              ./gradlew ":$mod:runGameTestTogether" --console=plain
-            fi
-          done
-
-      # Starts the game itself without a screen, plays a short scene and takes pictures of it.
-      # Fails if the game crashes, or if textures or models are missing.
-      - name: Test the game client
-        working-directory: build-setup
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null
-          for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
-            [ -d "../$mod/src" ] || continue
-            echo "=== $mod"
-            scene="../$mod/run/scene"
-            mkdir -p $scene
-            printf 'onboardAccessibility:false\npauseOnLostFocus:false\nguiScale:2\ntutorialStep:none\nrenderDistance:6\nmaxFps:30\nsoundCategory_master:0.0\n' > $scene/options.txt
-            # The music mod is tested with beeps made here, and its sound is recorded.
-            if [ "$mod" = rhys-music-mod ]; then
-              python3 test_music.py make $scene
-              export ALSOFT_CONF=/tmp/alsoft.conf
-              sed -i 's/^soundCategory_master.*/soundCategory_master:1.0\nsoundCategory_music:1.0/' $scene/options.txt
-            fi
-            timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; head -n 40 $scene/crash-reports/*.txt; exit 1)
-            grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
-            ls $scene/pictures
-            if [ "$mod" = rhys-music-mod ]; then python3 test_music.py listen; unset ALSOFT_CONF; fi
-            ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_|rhylib|Crash'
-          done
-
-      # Finds mistakes in recipes, texts and pictures.
-      - name: Check the files
-        run: python3 build-setup/check_files.py
 
       # The finished .jar files on a real server, with two players who see and help each other.
       - name: Play together
@@ -100,13 +187,19 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pictures
+          name: pictures-together
           path: rhys-*-mod/run/*/pictures
           retention-days: 14
 
-      # One folder with every .jar in it, ready to copy into a mods folder.
-      - name: Collect the mod files
-        run: mkdir builds && cp */build/libs/*.jar builds/ && ls builds
+  # Only when every test has passed: one folder with every .jar in it, ready to copy into a mods folder.
+  finish:
+    needs: [build, test, together]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: not-tested-yet
+          path: builds
 
       - name: Save the mod files
         uses: actions/upload-artifact@v4

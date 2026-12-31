@@ -22,7 +22,8 @@ echo "[{\"name\":\"Beep Plains\",\"id\":\"$song\",\"places\":[\"plains\"]}]" > c
 mkfifo in
 (sleep 100000 > in) &
 holder=$!
-bash run.sh nogui < in > server.log 2>&1 &
+start() { [ -f server.log ] && cat server.log >> before.log; bash run.sh nogui < in > server.log 2>&1 & }
+start
 wait_for() { for i in $(seq 1 $2); do grep -qE "$1" server.log && return 0; sleep 1; done; echo "Waited too long for: $1"; tail -n 60 server.log; return 1; }
 tell() { echo "$1" > in; }
 wait_for 'Done \(' 240
@@ -61,14 +62,54 @@ wait_for 'Kari left the game' 400
 tell 'execute if items entity Ola container.* rhys_blacksmithing:steel_sword run say FOUND a sword'
 wait_for 'Ola left the game' 200
 sleep 2
-tell 'stop'
-for i in $(seq 1 60); do grep -q 'All dimensions are saved' server.log && break; sleep 1; done
+stop() { tell 'stop'; for i in $(seq 1 90); do grep -q 'All dimensions are saved' server.log && break; sleep 1; done; sleep 5; }
+tell 'setblock 8 -60 8 rhys_survival:food_drying_rack'
+tell 'setblock 9 -60 8 rhys_farming:brewing_barrel'
+stop
+
+# Everything should still be there after a restart.
+start
+sleep 5
+wait_for 'Done \\(' 240
+tell 'forceload add 0 0 30 30'
+sleep 10
+tell 'execute if entity @e[type=rhys_villagers:villager] run say KEPT the villager'
+tell 'execute if block 9 -60 8 rhys_farming:brewing_barrel run say KEPT the barrel'
+sleep 2
+kept=$(grep -c 'KEPT' server.log || true)
+stop
+
+# A normal world with a village in it, to see how heavy the mods are.
+sed -i 's/^level-type.*/level-type=minecraft\\:normal/; s/^generate-structures.*/generate-structures=true/; s/^level-name.*//; s/^level-seed.*//' server.properties
+printf 'level-name=natural\nlevel-seed=12345\n' >> server.properties
+start
+sleep 5
+wait_for 'Done \\(' 300
+tell 'locate structure #minecraft:village'
+wait_for 'nearest .*village.* is at|Could not find' 60 || true
+spot=$(grep -oE 'is at \[-?[0-9]+, [^]]+\]' server.log | grep -oE -- '-?[0-9]+' | tr '\n' ' ')
+set -- $spot
+x=$1; z=$2
+began=$(date +%s)
+[ -n "$z" ] && tell "forceload add $((x - 100)) $((z - 100)) $((x + 100)) $((z + 100))"
+wait_for 'Marked|marked' 180 || true
+took=$(($(date +%s) - began))
+sleep 60
+tell 'tick query'
+tell "execute positioned $x 70 $z if entity @e[type=rhys_villagers:villager,distance=..150] run say LIVES in the village"
+sleep 3
+echo "=== A normal world, with a village at $x, $z"
+echo "Making the land around it took $took seconds"
+grep -E 'Average time per tick|Percentiles|LIVES' server.log | sed 's/.*: //' || true
+stop
 kill $holder 2>/dev/null || true
 
 echo "=== What the players did"
 grep -h 'TOGETHER' /tmp/player*.log | sed 's/.*TOGETHER/TOGETHER/' || true
-ls ../../tmp/server/world > /dev/null
 failed=0
+[ "$kept" -ge 2 ] || { echo "FAILED: something was gone after the restart ($kept)"; failed=1; }
+grep -q 'LIVES' server.log || { echo 'FAILED: nobody lives in the village'; failed=1; }
+cat before.log >> server.log
 grep -q 'FOUND a sword' server.log || { echo "FAILED: Ola never got a sword"; failed=1; }
 grep -h 'FAILED' /tmp/player*.log && failed=1
 for name in Ola Kari; do

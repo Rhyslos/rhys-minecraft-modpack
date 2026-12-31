@@ -1,5 +1,14 @@
 package com.rhyslos.survival.gametest;
 
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.world.SimpleContainer;
+import com.rhyslos.rhylib.shared.WaterCarriers;
+import com.rhyslos.survival.water.WaterContents;
+import com.rhyslos.survival.water.Water;
 import java.util.List;
 import java.util.ArrayList;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -44,6 +53,28 @@ import static com.rhyslos.survival.gametest.TestHelp.player;
 @PrefixGameTestTemplate(false)
 public class FoodTests {
     private static final long DAY = 24000;
+
+    @GameTest(template = "empty")
+    public static void openingAFurnaceDoesntStopIt(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        SimpleContainer furnace = new SimpleContainer(3);
+        furnace.setItem(0, new ItemStack(Items.BEEF, 5));
+        furnace.setItem(2, new ItemStack(Items.COOKED_BEEF));
+        FoodEvents.onOpen(new PlayerContainerEvent.Open(player, new FurnaceMenu(1, player.getInventory(), furnace, new SimpleContainerData(4))));
+        helper.assertTrue(ItemStack.isSameItemSameComponents(furnace.getItem(2), new ItemStack(Items.COOKED_BEEF)), "the next steak has to fit on top of this one, but it's " + furnace.getItem(2).getComponentsPatch());
+        helper.assertTrue(furnace.getItem(0).has(ModComponents.FRESHNESS), "raw meat should still get older in there");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void wellWaterInBottlesIsSafe(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        player.getInventory().add(PotionContents.createItemStack(Items.POTION, Potions.WATER));
+        WaterCarriers.fillAll(player);
+        ItemStack bottle = player.getInventory().items.stream().filter(stack -> stack.is(Items.POTION)).findFirst().orElseThrow();
+        helper.assertTrue(WaterContents.get(bottle).water() == Water.SAFE, "water from a well should be safe, not " + WaterContents.get(bottle));
+        helper.succeed();
+    }
 
     @GameTest(template = "empty")
     public static void playersKeepTheirLeather(GameTestHelper helper) {

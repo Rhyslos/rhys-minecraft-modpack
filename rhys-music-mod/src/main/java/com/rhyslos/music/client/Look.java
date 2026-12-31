@@ -40,12 +40,40 @@ final class Look {
         }
     }
 
+    static void checkbox(GuiGraphics graphics, int x, int y, boolean ticked) {
+        graphics.renderOutline(x, y, 9, 9, FAINT);
+        if (ticked) {
+            graphics.fill(x + 2, y + 2, x + 7, y + 7, GOLD);
+        }
+    }
+
+    /** A small triangle, or a square when it's playing. */
+    static void playIcon(GuiGraphics graphics, int x, int y, boolean playing, int colour) {
+        if (playing) {
+            graphics.fill(x, y, x + 7, y + 7, colour);
+            return;
+        }
+        for (int i = 0; i < 4; i++) {
+            graphics.fill(x + i * 2, y + i, x + i * 2 + 2, y + 7 - i, colour);
+        }
+    }
+
+    /** For the main menu. */
+    static void house(GuiGraphics graphics, int x, int y, int colour) {
+        for (int i = 0; i < 4; i++) {
+            graphics.fill(x + 4 - i, y + i, x + 5 + i, y + i + 1, colour);
+        }
+        graphics.fill(x + 1, y + 4, x + 3, y + 9, colour);
+        graphics.fill(x + 3, y + 4, x + 6, y + 5, colour);
+        graphics.fill(x + 6, y + 4, x + 8, y + 9, colour);
+    }
+
     static String time(int seconds) {
         return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
     }
 
     static Component place(String place) {
-        if (Groups.SPECIAL.contains(place) || Groups.BIOMES.contains(place)) {
+        if (place.equals(Groups.MENU) || Groups.SPECIAL.contains(place) || Groups.BIOMES.contains(place)) {
             return Component.translatable("place.rhys_music." + place);
         }
         ResourceLocation id = ResourceLocation.tryParse(place);

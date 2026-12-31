@@ -36,6 +36,7 @@ public final class MusicClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut left) -> SongPlayer.leave());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post tick) -> {
             SongPlayer.tick();
+            MenuSong.tick();
             Minecraft minecraft = Minecraft.getInstance();
             while (OPEN.consumeClick()) {
                 if (minecraft.screen == null && minecraft.player != null) {

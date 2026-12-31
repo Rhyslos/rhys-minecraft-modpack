@@ -2,6 +2,7 @@ package com.rhyslos.music.client;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.music.Music;
+import com.rhyslos.music.songs.Groups;
 import com.rhyslos.music.songs.Messages;
 import com.rhyslos.music.songs.SongLibrary;
 import com.rhyslos.music.songs.SongSender;
@@ -42,6 +43,8 @@ public final class SongFiles {
 
     private static List<Messages.Song> songs = List.of();
     private static boolean canEdit;
+    /** Whether the server has told about its songs yet. */
+    private static boolean known;
     private static List<String> problems = List.of();
     private static final Set<String> ready = new HashSet<>();
     private static final Map<String, Integer> failed = new HashMap<>();
@@ -62,6 +65,15 @@ public final class SongFiles {
 
     public static Messages.Song song(String id) {
         return songs.stream().filter(song -> song.id().equals(id)).findFirst().orElse(null);
+    }
+
+    public static boolean isKnown() {
+        return known;
+    }
+
+    /** The one for the main menu, or null. */
+    public static Messages.Song menuSong() {
+        return songs.stream().filter(song -> song.places().contains(Groups.MENU)).findFirst().orElse(null);
     }
 
     public static boolean canEdit() {
@@ -101,6 +113,7 @@ public final class SongFiles {
         // Never more than makes sense, whatever a server says.
         songs = list.songs().stream().filter(song -> ID.matcher(song.id()).matches() && song.size() > 0 && song.size() <= SongLibrary.BIGGEST && (total[0] += song.size()) <= MOST_BYTES).limit(MOST_SONGS).toList();
         canEdit = list.canEdit();
+        known = true;
         if (downloading != null && song(downloading.id()) == null) {
             // It was taken away or changed while it was on its way.
             downloading = null;
@@ -127,6 +140,7 @@ public final class SongFiles {
         songs = List.of();
         problems = List.of();
         canEdit = false;
+        known = false;
         downloading = null;
         round++;
         failed.clear();
@@ -153,7 +167,9 @@ public final class SongFiles {
                 next = song;
                 break;
             }
-            if (next == null && (song.unlocked() || canEdit || !song.places().isEmpty())) {
+            if (song.places().contains(Groups.MENU)) {
+                next = song;
+            } else if (next == null && (song.unlocked() || canEdit || !song.places().isEmpty())) {
                 next = song;
             }
         }

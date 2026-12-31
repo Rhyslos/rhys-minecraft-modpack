@@ -175,6 +175,10 @@ public final class SongLibrary {
 
     public synchronized void setPlaces(String song, List<String> chosen) {
         List<String> clean = List.copyOf(new TreeSet<>(chosen.stream().filter(place -> PLACE.matcher(place).matches()).toList()));
+        if (clean.contains(Groups.MENU)) {
+            // Only one song plays there, so it moves.
+            places.replaceAll((other, where) -> where.stream().filter(place -> !place.equals(Groups.MENU)).toList());
+        }
         places.put(song, clean);
         savePlaces();
     }

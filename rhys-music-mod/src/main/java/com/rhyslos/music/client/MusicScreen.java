@@ -1,9 +1,7 @@
 package com.rhyslos.music.client;
 
-import com.rhyslos.music.MusicConfig;
 import com.rhyslos.music.songs.Messages;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -55,7 +53,7 @@ public class MusicScreen extends Screen {
         skip = addRenderableWidget(Button.builder(Component.translatable("screen.rhys_music.skip"), button -> SongPlayer.skip()).bounds(left + 56, y, 36, 18).build());
         repeat = addRenderableWidget(Button.builder(Component.empty(), button -> SongPlayer.toggleRepeat()).bounds(left + 94, y, 64, 18).build());
         follow = addRenderableWidget(Button.builder(Component.translatable("screen.rhys_music.follow"), button -> SongPlayer.followPlaces()).bounds(left + 160, y, 62, 18).build());
-        addRenderableWidget(new Volume(left + 224, y, 68, 18));
+        addRenderableWidget(new VolumeSlider(left + 224, y, 68, 18));
         tick();
     }
 
@@ -129,7 +127,7 @@ public class MusicScreen extends Screen {
         }
         Component mode = SongPlayer.isPicked() ? Component.translatable("screen.rhys_music.picked")
                 : Component.translatable("screen.rhys_music.following", SongPlayer.places().isEmpty() ? Component.literal("...") : Look.place(SongPlayer.places().getFirst()));
-        graphics.drawString(font, mode, left + 8, y + 19, Look.FAINT);
+        graphics.drawString(font, SongPlayer.isMuted() ? Component.translatable("screen.rhys_music.muted") : mode, left + 8, y + 19, SongPlayer.isMuted() ? Look.WARNING : Look.FAINT);
         if (hovered != null) {
             graphics.renderTooltip(font, hovered.unlocked() || !hovered.places().isEmpty() ? Look.places(hovered.places()) : Component.translatable("screen.rhys_music.nowhere_yet"), mouseX, mouseY);
         }
@@ -171,28 +169,5 @@ public class MusicScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    private static class Volume extends AbstractSliderButton {
-        Volume(int x, int y, int width, int height) {
-            super(x, y, width, height, Component.empty(), MusicConfig.VOLUME.get());
-            updateMessage();
-        }
-
-        @Override
-        protected void updateMessage() {
-            setMessage(Component.translatable("screen.rhys_music.volume", (int) Math.round(value * 100)));
-        }
-
-        @Override
-        protected void applyValue() {
-            MusicConfig.VOLUME.set(value);
-        }
-
-        @Override
-        public void onRelease(double mouseX, double mouseY) {
-            super.onRelease(mouseX, mouseY);
-            MusicConfig.VOLUME.save();
-        }
     }
 }

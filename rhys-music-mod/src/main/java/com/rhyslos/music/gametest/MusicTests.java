@@ -127,6 +127,22 @@ public class MusicTests {
     }
 
     @GameTest(template = "empty")
+    public static void onlyOneSongOnTheMainMenu(GameTestHelper helper) throws IOException {
+        Path root = folder();
+        SongLibrary library = new SongLibrary(root);
+        Files.write(library.folder().resolve("One.ogg"), song(30, 10));
+        Files.write(library.folder().resolve("Two.ogg"), song(30, 20));
+        library.scan();
+        List<String> ids = List.copyOf(library.songs().keySet());
+        library.setPlaces(ids.get(0), List.of(Groups.MENU, "night"));
+        library.setPlaces(ids.get(1), List.of(Groups.MENU));
+        SongLibrary again = new SongLibrary(root);
+        helper.assertTrue(again.places(ids.get(0)).equals(List.of("night")), "the first song should only have lost the menu, but has " + again.places(ids.get(0)));
+        helper.assertTrue(again.places(ids.get(1)).equals(List.of(Groups.MENU)), "the second song should have the menu, but has " + again.places(ids.get(1)));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void sendsAtTheRightSpeed(GameTestHelper helper) {
         UUID fast = UUID.randomUUID();
         UUID slow = UUID.randomUUID();

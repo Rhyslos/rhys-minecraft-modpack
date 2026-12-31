@@ -14,6 +14,8 @@ import java.util.Map;
 public final class Groups {
     /** More special than any biome, with the most special first. */
     public static final List<String> SPECIAL = List.of("raid", "tavern", "village", "cave", "night");
+    /** Before you're in a world at all. Only one song can have it. */
+    public static final String MENU = "menu";
     public static final List<String> BIOMES = List.of("plains", "forest", "taiga", "jungle", "savanna", "desert", "badlands", "swamp", "mountain", "snow", "beach", "river", "ocean", "mushroom", "nether", "end");
 
     /** The first one that fits is what a biome counts as. */

@@ -2,6 +2,7 @@ package com.rhyslos.music.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.music.Music;
+import com.rhyslos.music.client.MenuSong;
 import com.rhyslos.music.client.MusicScreen;
 import com.rhyslos.music.client.SetUpScreen;
 import com.rhyslos.music.client.SongFiles;
@@ -9,6 +10,9 @@ import com.rhyslos.music.client.SongPlayer;
 import com.rhyslos.music.songs.Messages;
 import com.rhyslos.rhylib.scene.Scene;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -25,6 +29,8 @@ import java.util.List;
 public final class ClientScene {
     private static int step;
     private static int waited;
+    private static boolean leaving;
+    private static int menu;
 
     private ClientScene() {
     }
@@ -32,6 +38,10 @@ public final class ClientScene {
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         SongFiles.useOwnFiles = false;
+        if (leaving) {
+            onMainMenu();
+            return;
+        }
         int time = Scene.tick(Music.MOD_ID);
         if (time < 40) {
             return;
@@ -48,7 +58,7 @@ public final class ClientScene {
             }
             // Every song has to come over the network first.
             case 1 -> {
-                if (SongFiles.songs().size() >= 12 && SongFiles.songs().stream().allMatch(song -> SongFiles.isReady(song.id()))) {
+                if (SongFiles.songs().size() >= 13 && SongFiles.songs().stream().allMatch(song -> SongFiles.isReady(song.id()))) {
                     put("Beep Plains", "plains", "forest");
                     put("Beep Night", "night");
                     put("Beep Desert", "desert");
@@ -72,15 +82,100 @@ public final class ClientScene {
             case 6 -> when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 12 && song("Beep Night").unlocked(), "changed at night", () -> SongPlayer.pick(song("Beep Plains").id()));
             case 7 -> when(isPlaying("Beep Plains") && SongPlayer.isPicked() && SongPlayer.secondsPlayed() >= 10, "plays my own pick at night", () -> minecraft.setScreen(new SetUpScreen()));
             case 8 -> {
+                // Listen starts another song, from the button next to it.
                 if (waited == 10) {
                     Scene.picture("62-set-up-songs");
-                    SongPlayer.followPlaces();
+                    click(minecraft, 16, 0);
                 }
-                when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 6, "follows the place again", minecraft::stop);
+                when(waited > 10 && isPlaying("Beep Desert") && SongPlayer.secondsPlayed() >= 6, "listens to a song", () -> {
+                    Scene.picture("63-listening");
+                    press(minecraft, "Stop");
+                });
             }
+            case 9 -> {
+                if (waited == 1 && SongPlayer.playing() != null) {
+                    throw new IllegalStateException("Stop should stop the song");
+                }
+                if (waited == 60) {
+                    minecraft.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
+                }
+                if (waited == 70) {
+                    Scene.picture("64-music-is-off");
+                    press(minecraft, "Turn it on");
+                }
+                when(waited == 80 && !SongPlayer.isMuted(), "turned the music on", () -> {
+                    // The second song, and then its tick box for the main menu.
+                    click(minecraft, 60, 1);
+                    int wide = Math.min(minecraft.screen.width - 6, 420);
+                    minecraft.screen.mouseClicked((minecraft.screen.width - wide) / 2.0 + wide * 2 / 5 + 12, Math.max((minecraft.screen.height - 236) / 2, 0) + 56, 0);
+                });
+            }
+            case 10 -> when(waited > 40 && song("Beep Menu").places().equals(List.of("menu")), "has a song for the main menu", () -> {
+                Scene.picture("65-main-menu-song");
+            });
+            case 11 -> {
+                if (waited == 1) {
+                    clickPlace(minecraft, 11);
+                }
+                if (waited == 5) {
+                    "cherry".chars().forEach(letter -> minecraft.screen.charTyped((char) letter, 0));
+                }
+                if (waited == 10) {
+                    clickPlace(minecraft, 0);
+                }
+                when(waited > 30 && song("Beep Menu").places().equals(List.of("menu", "minecraft:cherry_grove")), "has one particular biome", () -> {
+                    Scene.picture("67-one-biome");
+                    minecraft.screen.onClose();
+                });
+            }
+            case 12 -> when(waited == 20, "left the world", () -> {
+                leaving = true;
+                minecraft.tell(() -> {
+                    minecraft.level.disconnect();
+                    minecraft.disconnect();
+                    minecraft.setScreen(new TitleScreen());
+                });
+            });
             default -> {
             }
         }
+    }
+
+    /** There's no world here, so the scene has no clock of its own. */
+    private static void onMainMenu() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != null || !(minecraft.screen instanceof TitleScreen)) {
+            return;
+        }
+        if (++menu == 300) {
+            if (!MenuSong.isPlaying()) {
+                throw new IllegalStateException("The main menu should have a song, from " + MenuSong.file());
+            }
+            Scene.picture("66-main-menu");
+            LogUtils.getLogger().info("rhys_music scene: plays on the main menu");
+            minecraft.stop();
+        }
+    }
+
+    /** @param x how far into the list of songs */
+    private static void click(Minecraft minecraft, int x, int row) {
+        int wide = Math.min(minecraft.screen.width - 6, 420);
+        minecraft.screen.mouseClicked((minecraft.screen.width - wide) / 2.0 + x, Math.max((minecraft.screen.height - 236) / 2, 0) + 63 + row * 14 + 7, 0);
+    }
+
+    private static void clickPlace(Minecraft minecraft, int row) {
+        int wide = Math.min(minecraft.screen.width - 6, 420);
+        minecraft.screen.mouseClicked((minecraft.screen.width - wide) / 2.0 + wide * 2 / 5 + 12, Math.max((minecraft.screen.height - 236) / 2, 0) + 67 + row * 11 + 5, 0);
+    }
+
+    private static void press(Minecraft minecraft, String text) {
+        for (var child : List.copyOf(minecraft.screen.children())) {
+            if (child instanceof Button button && button.visible && button.active && button.getMessage().getString().equals(text)) {
+                minecraft.screen.mouseClicked(button.getX() + 5, button.getY() + 5, 0);
+                return;
+            }
+        }
+        throw new IllegalStateException("There's no button that says " + text);
     }
 
     private static void when(boolean done, String what, Runnable then) {

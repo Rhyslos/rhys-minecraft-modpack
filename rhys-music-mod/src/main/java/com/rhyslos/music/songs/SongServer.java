@@ -126,7 +126,8 @@ public final class SongServer {
         UnlockedSongs unlocked = UnlockedSongs.of(player.server);
         List<Messages.Song> list = new ArrayList<>();
         for (SongLibrary.Entry song : songs.songs().values()) {
-            boolean has = unlocked.has(player.getUUID(), song.id());
+            // Everyone hears the one on the main menu, so it's no secret.
+            boolean has = unlocked.has(player.getUUID(), song.id()) || songs.places(song.id()).contains(Groups.MENU);
             // The name isn't even sent until it's unlocked.
             list.add(new Messages.Song(song.id(), has || canEdit ? song.name() : "", song.size(), song.seconds(), has, songs.places(song.id())));
         }

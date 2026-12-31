@@ -7,6 +7,7 @@ import com.rhyslos.music.songs.Messages;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.shared.Places;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -82,7 +83,7 @@ public final class SongPlayer {
     }
 
     public static void pick(String song) {
-        if (SongFiles.isReady(song)) {
+        if (SongFiles.isReady(song) && !isMuted()) {
             stop(10);
             paused = false;
             picked = true;
@@ -115,6 +116,28 @@ public final class SongPlayer {
         paused = false;
         picked = false;
         pause = 10;
+    }
+
+    /** Stops for a little while, and then the music follows the biomes again. */
+    public static void quiet() {
+        skip();
+        pause = 200;
+    }
+
+    /** Whether music or all sound is turned off in Minecraft's own settings. */
+    public static boolean isMuted() {
+        Options options = Minecraft.getInstance().options;
+        return options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || options.getSoundSourceVolume(SoundSource.MASTER) <= 0;
+    }
+
+    public static void unmute() {
+        Options options = Minecraft.getInstance().options;
+        for (SoundSource source : List.of(SoundSource.MUSIC, SoundSource.MASTER)) {
+            if (options.getSoundSourceVolume(source) <= 0) {
+                options.getSoundSourceOptionInstance(source).set(0.5);
+            }
+        }
+        options.save();
     }
 
     // Playing
@@ -171,7 +194,7 @@ public final class SongPlayer {
 
     /** Minecraft's own music stays quiet while there's a song for this place. */
     public static void onSelectMusic(SelectMusicEvent event) {
-        if (sound != null || fitting.stream().anyMatch(SongFiles::isReady)) {
+        if (Minecraft.getInstance().level == null ? MenuSong.file() != null : sound != null || fitting.stream().anyMatch(SongFiles::isReady)) {
             event.setMusic(null);
         }
     }
@@ -187,9 +210,14 @@ public final class SongPlayer {
             fitting = findFitting();
         }
         SongFiles.tick(fitting);
-        if (minecraft.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || minecraft.options.getSoundSourceVolume(SoundSource.MASTER) <= 0) {
+        if (player.tickCount % 20 == 0) {
+            MenuSong.remember();
+        }
+        if (isMuted()) {
             // Nobody would hear it, so it doesn't count either.
             stop(1);
+            picked = false;
+            paused = false;
             return;
         }
         if (sound == null) {

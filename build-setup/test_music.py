@@ -6,7 +6,7 @@ test_music.py listen         tells which beeps were heard, second by second
 import array, math, os, struct, subprocess, sys, wave
 
 RECORDING = '/tmp/rhys_music.wav'
-BEEPS = {'Beep Plains': 440, 'Beep Night': 880, 'Beep Desert': 1320}
+BEEPS = {'Beep Plains': 440, 'Beep Night': 880, 'Beep Desert': 1320, 'Beep Menu': 660}
 
 def beep(path, tone, seconds):
     samples = array.array('h', (int(12000 * math.sin(2 * math.pi * tone * i / 44100)) for i in range(44100 * seconds)))
@@ -61,7 +61,7 @@ def listen():
         else: runs.append([name, 1])
     print('HEARD', ', '.join(f'{name} {length}s' for name, length in runs))
     order = [name for name, length in runs if name != 'silence' and length >= 3]
-    wanted = ['Beep Plains', 'Beep Plains', 'Beep Night', 'Beep Plains', 'Beep Night']
+    wanted = ['Beep Plains', 'Beep Plains', 'Beep Night', 'Beep Plains', 'Beep Desert', 'Beep Menu']
     assert order == wanted, f'Expected {wanted}'
 
 if sys.argv[1] == 'make': make(sys.argv[2])

@@ -15,7 +15,8 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 1. Start the server, or a world, once. The mod makes the folder `config/rhys_music/songs`.
 2. Put songs in it as `.ogg` files (Ogg Vorbis). The name of the file is the name players see. They show up after about 10 seconds, without a restart.
-3. Press `M` in the game, and then **Set up songs**. Pick a song on the left, and tick where it plays on the right.
+3. Press `M` in the game, and then **Set up songs**. Pick a song on the left, and tick where it plays on the right. The button beside a song plays it, and **Not used yet** shows the ones without a place.
+4. One song can have **Play on the main menu**.
 
 Only operators, and whoever owns the world, can set up songs. The choices are saved in `config/rhys_music/places.json`. A renamed song keeps its places and stays unlocked.
 
@@ -37,8 +38,15 @@ A song can have as many places as you like. When several places fit, the most sp
 - **After a song:** 5 to 15 seconds of silence before the next one.
 - **Places without songs:** normal Minecraft music.
 
+**The main menu**
+
+- One song plays there, with a few seconds of silence before it starts over.
+- Everyone who has joined the server hears it too, from the next time they're on the main menu. It counts as unlocked.
+- Each player's game remembers the song from the last world that had one, in `rhys_music_downloads/main_menu.txt`.
+
 **The music player**
 
+- If music is turned off in Minecraft's sound settings, both pages say so. **Set up songs** has a button that turns it on.
 - Opens with `M`. It has search, pause, skip, repeat and its own volume.
 - **Biome mode** follows where you are. **Picking a song** plays it to the end wherever you go, and then biome mode takes over again.
 - A song is unlocked after 10 seconds of listening out in the world. Locked songs are shown as `???` with a hint about where they play, and come up more often than the ones you have.

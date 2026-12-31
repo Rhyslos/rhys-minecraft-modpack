@@ -83,7 +83,7 @@ public final class SnowCover {
             settle(level, chunk, true);
         }
         Month month = Calendar.month(level);
-        if (month == Month.WINTER || month == Month.SPRING && Winter.sinceMonthBegan(level) < melts() + 24000) {
+        if (month == Month.WINTER || month == Month.SPRING) {
             for (int i = Math.min(Mth.positiveCeilDiv(LOADED.size(), TICKS_PER_ROUND), LOADED.size()); i > 0; i--) {
                 long chunk = LOADED.firstLong();
                 LOADED.addAndMoveToLast(chunk);

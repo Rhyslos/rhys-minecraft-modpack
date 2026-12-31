@@ -105,7 +105,7 @@ public final class ClientScene {
             case 860 -> Scene.run("time set 777000");
             case 1260 -> {
                 Scene.picture("38-blizzard");
-                Scene.run("time set 783000");
+                Scene.run("time set 794000");
             }
             case 1660 -> {
                 Scene.picture("39-after-the-blizzard");
@@ -118,13 +118,13 @@ public final class ClientScene {
             }
             case 1860 -> {
                 Scene.picture("40-late-winter");
-                Scene.run("time set 1002000", "tp @a 2000.5 -58 0.5 0 20");
+                Scene.run("time set 1010000", "tp @a 2000.5 -58 0.5 0 20");
             }
             case 2060 -> {
                 Scene.picture("41-melting");
                 Scene.run("time set 1062000", "tp @a 0.5 -60 0.5 0 12");
             }
-            case 2360 -> {
+            case 2800 -> {
                 Scene.picture("42-spring");
                 if (deepest(minecraft) > 0) {
                     throw new IllegalStateException("The snow should be gone in spring");

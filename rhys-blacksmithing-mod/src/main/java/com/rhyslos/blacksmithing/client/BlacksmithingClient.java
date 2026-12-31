@@ -1,5 +1,14 @@
 package com.rhyslos.blacksmithing.client;
 
+import java.util.Arrays;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.client.renderer.item.ItemProperties;
+import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.blacksmithing.registry.ModEntities;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
@@ -31,15 +40,35 @@ public final class BlacksmithingClient {
         event.register(ModMenus.SMITHING.get(), SmithingScreen::new);
     }
 
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.WORKPIECE.get(), WorkpieceRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.TONGS.get(), Blacksmithing.id("carrying"), (stack, level, holder, seed) -> stack.has(ModComponents.CARRYING) ? 1 : 0));
+    }
+
+    @SubscribeEvent
+    public static void onReload(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> MetalShape.forget());
+    }
+
+    /** Pulling the camera back a bit less than normal, so you see the metal. */
+    @SubscribeEvent
+    public static void onCameraDistance(CalculateDetachedCameraDistanceEvent event) {
+        if (Hammering.overShoulder()) {
+            event.setDistance(1.7F);
+        }
+    }
+
     /** Hot metal glows. */
     @SubscribeEvent
     public static void registerDecorations(RegisterItemDecorationsEvent event) {
-        for (Metal metal : Metal.values()) {
-            event.register(metal.ingot(), BlacksmithingClient::drawGlow);
-        }
         for (Item item : BuiltInRegistries.ITEM) {
-            String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-            if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Blacksmithing.MOD_ID) && (path.endsWith("_head") || path.endsWith("_blade") || path.endsWith("_plate"))) {
+            boolean smithed = Arrays.stream(Metal.values()).anyMatch(metal -> item == metal.ingot()) || Metal.ofGear(item.getDefaultInstance()) != null;
+            if (smithed || BuiltInRegistries.ITEM.getKey(item).getNamespace().startsWith("rhys_")) {
                 event.register(item, BlacksmithingClient::drawGlow);
             }
         }
@@ -68,7 +97,7 @@ public final class BlacksmithingClient {
             }));
         }
         if (Hot.isHot(stack)) {
-            event.getToolTip().add(Component.translatable(quality != null ? "tooltip.rhys_blacksmithing.quench" : "tooltip.rhys_blacksmithing.hot").withStyle(ChatFormatting.GOLD));
+            event.getToolTip().add(Component.translatable(Metal.ofIngot(stack) == null && !stack.has(ModComponents.WORK) ? "tooltip.rhys_blacksmithing.quench" : "tooltip.rhys_blacksmithing.hot").withStyle(ChatFormatting.GOLD));
         }
     }
 }

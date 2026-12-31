@@ -234,6 +234,11 @@ def blacksmithing():
     save(B, 'block/crude_furnace_side', stone('9a7a66', 6))
     save(B, 'block/flat_stone_anvil', over(stone('8a8b90', 7), C().line([(4, 5), (7, 8)], '5c5d62').line([(10, 4), (9, 6)], '5c5d62').dots([(6, 11), (11, 10)], 'c8704a')))
     save(B, 'item/smithing_hammer', hammer(M['iron']).image())
+    # Tongs, and the same tongs with something glowing in them.
+    tongs = lambda: C().line([(2, 13), (8, 7)], M['iron'], 2).line([(3, 14), (9, 8)], mul(M['iron'], .7), 1).line([(8, 7), (9, 3)], M['iron'], 2).line([(9, 7), (13, 6)], M['iron'], 2).dots([(8, 7), (9, 7)], '5b6066')
+    save(B, 'item/tongs', tongs().image())
+    save(B, 'item/tongs_carrying', tongs().poly([(10, 2), (13, 1), (14, 4), (11, 5)], 'ff9a24').dots([(12, 3), (13, 3)], 'ffe070').image())
+    save(B, 'item/unfinished_piece', C().poly([(2, 8), (5, 5), (12, 4), (14, 7), (11, 11), (4, 12)], '8b8f96').line([(5, 7), (10, 6)], 'b9bec4').dots([(6, 10), (9, 9)], '5b6066').image())
     fb = bricks('8a4a3e', '4a4644', 2)
     save(B, 'block/brick_forge_front', over(fb, fire(C().rect(2, 5, 13, 13, '1e1816'))))
     save(B, 'block/brick_forge_side', fb)

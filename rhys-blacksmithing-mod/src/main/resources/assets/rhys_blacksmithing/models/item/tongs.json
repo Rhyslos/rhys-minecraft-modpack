@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "rhys_blacksmithing:item/tongs"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "rhys_blacksmithing:carrying": 1
+      },
+      "model": "rhys_blacksmithing:item/tongs_carrying"
+    }
+  ]
+}

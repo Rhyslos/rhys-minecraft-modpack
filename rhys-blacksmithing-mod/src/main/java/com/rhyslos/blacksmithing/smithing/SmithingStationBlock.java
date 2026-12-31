@@ -28,8 +28,10 @@ public class SmithingStationBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide) {
-            SmithingMenu.open(player, level, pos, automatic ? SmithingMenu.Station.WATER_HAMMER : SmithingMenu.Station.FLAT_STONE);
+        if (!automatic) {
+            Forging.use(player, pos);
+        } else if (!level.isClientSide) {
+            SmithingMenu.open(player, level, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

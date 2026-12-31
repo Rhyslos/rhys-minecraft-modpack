@@ -6,11 +6,13 @@ import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
+import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.smelting.BellowsBlock;
 import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
+import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.SmithingMenu;
-import com.rhyslos.blacksmithing.smithing.SmithingMenu.Station;
+import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -20,6 +22,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -66,7 +69,7 @@ public class SmithTests {
         }
         boolean survival = RhyMods.isInstalled(RhyMods.SURVIVAL);
         helper.assertTrue(Shape.SAW_BLADE.made(Metal.COPPER).isEmpty() != survival, "saw blades come with the survival mod");
-        for (String id : new String[]{"crude_furnace", "flat_stone_anvil", "brick_forge", "bellows", "crucible", "leather_straps", "ingot_mould", "plate_mould", "tool_mould", "cooling_inlay", survival ? "foundry" : "foundry_without_survival"}) {
+        for (String id : new String[]{"crude_furnace", "flat_stone_anvil", "brick_forge", "bellows", "crucible", "leather_straps", "ingot_mould", "plate_mould", "tool_mould", "tongs", "cooling_inlay", survival ? "foundry" : "foundry_without_survival"}) {
             helper.assertTrue(hasRecipe(helper, Blacksmithing.id(id)), "missing recipe " + id);
         }
         for (String id : new String[]{"diamond_pickaxe", "netherite_pickaxe_smithing", "iron_ingot_from_nuggets", "netherite_ingot"}) {
@@ -175,18 +178,15 @@ public class SmithTests {
 
     @GameTest(template = "empty")
     public static void goodHitsMakeGoodGear(GameTestHelper helper) {
-        ServerPlayer player = player(helper, ModItems.SMITHING_HAMMER.get());
-        ItemStack fine = hammer(helper, player, Station.FLAT_STONE, Metal.BRONZE, 3, 1);
-        helper.assertTrue(fine.is(item("bronze_pickaxe_head")) && Quality.of(fine) == Quality.MASTERWORK && Hot.isHot(fine), "perfect hits should give a hot masterwork head, got " + fine);
-        ItemStack bad = hammer(helper, player, Station.FLAT_STONE, Metal.BRONZE, 3, 0.1F);
-        helper.assertTrue(Quality.of(bad) == Quality.CRUDE, "bad hits should give a crude one, not " + Quality.of(bad));
-
-        helper.assertTrue(assemble(helper, fine).isEmpty(), "hot metal can't be put together");
-        Hot.quench(fine);
-        Hot.quench(bad);
-        ItemStack best = assemble(helper, fine);
-        ItemStack worst = assemble(helper, bad);
-        helper.assertTrue(best.is(item("bronze_pickaxe")) && best.getMaxDamage() == 322 && worst.getMaxDamage() == 184, "expected 322 and 184 uses, got " + best.getMaxDamage() + " and " + worst.getMaxDamage());
+        ServerPlayer player = smith(helper, ModBlocks.FLAT_STONE_ANVIL.get());
+        ItemStack best = forge(helper, player, Metal.BRONZE, item("bronze_pickaxe"), 1);
+        helper.assertTrue(best.is(item("bronze_pickaxe")) && Quality.of(best) == Quality.MASTERWORK && Hot.isHot(best), "perfect hits should give a hot masterwork pickaxe, got " + best);
+        ItemStack worst = forge(helper, player, Metal.BRONZE, item("bronze_pickaxe"), 0.1F);
+        helper.assertTrue(Quality.of(worst) == Quality.CRUDE, "bad hits should give a crude one, not " + Quality.of(worst));
+        helper.assertTrue(player.getInventory().countItem(Items.STICK) == 0, "both should have used their 2 sticks");
+        Hot.quench(best);
+        Hot.quench(worst);
+        helper.assertTrue(best.getMaxDamage() == 322 && worst.getMaxDamage() == 184, "expected 322 and 184 uses, got " + best.getMaxDamage() + " and " + worst.getMaxDamage());
         helper.assertTrue(best.getDestroySpeed(Blocks.STONE.defaultBlockState()) > worst.getDestroySpeed(Blocks.STONE.defaultBlockState()), "the better one should be faster");
         helper.assertTrue(best.isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()) && !best.isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "bronze mines like iron");
         helper.assertTrue(item("steel_pickaxe").getDefaultInstance().isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "steel should mine obsidian");
@@ -194,33 +194,122 @@ public class SmithTests {
     }
 
     @GameTest(template = "empty")
-    public static void ironNeedsARealAnvil(GameTestHelper helper) {
-        ServerPlayer player = player(helper, ModItems.SMITHING_HAMMER.get());
-        helper.assertTrue(hammer(helper, player, Station.FLAT_STONE, Metal.IRON, 3, 1).isEmpty(), "a flat stone can't handle iron");
-        helper.assertTrue(hammer(helper, player, Station.IRON_ANVIL, Metal.IRON, 3, 0.75F).is(item("iron_pickaxe_head")), "an iron anvil can");
-        SmithingMenu cold = menu(helper, player, Station.IRON_ANVIL);
-        cold.getSlot(0).set(new ItemStack(Items.IRON_INGOT, 3));
-        helper.assertTrue("not_hot".equals(cold.problem()), "cold iron can't be hammered");
+    public static void castPartsAreStillPutTogether(GameTestHelper helper) {
+        ItemStack head = new ItemStack(item("bronze_pickaxe_head"));
+        head.set(ModComponents.QUALITY, Quality.FINE);
+        helper.assertTrue(assemble(helper, Hot.heat(head.copy(), helper.getLevel())).isEmpty(), "hot metal can't be put together");
+        ItemStack pickaxe = assemble(helper, head);
+        helper.assertTrue(pickaxe.is(item("bronze_pickaxe")) && Quality.of(pickaxe) == Quality.FINE && pickaxe.getMaxDamage() == 276, "expected a fine pickaxe with 276 uses, got " + pickaxe);
         helper.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void repairsLastForever(GameTestHelper helper) {
-        ServerPlayer player = player(helper, ModItems.SMITHING_HAMMER.get());
-        SmithingMenu menu = menu(helper, player, Station.IRON_ANVIL);
-        ItemStack sword = new ItemStack(Items.IRON_SWORD);
-        for (int i = 0; i < 5; i++) {
-            sword.setDamageValue(200);
-            menu.getSlot(0).set(new ItemStack(Items.IRON_INGOT, 5));
-            menu.getSlot(1).set(sword);
-            helper.assertTrue(menu.repairCost() == 3, "it should cost 3 ingots, not " + menu.repairCost());
-            menu.repair();
-            helper.assertTrue(sword.getDamageValue() == 0 && sword.getMaxDamage() == 250, "it should be as good as new");
-            helper.assertTrue(menu.getSlot(0).getItem().getCount() == 2, "2 ingots should be left");
+    public static void everythingIsOnTheList(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        for (Metal metal : Metal.values()) {
+            List<Forging.Choice> choices = Forging.choices(player, metal);
+            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == 9, "expected 9 " + metal + " tools and armour, got " + choices);
         }
-        menu.getSlot(0).set(new ItemStack(ModItems.STEEL_INGOT.get(), 5));
-        sword.setDamageValue(200);
-        helper.assertTrue(menu.repairCost() == 0, "steel can't repair iron");
+        List<Forging.Choice> bronze = Forging.choices(player, Metal.BRONZE);
+        helper.assertTrue(bronze.getFirst().made().is(item("bronze_sword")) && bronze.getFirst().cost() == 2 && bronze.getFirst().look() == item("bronze_blade")
+                && bronze.getFirst().extras().size() == 1 && bronze.getFirst().extras().getFirst().count() == 1, "a sword should take 2 ingots and a stick, got " + bronze.getFirst());
+        Forging.Choice chestplate = bronze.stream().filter(choice -> choice.made().is(item("bronze_chestplate"))).findFirst().orElseThrow();
+        helper.assertTrue(chestplate.cost() == 8 && chestplate.extras().getFirst().ingredient().test(new ItemStack(ModItems.LEATHER_STRAPS.get())), "a chestplate should take 8 ingots and straps, got " + chestplate);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void ironNeedsARealAnvil(GameTestHelper helper) {
+        ServerPlayer player = smith(helper, ModBlocks.FLAT_STONE_ANVIL.get());
+        helper.assertTrue(forge(helper, player, Metal.IRON, Items.IRON_PICKAXE, 1).isEmpty(), "a flat stone can't handle iron");
+        player.getInventory().clearContent();
+        player = smith(helper, Blocks.ANVIL);
+        ItemStack pickaxe = forge(helper, player, Metal.IRON, Items.IRON_PICKAXE, 0.75F);
+        helper.assertTrue(pickaxe.is(Items.IRON_PICKAXE) && Quality.of(pickaxe) == Quality.FINE, "an iron anvil can, but got " + pickaxe);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void hotMetalNeedsTongs(GameTestHelper helper) {
+        ServerPlayer player = smith(helper, Blocks.ANVIL);
+        player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 1), helper.getLevel()));
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        helper.assertTrue(lay(helper, player, ModItems.NAILS.get()) == null, "it's too hot without tongs");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
+        WorkpieceEntity piece = lay(helper, player, ModItems.NAILS.get());
+        helper.assertTrue(piece != null, "tongs should be enough");
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        Forging.take(player, piece);
+        helper.assertFalse(piece.isRemoved(), "picking it up needs tongs too");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void coldPiecesGoBackInTheFire(GameTestHelper helper) {
+        ServerPlayer player = smith(helper, Blocks.ANVIL);
+        player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 1), helper.getLevel()));
+        WorkpieceEntity piece = lay(helper, player, ModItems.NAILS.get());
+        strike(player, piece, 1);
+        strike(player, piece, 1);
+        piece.piece().set(ModComponents.HOT, new Hot(0));
+        strike(player, piece, 1);
+        helper.assertTrue(piece.work().hits() == 2, "cold metal can't be shaped");
+        Forging.take(player, piece);
+        ItemStack cold = find(player, ModItems.UNFINISHED_PIECE.get());
+        helper.assertTrue(piece.isRemoved() && !cold.isEmpty() && !Hot.isHot(cold), "you should get a cold unfinished piece, got " + cold);
+
+        SmelterBlockEntity forge = smelter(helper, ModBlocks.BRICK_FORGE.get());
+        helper.setBlock(BASE.east(), ModBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.BLOWING, true));
+        put(forge, SmelterBlockEntity.FUEL, Items.COAL, 8);
+        forge.setItem(0, cold);
+        run(helper, forge);
+        ItemStack hot = forge.getItem(SmelterBlockEntity.OUTPUT);
+        helper.assertTrue(hot.is(ModItems.UNFINISHED_PIECE) && Hot.isHot(hot), "the forge should heat it, got " + hot + " (" + forge.status() + ")");
+
+        helper.setBlock(BASE, Blocks.ANVIL);
+        player.getInventory().add(hot.copy());
+        helper.assertTrue(Forging.use(player, helper.absolutePos(BASE)), "the anvil should take it");
+        piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
+        helper.assertTrue(piece != null && piece.work().hits() == 2, "it should remember its hits");
+        for (int i = 0; i < 3; i++) {
+            strike(player, piece, 1);
+        }
+        Forging.take(player, piece);
+        helper.assertTrue(player.getInventory().countItem(ModItems.NAILS.get()) == 8, "and then become 8 nails");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void breakingTheAnvilDropsThePiece(GameTestHelper helper) {
+        ServerPlayer player = smith(helper, Blocks.ANVIL);
+        player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 1), helper.getLevel()));
+        WorkpieceEntity piece = lay(helper, player, ModItems.NAILS.get());
+        helper.setBlock(BASE, Blocks.AIR);
+        helper.succeedWhen(() -> helper.assertTrue(piece.isRemoved() && count(helper, ModItems.UNFINISHED_PIECE.get()) == 1, "the piece should fall off"));
+    }
+
+    @GameTest(template = "empty")
+    public static void repairsLastForever(GameTestHelper helper) {
+        ServerPlayer player = smith(helper, Blocks.ANVIL);
+        for (int i = 0; i < 5; i++) {
+            ItemStack sword = new ItemStack(Items.IRON_SWORD);
+            sword.setDamageValue(200);
+            player.getInventory().add(sword);
+            player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 5), helper.getLevel()));
+            Forging.Choice repair = Forging.choices(player, Metal.IRON).stream().filter(Forging.Choice::repair).findFirst().orElseThrow();
+            helper.assertTrue(repair.cost() == 3, "it should cost 3 ingots, not " + repair.cost());
+            Forging.begin(player, helper.absolutePos(BASE), repair.number());
+            WorkpieceEntity piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
+            helper.assertTrue(piece != null && find(player, Items.IRON_SWORD).isEmpty(), "the sword should lie on the anvil");
+            for (int hit = 0; hit < 3; hit++) {
+                strike(player, piece, 0.5F);
+            }
+            Forging.take(player, piece);
+            ItemStack fixed = find(player, Items.IRON_SWORD);
+            helper.assertTrue(fixed.is(Items.IRON_SWORD) && fixed.getDamageValue() == 0 && fixed.getMaxDamage() == 250 && !Hot.isHot(fixed), "it should be as good as new, got " + fixed);
+            helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 2, "2 ingots should be left");
+            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.IRON_SWORD) || stack.is(Items.IRON_INGOT), -1, player.inventoryMenu.getCraftSlots());
+        }
         helper.succeed();
     }
 
@@ -228,7 +317,7 @@ public class SmithTests {
     public static void waterHammerWorksAlone(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
         helper.setBlock(BASE, ModBlocks.WATER_HAMMER.get());
-        SmithingMenu menu = menu(helper, player, Station.WATER_HAMMER);
+        SmithingMenu menu = menu(helper, player);
         menu.getSlot(0).set(Hot.heat(new ItemStack(ModItems.STEEL_INGOT.get(), 7), helper.getLevel()));
         menu.start(Shape.BLADE);
         helper.assertTrue(player.getInventory().countItem(item("steel_blade")) == 0, "it needs a water wheel");
@@ -284,24 +373,50 @@ public class SmithTests {
         helper.assertTrue(out.is(item.asItem()) && out.getCount() == count, "expected " + count + " " + item.asItem() + ", got " + out + " (" + smelter.status() + ")");
     }
 
-    private static SmithingMenu menu(GameTestHelper helper, ServerPlayer player, Station station) {
-        return new SmithingMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BASE)), station);
+    private static SmithingMenu menu(GameTestHelper helper, ServerPlayer player) {
+        return new SmithingMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BASE)));
     }
 
-    /** Hammers a pickaxe head and takes it out of the inventory. */
-    private static ItemStack hammer(GameTestHelper helper, ServerPlayer player, Station station, Metal metal, int ingots, float timing) {
-        SmithingMenu menu = menu(helper, player, station);
-        menu.getSlot(0).set(Hot.heat(new ItemStack(metal.ingot(), ingots), helper.getLevel()));
-        menu.start(Shape.PICKAXE_HEAD);
+    /** Someone with a hammer and tongs in front of an anvil. */
+    private static ServerPlayer smith(GameTestHelper helper, Block anvil) {
+        helper.setBlock(BASE, anvil);
+        ServerPlayer player = player(helper, ModItems.SMITHING_HAMMER.get());
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
+        return player;
+    }
+
+    /** Lays hot metal on the anvil to make this. Null if it isn't allowed. */
+    private static WorkpieceEntity lay(GameTestHelper helper, ServerPlayer player, Item made) {
+        Forging.choices(player, Forging.hotMetal(player)).stream().filter(choice -> choice.made().is(made)).findFirst()
+                .ifPresent(choice -> Forging.begin(player, helper.absolutePos(BASE), choice.number()));
+        return WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
+    }
+
+    private static void strike(ServerPlayer player, WorkpieceEntity piece, float score) {
+        piece.lastHit = -10;
+        Forging.strike(player, piece, score);
+    }
+
+    /** Makes a pickaxe from start to end and takes it out of the inventory. */
+    private static ItemStack forge(GameTestHelper helper, ServerPlayer player, Metal metal, Item made, float score) {
+        player.getInventory().add(Hot.heat(new ItemStack(metal.ingot(), 3), helper.getLevel()));
+        player.getInventory().add(new ItemStack(Items.STICK, 2));
+        WorkpieceEntity piece = lay(helper, player, made);
+        if (piece == null) {
+            return ItemStack.EMPTY;
+        }
         for (int i = 0; i < 5; i++) {
-            menu.hit(timing);
+            strike(player, piece, score);
         }
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (player.getInventory().getItem(i).is(item(metal.id() + "_pickaxe_head").asItem())) {
-                return player.getInventory().removeItemNoUpdate(i);
-            }
-        }
-        return ItemStack.EMPTY;
+        Forging.take(player, piece);
+        ItemStack found = find(player, made);
+        ItemStack copy = found.copy();
+        found.setCount(0);
+        return copy;
+    }
+
+    private static ItemStack find(ServerPlayer player, Item item) {
+        return player.getInventory().items.stream().filter(stack -> stack.is(item)).findFirst().orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack assemble(GameTestHelper helper, ItemStack head) {

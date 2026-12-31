@@ -1,17 +1,29 @@
 package com.rhyslos.blacksmithing.gametest;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
-import com.rhyslos.blacksmithing.client.SmithingScreen;
+import com.rhyslos.blacksmithing.BlacksmithingClientConfig;
+import com.rhyslos.blacksmithing.client.AnvilScreen;
+import com.rhyslos.blacksmithing.client.Hammering;
+import com.rhyslos.blacksmithing.client.WorkpieceRenderer;
 import com.rhyslos.blacksmithing.metal.Hot;
-import com.rhyslos.blacksmithing.metal.Shape;
+import com.rhyslos.blacksmithing.metal.Metal;
+import com.rhyslos.blacksmithing.metal.Quality;
+import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
-import com.rhyslos.blacksmithing.smithing.SmithingMenu;
-import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.blacksmithing.smithing.Forging;
+import com.rhyslos.blacksmithing.smithing.Work;
+import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.scene.Scene;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -20,6 +32,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /** Pictures of the smithy. */
 @EventBusSubscriber(modid = Blacksmithing.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
+    private static boolean hammering;
+
     private ClientScene() {
     }
 
@@ -38,40 +52,116 @@ public final class ClientScene {
             }
             case 90 -> Scene.picture("20-smithy");
             case 91 -> {
-                Scene.run("clear @a", "setblock 0 -60 2 anvil", "tp @a 0.5 -60 0.5 0 40", "data merge block 0 -60 4 {Items:[{Slot:0b,id:\"rhys_blacksmithing:raw_iron_nugget\",count:9},{Slot:4b,id:\"coal\",count:5}]}");
+                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2 water_cauldron[level=3]", "tp @a 0.5 -60 1.5 0 32");
                 Scene.server(player -> {
-                    player.getInventory().setItem(4, new ItemStack(ModItems.SMITHING_HAMMER.get()));
+                    player.getInventory().setItem(0, new ItemStack(ModItems.SMITHING_HAMMER.get()));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
                     player.getInventory().setItem(5, Hot.heat(new ItemStack(ModItems.STEEL_INGOT.get(), 9), player.level()));
+                    player.getInventory().setItem(6, new ItemStack(Items.STICK, 4));
                 });
+                minecraft.player.getInventory().selected = 0;
             }
-            case 105 -> KeyMapping.click(minecraft.options.keyUse.getKey());
-            case 115 -> {
-                if (!(minecraft.screen instanceof SmithingScreen screen)) {
-                    throw new IllegalStateException("Right-clicking an anvil should open the smithing screen, not " + minecraft.screen);
-                }
-                minecraft.gameMode.handleInventoryMouseClick(screen.getMenu().containerId, 2 + 27 + 5, 0, ClickType.QUICK_MOVE, minecraft.player);
-            }
-            case 125 -> {
-                Scene.picture("21-pick-a-shape");
-                PlayerActions.send(SmithingMenu.START, Shape.PICKAXE_HEAD.ordinal());
-            }
-            case 140 -> Scene.picture("22-hammering");
-            case 141, 150, 159, 168, 177 -> {
-                if (minecraft.screen instanceof SmithingScreen screen) {
-                    screen.hit();
+            case 108 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 116 -> {
+                if (!(minecraft.screen instanceof AnvilScreen screen) || !screen.pick(BuiltInRegistries.ITEM.get(Blacksmithing.id("steel_pickaxe")).getDefaultInstance())) {
+                    throw new IllegalStateException("Right-clicking an anvil with hot metal should open the list, not " + minecraft.screen);
                 }
             }
-            case 190 -> {
-                Scene.picture("23-finished-head");
-                if (minecraft.player.getInventory().items.stream().noneMatch(Hot::isHot)) {
-                    throw new IllegalStateException("Hammering didn't give a hot part, holding " + minecraft.player.getInventory().items);
-                }
-                minecraft.player.closeContainer();
-                Scene.run("setblock 0 -60 2 air", "tp @a 0.5 -60 2.0 0 25");
+            case 120 -> {
+                Scene.picture("21-pick-from-the-list");
+                ((AnvilScreen) minecraft.screen).make();
             }
-            case 205 -> KeyMapping.click(minecraft.options.keyUse.getKey());
-            case 215 -> Scene.picture("24-forge-needs-bellows");
-            case 220 -> minecraft.stop();
+            case 130 -> {
+                if (piece(minecraft) == null) {
+                    throw new IllegalStateException("The metal isn't on the anvil");
+                }
+                hammering = true;
+            }
+            case 440 -> {
+                hammering = false;
+                if (!piece(minecraft).work().isDone() || Hammering.lastScore < 0.8F) {
+                    throw new IllegalStateException("Five good hits should be enough, but it's " + piece(minecraft).work() + ", last hit " + Hammering.lastScore);
+                }
+                Scene.picture("27-finished-shape");
+                KeyMapping.click(minecraft.options.keyUse.getKey());
+            }
+            case 450 -> {
+                Scene.picture("28-in-the-tongs");
+                Scene.run("tp @a 1.5 -60 1.3 0 45");
+            }
+            case 460 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 463 -> Scene.picture("29-cooling");
+            case 475 -> {
+                ItemStack made = minecraft.player.getInventory().items.stream().filter(stack -> stack.is(BuiltInRegistries.ITEM.get(Blacksmithing.id("steel_pickaxe")))).findFirst().orElse(ItemStack.EMPTY);
+                if (made.isEmpty() || Hot.isHot(made) || Quality.of(made).ordinal() < Quality.FINE.ordinal()) {
+                    throw new IllegalStateException("Expected a cold and good steel pickaxe, not " + made + " " + Quality.of(made));
+                }
+            }
+            case 480 -> {
+                // Every shape and temperature next to each other, from the side.
+                Scene.run("clear @a", "setblock 1 -60 2 air", "tp @a 2.5 -58.6 0.6 0 38", "fill 0 -60 2 4 -60 2 anvil[facing=east]", "fill 0 -60 3 4 -60 3 anvil[facing=east]", "gamemode spectator @a", "kill @e[type=rhys_blacksmithing:workpiece]");
+            }
+            case 485 -> Scene.server(player -> {
+                String[] made = {"sword", "axe", "chestplate", "shovel", "hoe"};
+                for (int i = 0; i < 10; i++) {
+                    Metal metal = i < 5 ? Metal.BRONZE : Metal.MITHRIL;
+                    String name = metal.id() + "_" + made[i % 5];
+                    Forging.Choice choice = Forging.choices(player, metal).stream().filter(found -> found.made().is(BuiltInRegistries.ITEM.get(Blacksmithing.id(name)))).findFirst().orElseThrow();
+                    ItemStack piece = Work.start(choice.made(), choice.look(), metal, false, new Hot(player.level().getGameTime() + 1800 - 360L * (i % 5)));
+                    for (int hit = 0; hit < (i < 5 ? 5 - i : 5); hit++) {
+                        piece.set(ModComponents.WORK, piece.get(ModComponents.WORK).hit(1));
+                    }
+                    WorkpieceEntity.place(player, new BlockPos(4 - i % 5, -60, i < 5 ? 2 : 3), piece);
+                }
+            });
+            case 500 -> {
+                minecraft.options.hideGui = true;
+                Scene.picture("30-shapes");
+            }
+            case 510 -> {
+                minecraft.options.hideGui = false;
+                Scene.run("gamemode survival @a", "kill @e[type=rhys_blacksmithing:workpiece]", "fill 0 -60 2 4 -60 3 air", "kill @e[type=item]", "tp @a 0.5 -60 2.0 0 25", "data merge block 0 -60 4 {Items:[{Slot:0b,id:\"rhys_blacksmithing:raw_iron_nugget\",count:9},{Slot:4b,id:\"coal\",count:5}]}");
+            }
+            case 525 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 535 -> Scene.picture("31-forge-needs-bellows");
+            case 540 -> minecraft.stop();
+            default -> {
+            }
+        }
+        if (hammering && piece(minecraft) != null) {
+            hammer(minecraft, piece(minecraft));
+        }
+    }
+
+    private static WorkpieceEntity piece(Minecraft minecraft) {
+        return minecraft.level.getEntitiesOfClass(WorkpieceEntity.class, minecraft.player.getBoundingBox().inflate(4)).stream().findFirst().orElse(null);
+    }
+
+    /** Hammers like a player would, with real clicks: aim at the spot, lift, and let go when it glows. */
+    private static void hammer(Minecraft minecraft, WorkpieceEntity piece) {
+        Vec3 spot = WorkpieceRenderer.spot(piece);
+        if (spot == null) {
+            minecraft.options.keyAttack.setDown(false);
+            return;
+        }
+        minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.add(0, 0.08, 0));
+        int hits = piece.work().hits();
+        switch ((piece.tickCount - piece.spotSince) % 34) {
+            case 2 -> {
+                // The third hit from the front, and the fourth over the shoulder.
+                minecraft.options.setCameraType(hits == 2 ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
+                BlacksmithingClientConfig.OVER_THE_SHOULDER.set(hits == 3);
+            }
+            case 5 -> {
+                KeyMapping.set(minecraft.options.keyAttack.getKey(), true);
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 13 -> {
+                Scene.picture("2" + (2 + hits) + "-hammer-up");
+                KeyMapping.set(minecraft.options.keyAttack.getKey(), false);
+            }
+            case 15 -> Scene.picture("2" + (2 + hits) + "-hammer-falling");
+            case 16 -> Scene.picture("2" + (2 + hits) + "-hammer-hits");
             default -> {
             }
         }

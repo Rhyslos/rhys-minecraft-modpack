@@ -26,6 +26,14 @@ public record Hot(long until) {
     /** Cooling in water hardens the metal. */
     public static void quench(ItemStack stack) {
         stack.remove(ModComponents.HOT);
+        settle(stack);
+    }
+
+    /** Finished gear gets its final strength once it's cold. */
+    public static void settle(ItemStack stack) {
+        if (stack.has(ModComponents.QUALITY) && Metal.ofGear(stack) != null) {
+            Quality.of(stack).applyTo(stack);
+        }
     }
 
     /** Metal that's left to cool by itself gets softer, which only matters once it has been shaped. */
@@ -38,6 +46,7 @@ public record Hot(long until) {
         if (stack.has(ModComponents.QUALITY)) {
             stack.set(ModComponents.QUALITY, Quality.of(stack).worse());
         }
+        settle(stack);
     }
 
     @Override

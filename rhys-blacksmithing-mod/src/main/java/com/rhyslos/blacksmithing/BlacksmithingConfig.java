@@ -9,12 +9,15 @@ public final class BlacksmithingConfig {
     public static final ModConfigSpec.IntValue HOT_SECONDS = BUILDER
             .comment("How long metal stays hot after you take it out of the fire.")
             .defineInRange("hotSeconds", 90, 5, 3600);
-    public static final ModConfigSpec.IntValue HAMMER_SECONDS = BUILDER
-            .comment("How long you have to finish a piece on the anvil before it's too cold.")
-            .defineInRange("hammerSeconds", 20, 5, 600);
     public static final ModConfigSpec.IntValue HITS = BUILDER
             .comment("How many hits it takes to shape a piece.")
             .defineInRange("hits", 5, 1, 20);
+    public static final ModConfigSpec.IntValue REPAIR_HITS = BUILDER
+            .comment("How many hits it takes to repair something.")
+            .defineInRange("repairHits", 3, 1, 20);
+    public static final ModConfigSpec.BooleanValue HOT_METAL_BURNS = BUILDER
+            .comment("Whether carrying hot metal without tongs in one hand hurts.")
+            .define("hotMetalBurns", true);
     public static final ModConfigSpec.IntValue BELLOWS_SECONDS = BUILDER
             .comment("How long one pump of the bellows keeps a forge hot.")
             .defineInRange("bellowsSeconds", 30, 1, 600);

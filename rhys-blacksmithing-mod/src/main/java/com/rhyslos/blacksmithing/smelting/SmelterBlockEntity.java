@@ -7,6 +7,7 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.blacksmithing.smithing.Work;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smelting.SmelterBlock.Kind;
 import net.minecraft.core.BlockPos;
@@ -194,7 +195,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
             int times = Math.min(recipe.times(input), kind().atOnce);
             return new Job(recipe.heat(), recipe.result(), times, () -> recipe.take(inputs, times));
         }
-        return foundry && !inputs.stream().anyMatch(stack -> Metal.ofIngot(stack) != null) ? null : heat(level, inputs);
+        return foundry && inputs.stream().noneMatch(stack -> Metal.ofIngot(stack) != null || stack.has(ModComponents.WORK)) ? null : heat(level, inputs);
     }
 
     /** A single kind of metal, and how much of it there is. Null if it's a mix. */
@@ -215,6 +216,12 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     /** Heats ingots, so they can be hammered. */
     private static Job heat(ServerLevel level, List<ItemStack> inputs) {
+        List<ItemStack> filled = inputs.stream().filter(stack -> !stack.isEmpty()).toList();
+        Work work = filled.size() == 1 ? filled.getFirst().get(ModComponents.WORK) : null;
+        if (work != null && !Hot.isHot(filled.getFirst())) {
+            // A piece that went cold on the anvil.
+            return new Job(work.metal().heat, Hot.heat(filled.getFirst().copyWithCount(1), level), 1, () -> take(inputs, 1));
+        }
         Metal metal = only(inputs, false);
         if (metal == null) {
             return null;

@@ -3,6 +3,8 @@ package com.rhyslos.blacksmithing.registry;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
+import com.rhyslos.blacksmithing.smithing.TongsItem;
+import com.rhyslos.blacksmithing.smithing.UnfinishedPieceItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -38,6 +40,9 @@ public final class ModItems {
     public static final DeferredItem<Item> MITHRIL_INGOT = ITEMS.registerSimpleItem("mithril_ingot", new Item.Properties().fireResistant());
 
     public static final DeferredItem<Item> SMITHING_HAMMER = ITEMS.registerSimpleItem("smithing_hammer", new Item.Properties().durability(400));
+    public static final DeferredItem<TongsItem> TONGS = ITEMS.registerItem("tongs", TongsItem::new, new Item.Properties().stacksTo(1));
+    /** Metal you've started on, taken off the anvil. */
+    public static final DeferredItem<Item> UNFINISHED_PIECE = ITEMS.registerItem("unfinished_piece", UnfinishedPieceItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> INGOT_MOULD = ITEMS.registerSimpleItem("ingot_mould", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> PLATE_MOULD = ITEMS.registerSimpleItem("plate_mould", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> TOOL_MOULD = ITEMS.registerSimpleItem("tool_mould", new Item.Properties().stacksTo(1));
@@ -69,7 +74,7 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_blacksmithing"))
             .icon(() -> SMITHING_HAMMER.get().getDefaultInstance())
-            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get()).forEach(item -> output.accept(item.get())))
             .build());
 
     private ModItems() {

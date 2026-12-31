@@ -1,5 +1,9 @@
 package com.rhyslos.blacksmithing.metal;
 
+import java.util.WeakHashMap;
+import java.util.Map;
+import net.minecraft.network.chat.Component;
+import com.rhyslos.blacksmithing.smithing.TongsItem;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.blacksmithing.registry.ModItems;
@@ -35,15 +39,38 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Hot metal cooling down, tin in river gravel, and how heavy armour is. */
 public final class MetalEvents {
+    /** How many seconds players have carried hot metal without tongs. */
+    private static final Map<Player, Integer> BARE_HANDS = new WeakHashMap<>();
+
     private MetalEvents() {
     }
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.tickCount % 5 == 0) {
+            TongsItem.update(player);
+        }
+        if (player.tickCount % 20 == 0) {
+            burn(player);
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 Hot.coolDown(player.getInventory().getItem(i), player.level());
             }
+        }
+    }
+
+    /** Hot metal needs tongs. You get a few seconds to grab them. */
+    private static void burn(ServerPlayer player) {
+        if (!BlacksmithingConfig.HOT_METAL_BURNS.get() || TongsItem.isHeldBy(player) || !player.gameMode.isSurvival() || !player.getInventory().contains(Hot::isHot)) {
+            BARE_HANDS.remove(player);
+            return;
+        }
+        int seconds = BARE_HANDS.merge(player, 1, Integer::sum);
+        player.displayClientMessage(Component.translatable("message.rhys_blacksmithing.needs_tongs"), true);
+        if (seconds > 3 && seconds % 2 == 0) {
+            player.hurt(player.damageSources().onFire(), 1);
         }
     }
 
@@ -69,8 +96,8 @@ public final class MetalEvents {
 
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (Hot.isHot(event.getItemStack()) && looksAtWater(event.getEntity())) {
-            quench(event.getEntity(), event.getItemStack());
+        if (canCool(event.getEntity(), event.getItemStack()) && looksAtWater(event.getEntity())) {
+            cool(event.getEntity(), event.getItemStack());
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
             event.setCanceled(true);
         }
@@ -78,13 +105,34 @@ public final class MetalEvents {
 
     @SubscribeEvent
     public static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!Hot.isHot(event.getItemStack())) {
+        if (!canCool(event.getEntity(), event.getItemStack())) {
             return;
         }
         if (event.getLevel().getBlockState(event.getPos()).is(Blocks.WATER_CAULDRON) || looksAtWater(event.getEntity())) {
-            quench(event.getEntity(), event.getItemStack());
+            cool(event.getEntity(), event.getItemStack());
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
             event.setCanceled(true);
+        }
+    }
+
+    /** Things you've made. Ingots and unfinished pieces stay hot when you dip the tongs. */
+    private static boolean isMade(ItemStack stack) {
+        return Hot.isHot(stack) && Metal.ofIngot(stack) == null && !stack.is(ModItems.UNFINISHED_PIECE);
+    }
+
+    private static boolean canCool(Player player, ItemStack held) {
+        return Hot.isHot(held) || held.getItem() instanceof TongsItem && player.getInventory().contains(MetalEvents::isMade);
+    }
+
+    private static void cool(Player player, ItemStack held) {
+        if (Hot.isHot(held)) {
+            quench(player, held);
+            return;
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (isMade(player.getInventory().getItem(i))) {
+                quench(player, player.getInventory().getItem(i));
+            }
         }
     }
 

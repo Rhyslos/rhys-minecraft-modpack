@@ -18,7 +18,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-blacksmithing-mod
 
-**0 of 122** placeholder textures replaced.
+**0 of 125** placeholder textures replaced.
 
 - [ ] `block/bellows.png`
 - [ ] `block/brick_forge_front.png`
@@ -131,7 +131,10 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/steel_shovel_head.png`
 - [ ] `item/steel_sword.png`
 - [ ] `item/tin_ingot.png`
+- [ ] `item/tongs.png`
+- [ ] `item/tongs_carrying.png`
 - [ ] `item/tool_mould.png`
+- [ ] `item/unfinished_piece.png`
 - [ ] `models/armor/bronze_layer_1.png`
 - [ ] `models/armor/bronze_layer_2.png`
 - [ ] `models/armor/cooling_inlay_overlay.png`

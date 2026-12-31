@@ -4,10 +4,12 @@ import com.rhyslos.blacksmithing.metal.MetalEvents;
 import com.rhyslos.blacksmithing.registry.ModArmor;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
+import com.rhyslos.blacksmithing.registry.ModEntities;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smelting.SmelterMenu;
+import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.SmithingEvents;
 import com.rhyslos.blacksmithing.smithing.SmithingMenu;
 import com.rhyslos.rhylib.RhyMods;
@@ -29,12 +31,14 @@ public class Blacksmithing {
         ModArmor.MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
         SmelterMenu.init();
         SmithingMenu.init();
+        Forging.init();
         NeoForge.EVENT_BUS.register(MetalEvents.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);
     }

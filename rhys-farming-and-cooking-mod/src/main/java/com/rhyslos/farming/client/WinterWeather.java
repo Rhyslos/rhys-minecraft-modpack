@@ -3,7 +3,9 @@ package com.rhyslos.farming.client;
 import com.rhyslos.farming.Farming;
 import com.rhyslos.farming.FarmingConfig;
 import com.rhyslos.farming.registry.ModParticles;
+import com.rhyslos.farming.seasons.Blizzard;
 import com.rhyslos.farming.seasons.Winter;
+import com.rhyslos.rhylib.network.PlayerStats;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -32,10 +34,14 @@ public final class WinterWeather {
     /** In blocks. */
     private static final float FOG_STARTS = 0;
     private static final float FOG_ENDS = 80;
+    private static final float BLIZZARD_FOG_ENDS = 28;
 
     /** How much winter there is right here, from 0 to 1. It changes slowly when you walk between warm and cold places. */
     private static float winter;
     private static float before;
+    /** The same for a blizzard. */
+    private static float storm;
+    private static float stormBefore;
 
     private WinterWeather() {
     }
@@ -60,18 +66,21 @@ public final class WinterWeather {
         float goal = outside && Winter.snows(level, level.getBiome(here).value()) ? 1 : 0;
         before = winter;
         winter += Mth.clamp(goal - winter, -0.01F, 0.01F);
+        stormBefore = storm;
+        storm += Mth.clamp((goal > 0 ? PlayerStats.received(Blizzard.STAT, 0) : 0) - storm, -0.005F, 0.005F);
         if (winter <= 0) {
             return;
         }
         ParticleStatus status = minecraft.options.particles().get();
-        float flakes = FLAKES_PER_TICK * winter * heaviness(level) * (status == ParticleStatus.ALL ? 1 : status == ParticleStatus.DECREASED ? 0.5F : 0.15F);
+        float flakes = FLAKES_PER_TICK * winter * Mth.lerp(storm, heaviness(level), 3) * (status == ParticleStatus.ALL ? 1 : status == ParticleStatus.DECREASED ? 0.5F : 0.15F);
         RandomSource random = level.random;
-        double wind = Math.sin(level.getGameTime() / 900.0) * 0.025;
+        double wind = Math.sin(level.getGameTime() / 900.0) * 0.025 + storm * (0.3 + 0.08 * Math.sin(level.getGameTime() / 45.0));
         for (float left = flakes; left > 0; left--) {
             if (left < 1 && random.nextFloat() > left) {
                 break;
             }
-            double x = eye.x + (random.nextDouble() * 2 - 1) * AROUND;
+            // In a strong wind they have to start further away to get here.
+            double x = eye.x - storm * 8 + (random.nextDouble() * 2 - 1) * AROUND;
             double z = eye.z + (random.nextDouble() * 2 - 1) * AROUND;
             int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             // Not inside houses, and not so high up that you never see it.
@@ -89,7 +98,7 @@ public final class WinterWeather {
         if (level == null || camera.getFluidInCamera() != FogType.NONE || cannotSee || !FarmingConfig.SPEC.isLoaded()) {
             return 0;
         }
-        return Mth.lerp((float) partialTick, before, winter) * (0.7F + 0.3F * heaviness(level)) * FarmingConfig.WINTER_FOG.get().floatValue();
+        return Mth.lerp((float) partialTick, before, winter) * Mth.lerp(storm, 0.7F + 0.3F * heaviness(level), 1) * FarmingConfig.WINTER_FOG.get().floatValue();
     }
 
     @SubscribeEvent
@@ -100,7 +109,7 @@ public final class WinterWeather {
         }
         float amount = Math.min(fog, 1);
         // Past 1 it only gets closer.
-        float ends = FOG_ENDS / Math.max(fog, 1);
+        float ends = Mth.lerp(Mth.lerp((float) event.getPartialTick(), stormBefore, storm), FOG_ENDS, BLIZZARD_FOG_ENDS) / Math.max(fog, 1);
         event.setNearPlaneDistance(Mth.lerp(amount, event.getNearPlaneDistance(), Math.min(event.getNearPlaneDistance(), FOG_STARTS)));
         event.setFarPlaneDistance(Mth.lerp(amount, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), ends)));
         // Only counts when it's cancelled.
@@ -131,5 +140,7 @@ public final class WinterWeather {
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         winter = 0;
         before = 0;
+        storm = 0;
+        stormBefore = 0;
     }
 }

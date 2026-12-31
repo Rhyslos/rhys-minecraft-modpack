@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 
-/** Snow in the air, and ice on the water at night. The snow never settles on the ground. */
+/** Snow in the air, and ice on the water at night. {@link SnowCover} puts it on the ground. */
 public final class Winter {
     /** Jungles, savannas and deserts are this warm or warmer, and have no winter weather. */
     private static final float TOO_WARM = 0.9F;
@@ -38,7 +38,16 @@ public final class Winter {
 
     /** Whether it snows here in winter. */
     public static boolean snows(Level level, Biome biome) {
-        return isOn(level) && FarmingConfig.WINTER_SNOW.get() && biome.hasPrecipitation() && biome.getBaseTemperature() < TOO_WARM;
+        return isOn(level) && FarmingConfig.WINTER_SNOW.get() && snowsIn(biome);
+    }
+
+    static boolean snowsIn(Biome biome) {
+        return biome.hasPrecipitation() && biome.getBaseTemperature() < TOO_WARM;
+    }
+
+    /** In ticks. */
+    static long sinceMonthBegan(Level level) {
+        return (Calendar.dayOfMonth(level) - 1) * 24000L + Math.max(level.getDayTime(), 0) % 24000;
     }
 
     /** Rain turns to snow. */

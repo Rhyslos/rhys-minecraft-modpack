@@ -150,7 +150,7 @@ public class FarmTests {
         long before = level.getDayTime();
         long month = 24000L * FarmingConfig.DAYS_PER_MONTH.get();
         List<Block> things = new ArrayList<>(List.of(Blocks.SHORT_GRASS, Blocks.FERN, Blocks.DANDELION, Blocks.POPPY, Blocks.OAK_SAPLING, Blocks.BROWN_MUSHROOM, Blocks.DEAD_BUSH, Blocks.SWEET_BERRY_BUSH, Blocks.STONE_BUTTON,
-                ModBlocks.bush(Berry.values()[0]).get(), ModBlocks.mushroom(Mushroom.values()[0]).get()));
+                ModBlocks.bush(Berry.values()[0]), ModBlocks.mushroom(Mushroom.values()[0])));
         // Only there together with the Survival mod.
         BuiltInRegistries.BLOCK.stream().filter(block -> BuiltInRegistries.BLOCK.getKey(block).getPath().startsWith("loose_")).forEach(things::add);
         helper.assertTrue(!ModList.get().isLoaded("rhys_survival") || things.size() > 12, "the loose stones and flint should be tested too");

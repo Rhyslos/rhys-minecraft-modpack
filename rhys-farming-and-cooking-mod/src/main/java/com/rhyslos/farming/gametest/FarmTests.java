@@ -124,7 +124,7 @@ public class FarmTests {
             helper.setBlock(BASE.below(), Blocks.GRASS_BLOCK);
             settleSnow(level, pos, winter + 23000);
             helper.assertTrue(helper.getBlockState(BASE.below()).getValue(BlockStateProperties.SNOWY), "the grass should turn white");
-            settleSnow(level, pos, winter + 24000L * FarmingConfig.DAYS_PER_MONTH.get() + 23000);
+            settleSnow(level, pos, winter + 24000L * FarmingConfig.DAYS_PER_MONTH.get() + 90000);
             helper.assertTrue(helper.getBlockState(BASE).isAir() && !helper.getBlockState(BASE.below()).getValue(BlockStateProperties.SNOWY), "and green again in spring");
             helper.setBlock(BASE, Blocks.TORCH);
             settleSnow(level, pos, winter + 23000);

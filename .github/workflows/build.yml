@@ -36,7 +36,7 @@ jobs:
       - name: Test on a server
         working-directory: build-setup
         run: |
-          for mod in $(ls .. | grep -E '^rhys-(blacksmithing|survival)-mod$'); do
+          for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
             [ -d "../$mod/src" ] || continue
             echo "=== $mod by itself"
             ./gradlew ":$mod:runGameTestServer" --console=plain
@@ -52,7 +52,7 @@ jobs:
         working-directory: build-setup
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null
-          for mod in $(ls .. | grep -E '^rhys-blacksmithing-mod$'); do
+          for mod in $(ls .. | grep -E '^rhys-.*-mod$'); do
             [ -d "../$mod/src" ] || continue
             echo "=== $mod"
             scene="../$mod/run/scene"
@@ -77,7 +77,6 @@ jobs:
 
       # The finished .jar files on a real server, with two players who see and help each other.
       - name: Play together
-        if: false
         working-directory: build-setup
         run: |
           which xvfb-run oggenc > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null)

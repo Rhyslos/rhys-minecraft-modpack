@@ -17,6 +17,9 @@ public final class Landscape {
 
         /** The highest block of water in a river, a lake or the sea, or {@link #DRY}. */
         int water(int x, int z);
+
+        /** Whether the land around here is gentle enough for a village. */
+        boolean allowsVillage(int x, int z);
     }
 
     /**

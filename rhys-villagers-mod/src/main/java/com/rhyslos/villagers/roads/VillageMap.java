@@ -200,6 +200,9 @@ public final class VillageMap {
             // Never asks Minecraft about planned land, because that land waits for the roads.
             int y = Landscape.land() != null ? land.ground(x, z) + 1 : generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, state);
             Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), state.sampler());
+            if (Landscape.land() != null && !Landscape.land().allowsVillage(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ())) {
+                return Optional.empty();
+            }
             return biomes.contains(biome) ? Optional.of(new Spot(chunk, hash(regionX, regionZ))) : Optional.empty();
         });
     }

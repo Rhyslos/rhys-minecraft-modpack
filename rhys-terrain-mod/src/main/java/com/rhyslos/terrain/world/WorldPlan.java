@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** The plan of the world that's running right now. */
 public record WorldPlan(Plan plan, Climate climate, Map<Long, ChunkPos> villages) {
     public static final ResourceKey<NoiseGeneratorSettings> SETTINGS = ResourceKey.create(Registries.NOISE_SETTINGS, Terrain.id("overworld"));
+    private static final int ROUGHEST = 18;
     private static volatile WorldPlan current;
 
     public static WorldPlan make(long seed, Shape shape) {
@@ -89,6 +90,11 @@ public record WorldPlan(Plan plan, Climate climate, Map<Long, ChunkPos> villages
         });
     }
 
+    /** Some mountains have no gentle spot at all. Then there's no village, and no road to it either. */
+    public boolean allowsVillage(int x, int z) {
+        return plan.uneven(x, z) <= ROUGHEST;
+    }
+
     /** How the land is, for mods that make roads. */
     private record ForRoads(Plan plan) implements Landscape.Land {
         @Override
@@ -100,6 +106,11 @@ public record WorldPlan(Plan plan, Climate climate, Map<Long, ChunkPos> villages
         public int water(int x, int z) {
             int water = plan.water(x, z);
             return water != Tile.DRY ? water : plan.ground(x, z) < Shape.SEA ? Shape.SEA : Landscape.DRY;
+        }
+
+        @Override
+        public boolean allowsVillage(int x, int z) {
+            return plan.uneven(x, z) <= ROUGHEST;
         }
     }
 

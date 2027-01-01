@@ -9,7 +9,9 @@ import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -44,7 +46,7 @@ public final class ClientScene {
             next();
         } else if (step == NAMES.length) {
             minecraft.stop();
-        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 300 && minecraft.levelRenderer.hasRenderedAllSections()) {
+        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 195 && minecraft.levelRenderer.hasRenderedAllSections()) {
             LogUtils.getLogger().info("rhys_terrain: {} after {} ticks with {} chunks", NAMES[step], waited, loaded(minecraft));
             Scene.picture(NAMES[step]);
             next();
@@ -72,7 +74,7 @@ public final class ClientScene {
                 case 1 -> waterfall(plan);
                 case 2 -> lake(plan);
                 case 3 -> onRoad(plan, true);
-                case 4 -> village();
+                case 4 -> village(player.serverLevel());
                 case 5 -> onRoad(plan, false);
                 case 6 -> highest(plan, 0, 0, 7000);
                 default -> new int[]{0, 100, 0};
@@ -141,13 +143,26 @@ public final class ClientScene {
         return best;
     }
 
-    private static int[] village() {
+    private static int[] village(ServerLevel level) {
         if (Landscape.roads() == null) {
             return null;
         }
-        // A road always starts in the middle of a village.
-        Landscape.Way way = Landscape.roads().near(-400, -400, 400, 400).stream().findFirst().orElse(null);
-        return way == null ? null : new int[]{way.x()[0], (int) way.y()[0], way.z()[0]};
+        // A road always goes from the middle of one village to another.
+        int real = 0;
+        int all = 0;
+        int[] best = null;
+        for (Landscape.Way way : Landscape.roads().near(-1500, -1500, 1500, 1500)) {
+            for (int i : new int[]{0, way.x().length - 1}) {
+                boolean there = level.getChunk(way.x()[i] >> 4, way.z()[i] >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream().anyMatch(start -> start.isValid() && start.getPieces().size() > 10);
+                all++;
+                real += there ? 1 : 0;
+                if (there && (best == null || way.y()[i] > best[1])) {
+                    best = new int[]{way.x()[i], (int) way.y()[i], way.z()[i]};
+                }
+            }
+        }
+        LogUtils.getLogger().info("rhys_terrain: {} of {} roads end in a real village", real, all);
+        return best;
     }
 
     private static int[] waterfall(Plan plan) {

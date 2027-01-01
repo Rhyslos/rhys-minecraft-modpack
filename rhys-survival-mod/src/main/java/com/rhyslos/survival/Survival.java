@@ -6,6 +6,7 @@ import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.shared.WaterPower;
 import com.rhyslos.survival.bags.Bags;
+import com.rhyslos.survival.crafting.FailedWood;
 import com.rhyslos.survival.crafting.Stations;
 import com.rhyslos.survival.food.FoodEvents;
 import com.rhyslos.survival.grapple.GrapplingHook;
@@ -64,6 +65,7 @@ public class Survival {
         GrapplingHook.init();
         WaterPower.addWheel((level, pos) -> level.getBlockState(pos).is(ModBlocks.WATER_WHEEL) && WaterWheelBlock.isTurning(level, pos));
         Skills.addPage(MOD_ID, "woodworking");
+        Skills.addLeftovers(FailedWood::collect);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> GrapplingHook.forgetAll());
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);

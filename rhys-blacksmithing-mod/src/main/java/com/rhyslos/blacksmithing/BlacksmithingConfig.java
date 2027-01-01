@@ -14,7 +14,7 @@ public final class BlacksmithingConfig {
             .defineInRange("hitsMultiplier", 1.0, 0.1, 10.0);
     public static final ModConfigSpec.IntValue REPAIR_HITS = BUILDER
             .comment("How many hits it takes to repair something.")
-            .defineInRange("repairHits", 3, 1, 20);
+            .defineInRange("hitsToRepair", 6, 1, 40);
     public static final ModConfigSpec.BooleanValue HOT_METAL_BURNS = BUILDER
             .comment("Whether carrying hot metal without tongs in one hand hurts.")
             .define("hotMetalBurns", true);

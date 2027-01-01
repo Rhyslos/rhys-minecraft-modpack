@@ -8,6 +8,7 @@ import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smelting.SmelterBlock.Kind;
+import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.Work;
 import com.rhyslos.rhylib.shared.Fuel;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /** Melts metal into ingots, and heats them for the anvil. */
 public class SmelterBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
@@ -202,6 +204,10 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         if (foundry && !items.get(MOULD).is(ModItems.INGOT_MOULD)) {
             return null;
         }
+        Job failed = meltFailedWork(inputs);
+        if (failed != null) {
+            return failed;
+        }
         SmeltingRecipe.Input input = new SmeltingRecipe.Input(inputs);
         // Iron nuggets can become bits of iron in a crude furnace, or whole ingots in a hotter one. Pick the best it can do.
         int hottest = kind().ordinal() + 1;
@@ -212,6 +218,17 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
             return new Job(recipe.heat(), recipe.result(), times, () -> recipe.take(inputs, times));
         }
         return foundry && inputs.stream().noneMatch(stack -> Metal.ofIngot(stack) != null || stack.has(ModComponents.WORK)) ? null : heat(level, inputs);
+    }
+
+    /** Two failed pieces of the same metal become an ingot again. Other things can lie beside them. */
+    private Job meltFailedWork(List<ItemStack> inputs) {
+        Metal metal = inputs.stream().map(FailedWorkItem::metal).filter(Objects::nonNull).findFirst().orElse(null);
+        if (metal == null) {
+            return null;
+        }
+        List<ItemStack> pieces = inputs.stream().filter(stack -> FailedWorkItem.metal(stack) == metal).toList();
+        int times = Math.min(pieces.stream().mapToInt(ItemStack::getCount).sum() / FailedWorkItem.PER_INGOT, kind().atOnce);
+        return times == 0 ? null : new Job(metal.heat, new ItemStack(metal.ingot()), times, () -> take(pieces, times * FailedWorkItem.PER_INGOT));
     }
 
     /** A single kind of metal, and how much of it there is. Null if it's a mix. */

@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.metal;
 
+import com.mojang.serialization.Codec;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -7,6 +8,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 /** Every metal you can smith. The heat is 1 for a crude furnace, 2 for a forge with bellows and 3 for a foundry. */
@@ -19,6 +21,9 @@ public enum Metal {
     /** As strong as mithril, but it lasts far longer and isn't light. */
     SINANITE(3, true, Blacksmithing.MOD_ID),
     NETHERITE(3, true, "minecraft");
+
+    /** Bad saved data becomes iron. */
+    public static final Codec<Metal> CODEC = Codec.STRING.xmap(name -> Arrays.stream(values()).filter(metal -> metal.id().equals(name)).findFirst().orElse(IRON), Metal::id);
 
     public final int heat;
     /** Too hard for a flat stone. */

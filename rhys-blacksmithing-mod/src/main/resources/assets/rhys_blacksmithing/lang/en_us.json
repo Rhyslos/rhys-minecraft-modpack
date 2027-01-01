@@ -224,5 +224,16 @@
   "item.rhys_blacksmithing.blazing_rhycorium": "Blazing Rhycorium",
   "tooltip.rhys_blacksmithing.hot_fuel": "Gets a foundry hot enough for mithril, sinanite and netherite",
   "tooltip.rhys_blacksmithing.fast_fuel": "Three times as fast",
-  "status.rhys_blacksmithing.needs_hot_fuel": "Needs briquettes"
+  "status.rhys_blacksmithing.needs_hot_fuel": "Needs briquettes",
+  "item.rhys_blacksmithing.failed_metalwork": "Failed Metalwork",
+  "item.rhys_blacksmithing.failed_metalwork.of": "Failed %s Work",
+  "tooltip.rhys_blacksmithing.failed_metalwork": "Worth half an ingot. Melt two of them into a new one.",
+  "gui.rhys_blacksmithing.chance": "Chance: %s%%",
+  "metal.rhys_blacksmithing.copper": "Copper",
+  "metal.rhys_blacksmithing.bronze": "Bronze",
+  "metal.rhys_blacksmithing.iron": "Iron",
+  "metal.rhys_blacksmithing.steel": "Steel",
+  "metal.rhys_blacksmithing.mithril": "Mithril",
+  "metal.rhys_blacksmithing.sinanite": "Sinanite",
+  "metal.rhys_blacksmithing.netherite": "Netherite"
 }

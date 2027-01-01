@@ -55,6 +55,7 @@ def survival():
     save(S, 'block/pelt_drying_rack', over(noise('7a5a36', .1), hide('b08a5e').ring(0, 0, 15, 15, 'c2aa6b')))
 
     save(S, 'item/small_pouch', pouch('b08a5e').image())
+    save(S, 'item/failed_woodwork', C().poly([(1, 10), (4, 7), (9, 9), (7, 13), (2, 13)], WOOD).poly([(8, 3), (12, 2), (14, 8), (11, 11), (10, 7)], mul(WOOD, .8)).line([(3, 4), (7, 6)], mul(WOOD, 1.1), 2).line([(3, 10), (7, 11)], mul(WOOD, .7)).line([(11, 4), (12, 8)], mul(WOOD, .6)).image())
     pack = C().rect(3, 4, 12, 13, 'a5875f').rect(5, 8, 10, 12, '8a6d48').rect(3, 3, 12, 6, '8a4f2a').rect(6, 1, 9, 2, 'c9b27a').dots([(7, 7), (8, 7)], 'd9b84a')
     save(S, 'item/backpack', pack.image())
     for n, im in (('pouch', pouch('b08a5e').image()), ('backpack', pack.image())):
@@ -266,6 +267,7 @@ def blacksmithing():
     tongs = lambda: C().line([(2, 13), (8, 7)], M['iron'], 2).line([(3, 14), (9, 8)], mul(M['iron'], .7), 1).line([(8, 7), (9, 3)], M['iron'], 2).line([(9, 7), (13, 6)], M['iron'], 2).dots([(8, 7), (9, 7)], '5b6066')
     save(B, 'item/tongs', tongs().image())
     save(B, 'item/tongs_carrying', tongs().poly([(10, 2), (13, 1), (14, 4), (11, 5)], 'ff9a24').dots([(12, 3), (13, 3)], 'ffe070').image())
+    save(B, 'item/failed_metalwork', C().poly([(2, 9), (4, 5), (7, 7), (9, 3), (12, 5), (11, 8), (14, 10), (11, 13), (7, 11), (4, 13)], 'd0d0d0').line([(5, 8), (8, 9)], '8a8a8a').line([(10, 5), (9, 8)], '8a8a8a').dots([(11, 11), (5, 11), (10, 4)], '707070').image())
     save(B, 'item/unfinished_piece', C().poly([(2, 8), (5, 5), (12, 4), (14, 7), (11, 11), (4, 12)], '8b8f96').line([(5, 7), (10, 6)], 'b9bec4').dots([(6, 10), (9, 9)], '5b6066').image())
     save(B, 'particle/spark', C().rect(5, 5, 10, 10, 'ffffff').rect(6, 4, 9, 11, 'ffffff').rect(4, 6, 11, 9, 'ffffff').image(outline=False))
     fb = bricks('8a4a3e', '4a4644', 2)

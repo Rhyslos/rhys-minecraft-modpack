@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.Rhylib;
 import com.rhyslos.rhylib.RhylibConfig;
-import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.mixin.ResultSlotAccessor;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.network.Send;
 import com.rhyslos.rhylib.shared.Discoveries;
@@ -19,10 +19,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BushBlock;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,17 +53,17 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
- * The skill trees. Each craft has a page, written in a file in the mod it belongs to. You learn one box at a time,
- * which takes time, and then you have to make its key item once before the next box opens.
+ * The skill trees. Each craft has a page, written in a file in the mod it belongs to. When a box is open you can attempt
+ * to make its key item. It fails often at first, and a bit less every time. When it works out, you've learned the box
+ * and the next one opens.
  */
 public final class Skills {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int DAY = 24000;
     private static final int EVERY = 20;
-    private static final ResourceLocation LEARN = id("learn_skill");
     /** Which box you need for what you're trying to craft, counted from 1, so the screen can say so. */
     public static final ResourceLocation HINT = id("needs_skill");
 
@@ -80,27 +84,25 @@ public final class Skills {
     public static Consumer<State> onNews = before -> {
     };
 
-    /** Everything a player's game needs to show the tree. The server decides how long things take. */
-    public record State(boolean on, SkillProgress progress, float speed) implements CustomPacketPayload {
-        static final State OFF = new State(false, new SkillProgress(), 1);
+    /** Everything a player's game needs to show the tree. */
+    public record State(boolean on, SkillProgress progress, Odds odds) implements CustomPacketPayload {
+        static final State OFF = new State(false, new SkillProgress(), new Odds(1, 0, 1));
         public static final Type<State> TYPE = new Type<>(id("skills"));
-        static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, State::on, ByteBufCodecs.fromCodec(SkillProgress.CODEC), State::progress, ByteBufCodecs.FLOAT, State::speed, State::new);
+        static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, State::on, ByteBufCodecs.fromCodec(SkillProgress.CODEC), State::progress, Odds.CODEC, State::odds, State::new);
 
         @Override
         public Type<State> type() {
             return TYPE;
         }
 
+        /** Whether you can make everything in it. */
         public boolean isLearned(SkillBox box) {
-            return box.rank() == 0 || progress.learned.contains(box.id());
+            return box.rank() == 0 || (box.hasAttempts() ? progress.learned.contains(box.id()) : isOpen(box) && hasNeeds(box));
         }
 
+        /** Whether the next box opens. */
         public boolean isDone(SkillBox box) {
-            return progress.done.contains(box.id());
-        }
-
-        public boolean isLearning(SkillBox box) {
-            return progress.learning.equals(box.id());
+            return (box.hasAttempts() ? progress.learned : progress.done).contains(box.id());
         }
 
         /** Whether you've had what it needs from somewhere else. */
@@ -112,16 +114,54 @@ public final class Skills {
             return before(box).stream().allMatch(this::isDone);
         }
 
-        public boolean canLearn(SkillBox box) {
-            return !isLearned(box) && isOpen(box) && hasNeeds(box);
+        public boolean canTry(SkillBox box) {
+            return box.hasAttempts() && !isLearned(box) && isOpen(box) && hasNeeds(box);
         }
 
-        public int ticksLeft(SkillBox box) {
-            return progress.left.getOrDefault(box.id(), ticks(box));
+        public int tries(SkillBox box) {
+            return progress.tries.getOrDefault(box.id(), 0);
+        }
+
+        /** From 0 to 1, for the next attempt. */
+        public float chance(SkillBox box) {
+            return odds.after(tries(box));
+        }
+
+        public int percent(SkillBox box) {
+            return Math.round(chance(box) * 100);
         }
     }
 
+    /**
+     * How likely an attempt is to work out.
+     *
+     * @param most the attempt that always works
+     */
+    public record Odds(float first, float extra, int most) {
+        static final StreamCodec<ByteBuf, Odds> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Odds::first, ByteBufCodecs.FLOAT, Odds::extra, ByteBufCodecs.VAR_INT, Odds::most, Odds::new);
+
+        public float after(int failures) {
+            return failures + 1 >= most ? 1 : Math.min(first + extra * failures, 1);
+        }
+    }
+
+    /** What's left of a failed attempt. Each mod can handle its own kind of material. */
+    public interface Leftovers {
+        /**
+         * @param wanted what it was going to be
+         * @param used   the materials, one of each. Take out what you handle.
+         * @param back   what the player gets instead
+         */
+        void collect(ItemStack wanted, List<ItemStack> used, List<ItemStack> back);
+    }
+
+    private static final List<Leftovers> LEFTOVERS = new CopyOnWriteArrayList<>();
+
     private Skills() {
+    }
+
+    /** Makes sure that what it saves about players is ready in time. */
+    public static void init() {
     }
 
     private static ResourceLocation id(String path) {
@@ -173,7 +213,7 @@ public final class Skills {
         for (SkillBox box : found.values()) {
             Set<String> before = new LinkedHashSet<>();
             skipMissing(box.id(), after, found, before);
-            list.add(new SkillBox(box.id(), box.title(), box.text(), box.rank(), box.column(), box.row(), List.copyOf(before), box.things(), box.key(), box.gotten(), box.needs()));
+            list.add(new SkillBox(box.id(), box.title(), box.text(), box.rank(), box.column(), box.row(), List.copyOf(before), box.things(), box.key(), box.gotten(), box.sure(), box.needs()));
         }
         return new SkillPage(page, json.get("name").getAsString(), json.get("order").getAsInt(), 0xFF000000 | Integer.parseInt(json.get("colour").getAsString(), 16), list);
     }
@@ -198,11 +238,6 @@ public final class Skills {
         return box.after().stream().map(boxes::get).toList();
     }
 
-    /** One day for an apprentice box, and up to four for a master. */
-    public static int ticks(SkillBox box) {
-        return box.rank() * DAY;
-    }
-
     // What players can make
 
     private static boolean isOn(Player player) {
@@ -210,15 +245,30 @@ public final class Skills {
     }
 
     public static State state(Player player) {
-        return player.level().isClientSide ? received : new State(isOn(player), player.getData(PROGRESS), RhylibConfig.LEARNING_SPEED.get().floatValue());
+        return player.level().isClientSide ? received : new State(isOn(player), player.getData(PROGRESS), new Odds(RhylibConfig.FIRST_CHANCE.get().floatValue(), RhylibConfig.EXTRA_CHANCE.get().floatValue(), RhylibConfig.MOST_TRIES.get()));
     }
 
     public static State received() {
         return received;
     }
 
-    /** The box you have to learn before you can make this, or null when you can make it already. */
+    /** The box you have to learn before you can make this, or null when you can make it, or at least try. */
     public static SkillBox missing(Player player, ItemStack stack) {
+        SkillBox locking = locking(player, stack);
+        return locking != null && trying(player, stack) != null ? null : locking;
+    }
+
+    /** The box you'd learn if an attempt at this works out, or null when it isn't an attempt. */
+    public static SkillBox trying(Player player, ItemStack stack) {
+        if (locking(player, stack) == null) {
+            return null;
+        }
+        State state = state(player);
+        return boxes.values().stream().filter(box -> box.isKey(stack) && state.canTry(box)).findFirst().orElse(null);
+    }
+
+    /** The first box with this in it, when none of them is learned. */
+    private static SkillBox locking(Player player, ItemStack stack) {
         if (stack.isEmpty() || !isOn(player) || player.hasInfiniteMaterials()) {
             return null;
         }
@@ -262,7 +312,7 @@ public final class Skills {
             if (box.needs() != null && box.needs().thing().is(stack)) {
                 news |= progress.found.add(box.id());
             }
-            if ((box.gotten() || !onlyGotten) && !state.isDone(box) && state.isLearned(box) && box.isKey(stack)) {
+            if (!box.hasAttempts() && (box.gotten() || !onlyGotten) && !state.isDone(box) && state.isLearned(box) && box.isKey(stack)) {
                 news |= progress.done.add(box.id());
             }
         }
@@ -282,7 +332,8 @@ public final class Skills {
             menu.setRemoteSlot(0, ItemStack.EMPTY);
             serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, ItemStack.EMPTY));
         }
-        PlayerStats.send(serverPlayer, HINT, missing == null ? 0 : new ArrayList<>(boxes.keySet()).indexOf(missing.id()) + 1);
+        SkillBox about = missing == null ? trying(player, result.getItem(0)) : missing;
+        PlayerStats.send(serverPlayer, HINT, about == null ? 0 : new ArrayList<>(boxes.keySet()).indexOf(about.id()) + 1);
     }
 
     /** The box from the hint, or null. */
@@ -292,7 +343,7 @@ public final class Skills {
         return number <= 0 || number > boxes.size() ? null : new ArrayList<>(boxes.values()).get(number - 1);
     }
 
-    // Learning
+    // Attempts
 
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(State.TYPE, State.CODEC, (state, context) -> {
@@ -302,48 +353,79 @@ public final class Skills {
         });
     }
 
-    public static void init() {
-        PlayerActions.handle(LEARN, (player, number) -> {
-            List<SkillBox> all = new ArrayList<>(pages().stream().flatMap(page -> page.boxes().stream()).toList());
-            if (number >= 0 && number < all.size()) {
-                learn(player, all.get(number));
+    public static void addLeftovers(Leftovers leftovers) {
+        LEFTOVERS.add(leftovers);
+    }
+
+    /** Sees whether an attempt works out. If it does, the player has learned the box. */
+    public static boolean attempt(ServerPlayer player, SkillBox box) {
+        SkillProgress progress = player.getData(PROGRESS);
+        boolean works = player.getRandom().nextFloat() < state(player).chance(box);
+        if (works) {
+            progress.tries.remove(box.id());
+            progress.learned.add(box.id());
+            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
+        } else {
+            progress.tries.merge(box.id(), 1, Integer::sum);
+            player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.6F, 0.8F);
+            player.displayClientMessage(Component.translatable("message.rhylib.failed", state(player).percent(box)), true);
+        }
+        send(player);
+        return works;
+    }
+
+    /** Gives back about half of the materials from a failed attempt. */
+    public static void giveLeftovers(ServerPlayer player, ItemStack wanted, List<ItemStack> materials) {
+        List<ItemStack> used = new ArrayList<>(materials);
+        List<ItemStack> back = new ArrayList<>();
+        LEFTOVERS.forEach(leftovers -> leftovers.collect(wanted, used, back));
+        // Every second one of a kind, and a lucky toss for the last.
+        while (!used.isEmpty()) {
+            ItemStack first = used.getFirst();
+            int count = (int) used.stream().filter(stack -> ItemStack.isSameItemSameComponents(stack, first)).count();
+            used.removeIf(stack -> ItemStack.isSameItemSameComponents(stack, first));
+            int half = (count + (player.getRandom().nextBoolean() ? 1 : 0)) / 2;
+            if (half > 0) {
+                back.add(first.copyWithCount(half));
             }
-        });
+        }
+        back.forEach(stack -> give(player, stack));
     }
 
-    /** From the player's own game. */
-    public static void askToLearn(SkillBox box) {
-        PlayerActions.send(LEARN, pages().stream().flatMap(page -> page.boxes().stream()).toList().indexOf(box));
+    private static void give(ServerPlayer player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
     }
 
-    /** Starts on a box. What you've done on another one is kept, so you can go back to it. */
-    public static boolean learn(ServerPlayer player, SkillBox box) {
-        if (!isOn(player) || !state(player).canLearn(box)) {
+    /** Clicking the result of a recipe you're still trying. Returns false when it's a normal one. */
+    public static boolean tryGrid(AbstractContainerMenu menu, int index, Player player) {
+        if (index < 0 || index >= menu.slots.size() || !(menu.slots.get(index) instanceof ResultSlot slot)) {
             return false;
         }
-        SkillProgress progress = player.getData(PROGRESS);
-        progress.learning = progress.learning.equals(box.id()) ? "" : box.id();
-        progress.left.putIfAbsent(box.id(), ticks(box));
-        send(player);
-        return true;
-    }
-
-    /** Lets some time pass for what a player is learning. */
-    public static void study(ServerPlayer player, int ticks) {
-        SkillProgress progress = player.getData(PROGRESS);
-        SkillBox box = box(progress.learning);
+        SkillBox box = trying(player, slot.getItem());
         if (box == null) {
-            return;
+            return false;
         }
-        int left = progress.left.getOrDefault(box.id(), ticks(box)) - Math.max((int) Math.round(ticks * RhylibConfig.LEARNING_SPEED.get()), 1);
-        if (left > 0) {
-            progress.left.put(box.id(), left);
-            return;
+        if (player instanceof ServerPlayer serverPlayer) {
+            ItemStack wanted = slot.getItem().copy();
+            CraftingContainer grid = ((ResultSlotAccessor) slot).rhylib$grid();
+            List<ItemStack> used = new ArrayList<>();
+            for (ItemStack stack : grid.getItems()) {
+                if (!stack.isEmpty() && !stack.hasCraftingRemainingItem()) {
+                    used.add(stack.copyWithCount(1));
+                }
+            }
+            // Uses up the materials, like taking it would.
+            slot.onTake(player, wanted.copy());
+            if (attempt(serverPlayer, box)) {
+                give(serverPlayer, wanted);
+            } else {
+                giveLeftovers(serverPlayer, wanted, used);
+            }
+            menu.slotsChanged(grid);
         }
-        progress.left.remove(box.id());
-        progress.learning = "";
-        progress.learned.add(box.id());
-        send(player);
+        return true;
     }
 
     @SubscribeEvent
@@ -351,7 +433,6 @@ public final class Skills {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % EVERY != 0 || !isOn(player)) {
             return;
         }
-        study(player, EVERY);
         // Things you've picked up or been given.
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -380,9 +461,20 @@ public final class Skills {
             return;
         }
         SkillBox missing = missing(player, placed);
+        SkillBox trying = trying(player, placed);
         if (missing != null) {
             event.setCanceled(true);
             tell(player, missing);
+        } else if (trying != null && !attempt(player, trying)) {
+            // It didn't take root. Every second time you can use it again.
+            event.setCanceled(true);
+            if (player.getRandom().nextBoolean()) {
+                ItemStack held = player.getMainHandItem().is(placed.getItem()) ? player.getMainHandItem() : player.getOffhandItem();
+                if (held.is(placed.getItem())) {
+                    held.shrink(1);
+                }
+            }
+            player.inventoryMenu.sendAllDataToRemote();
         } else {
             made(player, placed);
         }
@@ -414,7 +506,7 @@ public final class Skills {
     private static void send(ServerPlayer player) {
         State state = state(player);
         // A copy, because in your own world both sides run in the same game.
-        Send.to(player, new State(state.on, state.progress.copy(), state.speed));
+        Send.to(player, new State(state.on, state.progress.copy(), state.odds));
     }
 
     public static void forget() {
@@ -426,14 +518,12 @@ public final class Skills {
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("skills").requires(source -> source.hasPermission(2))
-                .then(Commands.literal("finish").executes(context -> change(context.getSource(), player -> study(player, Integer.MAX_VALUE / 200))))
                 .then(Commands.literal("all").executes(context -> change(context.getSource(), player -> {
                     pages();
                     SkillProgress progress = player.getData(PROGRESS);
                     progress.learned.addAll(boxes.keySet());
                     progress.done.addAll(boxes.keySet());
                     progress.found.addAll(boxes.keySet());
-                    progress.learning = "";
                 })))
                 .then(Commands.literal("reset").executes(context -> change(context.getSource(), player -> player.getData(PROGRESS).clear()))));
     }

@@ -4,6 +4,7 @@ import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.arrow.ExplosiveArrowItem;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
+import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.TongsItem;
 import com.rhyslos.blacksmithing.smithing.UnfinishedPieceItem;
 import net.minecraft.core.Holder;
@@ -55,6 +56,8 @@ public final class ModItems {
     public static final DeferredItem<TongsItem> TONGS = ITEMS.registerItem("tongs", TongsItem::new, new Item.Properties().stacksTo(1));
     /** Metal you've started on, taken off the anvil. */
     public static final DeferredItem<Item> UNFINISHED_PIECE = ITEMS.registerItem("unfinished_piece", UnfinishedPieceItem::new, new Item.Properties().stacksTo(1));
+    /** What a failed attempt leaves behind. */
+    public static final DeferredItem<FailedWorkItem> FAILED_METALWORK = ITEMS.registerItem("failed_metalwork", FailedWorkItem::new);
     public static final DeferredItem<Item> INGOT_MOULD = ITEMS.registerSimpleItem("ingot_mould", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> NAILS = ITEMS.registerSimpleItem("nails");
     public static final DeferredItem<Item> LEATHER_STRAPS = ITEMS.registerSimpleItem("leather_straps");

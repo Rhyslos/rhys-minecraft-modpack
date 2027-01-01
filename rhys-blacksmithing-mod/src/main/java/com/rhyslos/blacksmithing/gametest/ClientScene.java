@@ -1,6 +1,7 @@
 package com.rhyslos.blacksmithing.gametest;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
+import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.rhylib.RhylibClientConfig;
 import com.rhyslos.blacksmithing.client.AnvilScreen;
 import com.rhyslos.blacksmithing.client.Hammering;
@@ -33,6 +34,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
+import java.util.List;
+
 /** Pictures of the smithy. */
 @EventBusSubscriber(modid = Blacksmithing.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
@@ -48,6 +51,8 @@ public final class ClientScene {
         switch (Scene.tick(Blacksmithing.MOD_ID)) {
             case 40 -> {
                 Scene.prepare();
+                // The scene only has time for half of the hits.
+                BlacksmithingConfig.HITS_MULTIPLIER.set(0.5);
                 Scene.run("setblock 3 -60 4" + m + "crude_furnace[facing=north,lit=true]", "setblock 2 -60 4" + m + "flat_stone_anvil", "setblock 0 -60 4" + m + "brick_forge[facing=north]", "setblock 1 -60 4" + m + "bellows",
                         "setblock -2 -60 4" + m + "foundry[facing=north,lit=true]", "setblock -1 -60 4" + m + "crucible[lit=true]", "setblock -3 -60 4" + m + "bellows",
                         "setblock 3 -60 6" + m + "tin_ore", "setblock 2 -60 6" + m + "deepslate_mithril_ore", "setblock 1 -60 6" + m + "bronze_block", "setblock 0 -60 6" + m + "steel_block", "setblock -1 -60 6" + m + "mithril_block",
@@ -178,7 +183,11 @@ public final class ClientScene {
             }
             case 730 -> {
                 // Two pages with something going on: one box being learned, and some finished.
-                Skills.askToLearn(Skills.box("woodworking/a2"));
+                Scene.server(player -> {
+                    Skills.attempt(player, Skills.box("smithing/a1"));
+                    Skills.attempt(player, Skills.box("smithing/a1"));
+                    Skills.giveLeftovers(player, ItemStack.EMPTY, List.of(new ItemStack(ModItems.BRONZE_INGOT.get()), new ItemStack(ModItems.STEEL_INGOT.get()), new ItemStack(Items.OAK_PLANKS), new ItemStack(Items.OAK_PLANKS)));
+                });
                 minecraft.setScreen(new SkillScreen());
             }
             case 790 -> Scene.picture("39-woodworking-skills");
@@ -188,13 +197,12 @@ public final class ClientScene {
             }
             case 800 -> Scene.picture("40-smithing-skills");
             case 801 -> {
-                Scene.run("execute as @a run skills finish");
                 minecraft.setScreen(new InventoryScreen(minecraft.player));
             }
             case 815 -> {
-                Scene.picture("41-learned");
-                if (!Skills.received().isLearned(Skills.box("woodworking/a2"))) {
-                    throw new IllegalStateException("It should have learned the woodworking bench by now");
+                Scene.picture("41-failed-work");
+                if (!Skills.received().canTry(Skills.box("woodworking/a2")) || Skills.received().percent(Skills.box("woodworking/a2")) != 10) {
+                    throw new IllegalStateException("The woodworking bench should be open, with a chance of 10%");
                 }
                 minecraft.stop();
             }

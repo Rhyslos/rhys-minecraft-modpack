@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_survival:failed_woodwork"
+    }
+  ],
+  "result": {
+    "id": "rhys_survival:crude_planks",
+    "count": 1
+  }
+}

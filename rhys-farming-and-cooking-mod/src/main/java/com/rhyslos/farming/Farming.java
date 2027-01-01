@@ -1,5 +1,7 @@
 package com.rhyslos.farming;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
 import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.farming.brewing.Drunk;
 import com.rhyslos.farming.cooking.OvenMenu;
@@ -43,6 +45,13 @@ public class Farming {
         Calendar.start(() -> FarmingConfig.SPEC.isLoaded() ? FarmingConfig.DAYS_PER_MONTH.get() : FarmingConfig.DAYS_PER_MONTH.getDefault());
         OvenMenu.init();
         Skills.addPage(MOD_ID, "cooking");
+        Skills.addLeftovers((wanted, used, back) -> {
+            // Food you got wrong is still food, only not very good.
+            if (wanted.has(DataComponents.FOOD)) {
+                used.clear();
+                back.add(new ItemStack(ModItems.dish("plain_mash")));
+            }
+        });
         NeoForge.EVENT_BUS.register(GrowthEvents.class);
         NeoForge.EVENT_BUS.register(WateringEvents.class);
         NeoForge.EVENT_BUS.register(SeasonEvents.class);

@@ -26,6 +26,7 @@ public class Rhylib {
         modBus.addListener(PlayerLooks::register);
         modBus.addListener(Discoveries::register);
         modBus.addListener(Skills::register);
+        // Before anything is registered, also when no other mod has any skills.
         Skills.init();
         Discoveries.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, RhylibConfig.SPEC);

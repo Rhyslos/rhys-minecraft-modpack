@@ -10,6 +10,7 @@ import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.smelting.BellowsBlock;
 import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
+import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.RhyMods;
@@ -428,9 +429,26 @@ public class SmithTests {
         helper.assertTrue(Forging.use(player, helper.absolutePos(BASE)), "the anvil should take it");
         piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
         helper.assertTrue(piece != null && piece.work().hits() == 1, "it should remember its hits");
-        strike(player, piece, 1);
+        while (!piece.work().isDone()) {
+            strike(player, piece, 1);
+        }
         Forging.take(player, piece);
         helper.assertTrue(player.getInventory().countItem(ModItems.NAILS.get()) == 8, "and then become 8 nails");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void failedWorkMeltsBackToHalf(GameTestHelper helper) {
+        SmelterBlockEntity furnace = smelter(helper, ModBlocks.CRUDE_FURNACE.get());
+        put(furnace, SmelterBlockEntity.FUEL, Items.CHARCOAL, 8);
+        // Five ingots went into it.
+        furnace.setItem(0, FailedWorkItem.of(Metal.BRONZE, 3));
+        furnace.setItem(1, FailedWorkItem.of(Metal.BRONZE, 2));
+        for (int i = 0; i < 4; i++) {
+            run(helper, furnace);
+        }
+        assertOutput(helper, furnace, ModItems.BRONZE_INGOT, 2);
+        helper.assertTrue(furnace.getItem(0).getCount() + furnace.getItem(1).getCount() == 1, "one piece should be left over, because it takes two");
         helper.succeed();
     }
 
@@ -456,7 +474,7 @@ public class SmithTests {
             Forging.begin(player, helper.absolutePos(BASE), repair.number());
             WorkpieceEntity piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
             helper.assertTrue(piece != null && find(player, Items.IRON_SWORD).isEmpty(), "the sword should lie on the anvil");
-            for (int hit = 0; hit < 3; hit++) {
+            for (int hit = 0; hit < 6; hit++) {
                 strike(player, piece, 0.5F);
             }
             Forging.take(player, piece);

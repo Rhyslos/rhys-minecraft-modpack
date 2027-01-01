@@ -14,6 +14,9 @@ echo eula=true > eula.txt
 printf 'online-mode=false\nserver-ip=127.0.0.1\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-protection=0\nspawn-monsters=false\ndifficulty=normal\nview-distance=6\nenforce-secure-profile=false\n' > server.properties
 echo -Xmx2G > user_jvm_args.txt
 
+# The scene has time for half as many hits.
+mkdir -p config && echo 'hitsMultiplier = 0.5' > config/rhys_blacksmithing-server.toml
+
 # A song for everyone to download. It's a beep.
 python3 "$here/test_music.py" make $server
 song=$(sha1sum "config/rhys_music/songs/Beep Plains.ogg" | cut -d' ' -f1)

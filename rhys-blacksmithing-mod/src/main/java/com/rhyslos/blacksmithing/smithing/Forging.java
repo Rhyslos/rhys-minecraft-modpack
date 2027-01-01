@@ -9,6 +9,7 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.rhylib.skills.SkillBox;
 import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.rhylib.network.PlayerActions;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -358,8 +360,23 @@ public final class Forging {
         boolean hot = Hot.isHot(taken);
         boolean unfinished = taken.is(ModItems.UNFINISHED_PIECE);
         piece.discard();
-        if (!unfinished && player instanceof ServerPlayer smith) {
-            Skills.made(smith, taken);
+        if (!unfinished && !piece.work().repair() && player instanceof ServerPlayer smith) {
+            SkillBox trying = Skills.trying(smith, taken);
+            if (trying != null && !Skills.attempt(smith, trying)) {
+                Metal metal = piece.work().metal();
+                ItemStack wanted = taken;
+                Choice choice = choices(player, metal).stream().filter(found -> !found.repair && found.made.is(wanted.getItem())).findFirst().orElse(null);
+                // Half of the metal can be melted again, and about half of the sticks are still good.
+                List<ItemStack> extras = new ArrayList<>();
+                if (choice != null) {
+                    choice.extras.forEach(extra -> extras.addAll(Collections.nCopies(extra.count, extra.ingredient.getItems()[0].copyWithCount(1))));
+                }
+                Skills.giveLeftovers(smith, wanted, extras);
+                taken = FailedWorkItem.of(metal, choice == null ? 1 : choice.cost);
+                hot = false;
+            } else {
+                Skills.made(smith, taken);
+            }
         }
         if (!player.getInventory().add(taken)) {
             player.drop(taken, false);

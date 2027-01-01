@@ -2,6 +2,10 @@
   "values": [
     "rhys_combat:hunting_arrow",
     "rhys_combat:bodkin_arrow",
-    "rhys_combat:fire_arrow"
+    "rhys_combat:fire_arrow",
+    "rhys_combat:flint_bolt",
+    "rhys_combat:hunting_bolt",
+    "rhys_combat:bodkin_bolt",
+    "rhys_combat:fire_bolt"
   ]
 }

@@ -4,6 +4,7 @@ import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.CombatClientConfig;
 import com.rhyslos.combat.archery.ArrowKind;
 import com.rhyslos.combat.archery.BowKind;
+import com.rhyslos.combat.archery.CrossbowKind;
 import com.rhyslos.combat.archery.CombatArrow;
 import com.rhyslos.combat.archery.Quiver;
 import com.rhyslos.combat.armour.ArmourMetal;
@@ -15,6 +16,7 @@ import com.rhyslos.combat.client.FightClient;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.registry.ModComponents;
 import com.rhyslos.combat.registry.ModItems;
+import com.rhyslos.combat.shield.ShieldKind;
 import com.rhyslos.rhylib.scene.Scene;
 import com.rhyslos.rhylib.shared.ArmourPieces;
 import com.rhyslos.rhylib.skills.SkillScreen;
@@ -63,7 +65,7 @@ public final class ClientScene {
             {"spectacle_helm iron", "brigandine iron", "scale iron", "plain iron", "scale iron", "splinted iron", "round iron", "lined"},
             {"barbute silver", "plain silver", "layered silver", "hourglass silver", "plain silver", "ridged silver", "round silver", ""},
             {"mail_coif sinanite", "scale sinanite", "archers_caps sinanite", "clawed sinanite", "scale sinanite", "scale sinanite", "spurred sinanite", ""}};
-    private static final int ROW_OF_HELMETS = 8;
+    private static final int ROW_OF_HELMETS = 9;
     private static final Piece[] ORDER = {Piece.HELMET, Piece.BREASTPLATE, Piece.PAULDRONS, Piece.GAUNTLETS, Piece.CUISSES, Piece.GREAVES, Piece.BOOTS};
 
     private ClientScene() {
@@ -247,8 +249,10 @@ public final class ClientScene {
                     throw new IllegalStateException("The player's game should know all eight helmets");
                 }
                 // The line that's already picked. Clicking it again starts.
-                minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, -1);
-                clickRow(minecraft, ROW_OF_HELMETS - 1);
+                for (int i = 0; i < ROW_OF_HELMETS - 7; i++) {
+                    minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, -1);
+                }
+                clickRow(minecraft, 7);
             }
             case 350 -> {
                 Scene.server(player -> {
@@ -272,7 +276,7 @@ public final class ClientScene {
                 Scene.server(player -> {
                     dress(player, SETS[7]);
                     ItemStack quiver = new ItemStack(ModItems.LARGE_QUIVER.get());
-                    for (ArrowKind kind : ArrowKind.values()) {
+                    for (ArrowKind kind : ArrowKind.ARROWS) {
                         Quiver.add(quiver, new ItemStack(ModItems.ARROWS.get(kind).get(), 12), 64);
                     }
                     Quiver.wear(player, quiver);
@@ -332,8 +336,8 @@ public final class ClientScene {
                         stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.BOWS.get(kind).get()));
                         player.level().addFreshEntity(stand);
                     }
-                    for (ArrowKind kind : ArrowKind.values()) {
-                        CombatArrow arrow = new CombatArrow(player.level(), 2 - kind.ordinal() * 1.5, -57.2, 4, new ItemStack(ModItems.ARROWS.get(kind).get()), kind);
+                    for (ArrowKind kind : ArrowKind.ARROWS) {
+                        CombatArrow arrow = new CombatArrow(player.level(), 2 - kind.ordinal() * 1.5, -57.2, 4, new ItemStack(ModItems.ARROWS.get(kind).get()), kind, false);
                         arrow.setNoGravity(true);
                         arrow.setYRot(70);
                         player.level().addFreshEntity(arrow);
@@ -581,7 +585,113 @@ public final class ClientScene {
             case 1440 -> Scene.picture("119-skeleton-with-a-shield");
             case 1455 -> Scene.picture("119b");
             case 1470 -> Scene.picture("119c");
-            case 1480 -> minecraft.stop();
+            case 1480 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                Scene.run("kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0 0 6", "effect give @a minecraft:resistance 1000 4 true");
+                Scene.server(player -> {
+                    dress(player, SETS[6]);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.STEEL).get()));
+                });
+            }
+            case 1500 -> {
+                Scene.picture("120-daggers");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1506 -> {
+                Scene.picture("120b-slash");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1513 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1518 -> Scene.picture("120c-both");
+            case 1540 -> minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            case 1545 -> {
+                Scene.picture("121-daggers-first-person");
+                KeyMapping.click(FightClient.DODGE.getKey());
+            }
+            case 1553 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1559 -> {
+                Scene.picture("121b-dash");
+                if (Fighter.of(minecraft.player).move() != com.rhyslos.combat.fight.Move.DASH) {
+                    throw new IllegalStateException("It should dash after a dodge, and not " + Fighter.of(minecraft.player).move());
+                }
+            }
+            case 1580 -> {
+                minecraft.options.hideGui = true;
+                Scene.run("clear @a", "tp @a 0.5 -60 0 0 8");
+                Scene.server(player -> {
+                    for (ShieldKind kind : ShieldKind.values()) {
+                        Skeleton skeleton = EntityType.SKELETON.create(player.serverLevel());
+                        skeleton.moveTo(2.5 - kind.ordinal() * 2, -60, 3.4, 160, 0);
+                        skeleton.setYBodyRot(160);
+                        skeleton.setYHeadRot(160);
+                        skeleton.setNoAi(true);
+                        skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                        skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                        skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.SHIELDS.get(kind).get()));
+                        player.level().addFreshEntity(skeleton);
+                        player.getInventory().setItem(9 + kind.ordinal(), new ItemStack(ModItems.SHIELDS.get(kind).get()));
+                    }
+                    player.getInventory().setItem(13, new ItemStack(Items.SHIELD));
+                    player.getInventory().setItem(14, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.STEEL).get()));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.ROUND).get()));
+                });
+            }
+            case 1600 -> Scene.picture("122-three-shields");
+            case 1605 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 1615 -> {
+                Scene.picture("122b-in-the-inventory");
+                minecraft.setScreen(null);
+                Scene.run("kill @e[type=!player]");
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.TOWER).get()));
+                });
+            }
+            case 1630 -> minecraft.options.keyUse.setDown(true);
+            case 1640 -> {
+                Scene.picture("123-tower-shield");
+                Scene.server(player -> player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.ROUND).get())));
+            }
+            case 1655 -> {
+                Scene.picture("123b-round-shield");
+                minecraft.options.keyUse.setDown(false);
+                Scene.server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+            }
+            case 1670 -> Scene.picture("123c-without-a-sword");
+            case 1680 -> {
+                Scene.run("clear @a");
+                Scene.server(player -> {
+                    int slot = 9;
+                    for (CrossbowKind kind : CrossbowKind.values()) {
+                        player.getInventory().setItem(slot++, new ItemStack(ModItems.CROSSBOWS.get(kind).get()));
+                    }
+                    for (var bolt : ModItems.BOLTS.values()) {
+                        player.getInventory().setItem(slot++, new ItemStack(bolt.get(), 8));
+                    }
+                    player.getInventory().setItem(slot++, new ItemStack(ModItems.BOLT_SHAFT.get()));
+                    player.getInventory().setItem(slot++, new ItemStack(ModItems.BOLT_FLETCHING.get()));
+                    player.getInventory().setItem(slot, new ItemStack(ModItems.IRON_TRIGGER.get()));
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.CROSSBOWS.get(CrossbowKind.HAND).get()));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.ROUND).get()));
+                });
+            }
+            case 1690 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 1700 -> {
+                Scene.picture("124-crossbows");
+                minecraft.setScreen(null);
+                minecraft.options.keyUse.setDown(true);
+            }
+            case 1716 -> Scene.picture("124b-loading");
+            case 1730 -> minecraft.options.keyUse.setDown(false);
+            case 1740 -> {
+                Scene.picture("124c-loaded");
+                if (!net.minecraft.world.item.CrossbowItem.isCharged(minecraft.player.getMainHandItem())) {
+                    throw new IllegalStateException("The crossbow should be loaded");
+                }
+                KeyMapping.click(minecraft.options.keyUse.getKey());
+            }
+            case 1743 -> Scene.picture("124d-bolt");
+            case 1755 -> minecraft.stop();
             default -> {
             }
         }

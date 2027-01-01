@@ -12,22 +12,27 @@ import net.minecraft.world.phys.BlockHitResult;
 /** What the different arrows do is in ArcheryEvents. */
 public class CombatArrow extends AbstractArrow {
     public final ArrowKind kind;
+    /** Whether it's a short one for crossbows. */
+    public final boolean bolt;
 
-    public CombatArrow(EntityType<? extends CombatArrow> type, Level level, ArrowKind kind) {
+    public CombatArrow(EntityType<? extends CombatArrow> type, Level level, ArrowKind kind, boolean bolt) {
         super(type, level);
         this.kind = kind;
+        this.bolt = bolt;
         setBaseDamage(kind.damage);
     }
 
-    public CombatArrow(Level level, LivingEntity shooter, ItemStack arrow, ItemStack weapon, ArrowKind kind) {
-        super(ModEntities.ARROWS.get(kind).get(), shooter, level, arrow, weapon);
+    public CombatArrow(Level level, LivingEntity shooter, ItemStack arrow, ItemStack weapon, ArrowKind kind, boolean bolt) {
+        super((bolt ? ModEntities.BOLTS : ModEntities.ARROWS).get(kind).get(), shooter, level, arrow, weapon);
         this.kind = kind;
+        this.bolt = bolt;
         begin();
     }
 
-    public CombatArrow(Level level, double x, double y, double z, ItemStack arrow, ArrowKind kind) {
-        super(ModEntities.ARROWS.get(kind).get(), x, y, z, level, arrow, null);
+    public CombatArrow(Level level, double x, double y, double z, ItemStack arrow, ArrowKind kind, boolean bolt) {
+        super((bolt ? ModEntities.BOLTS : ModEntities.ARROWS).get(kind).get(), x, y, z, level, arrow, null);
         this.kind = kind;
+        this.bolt = bolt;
         begin();
     }
 
@@ -51,6 +56,6 @@ public class CombatArrow extends AbstractArrow {
     @Override
     protected ItemStack getDefaultPickupItem() {
         // Asked for while the arrow is being made, before its kind is known.
-        return new ItemStack(ModItems.ARROWS.get(kind == null ? ArrowKind.HUNTING : kind).get());
+        return new ItemStack((bolt ? ModItems.BOLTS : ModItems.ARROWS).get(kind == null ? ArrowKind.HUNTING : kind).get());
     }
 }

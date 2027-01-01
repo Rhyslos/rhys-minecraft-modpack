@@ -22,7 +22,7 @@ import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 public enum Shape {
     PICKAXE_HEAD(3, 10), AXE_HEAD(3, 10), SHOVEL_HEAD(1, 6), HOE_HEAD(2, 8), BLADE(2, 10),
     SKULL_CAP(3, 10), VISOR(1, 6), PAULDRONS(2, 8), BREASTPLATE(4, 16), GAUNTLETS(2, 8), CUISSES(4, 12), GREAVES(2, 8), SABATONS(4, 12),
-    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8), RIVETS(1, 4), PLATES(1, 4), ARROWHEADS(1, 4), HUNTING_ARROWHEADS(1, 4), BODKIN_ARROWHEADS(1, 5);
+    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8), RIVETS(1, 4), PLATES(1, 4), ARROWHEADS(1, 4), HUNTING_ARROWHEADS(1, 4), BODKIN_ARROWHEADS(1, 5), TRIGGERS(1, 5);
 
     public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE,
             SKULL_CAP, VISOR, PAULDRONS, BREASTPLATE, GAUNTLETS, CUISSES, GREAVES, SABATONS);
@@ -76,6 +76,7 @@ public enum Shape {
             case ARROWHEADS -> metal == SILVER ? find(Blacksmithing.MOD_ID, "silver_arrowhead", 8) : ItemStack.EMPTY;
             case HUNTING_ARROWHEADS -> metal == COPPER || metal == BRONZE || metal == IRON ? find(RhyMods.COMBAT, "hunting_arrowhead", 16) : ItemStack.EMPTY;
             case BODKIN_ARROWHEADS -> metal == IRON || metal == STEEL ? find(RhyMods.COMBAT, "bodkin_arrowhead", 16) : ItemStack.EMPTY;
+            case TRIGGERS -> metal == IRON || metal == STEEL ? find(RhyMods.COMBAT, "iron_trigger", 2) : ItemStack.EMPTY;
             case RIVETS -> find(RhyMods.COMBAT, metal.id() + "_rivets", 12);
             case PLATES -> find(RhyMods.COMBAT, metal.id() + "_plates", 4);
             case GEAR -> metal == IRON ? find(RhyMods.SURVIVAL, "gear", 1) : ItemStack.EMPTY;

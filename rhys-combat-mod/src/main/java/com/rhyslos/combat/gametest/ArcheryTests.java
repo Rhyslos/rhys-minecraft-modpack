@@ -4,7 +4,10 @@ import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.archery.ArrowKind;
 import com.rhyslos.combat.archery.BowKind;
 import com.rhyslos.combat.archery.CombatArrow;
+import com.rhyslos.combat.archery.ArcheryEvents;
 import com.rhyslos.combat.archery.CombatBow;
+import com.rhyslos.combat.archery.CombatCrossbow;
+import com.rhyslos.combat.archery.CrossbowKind;
 import com.rhyslos.combat.archery.Fletching;
 import com.rhyslos.combat.archery.Quiver;
 import com.rhyslos.combat.archery.QuiverSlot;
@@ -28,6 +31,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -113,7 +117,7 @@ public class ArcheryTests {
     }
 
     private static CombatArrow arrow(GameTestHelper helper, ArrowKind kind) {
-        CombatArrow arrow = new CombatArrow(helper.getLevel(), 0, 0, 0, arrows(kind, 1), kind);
+        CombatArrow arrow = new CombatArrow(helper.getLevel(), 0, 0, 0, arrows(kind, 1), kind, false);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         return arrow;
     }
@@ -206,7 +210,7 @@ public class ArcheryTests {
         ServerPlayer player = player(helper, Items.AIR);
         Quiver.wear(player, new ItemStack(ModItems.LARGE_QUIVER.get()));
         helper.setBlock(BASE, Blocks.DIRT);
-        CombatArrow arrow = new CombatArrow(helper.getLevel(), player, arrows(ArrowKind.BODKIN, 1), new ItemStack(Items.BOW), ArrowKind.BODKIN);
+        CombatArrow arrow = new CombatArrow(helper.getLevel(), player, arrows(ArrowKind.BODKIN, 1), new ItemStack(Items.BOW), ArrowKind.BODKIN, false);
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         arrow.setPos(helper.absoluteVec(BASE.getCenter().add(0, 1.5, 0)));
         arrow.shoot(0, -1, 0, 1, 0);
@@ -252,6 +256,42 @@ public class ArcheryTests {
                 helper.assertTrue(made == (table || head.is(ModItems.FLINT_ARROWHEAD.get())), head + (table ? " at a fletching table" : " at a crafting table"));
             }
         }
+        helper.succeed();
+    }
+
+    /** Each takes its own time, and only shoots bolts. A quiver gives them what they need. */
+    @GameTest(template = "empty")
+    public static void crossbows(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        ItemStack quiver = new ItemStack(ModItems.LARGE_QUIVER.get());
+        Quiver.add(quiver, arrows(ArrowKind.HUNTING, 5), 64);
+        Quiver.add(quiver, new ItemStack(ModItems.BOLTS.get(ArrowKind.BODKIN).get(), 9), 64);
+        Quiver.wear(player, quiver);
+        int bolts = 9;
+        for (CrossbowKind kind : CrossbowKind.values()) {
+            flying(helper).forEach(AbstractArrow::discard);
+            CombatCrossbow crossbow = ModItems.CROSSBOWS.get(kind).get();
+            ItemStack stack = new ItemStack(crossbow);
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            helper.assertTrue(CrossbowItem.getChargeDuration(stack, player) == kind.load, kind + " takes " + CrossbowItem.getChargeDuration(stack, player) + " ticks to load");
+            helper.assertTrue(player.getProjectile(stack).is(CombatCrossbow.BOLTS), kind + " should find the bolts in the quiver, not " + player.getProjectile(stack));
+            stack.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            stack.releaseUsing(helper.getLevel(), player, stack.getUseDuration(player) - kind.load);
+            player.stopUsingItem();
+            helper.assertTrue(CrossbowItem.isCharged(stack), kind + " should be loaded");
+            Quiver.collect(player, ItemStack.EMPTY);
+            stack.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            List<AbstractArrow> shot = flying(helper);
+            helper.assertTrue(shot.size() == 1 && shot.getFirst() instanceof CombatArrow bolt && bolt.bolt && bolt.kind == ArrowKind.BODKIN, kind + " shot " + shot);
+            double speed = shot.getFirst().getDeltaMovement().length();
+            helper.assertTrue(Math.abs(speed - 3.15 * kind.speed) < 0.3, kind + " shoots at " + speed);
+            helper.assertTrue(ArcheryEvents.throughArmour(shot.getFirst()) >= 0.5 + kind.throughArmour * 0.49, kind + " goes through " + ArcheryEvents.throughArmour(shot.getFirst()));
+            helper.assertTrue(Quiver.count(Quiver.worn(player)) == 5 + --bolts, "a bolt should be used, and there are " + Quiver.count(Quiver.worn(player)));
+            helper.assertTrue(hasRecipe(helper, Combat.id(kind.id() + (SURVIVAL || kind == CrossbowKind.HEAVY ? "" : "_alone"))) || hasRecipe(helper, Combat.id(kind.id())), "a recipe for " + kind);
+        }
+        flying(helper).forEach(AbstractArrow::discard);
+        ItemStack bow = new ItemStack(ModItems.BOWS.get(BowKind.HUNTING).get());
+        helper.assertTrue(player.getProjectile(bow).is(ModItems.ARROWS.get(ArrowKind.HUNTING).get()), "a bow should still get arrows");
         helper.succeed();
     }
 

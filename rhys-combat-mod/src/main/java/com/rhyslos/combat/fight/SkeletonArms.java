@@ -4,6 +4,7 @@ import com.rhyslos.combat.CombatConfig;
 import com.rhyslos.combat.archery.BowKind;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.registry.ModItems;
+import com.rhyslos.combat.shield.ShieldKind;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -80,7 +81,7 @@ public final class SkeletonArms {
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapon));
         skeleton.setDropChance(EquipmentSlot.MAINHAND, (float) chance);
         if (!(weapon instanceof TwoHanded) && !(weapon instanceof BowItem)) {
-            skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.values()[skeleton.getRandom().nextInt(3)]).get()));
             skeleton.setDropChance(EquipmentSlot.OFFHAND, (float) chance / 2);
         }
     }

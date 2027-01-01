@@ -5,9 +5,12 @@ import com.rhyslos.combat.archery.ArrowKind;
 import com.rhyslos.combat.archery.BowKind;
 import com.rhyslos.combat.archery.CombatArrowItem;
 import com.rhyslos.combat.archery.CombatBow;
+import com.rhyslos.combat.archery.CombatCrossbow;
+import com.rhyslos.combat.archery.CrossbowKind;
 import com.rhyslos.combat.archery.QuiverItem;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.fight.BattleAxe;
+import com.rhyslos.combat.fight.Daggers;
 import com.rhyslos.combat.fight.Spear;
 import com.rhyslos.combat.fight.TwoHanded;
 import com.rhyslos.combat.fight.TwoHandedSword;
@@ -16,6 +19,8 @@ import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.armour.PatternItem;
 import com.rhyslos.combat.armour.Piece;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.combat.shield.CombatShield;
+import com.rhyslos.combat.shield.ShieldKind;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -79,24 +84,38 @@ public final class ModItems {
 
     public static final Map<BowKind, DeferredItem<CombatBow>> BOWS = new EnumMap<>(BowKind.class);
     public static final Map<ArrowKind, DeferredItem<CombatArrowItem>> ARROWS = new EnumMap<>(ArrowKind.class);
+    public static final Map<CrossbowKind, DeferredItem<CombatCrossbow>> CROSSBOWS = new EnumMap<>(CrossbowKind.class);
+    public static final Map<ArrowKind, DeferredItem<CombatArrowItem>> BOLTS = new EnumMap<>(ArrowKind.class);
 
     static {
         for (BowKind kind : BowKind.values()) {
             BOWS.put(kind, ITEMS.register(kind.id(), () -> new CombatBow(kind)));
         }
-        for (ArrowKind kind : ArrowKind.values()) {
-            ARROWS.put(kind, ITEMS.register(kind.id(), () -> new CombatArrowItem(kind)));
+        for (ArrowKind kind : ArrowKind.ARROWS) {
+            ARROWS.put(kind, ITEMS.register(kind.id(), () -> new CombatArrowItem(kind, false)));
+        }
+        for (CrossbowKind kind : CrossbowKind.values()) {
+            CROSSBOWS.put(kind, ITEMS.register(kind.id(), () -> new CombatCrossbow(kind)));
+        }
+        for (ArrowKind kind : List.of(ArrowKind.FLINT, ArrowKind.HUNTING, ArrowKind.BODKIN, ArrowKind.FIRE)) {
+            BOLTS.put(kind, ITEMS.register(kind.bolt(), () -> new CombatArrowItem(kind, true)));
         }
     }
 
     public static final Map<ArmourMetal, DeferredItem<TwoHandedSword>> SWORDS = new EnumMap<>(ArmourMetal.class);
+    public static final Map<ArmourMetal, DeferredItem<Daggers>> DAGGERS = new EnumMap<>(ArmourMetal.class);
+    public static final Map<ShieldKind, DeferredItem<CombatShield>> SHIELDS = new EnumMap<>(ShieldKind.class);
     public static final Map<ArmourMetal, DeferredItem<Spear>> SPEARS = new EnumMap<>(ArmourMetal.class);
     public static final Map<ArmourMetal, DeferredItem<BattleAxe>> BATTLE_AXES = new EnumMap<>(ArmourMetal.class);
 
     static {
+        for (ShieldKind kind : ShieldKind.values()) {
+            SHIELDS.put(kind, ITEMS.register(kind.id(), () -> new CombatShield(kind)));
+        }
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
             SWORDS.put(metal, ITEMS.register(metal.id() + "_two_handed_sword", () -> new TwoHandedSword(metal)));
             SPEARS.put(metal, ITEMS.register(metal.id() + "_spear", () -> new Spear(metal)));
+            DAGGERS.put(metal, ITEMS.register(metal.id() + "_daggers", () -> new Daggers(metal)));
             BATTLE_AXES.put(metal, ITEMS.register(metal.id() + "_battle_axe", () -> new BattleAxe(metal)));
         }
     }
@@ -115,6 +134,9 @@ public final class ModItems {
     public static final DeferredItem<Item> DRIED_SINEW = ITEMS.registerSimpleItem("dried_sinew");
     public static final DeferredItem<Item> SINEW_STRING = ITEMS.registerSimpleItem("sinew_string");
     public static final DeferredItem<Item> SILK_STRING = ITEMS.registerSimpleItem("silk_string");
+    public static final DeferredItem<Item> BOLT_SHAFT = ITEMS.registerSimpleItem("bolt_shaft");
+    public static final DeferredItem<Item> BOLT_FLETCHING = ITEMS.registerSimpleItem("bolt_fletching");
+    public static final DeferredItem<Item> IRON_TRIGGER = ITEMS.registerSimpleItem("iron_trigger");
     public static final DeferredItem<Item> BOW_GRIP = ITEMS.registerSimpleItem("bow_grip");
 
     public static final DeferredItem<Item> CAPE = ITEMS.registerSimpleItem("cape", new Item.Properties().stacksTo(1));

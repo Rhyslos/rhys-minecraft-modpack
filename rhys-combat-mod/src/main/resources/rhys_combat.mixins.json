@@ -6,6 +6,7 @@
     "AbstractArrowMixin",
     "AbstractSkeletonMixin",
     "CraftingMenuMixin",
+    "CrossbowItemMixin",
     "InventoryMenuMixin"
   ],
   "client": [

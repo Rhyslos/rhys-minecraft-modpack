@@ -11,6 +11,7 @@ import com.rhyslos.combat.fight.Style;
 import com.rhyslos.combat.fight.ThrownSpear;
 import com.rhyslos.combat.fight.Weapons;
 import com.rhyslos.combat.registry.ModItems;
+import com.rhyslos.combat.shield.ShieldKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -63,7 +64,7 @@ public class FightTests {
     public static void movesMakeSense(GameTestHelper helper) {
         for (Style style : Style.values()) {
             for (Move move : Move.values()) {
-                if (move == Move.THROW && style != Style.SPEAR) {
+                if (move == Move.THROW && style != Style.SPEAR || move == Move.DASH && style != Style.DAGGERS) {
                     continue;
                 }
                 String name = style + " " + move;
@@ -79,7 +80,7 @@ public class FightTests {
                     }
                 }
                 float step = Moves.step(style, move, timing.end());
-                helper.assertTrue(move.isSwing() ? step > 0.7 && step < 1 : step == 0, name + " goes " + step + " blocks");
+                helper.assertTrue(move.isSwing() ? style == Style.DAGGERS ? step > 0.4 && step < 2 : step > 0.7 && step < 1 : step == 0, name + " goes " + step + " blocks");
             }
         }
         helper.assertTrue(Move.CUT1.next() == Move.CUT2 && Move.CUT2.next() == Move.CUT3 && Move.CUT3.next() == Move.CUT1, "the cuts should follow each other");
@@ -211,6 +212,54 @@ public class FightTests {
             helper.assertTrue(player.isUsingItem() && Weapons.isBlocking(player), "a plain sword should block too");
             helper.succeed();
         });
+    }
+
+    /** Quick, and you can slip out of an attack and dash back in. */
+    @GameTest(template = "empty")
+    public static void daggers(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.DAGGERS.get(ArmourMetal.IRON).get());
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 1, 3));
+        Fighter fighter = Fighter.of(player);
+        Fight.cut(player, false);
+        player.setOnGround(true);
+        helper.assertTrue(Fight.canDodge(player, fighter), "you can slip out of an attack with daggers");
+        float[] first = new float[1];
+        helper.runAfterDelay(7, () -> {
+            first[0] = lost(front);
+            helper.assertTrue(first[0] > 2 && first[0] < 5, "the first slash did " + first[0]);
+            helper.assertTrue(!fighter.isBusy(), "after seven ticks it should be ready for the next");
+            player.setOnGround(true);
+            Fight.dodge(player, 180);
+        });
+        helper.runAfterDelay(13, () -> {
+            helper.assertTrue(!fighter.isBusy(), "it should be ready to dash");
+            Fight.cut(player, false);
+            helper.assertTrue(fighter.move() == Move.DASH, "after a dodge you dash, and it's " + fighter.move());
+        });
+        helper.runAfterDelay(22, () -> {
+            helper.assertTrue(lost(front) - first[0] > 6, "the dash did " + (lost(front) - first[0]));
+            helper.succeed();
+        });
+    }
+
+    /** The round one is easiest to parry with, and the tower shield lets the least through. */
+    @GameTest(template = "empty")
+    public static void threeShields(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.IRON_SWORD);
+        int before = 100;
+        for (ShieldKind kind : ShieldKind.values()) {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIELDS.get(kind).get()));
+            helper.assertTrue(Weapons.style(player) == Style.SHIELD && Weapons.parryTicks(player) < before, kind + " has the wrong time to parry");
+            before = Weapons.parryTicks(player);
+            player.startUsingItem(InteractionHand.OFF_HAND);
+            helper.assertTrue(Weapons.isBlocking(player), "you can block with " + kind);
+            player.stopUsingItem();
+            helper.assertTrue(TestHelp.hasRecipe(helper, Combat.id(kind.id())), "a recipe for " + kind);
+        }
+        helper.succeed();
     }
 
     /** Slash, slash and a punch with the shield, which leaves them open for the next slash. */
@@ -466,7 +515,7 @@ public class FightTests {
     @GameTest(template = "empty")
     public static void weaponsCanBeMade(GameTestHelper helper) {
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
-            for (Item weapon : List.of(ModItems.SWORDS.get(metal).get(), ModItems.BATTLE_AXES.get(metal).get(), ModItems.SPEARS.get(metal).get())) {
+            for (Item weapon : List.of(ModItems.SWORDS.get(metal).get(), ModItems.BATTLE_AXES.get(metal).get(), ModItems.SPEARS.get(metal).get(), ModItems.DAGGERS.get(metal).get())) {
                 boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(weapon));
                 helper.assertTrue(made == ModItems.canBeMade(weapon), "a recipe for " + weapon);
             }

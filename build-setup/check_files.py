@@ -155,7 +155,7 @@ for mod, folder in MODS.items():
         # Pictures that the code uses by name, sometimes put together from pieces.
         last = name.split('/')[-1]
         pieces = [last] + [last[:i] for i, c in enumerate(last) if c == '_' and i > 2] + [last[i + 1:] for i, c in enumerate(last) if c == '_']
-        if name.startswith(('models/armor', 'entity/villager/')) or any(f'{p}' in java[mod] for p in pieces if len(p) > 2):
+        if name.startswith(('models/armor', 'entity/villager/', 'armour/shield/')) or any(f'{p}' in java[mod] for p in pieces if len(p) > 2):
             continue
         problem(mod, f'the picture {name} is never used')
 

@@ -3,6 +3,12 @@
     "rhys_combat:hunting_bow",
     "rhys_combat:longbow",
     "rhys_combat:recurve_bow",
-    "rhys_combat:warbow"
+    "rhys_combat:warbow",
+    "rhys_combat:light_crossbow",
+    "rhys_combat:hand_crossbow",
+    "rhys_combat:heavy_crossbow",
+    "rhys_combat:round_shield",
+    "rhys_combat:kite_shield",
+    "rhys_combat:tower_shield"
   ]
 }

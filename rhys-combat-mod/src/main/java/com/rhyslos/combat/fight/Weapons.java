@@ -1,5 +1,7 @@
 package com.rhyslos.combat.fight;
 
+import com.rhyslos.combat.shield.CombatShield;
+import com.rhyslos.combat.shield.ShieldKind;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +23,12 @@ public final class Weapons {
 
     public static boolean isHeldBy(LivingEntity fighter) {
         return style(fighter) != null;
+    }
+
+    /** How many ticks they have to parry after they start to block. */
+    public static int parryTicks(LivingEntity fighter) {
+        ShieldKind shield = CombatShield.held(fighter);
+        return style(fighter) != Style.SHIELD ? 5 : shield == null ? 8 : shield.parryTicks;
     }
 
     /** Whether they're holding up a shield or a weapon to block with. */

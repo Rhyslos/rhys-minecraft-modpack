@@ -8,6 +8,9 @@
     {"item": "rhys_combat:bodkin_arrow", "price": 2, "count": 1, "limit": 12, "tier": 2},
     {"item": "rhys_combat:longbow", "price": 48, "limit": 1, "tier": 2},
     {"item": "rhys_combat:large_quiver", "price": 45, "limit": 1, "tier": 2},
+    {"item": "rhys_combat:flint_bolt", "price": 1, "count": 2, "limit": 10},
+    {"item": "rhys_combat:light_crossbow", "price": 55, "limit": 1, "tier": 2},
+    {"item": "rhys_combat:hand_crossbow", "price": 70, "limit": 1, "tier": 3},
     {"item": "rhys_combat:recurve_bow", "price": 140, "limit": 1, "tier": 3},
     {"item": "rhys_combat:warbow", "price": 260, "limit": 1, "tier": 4}
   ],

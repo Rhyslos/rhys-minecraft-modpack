@@ -65,6 +65,8 @@ LOOKS = {
     'leather': (lambda x, y, w, h: mul((110, 66, 36), 1 - y % 2 * .09), .08),
     'hide': (lambda x, y, w, h: (83, 51, 31), .09),
     'shell': (lambda x, y, w, h: plate(x, y, w, h, LEATHER_SHELL), .05),
+    'wood': (lambda x, y, w, h: mul((138, 98, 56), .82 if x % 4 == 3 else 1), .07), 'red': (lambda x, y, w, h: mul((150, 44, 36), .86 if x % 4 == 3 else 1), .06),
+    'blue': (lambda x, y, w, h: mul((46, 78, 140), .86 if x % 4 == 3 else 1), .06), 'cream': (lambda x, y, w, h: (226, 218, 198), .05),
     'pelt': (lambda x, y, w, h: mul((176, 138, 94), 1 - y % 3 * .06), .1),
     'shaft': (lambda x, y, w, h: (185, 154, 102), .05), 'feathers': (lambda x, y, w, h: (236, 232, 220), .06),
     'brass': (lambda x, y, w, h: (200, 150, 46) if y else (243, 208, 112), .04),

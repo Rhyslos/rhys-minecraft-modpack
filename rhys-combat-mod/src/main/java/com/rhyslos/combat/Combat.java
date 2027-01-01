@@ -52,7 +52,10 @@ public class Combat {
         Quiver.init();
         Fight.init();
         modBus.addListener(FightMessage::register);
-        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> ModItems.ARROWS.values().forEach(arrow -> DispenserBlock.registerProjectileBehavior(arrow.get()))));
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
+            ModItems.ARROWS.values().forEach(arrow -> DispenserBlock.registerProjectileBehavior(arrow.get()));
+            ModItems.BOLTS.values().forEach(bolt -> DispenserBlock.registerProjectileBehavior(bolt.get()));
+        }));
         NeoForge.EVENT_BUS.register(ArmourEvents.class);
         NeoForge.EVENT_BUS.register(Pattern.class);
         NeoForge.EVENT_BUS.register(ArcheryEvents.class);

@@ -3,6 +3,8 @@ package com.rhyslos.combat.fight;
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.CombatConfig;
 import com.rhyslos.combat.armour.Armour;
+import com.rhyslos.combat.shield.CombatShield;
+import com.rhyslos.combat.shield.ShieldKind;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.network.Send;
@@ -58,8 +60,8 @@ public final class Fight {
     /** Your stamina, from 0 to 100. Below zero means you're exhausted, and have that much back. */
     public static final ResourceLocation STAMINA = Combat.id("stamina");
 
-    /** Before this, a cut can still become a heavy hit. */
-    public static final float HEAVY_FROM = 0.25F;
+    /** How many ticks after a dodge you can dash back in with daggers. */
+    private static final int DASH_TICKS = 22;
     /** The distance of a dodge, tick by tick. */
     private static final double[] DODGE_STEPS = {0.5, 0.5, 0.42, 0.33, 0.22, 0.13};
     private static final int STAGGERED_BY_PARRY = 30;
@@ -129,7 +131,8 @@ public final class Fight {
         hold(attacker, fighter);
         boolean weak = isExhausted(attacker);
         float speed = weak ? WEAK_SPEED : attacker instanceof Player ? 1 : SKELETON_SPEED;
-        fighter.set(stab ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
+        boolean dashes = fighter.style() == Style.DAGGERS && !follows && fighter.sinceDodge < DASH_TICKS;
+        fighter.set(dashes ? Move.DASH : stab ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
         fighter.weak = weak;
         spend(attacker, weak ? 0 : CombatConfig.CUT_STAMINA.get().floatValue() * fighter.style().stamina);
     }
@@ -179,7 +182,9 @@ public final class Fight {
     }
 
     public static boolean canDodge(Player player, Fighter fighter) {
-        return !fighter.isBusy() && !isExhausted(player) && player.onGround() && !player.isPassenger();
+        // With daggers you can slip out of your own attack.
+        boolean slips = fighter.style() == Style.DAGGERS && fighter.move().isSwing() && Weapons.style(player) == Style.DAGGERS;
+        return (!fighter.isBusy() || slips) && !isExhausted(player) && player.onGround() && !player.isPassenger();
     }
 
     /** @param direction in degrees from where you look: 180 is straight back */
@@ -187,6 +192,7 @@ public final class Fight {
         Fighter fighter = Fighter.of(player);
         fighter.dodges = fighter.sinceDodge < 40 ? fighter.dodges + 1 : 1;
         int free = java.util.stream.StreamSupport.stream(player.getArmorSlots().spliterator(), false).filter(Armour::isMedium).count() >= 3 ? 3 : 1;
+        free += Weapons.style(player) == Style.DAGGERS ? 2 : 0;
         fighter.set(Move.DODGE, 1);
         fighter.sinceDodge = 0;
         // Never forwards.
@@ -255,7 +261,7 @@ public final class Fight {
             fighter.set(Move.BLOCK, 1);
             // Tapping it again and again only blocks. Skeletons and guards never parry, because then you could never know.
             boolean parries = entity instanceof Player || fighter.style().isTwoHanded() && !(entity instanceof AbstractSkeleton);
-            fighter.blockedFor = waited < 10 || !parries ? fighter.style().parryTicks() + 1 : 0;
+            fighter.blockedFor = waited < 10 || !parries ? Weapons.parryTicks(entity) + 1 : 0;
         } else if (!blocking && fighter.move() == Move.BLOCK) {
             fighter.set(Move.GUARD, 1);
         }
@@ -483,7 +489,7 @@ public final class Fight {
         }
         boolean heavy = theirs != null && theirs.move() == Move.HEAVY;
         if (close && fighter.move() == Move.BLOCK && !heavy && isInFront(victim, attacker)) {
-            if (fighter.blockedFor <= fighter.style().parryTicks()) {
+            if (fighter.blockedFor <= Weapons.parryTicks(victim)) {
                 event.setCanceled(true);
                 parry(victim, fighter, attacker);
                 return;
@@ -514,9 +520,17 @@ public final class Fight {
         }
         Fighter theirs = event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker ? Fighter.known(attacker) : null;
         boolean heavy = theirs != null && theirs.move() == Move.HEAVY;
-        spend(victim, Mth.clamp(event.getBlockedDamage() * fighter.style().blocking, 4, 30) * (isAxe(theirs) ? 1.8F : 1));
+        ShieldKind shield = CombatShield.held(victim);
+        Vec3 from = event.getDamageSource().getSourcePosition();
+        if (shield != null && shield.covers > 0 && from != null && from.subtract(victim.position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, victim.getYHeadRot())) < shield.covers) {
+            // The small one doesn't reach that far around.
+            event.setBlocked(false);
+            return;
+        }
+        float cost = shield == null ? fighter.style().blocking : shield.blocking * (shield == ShieldKind.KITE && victim.isPassenger() ? 0.5F : 1);
+        spend(victim, Mth.clamp(event.getBlockedDamage() * cost, 4, 30) * (isAxe(theirs) ? 1.8F : 1));
         if (heavy) {
-            event.setBlockedDamage(event.getBlockedDamage() * 0.5F);
+            event.setBlockedDamage(event.getBlockedDamage() * (1 - (shield == null ? 0.5F : shield.heavy)));
         }
         if (fighter.exhausted) {
             // It's knocked aside.

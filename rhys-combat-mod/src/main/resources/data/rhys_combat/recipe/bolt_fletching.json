@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "rhys_combat:leathers"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:bolt_fletching",
+    "count": 8
+  }
+}

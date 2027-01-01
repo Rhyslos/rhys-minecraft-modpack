@@ -100,7 +100,7 @@ public class Fighter {
 
     /** Whether the sword is still on its way, and you can't do anything else. */
     public boolean isBusy() {
-        return move == Move.STAGGER || move == Move.DODGE && time() < 0.3F || move.isSwing() && time() < timing().follow() + (landed ? CHAIN : style.missed);
+        return move == Move.STAGGER || move == Move.DODGE && time() < (style == Style.DAGGERS ? 0.2F : 0.3F) || move.isSwing() && time() < timing().follow() + (landed ? CHAIN : style.missed);
     }
 
     public boolean isSwinging() {

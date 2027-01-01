@@ -63,7 +63,7 @@ public final class Forging {
     private static final int REPAIRS = 10_000;
     /** Which shape of a piece of armour you picked is sent together with the number of the piece. */
     private static final int SHAPE_BIT = 20;
-    private static final List<String> ORDER = List.of("sword", "pickaxe", "axe", "spear", "shovel", "hoe",
+    private static final List<String> ORDER = List.of("sword", "pickaxe", "axe", "spear", "daggers", "shovel", "hoe",
             "skull_cap", "visor", "pauldrons", "breastplate", "gauntlets", "cuisses", "greaves", "sabatons");
     private static final Map<Player, Integer> SWINGS = new WeakHashMap<>();
     /** Opens the list of things to make. Set by the player's game. */

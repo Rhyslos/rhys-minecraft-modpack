@@ -16,7 +16,9 @@ public enum Style {
     /** A normal sword with a shield. Quick, and made for staying alive. The shield stops everything, and it's easier to parry with. The third hit is a punch with it. */
     SHIELD("sword_and_shield", "", 0.9F, 0.75F, 0.8F, 0.02F, 11, 20, 1.5F),
     /** A normal sword and nothing else. You can block with the blade, as long as the other hand is empty. */
-    ONE_HANDED("sword", "", 0.9F, 0.65F, 0.8F, 0.02F, 11, 20, 3);
+    ONE_HANDED("sword", "", 0.9F, 0.65F, 0.8F, 0.02F, 11, 20, 3),
+    /** One in each hand. Little damage, but very quick. You can slip out of an attack with a dodge, and dash back in after it. */
+    DAGGERS("daggers", "dagger", 0.82F, 0.42F, 0.45F, 0.02F, 3, 11, 4);
 
     /** The file in assets/rhys_combat/fight. */
     public final String moves;
@@ -35,12 +37,12 @@ public enum Style {
 
     /** Held in both hands, so there's no room for anything else. */
     public boolean isTwoHanded() {
-        return this == SWORD || this == AXE || this == SPEAR;
+        return this == SWORD || this == AXE || this == SPEAR || this == DAGGERS;
     }
 
-    /** How many ticks you have to parry after you start blocking. */
-    public int parryTicks() {
-        return this == SHIELD ? 8 : 5;
+    /** How many seconds you have to hold the button before it's a heavy hit. */
+    public float heavyFrom() {
+        return this == DAGGERS ? 0.2F : 0.25F;
     }
 
     /** Whether this goes straight ahead, and hits everyone in a line. */
@@ -62,10 +64,23 @@ public enum Style {
         if (isPunch(move)) {
             return 2.7F;
         }
+        if (this == DAGGERS && (move == Move.STAB || move == Move.DASH)) {
+            return 3.1F;
+        }
         return this == SPEAR && thrusts(move) ? 5.2F : move.reach * reach;
     }
 
     public float damage(Move move) {
+        if (this == DAGGERS) {
+            return switch (move) {
+                case CUT1, CUT2 -> 0.7F;
+                // Both at once.
+                case CUT3, STAB -> 1.3F;
+                case DASH -> 1.8F;
+                case HEAVY -> 2.2F;
+                default -> move.damage;
+            };
+        }
         if (this != SPEAR) {
             return isPunch(move) ? 0.4F : move.damage;
         }

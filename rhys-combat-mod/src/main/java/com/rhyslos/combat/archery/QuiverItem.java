@@ -6,7 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.SlotAccess;
@@ -61,8 +60,8 @@ public class QuiverItem extends Item {
             }
             access.set(inside.removeLast());
             quiver.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(inside));
-        } else if (!carried.is(ItemTags.ARROWS) || Quiver.add(quiver, carried, room) == 0) {
-            return carried.is(ItemTags.ARROWS);
+        } else if (!Quiver.isAmmo(carried) || Quiver.add(quiver, carried, room) == 0) {
+            return Quiver.isAmmo(carried);
         }
         player.playSound(carried.isEmpty() ? SoundEvents.BUNDLE_REMOVE_ONE : SoundEvents.BUNDLE_INSERT, 0.8F, 0.9F);
         slot.setChanged();

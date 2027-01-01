@@ -237,10 +237,10 @@
       "column": 6,
       "row": 3,
       "after": ["j4"],
-      "things": ["rhys_combat:hand_crossbow", "minecraft:crossbow", "minecraft:shield"],
-      "key": ["minecraft:crossbow"],
+      "things": ["rhys_combat:light_crossbow", "rhys_combat:hand_crossbow", "minecraft:crossbow", "minecraft:shield", "rhys_combat:round_shield", "rhys_combat:kite_shield", "rhys_combat:tower_shield"],
+      "key": ["rhys_combat:light_crossbow", "minecraft:crossbow"],
       "needs": {
-        "thing": "rhys_blacksmithing:iron_trigger",
+        "thing": "rhys_combat:iron_trigger",
         "mod": "rhys_blacksmithing",
         "from": "Smithing",
         "colour": "4a86c0"
@@ -268,7 +268,7 @@
       "column": 0,
       "row": 4,
       "after": [],
-      "things": ["rhys_combat:arrow_shaft", "rhys_combat:flint_arrowhead", "rhys_combat:feather_fletching", "rhys_combat:parchment_fletching", "rhys_combat:crude_bow", "minecraft:arrow"],
+      "things": ["rhys_combat:arrow_shaft", "rhys_combat:flint_arrowhead", "rhys_combat:feather_fletching", "rhys_combat:parchment_fletching", "rhys_combat:bolt_shaft", "rhys_combat:bolt_fletching", "rhys_combat:flint_bolt", "rhys_combat:crude_bow", "minecraft:arrow"],
       "key": ["minecraft:arrow"]
     },
     "a7": {
@@ -278,7 +278,7 @@
       "column": 1,
       "row": 4,
       "after": ["w4"],
-      "things": ["minecraft:fletching_table", "rhys_combat:hunting_arrow", "rhys_combat:small_quiver"],
+      "things": ["minecraft:fletching_table", "rhys_combat:hunting_arrow", "rhys_combat:hunting_bolt", "rhys_combat:small_quiver"],
       "key": ["minecraft:fletching_table"],
       "needs": {
         "thing": "#minecraft:planks minecraft:oak_planks",
@@ -294,7 +294,7 @@
       "column": 3,
       "row": 4,
       "after": ["a7"],
-      "things": ["rhys_combat:bodkin_arrow", "rhys_combat:fire_arrow", "rhys_combat:large_quiver"],
+      "things": ["rhys_combat:bodkin_arrow", "rhys_combat:fire_arrow", "rhys_combat:bodkin_bolt", "rhys_combat:fire_bolt", "rhys_combat:large_quiver"],
       "key": ["rhys_combat:bodkin_arrow"],
       "needs": {
         "thing": "rhys_combat:bodkin_arrowhead",

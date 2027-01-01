@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_combat:arrow_shaft"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:bolt_shaft",
+    "count": 2
+  }
+}

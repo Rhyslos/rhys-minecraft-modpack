@@ -13,7 +13,9 @@ import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.client.ArmourPreview;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,6 +44,7 @@ public final class CombatClient {
 
     @SubscribeEvent
     public static void onSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ModItems.SHIELDS.values().forEach(shield -> ItemProperties.register(shield.get(), ResourceLocation.withDefaultNamespace("blocking"), (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1 : 0)));
         ArmourPreview.drawing = WornArmour::drawInMenu;
         ArmourPreview.drawsStands = CombatClientConfig.NEW_ARMOUR;
     }
@@ -63,6 +66,7 @@ public final class CombatClient {
             int metalLayer = made.kind() == Kind.LEATHER && !name.endsWith("_plates") ? 1 : 0;
             event.register((stack, layer) -> layer == metalLayer ? made.metal().colour : -1, ModItems.item(name));
         });
+        ModItems.DAGGERS.forEach((metal, daggers) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, daggers.get()));
         ModItems.SPEARS.forEach((metal, spear) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, spear.get()));
         ModItems.BATTLE_AXES.forEach((metal, axe) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, axe.get()));
         ModItems.SWORDS.forEach((metal, sword) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, sword.get()));
@@ -72,6 +76,7 @@ public final class CombatClient {
     /** Only for the look armour has in normal Minecraft. */
     @SubscribeEvent
     public static void tintOldLook(RegisterClientExtensionsEvent event) {
+        ModItems.SHIELDS.values().forEach(shield -> event.registerItem(ShieldRenderer.EXTENSIONS, shield.get()));
         ModItems.MADE.forEach((name, made) -> {
             if (ModItems.item(name) instanceof ArmorItem armour) {
                 int tint = made.kind() == Kind.LEATHER ? 0xFF8A5A36 : made.metal().colour;

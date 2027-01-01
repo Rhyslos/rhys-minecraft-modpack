@@ -2,10 +2,11 @@ package com.rhyslos.combat.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.rhyslos.combat.Combat;
-import com.rhyslos.combat.archery.ArrowKind;
 import com.rhyslos.combat.archery.BowKind;
 import com.rhyslos.combat.archery.CombatArrow;
 import com.rhyslos.combat.archery.CombatBow;
+import com.rhyslos.combat.archery.CombatCrossbow;
+import com.rhyslos.combat.archery.CrossbowKind;
 import com.rhyslos.combat.archery.Fletching;
 import com.rhyslos.combat.archery.Quiver;
 import com.rhyslos.combat.archery.QuiverSlot;
@@ -34,6 +35,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.neoforged.api.distmarker.Dist;
@@ -73,6 +75,12 @@ public final class ArcheryClient {
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1 : 0);
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, holder, seed) -> holder == null || holder.getUseItem() != stack ? 0 : (float) holder.getTicksUsingItem() / kind.draw);
             }
+            for (CrossbowKind kind : CrossbowKind.values()) {
+                CombatCrossbow crossbow = ModItems.CROSSBOWS.get(kind).get();
+                ItemProperties.register(crossbow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack && !CrossbowItem.isCharged(stack) ? 1 : 0);
+                ItemProperties.register(crossbow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, holder, seed) -> holder == null || holder.getUseItem() != stack || CrossbowItem.isCharged(stack) ? 0 : (float) holder.getTicksUsingItem() / CrossbowItem.getChargeDuration(stack, holder));
+                ItemProperties.register(crossbow, ResourceLocation.withDefaultNamespace("charged"), (stack, level, holder, seed) -> CrossbowItem.isCharged(stack) ? 1 : 0);
+            }
         });
     }
 
@@ -84,15 +92,16 @@ public final class ArcheryClient {
     @SubscribeEvent
     public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.THROWN_SPEAR.get(), ThrownSpearRenderer::new);
-        ModEntities.ARROWS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new Renderer(context, kind)));
+        ModEntities.ARROWS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new Renderer(context, kind.id())));
+        ModEntities.BOLTS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new Renderer(context, kind.bolt())));
     }
 
     private static class Renderer extends ArrowRenderer<CombatArrow> {
         private final ResourceLocation texture;
 
-        Renderer(EntityRendererProvider.Context context, ArrowKind kind) {
+        Renderer(EntityRendererProvider.Context context, String name) {
             super(context);
-            texture = Combat.id("textures/entity/projectiles/" + kind.id() + ".png");
+            texture = Combat.id("textures/entity/projectiles/" + name + ".png");
         }
 
         @Override
@@ -119,6 +128,14 @@ public final class ArcheryClient {
     /** The game makes everyone equally slow afterwards, so this only changes how much. */
     @SubscribeEvent
     public static void walk(MovementInputUpdateEvent event) {
+        Player shooter = event.getEntity();
+        if (shooter.isUsingItem() && shooter.getUseItem().getItem() instanceof CombatCrossbow crossbow && crossbow.kind == CrossbowKind.HEAVY && !CrossbowItem.isCharged(shooter.getUseItem())) {
+            // It takes both hands, a foot and all your weight.
+            event.getInput().leftImpulse = 0;
+            event.getInput().forwardImpulse = 0;
+            event.getInput().jumping = false;
+            return;
+        }
         BowKind kind = drawing(event.getEntity());
         if (kind != null && !event.getEntity().isPassenger()) {
             event.getInput().leftImpulse *= kind.walk / NORMAL_WALK;
@@ -159,7 +176,8 @@ public final class ArcheryClient {
         if (player == null || minecraft.options.hideGui || player.isSpectator() || !player.isHolding(stack -> stack.getItem() instanceof ProjectileWeaponItem)) {
             return;
         }
-        ItemStack arrow = Quiver.selected(Quiver.worn(player));
+        ItemStack weapon = player.getMainHandItem().getItem() instanceof ProjectileWeaponItem ? player.getMainHandItem() : player.getOffhandItem();
+        ItemStack arrow = Quiver.next(Quiver.worn(player), ((ProjectileWeaponItem) weapon.getItem()).getAllSupportedProjectiles(weapon));
         if (!arrow.isEmpty()) {
             int x = graphics.guiWidth() / 2 + 120;
             int y = graphics.guiHeight() - 20;

@@ -9,6 +9,8 @@ import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
 import com.rhyslos.combat.fight.Style;
 import com.rhyslos.combat.fight.Weapons;
+import com.rhyslos.combat.shield.CombatShield;
+import com.rhyslos.combat.shield.ShieldKind;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerStats;
 import net.minecraft.client.KeyMapping;
@@ -129,7 +131,7 @@ public final class FightClient {
                     wanted = 0;
                 }
             }
-            if (held && fighter.move().isSwing() && fighter.move() != Move.HEAVY && fighter.move() != Move.THROW && !fighter.weak && fighter.isWindingUp() && fighter.time() >= Fight.HEAVY_FROM) {
+            if (held && fighter.move().isSwing() && fighter.move() != Move.HEAVY && fighter.move() != Move.THROW && fighter.move() != Move.DASH && !fighter.weak && fighter.isWindingUp() && fighter.time() >= fighter.style().heavyFrom()) {
                 held = false;
                 Fight.heavy(player);
                 PlayerActions.send(Fight.HEAVY, 0);
@@ -171,8 +173,10 @@ public final class FightClient {
             event.getEntity().setSprinting(false);
         } else if (fighter.move() == Move.BLOCK) {
             // Minecraft makes it a fifth, and this makes it half.
-            event.getInput().leftImpulse *= 2.5F;
-            event.getInput().forwardImpulse *= 2.5F;
+            ShieldKind shield = CombatShield.held(event.getEntity());
+            float walk = (shield == null ? 0.5F : shield.walk) / 0.2F;
+            event.getInput().leftImpulse *= walk;
+            event.getInput().forwardImpulse *= walk;
         }
     }
 

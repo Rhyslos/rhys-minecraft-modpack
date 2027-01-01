@@ -34,7 +34,8 @@
   ],
   "orders": [
     {"item": "minecraft:leather_chestplate", "price": 22, "days": 3},
-    {"item": "minecraft:crossbow", "price": 30, "tier": 2, "days": 3},
+    {"item": "minecraft:crossbow", "price": 30, "tier": 2, "days": 3, "without_mod": "rhys_combat"},
+    {"item": "rhys_combat:light_crossbow", "price": 34, "tier": 2, "days": 3},
     {"item": "rhys_survival:bedroll", "price": 30, "days": 3}
   ]
 }

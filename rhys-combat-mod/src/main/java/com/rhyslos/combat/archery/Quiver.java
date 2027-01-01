@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /** The quiver you wear, and the arrows in it. They're used before the ones in your inventory. */
@@ -42,7 +43,7 @@ public final class Quiver {
     private static final int ROOM_IN_ARMOUR = 4;
 
     /** An arrow that a bow has been handed, and might have used up. Only on the server, because in singleplayer your own game has a player with the same number. */
-    private record Handed(ItemStack given, int count) {
+    private record Handed(ItemStack given, ItemStack kind, int count) {
     }
 
     private static final Map<Player, Handed> HANDED = new WeakHashMap<>();
@@ -59,6 +60,11 @@ public final class Quiver {
                 player.displayClientMessage(Component.translatable(filled > 0 ? "message.rhys_combat.quiver_filled" : isFull(player) ? "message.rhys_combat.quiver_full" : "message.rhys_combat.no_arrows", filled), true);
             }
         });
+    }
+
+    /** Arrows and bolts. */
+    public static boolean isAmmo(ItemStack stack) {
+        return stack.is(ItemTags.ARROWS) || stack.is(CombatCrossbow.BOLTS);
     }
 
     // What's in it
@@ -96,10 +102,22 @@ public final class Quiver {
         return kinds.isEmpty() ? ItemStack.EMPTY : kinds.get(Math.min(quiver.getOrDefault(ModComponents.SELECTED, 0), kinds.size() - 1));
     }
 
+    /** The one that's picked, or the next one that this weapon can shoot. */
+    public static ItemStack next(ItemStack quiver, Predicate<ItemStack> fits) {
+        List<ItemStack> kinds = kinds(quiver);
+        int from = Math.min(quiver.getOrDefault(ModComponents.SELECTED, 0), Math.max(kinds.size() - 1, 0));
+        for (int i = 0; i < kinds.size(); i++) {
+            if (fits.test(kinds.get((from + i) % kinds.size()))) {
+                return kinds.get((from + i) % kinds.size());
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     /** Puts in as many as there's room for, and takes them from the stack. */
     public static int add(ItemStack quiver, ItemStack arrows, int capacity) {
         int fits = Math.min(capacity - count(quiver), arrows.getCount());
-        if (!arrows.is(ItemTags.ARROWS) || fits <= 0) {
+        if (!isAmmo(arrows) || fits <= 0) {
             return 0;
         }
         ItemStack selected = selected(quiver);
@@ -178,7 +196,7 @@ public final class Quiver {
     public static int fill(ServerPlayer player) {
         int filled = 0;
         for (ItemStack stack : player.getInventory().items) {
-            filled += stack.is(ItemTags.ARROWS) ? collect(player, stack) : 0;
+            filled += isAmmo(stack) ? collect(player, stack) : 0;
         }
         if (filled > 0) {
             player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F, 0.9F);
@@ -210,13 +228,13 @@ public final class Quiver {
             return;
         }
         finish(player);
-        ItemStack arrow = selected(worn(player));
-        if (arrow.isEmpty() || !weapon.getAllSupportedProjectiles(event.getProjectileWeaponItemStack()).test(arrow)) {
+        ItemStack arrow = next(worn(player), weapon.getAllSupportedProjectiles(event.getProjectileWeaponItemStack()));
+        if (arrow.isEmpty()) {
             return;
         }
         // The weapon takes an arrow from this one, and afterwards it's taken from the quiver too.
         if (!player.level().isClientSide) {
-            HANDED.put(player, new Handed(arrow, arrow.getCount()));
+            HANDED.put(player, new Handed(arrow, arrow.copyWithCount(1), arrow.getCount()));
         }
         event.setProjectileItemStack(arrow);
     }
@@ -229,8 +247,7 @@ public final class Quiver {
         }
         ItemStack quiver = worn(player);
         int used = handed.count - handed.given.getCount();
-        // An empty stack doesn't know what it was any more, but it's always the selected kind.
-        ItemStack kind = selected(quiver);
+        ItemStack kind = handed.kind;
         List<ItemStack> inside = arrows(quiver);
         for (ItemStack stack : inside) {
             if (used > 0 && ItemStack.isSameItemSameComponents(stack, kind)) {
@@ -254,7 +271,7 @@ public final class Quiver {
     public static void onPickup(ItemEntityPickupEvent.Pre event) {
         ItemEntity item = event.getItemEntity();
         Player player = event.getPlayer();
-        if (item.level().isClientSide || item.hasPickUpDelay() || item.getTarget() != null && !item.getTarget().equals(player.getUUID()) || !item.getItem().is(ItemTags.ARROWS) || !isWearing(player)) {
+        if (item.level().isClientSide || item.hasPickUpDelay() || item.getTarget() != null && !item.getTarget().equals(player.getUUID()) || !isAmmo(item.getItem()) || !isWearing(player)) {
             return;
         }
         ItemStack arrows = item.getItem().copy();

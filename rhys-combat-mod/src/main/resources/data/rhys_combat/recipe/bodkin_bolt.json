@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_combat:bodkin_arrowhead"
+    },
+    {
+      "item": "rhys_combat:bolt_shaft"
+    },
+    {
+      "item": "rhys_combat:bolt_fletching"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:bodkin_bolt",
+    "count": 1
+  }
+}

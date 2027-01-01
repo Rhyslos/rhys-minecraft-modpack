@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "rhys_blacksmithing"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "STS",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "M": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "rhys_combat:silk_string"
+    },
+    "T": {
+      "item": "rhys_combat:iron_trigger"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:heavy_crossbow",
+    "count": 1
+  }
+}

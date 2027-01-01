@@ -39,6 +39,13 @@ public final class ArcheryEvents {
         return direct instanceof CombatArrow arrow ? arrow.kind : null;
     }
 
+    /** From 0 to 1, how much armour this arrow or bolt goes straight through. */
+    public static float throughArmour(Entity direct) {
+        float arrow = kind(direct) == ArrowKind.BODKIN ? CombatConfig.BODKIN_THROUGH_ARMOUR.get().floatValue() : 0;
+        float crossbow = direct instanceof AbstractArrow shot && shot.getWeaponItem() != null && shot.getWeaponItem().getItem() instanceof CombatCrossbow weapon ? weapon.kind.throughArmour : 0;
+        return 1 - (1 - arrow) * (1 - crossbow);
+    }
+
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity hit = event.getEntity();
@@ -49,8 +56,9 @@ public final class ArcheryEvents {
             } else if (hit.getArmorValue() >= 5) {
                 event.setAmount(event.getAmount() * 0.65F);
             }
-        } else if (kind == ArrowKind.BODKIN) {
-            float through = CombatConfig.BODKIN_THROUGH_ARMOUR.get().floatValue();
+        }
+        float through = throughArmour(event.getSource().getDirectEntity());
+        if (through > 0) {
             event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * (1 - through));
         }
     }

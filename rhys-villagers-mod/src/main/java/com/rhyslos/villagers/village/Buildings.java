@@ -550,8 +550,21 @@ public final class Buildings {
         }
     }
 
+    /** Trampled ground where there's a dip, for the ones without a floor. */
+    private void earth() {
+        for (int x = 0; x < kind.width; x++) {
+            for (int z = 0; z < kind.depth; z++) {
+                BlockPos pos = origin.offset(x, 0, z);
+                if (!level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) {
+                    set(x, 0, z, Blocks.COARSE_DIRT);
+                }
+            }
+        }
+    }
+
     /** A tent, a fire and a log to sit on. */
     private void camp() {
+        earth();
         Block cloth = origin.hashCode() % 2 == 0 ? Blocks.BROWN_WOOL : Blocks.WHITE_WOOL;
         for (int z = 0; z < 3; z++) {
             for (int x = 1; x <= 5; x++) {
@@ -568,6 +581,7 @@ public final class Buildings {
 
     /** Someone's wagon, with the goods still on it. */
     private void cart() {
+        earth();
         for (int x = 1; x <= 4; x++) {
             set(x, 1, 1, palette.slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
         }
@@ -584,6 +598,7 @@ public final class Buildings {
     }
 
     private void logPile() {
+        earth();
         for (int x = 0; x < 5; x++) {
             BlockState lying = palette.log.defaultBlockState().trySetValue(BlockStateProperties.AXIS, Direction.Axis.X);
             set(x, 1, 0, lying);

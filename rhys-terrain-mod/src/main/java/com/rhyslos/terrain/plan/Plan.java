@@ -165,7 +165,7 @@ public final class Plan {
             Site best = null;
             int least = Integer.MAX_VALUE;
             for (Site spot : spots.subList(0, 9)) {
-                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (isByRiver(spot.x, spot.z) ? 14 : 0);
+                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 130);
                 // Rather down in the valleys than on top of a mountain.
                 rough += rough < 999 ? Math.max(0, groundQuick(spot.x, spot.z) - 125) / 9 : 0;
                 if (rough < least || best == null) {
@@ -257,23 +257,23 @@ public final class Plan {
         return (int) (high - low);
     }
 
-    private boolean isByRiver(int x, int z) {
-        for (int dx = -48; dx <= 48; dx += 24) {
-            for (int dz = -48; dz <= 48; dz += 24) {
-                if (land.place(x + dx, z + dz).river < 4) {
-                    return true;
+    /** How much of a village here would be in or right beside water, from 0 to 1. */
+    private double wet(int x, int z) {
+        Rivers.Near near = rivers.near(x - 64, z - 64, x + 64, z + 64);
+        int wet = 0;
+        for (int dx = -64; dx <= 64; dx += 16) {
+            for (int dz = -64; dz <= 64; dz += 16) {
+                Land.Place place = land.place(x + dx, z + dz);
+                boolean here = place.river < 3 || place.inland < 0;
+                for (Rivers.Stretch river : near.rivers()) {
+                    for (int p = 0; p < river.x.length && !here; p += 2) {
+                        here = Math.hypot(river.x[p] - x - dx, river.z[p] - z - dz) < river.half[p] + 4;
+                    }
                 }
+                wet += here ? 1 : 0;
             }
         }
-        Rivers.Near near = rivers.near(x, z, x, z);
-        for (Rivers.Stretch river : near.rivers()) {
-            for (int p = 0; p < river.x.length; p++) {
-                if (Math.hypot(river.x[p] - x, river.z[p] - z) < river.half[p] + 42) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return wet / 81.0;
     }
 
     /** How uneven a village here would be, as the difference between the highest and the lowest ground. */

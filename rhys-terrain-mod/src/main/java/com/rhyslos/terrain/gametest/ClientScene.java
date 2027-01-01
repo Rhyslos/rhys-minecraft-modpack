@@ -36,7 +36,7 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-stop", "78-stop"};
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -113,6 +113,7 @@ public final class ClientScene {
             case 13 -> river(plan, false);
             case 14 -> river(plan, true);
             case 15 -> fork(plan);
+            case 16, 17, 18 -> stop(player.serverLevel(), now - 16);
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
@@ -121,7 +122,7 @@ public final class ClientScene {
             return;
         }
         LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
-        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
+        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now >= 16 ? 42 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
         // From the side with the lowest land, so nothing is in the way.
         double best = 1e9;
         double turn = 0;
@@ -164,8 +165,8 @@ public final class ClientScene {
             return null;
         }
         Set<Landscape.Way> ways = new HashSet<>();
-        for (int x = -1400; x <= 600; x += 500) {
-            for (int z = -1400; z <= 600; z += 500) {
+        for (int x = -2500; x <= 2500; x += 500) {
+            for (int z = -2500; z <= 2500; z += 500) {
                 ways.addAll(Landscape.roads().near(x, z, x + 100, z + 100));
             }
         }
@@ -305,12 +306,47 @@ public final class ClientScene {
         return null;
     }
 
+    private static final List<int[]> STOPS = new ArrayList<>();
+
+    /** Buildings beside the road. The villagers mod isn't always there, so it's asked in a roundabout way. */
+    private static int[] stop(ServerLevel level, int which) {
+        if (STOPS.isEmpty() && Landscape.roads() != null) {
+            try {
+                Class<?> maps = Class.forName("com.rhyslos.villagers.roads.VillageMap");
+                Object map = maps.getMethod("of", ServerLevel.class).invoke(null, level);
+                Set<Object> kinds = new HashSet<>();
+                Set<Object> all = new HashSet<>();
+                for (int x = -4000; x <= 4000; x += 250) {
+                    for (int z = -4000; z <= 4000; z += 250) {
+                        for (Object inn : (List<?>) maps.getMethod("innsNear", BlockPos.class, int.class).invoke(map, new BlockPos(x, 64, z), 400)) {
+                            BlockPos middle = (BlockPos) inn.getClass().getMethod("middle").invoke(inn);
+                            Object kind = inn.getClass().getMethod("stop").invoke(inn);
+                            if (all.add(middle) && kinds.add(kind)) {
+                                LogUtils.getLogger().info("rhys_terrain: a {} at {}", kind, middle);
+                                STOPS.add(new int[]{middle.getX(), WorldPlan.current().plan().top(middle.getX(), middle.getZ()), middle.getZ()});
+                            }
+                        }
+                    }
+                }
+                LogUtils.getLogger().info("rhys_terrain: {} stops of {} kinds", all.size(), kinds.size());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return which < STOPS.size() ? STOPS.get(which) : null;
+    }
+
     /** Where one road leaves another. */
     private static int[] fork(Plan plan) {
         if (Landscape.roads() == null) {
             return null;
         }
-        List<Landscape.Way> ways = Landscape.roads().near(-700, -700, 700, 700);
+        Set<Landscape.Way> ways = new HashSet<>();
+        for (int x = -2500; x <= 2500; x += 500) {
+            for (int z = -2500; z <= 2500; z += 500) {
+                ways.addAll(Landscape.roads().near(x, z, x + 100, z + 100));
+            }
+        }
         for (Landscape.Way way : ways) {
             for (Landscape.Way other : ways) {
                 Set<Long> there = new HashSet<>();

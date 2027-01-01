@@ -70,7 +70,7 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -116,9 +116,9 @@ jobs:
             sed -i 's/^soundCategory_master.*/soundCategory_master:1.0\nsoundCategory_music:1.0/' $scene/options.txt
           fi
           # If the game gets stuck, this shows what it was doing.
-          (sleep 820; for p in $(pgrep java); do jstack $p; done > stacks.txt 2>&1) &
+          (sleep 1000; for p in $(pgrep java); do jstack $p; done > stacks.txt 2>&1) &
           watch=$!
-          timeout 840 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; grep -E -A25 '^"(Server|Render) thread|^"Worker-Main' stacks.txt | head -n 400; head -n 40 $scene/crash-reports/*.txt; exit 1)
+          timeout 1020 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; grep -E -A25 '^"(Server|Render) thread|^"Worker-Main' stacks.txt | head -n 400; head -n 40 $scene/crash-reports/*.txt; exit 1)
           kill $watch || true
           grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
           ls $scene/pictures

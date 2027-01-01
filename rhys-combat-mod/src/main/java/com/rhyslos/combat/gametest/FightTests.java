@@ -111,7 +111,8 @@ public class FightTests {
     @GameTest(template = "empty")
     public static void spears(GameTestHelper helper) {
         ServerPlayer player = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
-        player.setPos(helper.absoluteVec(new BlockPos(1, 1, 1).getCenter().add(0, -0.5, 0)));
+        // On the ground, like everyone else.
+        player.setPos(helper.absoluteVec(new BlockPos(1, 0, 1).getCenter().add(0, -0.5, 0)));
         look(player, 0);
         player.doTick();
         LivingEntity near = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 1, 4));
@@ -284,6 +285,7 @@ public class FightTests {
     public static void skeletonsWithSpears(GameTestHelper helper) {
         AbstractSkeleton skeleton = helper.spawn(EntityType.SKELETON, BASE.south(3));
         hold(skeleton, ModItems.SPEARS.get(ArmourMetal.IRON).get());
+        look(skeleton, 0);
         skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         LivingEntity victim = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, BASE);
         helper.onEachTick(() -> skeleton.setTarget(victim));

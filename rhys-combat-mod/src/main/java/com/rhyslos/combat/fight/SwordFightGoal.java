@@ -1,6 +1,7 @@
 package com.rhyslos.combat.fight;
 
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -58,6 +59,7 @@ public class SwordFightGoal extends Goal {
         boolean committed = fighter.move().isSwing() && fighter.time() > fighter.timing().wind() && fighter.isBusy();
         if (!committed && !fighter.isStaggered()) {
             mob.getLookControl().setLookAt(target, 30, 30);
+            face(target);
         }
         if (fighter.isBusy()) {
             mob.getNavigation().stop();
@@ -82,7 +84,7 @@ public class SwordFightGoal extends Goal {
         }
         if (distance > reach || !Fight.canCutThrough(mob, target)) {
             mob.getNavigation().moveTo(target, 1.1);
-        } else if (wait <= 0) {
+        } else if (wait <= 0 && turnTo(target) < 20) {
             mob.getNavigation().stop();
             boolean heavy = mob.getRandom().nextFloat() < 0.25F;
             cutsLeft = heavy ? 0 : mob.getRandom().nextInt(3);
@@ -90,6 +92,21 @@ public class SwordFightGoal extends Goal {
             wait = 22 + mob.getRandom().nextInt(20);
             swing(fighter, heavy);
         }
+    }
+
+    /** How many degrees it still has to turn. */
+    private float turnTo(LivingEntity target) {
+        return Math.abs(Mth.wrapDegrees(direction(target) - mob.getYRot()));
+    }
+
+    private float direction(LivingEntity target) {
+        return (float) (Mth.atan2(target.getZ() - mob.getZ(), target.getX() - mob.getX()) * Mth.RAD_TO_DEG) - 90;
+    }
+
+    /** Turns the whole body. Only looking isn't enough, because a head can't turn all the way around. */
+    private void face(LivingEntity target) {
+        mob.setYRot(Mth.approachDegrees(mob.getYRot(), direction(target), 20));
+        mob.yBodyRot = mob.getYRot();
     }
 
     private void swing(Fighter fighter, boolean heavy) {

@@ -176,7 +176,7 @@ public class ArmourTests {
             ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, BASE);
             ItemStack ridged = smithed("steel_breastplate");
             ridged.set(ModComponents.SHAPE, "ridged");
-            click(player, stand, ridged);
+            click(player, stand, ridged.copy());
             click(player, stand, stack("iron_mail_sleeves"));
             click(player, stand, smithed("leather_straps").copyWithCount(3));
             helper.assertTrue(Armour.parts(stand.getItemBySlot(EquipmentSlot.CHEST)).isEmpty() && player.getMainHandItem().getCount() == 3, "it should ask before leaving out the gauntlets");

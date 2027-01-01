@@ -20,6 +20,11 @@ public record Part(Piece piece, String shape, ArmourMetal metal) {
         return Piece.kindOf(shape);
     }
 
+    /** How big a part of the whole armour it is. A coif has nothing to strap a visor to, so it's the whole helmet. */
+    public float share() {
+        return piece == Piece.HELMET && kind() != Kind.PLATE ? 1 : piece.share;
+    }
+
     public static Component shapeName(Piece piece, String shape) {
         return Component.translatable("shape.rhys_combat." + piece.getSerializedName() + "." + shape);
     }

@@ -2,6 +2,11 @@
   "values": [
     "rhys_blacksmithing:steel_block",
     "rhys_blacksmithing:rhycorium_ore",
-    "rhys_blacksmithing:deepslate_rhycorium_ore"
+    "rhys_blacksmithing:deepslate_rhycorium_ore",
+    "rhys_blacksmithing:silver_ore",
+    "rhys_blacksmithing:deepslate_silver_ore",
+    "rhys_blacksmithing:silver_block",
+    "rhys_blacksmithing:dark_silver_block",
+    "rhys_blacksmithing:black_steel_block"
   ]
 }

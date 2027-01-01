@@ -4,6 +4,9 @@
     "minecraft:iron_ingot",
     "rhys_blacksmithing:tin_ingot",
     "rhys_blacksmithing:bronze_ingot",
-    "rhys_blacksmithing:steel_ingot"
+    "rhys_blacksmithing:steel_ingot",
+    "rhys_blacksmithing:silver_ingot",
+    "rhys_blacksmithing:dark_silver_ingot",
+    "rhys_blacksmithing:black_steel_ingot"
   ]
 }

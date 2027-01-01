@@ -1,0 +1,19 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "SBS"
+  ],
+  "key": {
+    "B": {
+      "item": "rhys_blacksmithing:silver_sabatons"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:leather_straps"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:silver_boots",
+    "count": 1
+  }
+}

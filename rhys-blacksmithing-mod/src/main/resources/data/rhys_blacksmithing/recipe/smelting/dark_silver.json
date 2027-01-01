@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_combat"
+    }
+  ],
+  "type": "rhys_blacksmithing:smelting",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:silver_ingot",
+      "count": 3
+    },
+    {
+      "item": "rhys_blacksmithing:rhycorium",
+      "count": 1
+    }
+  ],
+  "heat": 2,
+  "result": {
+    "id": "rhys_blacksmithing:dark_silver_ingot",
+    "count": 3
+  }
+}

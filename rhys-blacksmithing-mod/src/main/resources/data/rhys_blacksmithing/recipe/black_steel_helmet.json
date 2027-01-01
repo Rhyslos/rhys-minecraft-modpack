@@ -1,0 +1,23 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "CS",
+    "V "
+  ],
+  "key": {
+    "C": {
+      "item": "rhys_blacksmithing:black_steel_skull_cap"
+    },
+    "V": {
+      "item": "rhys_blacksmithing:black_steel_visor"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:leather_straps"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:black_steel_helmet",
+    "count": 1
+  }
+}

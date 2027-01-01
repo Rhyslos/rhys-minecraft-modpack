@@ -239,9 +239,9 @@ def farming():
 def blacksmithing():
     from magic_combat_villagers import flying
     M = METALS
-    for m in ('iron', 'copper', 'gold', 'tin', 'mithril', 'sinanite'):
+    for m in ('iron', 'copper', 'gold', 'tin', 'mithril', 'sinanite', 'silver'):
         save(B, f'item/raw_{m}_nugget', raw_nugget(M[m]).image())
-    for m in ('tin', 'bronze', 'steel', 'mithril', 'sinanite'):
+    for m in ('tin', 'bronze', 'steel', 'mithril', 'sinanite', 'silver', 'dark_silver', 'black_steel'):
         save(B, f'block/{m}_block', over(frame(noise(M[m], .03), M[m], 1), C().line([(2, 5), (13, 5)], mul(M[m], .85)).line([(2, 10), (13, 10)], mul(M[m], .85))))
     ore = lambda back, c: over(back, C().poly([(2, 3), (5, 2), (6, 5), (3, 6)], c).poly([(9, 6), (13, 5), (12, 9), (9, 9)], c).poly([(4, 10), (7, 10), (7, 13), (3, 13)], c).dots([(12, 13), (11, 2)], c))
     save(B, 'block/tin_ore', ore(stone('7d7d80', 1), M['tin']))
@@ -249,6 +249,13 @@ def blacksmithing():
     save(B, 'block/deepslate_mithril_ore', ore(stone('4a4a50', 3), M['mithril']))
     save(B, 'block/deepslate_sinanite_ore', ore(stone('4a4a50', 8), M['sinanite']))
     ember = lambda back: over(back, C().poly([(3, 6), (5, 2), (7, 6), (5, 7)], 'ff7a1e').poly([(9, 9), (12, 5), (13, 10), (11, 11)], 'ff7a1e').poly([(4, 13), (6, 9), (8, 13)], 'ff7a1e').dots([(5, 4), (12, 7), (6, 11)], 'ffe080'))
+    # Sharp crystals, so it isn't mixed up with tin.
+    crystals = lambda back: over(back, C().poly([(3, 6), (5, 2), (7, 6), (5, 7)], 'b4bfcc').poly([(9, 9), (12, 5), (13, 10), (11, 11)], 'b4bfcc').poly([(4, 13), (6, 9), (8, 13)], 'b4bfcc').line([(5, 3), (5, 5)], 'ffffff').line([(12, 6), (12, 8)], 'ffffff').line([(6, 10), (6, 12)], 'ffffff'))
+    save(B, 'block/silver_ore', crystals(stone('7d7d80', 11)))
+    save(B, 'block/deepslate_silver_ore', crystals(stone('4a4a50', 12)))
+    save(B, 'item/silver_arrowhead', C().poly([(8, 1), (12, 8), (9, 9), (9, 14), (6, 14), (6, 9), (3, 8)], 'ccd4dd').rect(6, 10, 9, 12, '7c838c').line([(8, 3), (8, 7)], 'ffffff').image())
+    save(B, 'item/silver_arrow', arrow('ccd4dd', '5a4a44').image())
+    flying(B, 'entity/projectiles/silver_arrow', 'ccd4dd', '5a4a44')
     save(B, 'block/rhycorium_ore', ember(stone('7d7d80', 9)))
     save(B, 'block/deepslate_rhycorium_ore', ember(stone('4a4a50', 10)))
     save(B, 'block/rhycorium_block', over(noise('d8541a', .08), C().poly([(1, 7), (5, 1), (8, 7), (5, 10)], 'ff7a1e').poly([(8, 14), (12, 5), (14, 12)], 'ff8f30').poly([(1, 14), (4, 11), (6, 15)], 'ff8f30').dots([(5, 4), (12, 9), (4, 13)], 'ffe080')))

@@ -27,6 +27,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -48,6 +49,11 @@ public final class CombatClient {
     @SubscribeEvent
     public static void onReload(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) ArmourShapes::load);
+    }
+
+    @SubscribeEvent
+    public static void onLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Combat.id("stand_numbers"), StandNumbers::draw);
     }
 
     /** The pictures are grey where there's metal. */

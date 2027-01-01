@@ -15,13 +15,14 @@ import java.util.Locale;
 import static com.rhyslos.blacksmithing.metal.Metal.BRONZE;
 import static com.rhyslos.blacksmithing.metal.Metal.COPPER;
 import static com.rhyslos.blacksmithing.metal.Metal.IRON;
+import static com.rhyslos.blacksmithing.metal.Metal.SILVER;
 import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 
 /** What you can shape hot metal into. The first five are only the shape a tool has on the anvil, and the rest of the parts get a quality and are put together afterwards. */
 public enum Shape {
     PICKAXE_HEAD(3, 10), AXE_HEAD(3, 10), SHOVEL_HEAD(1, 6), HOE_HEAD(2, 8), BLADE(2, 10),
     SKULL_CAP(3, 10), VISOR(1, 6), PAULDRONS(2, 8), BREASTPLATE(4, 16), GAUNTLETS(2, 8), CUISSES(4, 12), GREAVES(2, 8), SABATONS(4, 12),
-    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8), RIVETS(1, 4), PLATES(1, 4);
+    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8), RIVETS(1, 4), PLATES(1, 4), ARROWHEADS(1, 4);
 
     public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE,
             SKULL_CAP, VISOR, PAULDRONS, BREASTPLATE, GAUNTLETS, CUISSES, GREAVES, SABATONS);
@@ -72,6 +73,7 @@ public enum Shape {
             case SMITHING_HAMMER -> metal == BRONZE || metal == IRON || metal == STEEL ? find(Blacksmithing.MOD_ID, "smithing_hammer", 1) : ItemStack.EMPTY;
             case NAILS -> metal == COPPER || metal == IRON ? find(Blacksmithing.MOD_ID, "nails", 8) : ItemStack.EMPTY;
             case SAW_BLADE -> metal == COPPER || metal == IRON ? find(RhyMods.SURVIVAL, metal.id() + "_saw_blade", 1) : ItemStack.EMPTY;
+            case ARROWHEADS -> metal == SILVER ? find(Blacksmithing.MOD_ID, "silver_arrowhead", 8) : ItemStack.EMPTY;
             case RIVETS -> find(RhyMods.COMBAT, metal.id() + "_rivets", 12);
             case PLATES -> find(RhyMods.COMBAT, metal.id() + "_plates", 4);
             case GEAR -> metal == IRON ? find(RhyMods.SURVIVAL, "gear", 1) : ItemStack.EMPTY;

@@ -34,6 +34,13 @@ public final class BlacksmithingConfig {
             .comment("The chance of finding a bit of tin when digging gravel by a river.")
             .defineInRange("tinFromGravelChance", 0.1, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue SILVER_BONUS = BUILDER
+            .comment("How much more silver hurts the undead. 0.5 is 50 percent more.")
+            .defineInRange("silverAgainstUndead", 0.5, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue BLACK_STEEL_BONUS = BUILDER
+            .comment("How much less explosions hurt in a full set of black steel.")
+            .defineInRange("blackSteelAgainstExplosions", 0.6, 0.0, 1.0);
+
     public static final ModConfigSpec.DoubleValue EXPLOSIVE_ARROW_RADIUS = BUILDER
             .comment("How big the blast of an explosive arrow is. A creeper is 3 and TNT is 4.")
             .defineInRange("explosiveArrowRadius", 1.5, 0.5, 5.0);

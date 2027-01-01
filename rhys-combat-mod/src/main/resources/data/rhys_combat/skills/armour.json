@@ -16,12 +16,15 @@
         "rhys_combat:bronze_rivets",
         "rhys_combat:bronze_mail",
         "rhys_combat:iron_rivets",
-        "rhys_combat:iron_mail"
+        "rhys_combat:iron_mail",
+        "rhys_combat:silver_rivets",
+        "rhys_combat:silver_mail"
       ],
       "key": [
         "rhys_combat:copper_rivets",
         "rhys_combat:bronze_rivets",
-        "rhys_combat:iron_rivets"
+        "rhys_combat:iron_rivets",
+        "rhys_combat:silver_rivets"
       ]
     },
     "n2": {
@@ -34,12 +37,14 @@
       "things": [
         "rhys_combat:copper_plates",
         "rhys_combat:bronze_plates",
-        "rhys_combat:iron_plates"
+        "rhys_combat:iron_plates",
+        "rhys_combat:silver_plates"
       ],
       "key": [
         "rhys_combat:copper_plates",
         "rhys_combat:bronze_plates",
-        "rhys_combat:iron_plates"
+        "rhys_combat:iron_plates",
+        "rhys_combat:silver_plates"
       ]
     },
     "n3": {
@@ -71,12 +76,15 @@
         "rhys_combat:bronze_mail_coif",
         "rhys_combat:bronze_mail_gloves",
         "rhys_combat:iron_mail_coif",
-        "rhys_combat:iron_mail_gloves"
+        "rhys_combat:iron_mail_gloves",
+        "rhys_combat:silver_mail_coif",
+        "rhys_combat:silver_mail_gloves"
       ],
       "key": [
         "rhys_combat:copper_mail_gloves",
         "rhys_combat:bronze_mail_gloves",
-        "rhys_combat:iron_mail_gloves"
+        "rhys_combat:iron_mail_gloves",
+        "rhys_combat:silver_mail_gloves"
       ]
     },
     "j1": {
@@ -94,12 +102,15 @@
         "rhys_combat:bronze_mail_shirt",
         "rhys_combat:bronze_mail_sleeves",
         "rhys_combat:iron_mail_shirt",
-        "rhys_combat:iron_mail_sleeves"
+        "rhys_combat:iron_mail_sleeves",
+        "rhys_combat:silver_mail_shirt",
+        "rhys_combat:silver_mail_sleeves"
       ],
       "key": [
         "rhys_combat:copper_mail_sleeves",
         "rhys_combat:bronze_mail_sleeves",
-        "rhys_combat:iron_mail_sleeves"
+        "rhys_combat:iron_mail_sleeves",
+        "rhys_combat:silver_mail_sleeves"
       ]
     },
     "j2": {
@@ -117,12 +128,15 @@
         "rhys_combat:bronze_mail_leggings",
         "rhys_combat:bronze_mail_stockings",
         "rhys_combat:iron_mail_leggings",
-        "rhys_combat:iron_mail_stockings"
+        "rhys_combat:iron_mail_stockings",
+        "rhys_combat:silver_mail_leggings",
+        "rhys_combat:silver_mail_stockings"
       ],
       "key": [
         "rhys_combat:copper_mail_stockings",
         "rhys_combat:bronze_mail_stockings",
-        "rhys_combat:iron_mail_stockings"
+        "rhys_combat:iron_mail_stockings",
+        "rhys_combat:silver_mail_stockings"
       ]
     },
     "e1": {
@@ -140,10 +154,17 @@
         "rhys_combat:steel_mail_sleeves",
         "rhys_combat:steel_mail_gloves",
         "rhys_combat:steel_mail_leggings",
-        "rhys_combat:steel_mail_stockings"
+        "rhys_combat:steel_mail_stockings",
+        "rhys_combat:black_steel_mail_coif",
+        "rhys_combat:black_steel_mail_shirt",
+        "rhys_combat:black_steel_mail_sleeves",
+        "rhys_combat:black_steel_mail_gloves",
+        "rhys_combat:black_steel_mail_leggings",
+        "rhys_combat:black_steel_mail_stockings"
       ],
       "key": [
-        "rhys_combat:steel_mail_gloves"
+        "rhys_combat:steel_mail_gloves",
+        "rhys_combat:black_steel_mail_gloves"
       ]
     },
     "m1": {
@@ -199,12 +220,16 @@
         "rhys_combat:bronze_soft_boots",
         "rhys_combat:iron_bracers",
         "rhys_combat:iron_leg_wraps",
-        "rhys_combat:iron_soft_boots"
+        "rhys_combat:iron_soft_boots",
+        "rhys_combat:silver_bracers",
+        "rhys_combat:silver_leg_wraps",
+        "rhys_combat:silver_soft_boots"
       ],
       "key": [
         "rhys_combat:copper_bracers",
         "rhys_combat:bronze_bracers",
-        "rhys_combat:iron_bracers"
+        "rhys_combat:iron_bracers",
+        "rhys_combat:silver_bracers"
       ]
     },
     "j3": {
@@ -225,12 +250,16 @@
         "rhys_combat:bronze_plated_trousers",
         "rhys_combat:iron_brigandine",
         "rhys_combat:iron_archers_caps",
-        "rhys_combat:iron_plated_trousers"
+        "rhys_combat:iron_plated_trousers",
+        "rhys_combat:silver_brigandine",
+        "rhys_combat:silver_archers_caps",
+        "rhys_combat:silver_plated_trousers"
       ],
       "key": [
         "rhys_combat:copper_archers_caps",
         "rhys_combat:bronze_archers_caps",
-        "rhys_combat:iron_archers_caps"
+        "rhys_combat:iron_archers_caps",
+        "rhys_combat:silver_archers_caps"
       ]
     },
     "j4": {
@@ -245,12 +274,14 @@
       "things": [
         "rhys_combat:copper_rangers_hood",
         "rhys_combat:bronze_rangers_hood",
-        "rhys_combat:iron_rangers_hood"
+        "rhys_combat:iron_rangers_hood",
+        "rhys_combat:silver_rangers_hood"
       ],
       "key": [
         "rhys_combat:copper_rangers_hood",
         "rhys_combat:bronze_rangers_hood",
-        "rhys_combat:iron_rangers_hood"
+        "rhys_combat:iron_rangers_hood",
+        "rhys_combat:silver_rangers_hood"
       ]
     },
     "e2": {
@@ -269,15 +300,23 @@
         "rhys_combat:steel_bracers",
         "rhys_combat:steel_plated_trousers",
         "rhys_combat:steel_leg_wraps",
-        "rhys_combat:steel_soft_boots"
+        "rhys_combat:steel_soft_boots",
+        "rhys_combat:black_steel_rangers_hood",
+        "rhys_combat:black_steel_brigandine",
+        "rhys_combat:black_steel_archers_caps",
+        "rhys_combat:black_steel_bracers",
+        "rhys_combat:black_steel_plated_trousers",
+        "rhys_combat:black_steel_leg_wraps",
+        "rhys_combat:black_steel_soft_boots"
       ],
       "key": [
-        "rhys_combat:steel_bracers"
+        "rhys_combat:steel_bracers",
+        "rhys_combat:black_steel_bracers"
       ]
     },
     "e3": {
-      "title": "Rhycorium and leather",
-      "text": "The best medium armour there is.",
+      "title": "Dark silver and leather",
+      "text": "The best medium armour there is. Melt silver and rhycorium together.",
       "rank": 3,
       "column": 6,
       "row": 1,
@@ -285,17 +324,17 @@
         "e2"
       ],
       "things": [
-        "?rhys_combat:rhycorium_plates",
-        "rhys_combat:rhycorium_rangers_hood",
-        "rhys_combat:rhycorium_brigandine",
-        "rhys_combat:rhycorium_archers_caps",
-        "rhys_combat:rhycorium_bracers",
-        "rhys_combat:rhycorium_plated_trousers",
-        "rhys_combat:rhycorium_leg_wraps",
-        "rhys_combat:rhycorium_soft_boots"
+        "?rhys_combat:dark_silver_plates",
+        "rhys_combat:dark_silver_rangers_hood",
+        "rhys_combat:dark_silver_brigandine",
+        "rhys_combat:dark_silver_archers_caps",
+        "rhys_combat:dark_silver_bracers",
+        "rhys_combat:dark_silver_plated_trousers",
+        "rhys_combat:dark_silver_leg_wraps",
+        "rhys_combat:dark_silver_soft_boots"
       ],
       "key": [
-        "rhys_combat:rhycorium_bracers"
+        "rhys_combat:dark_silver_bracers"
       ]
     },
     "m2": {

@@ -1,7 +1,9 @@
 package com.rhyslos.blacksmithing;
 
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.blacksmithing.metal.MetalEvents;
+import com.rhyslos.blacksmithing.metal.MetalPowers;
 import com.rhyslos.blacksmithing.metal.Quenching;
 import com.rhyslos.blacksmithing.registry.ModArmor;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
@@ -41,13 +43,18 @@ public class Blacksmithing {
         ModMenus.MENUS.register(modBus);
         ModRecipes.TYPES.register(modBus);
         ModRecipes.SERIALIZERS.register(modBus);
-        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.EXPLOSIVE_ARROW.get())));
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
+            DispenserBlock.registerProjectileBehavior(ModItems.EXPLOSIVE_ARROW.get());
+            DispenserBlock.registerProjectileBehavior(ModItems.SILVER_ARROW.get());
+        }));
+        ArmourPieces.blackSteelBonus = BlacksmithingConfig.BLACK_STEEL_BONUS;
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
         Forging.init();
         Skills.addPage(MOD_ID, "smithing");
         SmithingWiki.init();
         Skills.addLeftovers(FailedWorkItem::collect);
         NeoForge.EVENT_BUS.register(MetalEvents.class);
+        NeoForge.EVENT_BUS.register(MetalPowers.class);
         NeoForge.EVENT_BUS.register(Quenching.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);
         NeoForge.EVENT_BUS.register(ArmourStands.class);

@@ -34,6 +34,11 @@ public final class ArmourMaker implements ArmourPieces.Maker {
     }
 
     @Override
+    public float share(ItemStack armour, String metal) {
+        return Armour.share(armour, part -> part.metal().id().equals(metal));
+    }
+
+    @Override
     public List<Component> shapes(Player player, ItemStack piece) {
         Part part = Armour.piece(piece);
         if (part == null || part.kind() != Kind.PLATE || part.piece() == Piece.VISOR) {

@@ -4,6 +4,7 @@ import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.registry.ModComponents;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -17,15 +18,14 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** What loose pieces and finished armour are made of. It also knows the armour of Minecraft and the Blacksmithing mod, by name. */
 public final class Armour {
     private static final Map<String, Piece> SMITHED = Map.of("skull_cap", Piece.HELMET, "visor", Piece.VISOR, "breastplate", Piece.BREASTPLATE, "pauldrons", Piece.PAULDRONS,
             "gauntlets", Piece.GAUNTLETS, "cuisses", Piece.CUISSES, "greaves", Piece.GREAVES, "sabatons", Piece.BOOTS);
-    private static final Map<ArmorItem.Type, Float> SHARE = new EnumMap<>(Map.of(ArmorItem.Type.HELMET, 0.15F, ArmorItem.Type.CHESTPLATE, 0.4F, ArmorItem.Type.LEGGINGS, 0.3F, ArmorItem.Type.BOOTS, 0.15F));
 
     private Armour() {
     }
@@ -139,8 +139,7 @@ public final class Armour {
         double share = 0;
         double knockback = 0;
         for (Part part : parts) {
-            // A coif has nothing to strap a visor to, so it's the whole helmet.
-            double counts = part.piece() == Piece.HELMET && part.kind() != Kind.PLATE ? 1 : part.piece().share;
+            double counts = part.share();
             defence += counts * part.metal().defence(item.getType()) * part.kind().strength;
             toughness += counts * part.metal().toughness * (part.kind() == Kind.LEATHER ? 0.5 : 1);
             knockback += part.metal() == ArmourMetal.NETHERITE && part.kind() != Kind.LEATHER ? counts * 0.1 : 0;
@@ -177,7 +176,7 @@ public final class Armour {
         float covered = 0;
         for (ItemStack stack : wearer.getArmorSlots()) {
             if (stack.getItem() instanceof ArmorItem armour) {
-                covered += SHARE.getOrDefault(armour.getType(), 0F) * share(stack, kind);
+                covered += ArmourPieces.partOfBody(armour.getType()) * share(stack, kind);
             }
         }
         return covered;
@@ -185,12 +184,10 @@ public final class Armour {
 
     /** From 0 to 1, how much of one suit is this kind. */
     public static float share(ItemStack stack, Kind kind) {
-        float share = 0;
-        for (Part part : parts(stack)) {
-            if (part.kind() == kind) {
-                share += part.piece() == Piece.HELMET && kind != Kind.PLATE ? 1 : part.piece().share;
-            }
-        }
-        return Math.min(share, 1);
+        return share(stack, part -> part.kind() == kind);
+    }
+
+    static float share(ItemStack stack, Predicate<Part> which) {
+        return (float) Math.min(parts(stack).stream().filter(which).mapToDouble(Part::share).sum(), 1);
     }
 }

@@ -21,6 +21,9 @@ COLOURS = {
     'mithril': ['0f1f30', '2c4d6e', '5f8db5', '9ccbec', 'bfe3fa', 'ffffff'],
     'sinanite': ['0a1f16', '1d4a36', '357a5a', '5aa681', '80c4a0', 'd2f3e1'],
     'netherite': ['151011', '2f282a', '463d3e', '5f5759', '766c76', 'a99fab'],
+    'silver': ['24282d', '565c64', '98a0a9', 'd3d9e0', 'edf1f5', 'ffffff'],
+    'dark_silver': ['101012', '2b2b2e', '47474b', '6c6c71', '8a8a90', 'e2e2e6'],
+    'black_steel': ['060608', '131418', '202228', '33353d', '474a54', '9a9daa'],
     'flint': ['0f1012', '26282c', '3c3f45', '565a62', '6e737c', 'a3a9b3'],
 }
 S, B, CORE = 'rhys-survival-mod', 'rhys-blacksmithing-mod', 'rhylib'
@@ -232,6 +235,7 @@ def model(mod, name, parent, texture):
 def draw_all():
     palette(CORE, 'iron', [rgb(c) for c in METAL], True)
     every = ['copper', 'bronze', 'iron', 'steel', 'mithril', 'sinanite', 'netherite']
+    every += ['silver', 'dark_silver', 'black_steel']
     for m in every + ['tin']:
         ramp = [metal(COLOURS[m], c) for c in METAL]
         palette(B, m, ramp, True)
@@ -242,14 +246,16 @@ def draw_all():
         ([f'minecraft:item/iron_{t}' for t in TOOLS], {f'rhys_{m}_part': f'rhys_blacksmithing:palette/{m}_part' for m in every}),
     ])
     for m in new:
-        for t in TOOLS:
+        for t in [] if m == 'dark_silver' else ['sword'] if m == 'black_steel' else TOOLS:
             model(B, f'{m}_{t}', 'handheld', f'minecraft:item/iron_{t}_rhys_{m}')
-        for t in ARMOUR:
+        for t in [] if m == 'dark_silver' else ARMOUR:
             model(B, f'{m}_{t}', 'generated', f'minecraft:item/iron_{t}_rhys_{m}')
-    for m in ('tin', 'bronze', 'steel', 'mithril', 'sinanite'):
+    for m in ('tin', 'bronze', 'steel', 'mithril', 'sinanite', 'silver', 'dark_silver', 'black_steel'):
         model(B, f'{m}_ingot', 'generated', f'minecraft:item/iron_ingot_rhys_{m}')
     for m in every:
-        for t in TOOLS:
+        if m == 'dark_silver':
+            continue
+        for t in ['sword'] if m == 'black_steel' else TOOLS:
             model(B, f'{m}_blade' if t == 'sword' else f'{m}_{t}_head', 'generated', f'minecraft:item/iron_{t}_rhys_{m}_part')
         for p in PIECES:
             model(B, f'{m}_{p}', 'generated', f'rhys_blacksmithing:item/{p}_rhys_{m}')

@@ -76,10 +76,13 @@ public class SmithTests {
         for (Metal metal : Metal.values()) {
             helper.assertTrue(metal.ingot() != Items.AIR, "no ingot for " + metal);
             for (Shape part : Shape.PARTS) {
-                helper.assertFalse(part.made(metal).isEmpty(), "no " + metal + " " + part);
+                helper.assertTrue(part.made(metal).isEmpty() != metal.makes(part), "wrong about " + metal + " " + part);
             }
             String namespace = metal.ingot() == BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(metal.id() + "_ingot")) && metal != Metal.COPPER ? "minecraft" : Blacksmithing.MOD_ID;
             for (String gear : new String[]{"pickaxe", "axe", "shovel", "hoe", "sword", "helmet", "chestplate", "leggings", "boots"}) {
+                if (metal == Metal.DARK_SILVER || metal == Metal.BLACK_STEEL && List.of("pickaxe", "axe", "shovel", "hoe").contains(gear)) {
+                    continue;
+                }
                 ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, metal.id() + "_" + gear);
                 helper.assertTrue(BuiltInRegistries.ITEM.get(id) != Items.AIR && hasRecipe(helper, id), "missing " + id);
                 helper.assertTrue(Metal.ofGear(BuiltInRegistries.ITEM.get(id).getDefaultInstance()) == metal, id + " should be " + metal);
@@ -248,6 +251,53 @@ public class SmithTests {
         }
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void silverAndBlackSteelAreMixed(GameTestHelper helper) {
+        SmelterBlockEntity forge = smelter(helper, ModBlocks.BRICK_FORGE.get());
+        helper.setBlock(BASE.east(), ModBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.BLOWING, true));
+        put(forge, 0, ModItems.STEEL_INGOT, 3);
+        put(forge, 1, () -> Items.OBSIDIAN, 1);
+        put(forge, SmelterBlockEntity.FUEL, Items.COAL, 8);
+        run(helper, forge);
+        helper.assertTrue(forge.getItem(SmelterBlockEntity.OUTPUT).is(ModItems.BLACK_STEEL_INGOT) && forge.getItem(SmelterBlockEntity.OUTPUT).getCount() == 3, "3 steel and 1 obsidian should be 3 black steel, not " + forge.getItem(SmelterBlockEntity.OUTPUT));
+        forge.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
+        put(forge, 0, ModItems.RAW_SILVER_NUGGET, 3);
+        run(helper, forge);
+        helper.assertTrue(forge.getItem(SmelterBlockEntity.OUTPUT).is(ModItems.SILVER_INGOT), "3 raw nuggets should be silver, not " + forge.getItem(SmelterBlockEntity.OUTPUT));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void silverHurtsTheUndead(GameTestHelper helper) {
+        ServerPlayer player = player(helper, item("silver_sword"));
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, BASE);
+        var villager = helper.spawnWithNoFreeWill(EntityType.VINDICATOR, BASE.east(2));
+        var skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, BASE.west(2));
+        zombie.getAttribute(Attributes.ARMOR).setBaseValue(0);
+        zombie.hurt(player.damageSources().playerAttack(player), 6);
+        villager.hurt(player.damageSources().playerAttack(player), 6);
+        helper.assertTrue(zombie.getHealth() == zombie.getMaxHealth() - 9 && villager.getHealth() == villager.getMaxHealth() - 6, "silver should hurt a zombie for 9 and others for 6, they have " + zombie.getHealth() + " and " + villager.getHealth());
+        ItemStack ammo = new ItemStack(ModItems.SILVER_ARROW.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+        helper.assertTrue(((BowItem) Items.BOW).getAllSupportedProjectiles().test(ammo) && hasRecipe(helper, Blacksmithing.id("silver_arrow")), "bows should take it");
+        var arrow = ModItems.SILVER_ARROW.get().createArrow(helper.getLevel(), ammo, player, player.getMainHandItem());
+        skeleton.hurt(player.damageSources().arrow(arrow, player), 4);
+        helper.assertTrue(skeleton.getHealth() == skeleton.getMaxHealth() - 6, "a silver arrow should hurt a skeleton for 6, it has " + skeleton.getHealth());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void blackSteelStopsExplosions(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        for (ArmorItem.Type type : Shape.ARMOUR.keySet()) {
+            player.setItemSlot(type.getSlot(), item("black_steel_" + type.getName()).getDefaultInstance());
+        }
+        helper.assertTrue(Math.abs(MetalPowers.againstExplosions(player) - 0.6F) < 0.001F, "a full set should stop 60%, not " + MetalPowers.againstExplosions(player));
+        player.setItemSlot(EquipmentSlot.CHEST, item("steel_chestplate").getDefaultInstance());
+        helper.assertTrue(Math.abs(MetalPowers.againstExplosions(player) - 0.36F) < 0.001F, "without the chest it should be 36%, not " + MetalPowers.againstExplosions(player));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void explosiveArrowsBurnCreatures(GameTestHelper helper) {
         for (int x = 1; x < 6; x++) {
@@ -373,6 +423,9 @@ public class SmithTests {
         ServerPlayer player = player(helper, Items.AIR);
         ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, BASE);
         for (Metal metal : Metal.values()) {
+            if (!metal.makes(Shape.VISOR)) {
+                continue;
+            }
             for (ArmorItem.Type type : Shape.ARMOUR.keySet()) {
                 for (Shape shape : Shape.ARMOUR.get(type)) {
                     ItemStack piece = shape.made(metal);
@@ -447,7 +500,7 @@ public class SmithTests {
 
     @GameTest(template = "empty")
     public static void betterFiresAndMetalsDiffer(GameTestHelper helper) {
-        Metal[] metals = Metal.values();
+        Metal[] metals = {Metal.COPPER, Metal.BRONZE, Metal.IRON, Metal.STEEL, Metal.MITHRIL, Metal.SINANITE, Metal.NETHERITE};
         for (int i = 1; i < metals.length; i++) {
             helper.assertTrue(Hot.life(metals[i]) > Hot.life(metals[i - 1]) && metals[i].heatSeconds > metals[i - 1].heatSeconds, metals[i] + " should stay warm longer than " + metals[i - 1] + ", and take longer to heat");
         }
@@ -527,7 +580,7 @@ public class SmithTests {
         ServerPlayer player = player(helper, Items.AIR);
         for (Metal metal : Metal.values()) {
             List<Forging.Choice> choices = Forging.choices(player, metal);
-            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == 5 && choices.stream().filter(choice -> Shape.isPart(choice.made())).count() == 8, "expected 5 tools and 8 pieces of armour in " + metal + " tools and armour, got " + choices);
+            helper.assertTrue(choices.stream().filter(choice -> Metal.ofGear(choice.made()) == metal && !choice.made().is(ModItems.SMITHING_HAMMER)).count() == (metal == Metal.DARK_SILVER ? 0 : metal == Metal.BLACK_STEEL ? 1 : 5) && choices.stream().filter(choice -> Shape.isPart(choice.made())).count() == (metal == Metal.DARK_SILVER ? 0 : 8), "expected 5 tools and 8 pieces of armour in " + metal + " tools and armour, got " + choices);
         }
         List<Forging.Choice> bronze = Forging.choices(player, Metal.BRONZE);
         helper.assertTrue(bronze.getFirst().made().is(item("bronze_sword")) && bronze.getFirst().cost() == 2 && bronze.getFirst().look() == item("bronze_blade")

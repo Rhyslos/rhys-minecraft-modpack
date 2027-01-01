@@ -62,6 +62,11 @@ public final class ModItems {
         }
     }
 
+    static {
+        // The first test version had rhycorium here.
+        MADE.keySet().stream().filter(name -> name.startsWith("dark_silver_")).forEach(name -> ITEMS.addAlias(Combat.id(name.replace("dark_silver_", "rhycorium_")), Combat.id(name)));
+    }
+
     public static final DeferredItem<Item> CAPE = ITEMS.registerSimpleItem("cape", new Item.Properties().stacksTo(1));
     public static final Map<Pattern, DeferredItem<PatternItem>> PATTERNS = new EnumMap<>(Pattern.class);
 

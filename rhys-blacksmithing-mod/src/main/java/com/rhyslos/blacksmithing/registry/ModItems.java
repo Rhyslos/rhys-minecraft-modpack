@@ -2,12 +2,14 @@ package com.rhyslos.blacksmithing.registry;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.arrow.ExplosiveArrowItem;
+import com.rhyslos.blacksmithing.arrow.SilverArrowItem;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.TongsItem;
 import com.rhyslos.blacksmithing.smithing.UnfinishedArmourItem;
 import com.rhyslos.blacksmithing.smithing.UnfinishedPieceItem;
+import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -38,11 +40,15 @@ public final class ModItems {
     public static final DeferredItem<Item> RAW_GOLD_NUGGET = ITEMS.registerSimpleItem("raw_gold_nugget");
     public static final DeferredItem<Item> RAW_MITHRIL_NUGGET = ITEMS.registerSimpleItem("raw_mithril_nugget");
     public static final DeferredItem<Item> RAW_SINANITE_NUGGET = ITEMS.registerSimpleItem("raw_sinanite_nugget");
+    public static final DeferredItem<Item> RAW_SILVER_NUGGET = ITEMS.registerSimpleItem("raw_silver_nugget");
     public static final DeferredItem<Item> TIN_INGOT = ITEMS.registerSimpleItem("tin_ingot");
     public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
     public static final DeferredItem<Item> MITHRIL_INGOT = ITEMS.registerSimpleItem("mithril_ingot", new Item.Properties().fireResistant());
     public static final DeferredItem<Item> SINANITE_INGOT = ITEMS.registerSimpleItem("sinanite_ingot", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerSimpleItem("silver_ingot");
+    public static final DeferredItem<Item> DARK_SILVER_INGOT = ITEMS.registerSimpleItem("dark_silver_ingot");
+    public static final DeferredItem<Item> BLACK_STEEL_INGOT = ITEMS.registerSimpleItem("black_steel_ingot");
 
     /** Burns four times as long as coal. */
     public static final DeferredItem<Item> RHYCORIUM = ITEMS.registerSimpleItem("rhycorium");
@@ -52,6 +58,8 @@ public final class ModItems {
     public static final DeferredItem<Item> BLAZING_RHYCORIUM = ITEMS.registerSimpleItem("blazing_rhycorium");
     public static final DeferredItem<Item> EXPLOSIVE_ARROWHEAD = ITEMS.registerSimpleItem("explosive_arrowhead");
     public static final DeferredItem<ExplosiveArrowItem> EXPLOSIVE_ARROW = ITEMS.registerItem("explosive_arrow", ExplosiveArrowItem::new);
+    public static final DeferredItem<Item> SILVER_ARROWHEAD = ITEMS.registerSimpleItem("silver_arrowhead");
+    public static final DeferredItem<SilverArrowItem> SILVER_ARROW = ITEMS.registerItem("silver_arrow", SilverArrowItem::new);
 
     public static final DeferredItem<Item> SMITHING_HAMMER = ITEMS.registerSimpleItem("smithing_hammer", new Item.Properties().durability(400));
     public static final DeferredItem<TongsItem> TONGS = ITEMS.registerItem("tongs", TongsItem::new, new Item.Properties().stacksTo(1));
@@ -72,11 +80,16 @@ public final class ModItems {
     private static final Tier STEEL = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 900, 7.5F, 3, 12, () -> Ingredient.of(Metal.STEEL.ingot()));
     private static final Tier MITHRIL = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2800, 10, 4, 18, () -> Ingredient.of(Metal.MITHRIL.ingot()));
     private static final Tier SINANITE = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 7000, 9, 4, 12, () -> Ingredient.of(Metal.SINANITE.ingot()));
+    /** A little faster than iron, but it wears out sooner. */
+    private static final Tier SILVER = new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 200, 6.5F, 2, 16, () -> Ingredient.of(Metal.SILVER.ingot()));
+    private static final Tier BLACK_STEEL = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1000, 7.5F, 3.5F, 12, () -> Ingredient.of(Metal.BLACK_STEEL.ingot()));
 
     static {
         for (Metal metal : Metal.values()) {
             for (Shape part : Shape.PARTS) {
-                ITEMS.registerSimpleItem(metal.id() + "_" + part.id(), metal.isFireproof() ? new Item.Properties().fireResistant() : new Item.Properties());
+                if (metal.makes(part)) {
+                    ITEMS.registerSimpleItem(metal.id() + "_" + part.id(), metal.isFireproof() ? new Item.Properties().fireResistant() : new Item.Properties());
+                }
             }
         }
         gear(Metal.COPPER, COPPER, ModArmor.COPPER, 11);
@@ -84,6 +97,9 @@ public final class ModItems {
         gear(Metal.STEEL, STEEL, ModArmor.STEEL, 26);
         gear(Metal.MITHRIL, MITHRIL, ModArmor.MITHRIL, 45);
         gear(Metal.SINANITE, SINANITE, ModArmor.SINANITE, 110);
+        gear(Metal.SILVER, SILVER, ModArmor.SILVER, 13);
+        sword(Metal.BLACK_STEEL, BLACK_STEEL);
+        armour(Metal.BLACK_STEEL, ModArmor.BLACK_STEEL, 28);
         for (var block : ModBlocks.BLOCKS.getEntries()) {
             ITEMS.registerSimpleBlockItem(block);
         }
@@ -92,7 +108,7 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_blacksmithing"))
             .icon(() -> SMITHING_HAMMER.get().getDefaultInstance())
-            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get() && item.get() != UNFINISHED_ARMOUR.get() && !isHead(item.get())).forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get() && item.get() != UNFINISHED_ARMOUR.get() && !isHead(item.get()) && !isUseless(item.get())).forEach(item -> output.accept(item.get())))
             .build());
 
     private ModItems() {
@@ -104,15 +120,28 @@ public final class ModItems {
         return shape != null && shape.armour() == null;
     }
 
+    /** Dark silver is only for the Combat mod. */
+    public static boolean isUseless(Item item) {
+        return !RhyMods.isInstalled(RhyMods.COMBAT) && (item == DARK_SILVER_INGOT.get() || item == ModBlocks.DARK_SILVER_BLOCK.asItem());
+    }
+
     private static void gear(Metal metal, Tier tier, Holder<ArmorMaterial> armour, int armourLife) {
         String id = metal.id();
         ITEMS.register(id + "_pickaxe", () -> new PickaxeItem(tier, properties(metal).attributes(PickaxeItem.createAttributes(tier, 1, -2.8F))));
         ITEMS.register(id + "_axe", () -> new AxeItem(tier, properties(metal).attributes(AxeItem.createAttributes(tier, 6, -3.1F))));
         ITEMS.register(id + "_shovel", () -> new ShovelItem(tier, properties(metal).attributes(ShovelItem.createAttributes(tier, 1.5F, -3))));
         ITEMS.register(id + "_hoe", () -> new HoeItem(tier, properties(metal).attributes(HoeItem.createAttributes(tier, -2, -1))));
-        ITEMS.register(id + "_sword", () -> new SwordItem(tier, properties(metal).attributes(SwordItem.createAttributes(tier, 3, -2.4F))));
+        sword(metal, tier);
+        armour(metal, armour, armourLife);
+    }
+
+    private static void sword(Metal metal, Tier tier) {
+        ITEMS.register(metal.id() + "_sword", () -> new SwordItem(tier, properties(metal).attributes(SwordItem.createAttributes(tier, 3, -2.4F))));
+    }
+
+    private static void armour(Metal metal, Holder<ArmorMaterial> armour, int armourLife) {
         for (ArmorItem.Type type : new ArmorItem.Type[]{ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS}) {
-            ITEMS.register(id + "_" + type.getName(), () -> new ArmorItem(armour, type, properties(metal).durability(type.getDurability(armourLife))));
+            ITEMS.register(metal.id() + "_" + type.getName(), () -> new ArmorItem(armour, type, properties(metal).durability(type.getDurability(armourLife))));
         }
     }
 

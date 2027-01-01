@@ -31,6 +31,9 @@
         "rhys_mithril": "rhys_blacksmithing:palette/mithril",
         "rhys_sinanite": "rhys_blacksmithing:palette/sinanite",
         "rhys_netherite": "rhys_blacksmithing:palette/netherite",
+        "rhys_silver": "rhys_blacksmithing:palette/silver",
+        "rhys_dark_silver": "rhys_blacksmithing:palette/dark_silver",
+        "rhys_black_steel": "rhys_blacksmithing:palette/black_steel",
         "rhys_tin": "rhys_blacksmithing:palette/tin"
       }
     },
@@ -51,7 +54,10 @@
         "rhys_steel_part": "rhys_blacksmithing:palette/steel_part",
         "rhys_mithril_part": "rhys_blacksmithing:palette/mithril_part",
         "rhys_sinanite_part": "rhys_blacksmithing:palette/sinanite_part",
-        "rhys_netherite_part": "rhys_blacksmithing:palette/netherite_part"
+        "rhys_netherite_part": "rhys_blacksmithing:palette/netherite_part",
+        "rhys_silver_part": "rhys_blacksmithing:palette/silver_part",
+        "rhys_dark_silver_part": "rhys_blacksmithing:palette/dark_silver_part",
+        "rhys_black_steel_part": "rhys_blacksmithing:palette/black_steel_part"
       }
     }
   ]

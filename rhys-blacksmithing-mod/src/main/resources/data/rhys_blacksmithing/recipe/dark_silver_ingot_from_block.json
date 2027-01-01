@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:dark_silver_block"
+    }
+  ],
+  "result": {
+    "id": "rhys_blacksmithing:dark_silver_ingot",
+    "count": 9
+  }
+}

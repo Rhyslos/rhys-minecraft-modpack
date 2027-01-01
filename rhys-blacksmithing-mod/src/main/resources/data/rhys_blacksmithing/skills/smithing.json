@@ -344,6 +344,26 @@
       "row": 4,
       "after": ["j9"],
       "things": ["rhys_blacksmithing:greenhouse_glass"]
+    },
+    "j10": {
+      "title": "Silver",
+      "text": "Hurts the undead much more, but it does not last as long as iron.",
+      "rank": 2,
+      "column": 4,
+      "row": 5,
+      "after": ["j1"],
+      "things": ["?rhys_blacksmithing:silver_ingot", "rhys_blacksmithing:silver_pickaxe", "rhys_blacksmithing:silver_axe", "rhys_blacksmithing:silver_shovel", "rhys_blacksmithing:silver_hoe", "rhys_blacksmithing:silver_sword", "rhys_blacksmithing:silver_arrowhead", "rhys_blacksmithing:silver_skull_cap", "rhys_blacksmithing:silver_breastplate", "rhys_blacksmithing:silver_sabatons", "rhys_blacksmithing:silver_greaves", "rhys_blacksmithing:silver_cuisses", "rhys_blacksmithing:silver_gauntlets", "rhys_blacksmithing:silver_pauldrons", "rhys_blacksmithing:silver_visor"],
+      "key": ["rhys_blacksmithing:silver_sword"]
+    },
+    "e10": {
+      "title": "Black steel",
+      "text": "Steel melted together with obsidian. Explosions hurt much less in armour of it.",
+      "rank": 3,
+      "column": 6,
+      "row": 5,
+      "after": ["e1"],
+      "things": ["?rhys_blacksmithing:black_steel_ingot", "rhys_blacksmithing:black_steel_sword", "rhys_blacksmithing:black_steel_skull_cap", "rhys_blacksmithing:black_steel_breastplate", "rhys_blacksmithing:black_steel_sabatons", "rhys_blacksmithing:black_steel_greaves", "rhys_blacksmithing:black_steel_cuisses", "rhys_blacksmithing:black_steel_gauntlets", "rhys_blacksmithing:black_steel_pauldrons", "rhys_blacksmithing:black_steel_visor"],
+      "key": ["rhys_blacksmithing:black_steel_sword"]
     }
   }
 }

@@ -32,16 +32,16 @@ public final class ModArmor {
             // About a fifth less than plate.
             LEATHER.put(metal, MATERIALS.register(metal.id() + "_leather", () -> new ArmorMaterial(
                     Map.of(Type.HELMET, less(metal, Type.HELMET), Type.CHESTPLATE, less(metal, Type.CHESTPLATE), Type.LEGGINGS, less(metal, Type.LEGGINGS), Type.BOOTS, less(metal, Type.BOOTS), Type.BODY, less(metal, Type.CHESTPLATE)),
-                    15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace("leather"))), metal == ArmourMetal.RHYCORIUM ? 2 : metal.toughness * 0.5F, 0)));
+                    15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER), List.of(new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace("leather"))), metal == ArmourMetal.DARK_SILVER ? 2 : metal.toughness * 0.5F, 0)));
         }
     }
 
     private ModArmor() {
     }
 
-    /** Rhycorium is the best in leather. */
+    /** Dark silver is the best in leather. */
     private static int less(ArmourMetal metal, Type type) {
         int whole = metal.defence(type);
-        return metal == ArmourMetal.RHYCORIUM ? Math.max(whole - (type == Type.CHESTPLATE || type == Type.LEGGINGS ? 1 : 0), 1) : Math.max(Math.round(whole * 0.8F), 1);
+        return metal == ArmourMetal.DARK_SILVER ? Math.max(whole - (type == Type.CHESTPLATE || type == Type.LEGGINGS ? 1 : 0), 1) : Math.max(Math.round(whole * 0.8F), 1);
     }
 }

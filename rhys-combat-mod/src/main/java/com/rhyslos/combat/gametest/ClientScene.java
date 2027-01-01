@@ -44,14 +44,14 @@ public final class ClientScene {
             {"great_helm steel", "mail_shirt iron", "mail_sleeves iron", "plain steel", "mail_leggings iron", "plain steel", "round steel", ""},
             {"bascinet steel", "ridged steel", "layered steel", "hourglass steel", "winged_knees steel", "ridged steel", "pointed steel", "a03030"},
             {"kettle_hat iron", "plain bronze", "mail_sleeves iron", "mail_gloves iron", "mail_leggings iron", "splinted iron", "round bronze", ""},
-            {"sallet netherite", "round_belly netherite", "great netherite", "hourglass netherite", "winged_knees netherite", "ridged netherite", "pointed netherite", ""},
-            {"barbute mithril", "ridged netherite", "spiked sinanite", "layered mithril", "plain netherite", "ridged mithril", "layered sinanite", ""},
+            {"sallet black_steel", "round_belly black_steel", "great black_steel", "hourglass black_steel", "winged_knees black_steel", "ridged black_steel", "pointed black_steel", ""},
+            {"barbute mithril", "ridged black_steel", "spiked sinanite", "layered mithril", "plain netherite", "ridged mithril", "layered sinanite", ""},
             {"grand_master steel", "grand_master steel", "grand_master steel", "grand_master steel", "grand_master steel", "grand_master steel", "grand_master steel", "2c3f78"},
-            {"rangers_hood rhycorium", "one_shouldered rhycorium", "one_shoulder rhycorium", "bracers rhycorium", "leather_and_plates rhycorium", "leather_wraps rhycorium", "soft_boots rhycorium", "4a6142"},
-            {"rangers_hood rhycorium", "lamellar rhycorium", "lamellar rhycorium", "bracers rhycorium", "leather_and_plates rhycorium", "leather_wraps rhycorium", "soft_boots rhycorium", "4a6142"},
-            {"rangers_hood rhycorium", "hardened_leather rhycorium", "hardened_leather rhycorium", "hardened_leather rhycorium", "hardened_leather rhycorium", "hardened_leather rhycorium", "soft_boots rhycorium", "4a6142"},
+            {"rangers_hood dark_silver", "one_shouldered dark_silver", "one_shoulder dark_silver", "bracers dark_silver", "leather_and_plates dark_silver", "leather_wraps dark_silver", "soft_boots dark_silver", "4a6142"},
+            {"rangers_hood dark_silver", "lamellar dark_silver", "lamellar dark_silver", "bracers dark_silver", "leather_and_plates dark_silver", "leather_wraps dark_silver", "soft_boots dark_silver", "4a6142"},
+            {"rangers_hood dark_silver", "hardened_leather dark_silver", "hardened_leather dark_silver", "hardened_leather dark_silver", "hardened_leather dark_silver", "hardened_leather dark_silver", "soft_boots dark_silver", "4a6142"},
             {"spectacle_helm iron", "brigandine iron", "scale iron", "plain iron", "scale iron", "splinted iron", "round iron", "lined"},
-            {"nasal_helm copper", "plain copper", "round copper", "plain copper", "plain copper", "plain copper", "round copper", ""},
+            {"barbute silver", "plain silver", "layered silver", "hourglass silver", "plain silver", "ridged silver", "round silver", ""},
             {"mail_coif sinanite", "scale sinanite", "archers_caps sinanite", "clawed sinanite", "scale sinanite", "scale sinanite", "spurred sinanite", ""}};
     private static final Piece[] ORDER = {Piece.HELMET, Piece.BREASTPLATE, Piece.PAULDRONS, Piece.GAUNTLETS, Piece.CUISSES, Piece.GREAVES, Piece.BOOTS};
 
@@ -180,11 +180,12 @@ public final class ClientScene {
                     stand.setYRot(180);
                     stand.setYBodyRot(180);
                     player.level().addFreshEntity(stand);
-                    String[] pieces = {"rhys_blacksmithing:steel_breastplate", "rhys_combat:iron_mail_sleeves", "rhys_blacksmithing:steel_skull_cap"};
+                    String[] pieces = {"rhys_blacksmithing:black_steel_breastplate", "rhys_combat:iron_mail_sleeves", "rhys_blacksmithing:steel_skull_cap", "rhys_combat:dark_silver_plated_trousers", "rhys_blacksmithing:mithril_greaves", "rhys_combat:dark_silver_soft_boots"};
                     for (String piece : pieces) {
                         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(piece))));
                         net.neoforged.neoforge.common.CommonHooks.onInteractEntityAt(player, stand, new net.minecraft.world.phys.Vec3(0, 1, 0), net.minecraft.world.InteractionHand.MAIN_HAND);
                     }
+                    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("rhys_blacksmithing:black_steel_gauntlets"))));
                 });
             }
             case 260 -> {
@@ -193,7 +194,7 @@ public final class ClientScene {
                 Scene.server(player -> {
                     int slot = 0;
                     for (String name : ModItems.MADE.keySet()) {
-                        if ((name.startsWith("steel_") || name.startsWith("rhycorium_")) && slot < 27) {
+                        if ((name.startsWith("steel_") || name.startsWith("dark_silver_")) && slot < 27) {
                             player.getInventory().setItem(9 + slot++, new ItemStack(ModItems.item(name)));
                         }
                     }

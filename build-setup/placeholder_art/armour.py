@@ -59,14 +59,9 @@ def lames(x, y, w, h):
     return mul((LIGHT if x % 2 else SHINE) if y % 3 == 0 else (MIDDLE if x % 2 else LIGHT), 1 - y % 3 * .04)
 
 
-def glows(x, y, w, h):
-    return (x * 7 + y * 11 + w * 3) % 19 == 0 if w > 3 and h > 2 else w > 1 and h > 1 and x == w - 1 and y == h - 1
-
-
 LOOKS = {
     'plate': (plate, .04), 'mail': (mail, .05), 'scale': (scale, .04), 'lames': (lames, .04),
     'cord': (lambda x, y, w, h: (140, 47, 34) if is_cord(x, y) else None, .05),
-    'ember': (lambda x, y, w, h: ((255, 138, 42) if (x + y) % 2 else (216, 72, 12)) if glows(x, y, w, h) else None, 0),
     'leather': (lambda x, y, w, h: mul((110, 66, 36), 1 - y % 2 * .09), .08),
     'hide': (lambda x, y, w, h: (83, 51, 31), .09),
     'shell': (lambda x, y, w, h: plate(x, y, w, h, LEATHER_SHELL), .05),

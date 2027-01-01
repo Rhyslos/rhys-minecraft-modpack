@@ -5,6 +5,7 @@ import com.rhyslos.combat.armour.Armour;
 import com.rhyslos.combat.armour.ArmourEvents;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.armour.Kind;
+import com.rhyslos.combat.armour.Numbers;
 import com.rhyslos.combat.armour.Part;
 import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.armour.Piece;
@@ -193,11 +194,11 @@ public class ArmourTests {
             ItemStack whole = Armour.join(List.of(ridged.copy(), smithed("steel_pauldrons"), smithed("steel_gauntlets")));
             helper.assertTrue(whole.has(ModComponents.PARTS) && !whole.has(DataComponents.MAX_DAMAGE) | whole.getMaxDamage() == smithed("steel_chestplate").getMaxDamage() && attribute(whole, Attributes.ARMOR) == 7, "a shape shouldn't change how strong it is");
             // Copper goes on the stand too, and leather pieces with it.
-            click(player, stand, stack("rhycorium_plated_trousers"));
+            click(player, stand, stack("dark_silver_plated_trousers"));
             click(player, stand, smithed("copper_greaves"));
             click(player, stand, smithed("leather_straps"));
             ItemStack legs = stand.getItemBySlot(EquipmentSlot.LEGS);
-            helper.assertTrue(legs.is(ModItems.item("rhycorium_leather_leggings")) && !Armour.isMedium(legs) && Armour.share(legs, Kind.PLATE) == 0.4F, "metal greaves make it heavy, got " + legs);
+            helper.assertTrue(legs.is(ModItems.item("dark_silver_leather_leggings")) && !Armour.isMedium(legs) && Armour.share(legs, Kind.PLATE) == 0.4F, "metal greaves make it heavy, got " + legs);
         } else {
             ItemStack armour = craft(helper, stack("iron_brigandine"), stack("copper_bracers"), new ItemStack(Items.LEATHER));
             helper.assertTrue(armour.is(ModItems.item("iron_leather_chestplate")) && Armour.parts(armour).size() == 2, "leather should strap pieces together, got " + armour);
@@ -214,9 +215,9 @@ public class ArmourTests {
         helper.assertTrue(Pattern.shapes(player, Piece.PAULDRONS).size() == 1, "there are no shoulders on it");
         // Leather is changed in the crafting grid instead.
         ItemStack pattern = new ItemStack(ModItems.PATTERNS.get(Pattern.LAMELLAR).get());
-        ItemStack vest = craft(helper, stack("rhycorium_brigandine"), pattern);
-        helper.assertTrue("lamellar".equals(vest.get(ModComponents.SHAPE)) && left(helper, stack("rhycorium_brigandine"), pattern).size() == 1, "the pattern should change it, and still be there");
-        helper.assertTrue(ItemStack.isSameItemSameComponents(craft(helper, vest, pattern), stack("rhycorium_brigandine")), "the same pattern changes it back");
+        ItemStack vest = craft(helper, stack("dark_silver_brigandine"), pattern);
+        helper.assertTrue("lamellar".equals(vest.get(ModComponents.SHAPE)) && left(helper, stack("dark_silver_brigandine"), pattern).size() == 1, "the pattern should change it, and still be there");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(craft(helper, vest, pattern), stack("dark_silver_brigandine")), "the same pattern changes it back");
         helper.assertTrue(craft(helper, stack("iron_bracers"), pattern).isEmpty() && craft(helper, stack("iron_mail_shirt"), pattern).isEmpty(), "there are no bracers on it, and mail can't be changed");
         helper.succeed();
     }
@@ -259,7 +260,26 @@ public class ArmourTests {
         wear(player, stack("iron_rangers_hood"), stack("iron_leather_chestplate"), stack("iron_leather_leggings"), stack("iron_soft_boots"));
         helper.assertTrue(ArmourEvents.protection(player, sword) == 0 && ArmourEvents.protection(player, arrow) == 0, "medium armour has neither");
         helper.assertTrue(attribute(stack("iron_leather_chestplate"), Attributes.MOVEMENT_SPEED) == 0 && attribute(stack("iron_leather_chestplate"), Attributes.ARMOR) < 6, "you move freely in it, but it protects less");
-        helper.assertTrue(attribute(stack("rhycorium_leather_chestplate"), Attributes.ARMOR) > attribute(stack("mithril_leather_chestplate"), Attributes.ARMOR), "rhycorium is the best in leather");
+        helper.assertTrue(attribute(stack("dark_silver_leather_chestplate"), Attributes.ARMOR) > attribute(stack("mithril_leather_chestplate"), Attributes.ARMOR), "dark silver is the best in leather");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theNumbersAgree(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, BASE);
+        List<List<String>> suits = List.of(List.of("minecraft:iron_helmet", "minecraft:iron_chestplate", "minecraft:iron_leggings", "minecraft:iron_boots"),
+                List.of("iron_mail_coif", "iron_chainmail_chestplate", "iron_leather_leggings", "iron_soft_boots"), List.of("minecraft:netherite_helmet", "minecraft:netherite_chestplate", "netherite_chainmail_leggings", "minecraft:netherite_boots"));
+        for (List<String> suit : suits) {
+            List<ItemStack> armour = suit.stream().map(ArmourTests::stack).toList();
+            wear(player, armour.get(0), armour.get(1), armour.get(2), armour.get(3));
+            Numbers total = armour.stream().flatMap(stack -> Armour.parts(stack).stream()).map(Numbers::of).reduce(Numbers.NONE, Numbers::plus);
+            double speed = armour.stream().mapToDouble(stack -> attribute(stack, Attributes.MOVEMENT_SPEED)).sum();
+            double points = armour.stream().mapToDouble(stack -> attribute(stack, Attributes.ARMOR)).sum();
+            helper.assertTrue(Math.abs(total.closeCombat() - ArmourEvents.protection(player, player.damageSources().mobAttack(zombie))) < 0.001
+                    && Math.abs(total.arrowsAndMagic() - ArmourEvents.protection(player, player.damageSources().indirectMagic(zombie, zombie))) < 0.001
+                    && Math.abs(total.speed() - speed) < 0.001 && Math.abs(total.armour() - points) < 1, "the armour stand shows " + total + ", but it's " + points + " and " + speed + " for " + suit);
+        }
         helper.succeed();
     }
 

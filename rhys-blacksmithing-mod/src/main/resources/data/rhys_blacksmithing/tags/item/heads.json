@@ -34,6 +34,12 @@
     "rhys_blacksmithing:steel_blade",
     "rhys_blacksmithing:mithril_blade",
     "rhys_blacksmithing:sinanite_blade",
-    "rhys_blacksmithing:netherite_blade"
+    "rhys_blacksmithing:netherite_blade",
+    "rhys_blacksmithing:silver_pickaxe_head",
+    "rhys_blacksmithing:silver_axe_head",
+    "rhys_blacksmithing:silver_shovel_head",
+    "rhys_blacksmithing:silver_hoe_head",
+    "rhys_blacksmithing:silver_blade",
+    "rhys_blacksmithing:black_steel_blade"
   ]
 }

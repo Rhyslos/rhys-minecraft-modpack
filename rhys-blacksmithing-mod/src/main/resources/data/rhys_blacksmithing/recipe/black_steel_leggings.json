@@ -1,0 +1,23 @@
+{
+  "type": "rhys_blacksmithing:assembly",
+  "category": "equipment",
+  "pattern": [
+    "CS",
+    "G "
+  ],
+  "key": {
+    "C": {
+      "item": "rhys_blacksmithing:black_steel_cuisses"
+    },
+    "G": {
+      "item": "rhys_blacksmithing:black_steel_greaves"
+    },
+    "S": {
+      "item": "rhys_blacksmithing:leather_straps"
+    }
+  },
+  "result": {
+    "id": "rhys_blacksmithing:black_steel_leggings",
+    "count": 1
+  }
+}

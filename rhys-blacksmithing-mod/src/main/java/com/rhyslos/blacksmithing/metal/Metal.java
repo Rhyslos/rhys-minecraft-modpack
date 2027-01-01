@@ -27,7 +27,13 @@ public enum Metal {
     MITHRIL(3, 18, 23, true, Blacksmithing.MOD_ID),
     /** As strong as mithril, but it lasts far longer and isn't light. */
     SINANITE(3, 19, 24, true, Blacksmithing.MOD_ID),
-    NETHERITE(3, 20, 25, true, "minecraft");
+    NETHERITE(3, 20, 25, true, "minecraft"),
+    /** For hunting the undead. */
+    SILVER(2, 12, 21, true, Blacksmithing.MOD_ID),
+    /** Silver and rhycorium. Only for the small plates in the Combat mod's leather armour. */
+    DARK_SILVER(2, 13, 21, true, Blacksmithing.MOD_ID),
+    /** Steel and obsidian. Only for weapons and armour. */
+    BLACK_STEEL(2, 15, 22, true, Blacksmithing.MOD_ID);
 
     /** Bad saved data becomes iron. */
     public static final Codec<Metal> CODEC = Codec.STRING.xmap(name -> Arrays.stream(values()).filter(metal -> metal.id().equals(name)).findFirst().orElse(IRON), Metal::id);
@@ -49,6 +55,11 @@ public enum Metal {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Whether this metal is used for a part at all. */
+    public boolean makes(Shape part) {
+        return this != DARK_SILVER && (this != BLACK_STEEL || part.armour() != null || part == Shape.BLADE);
     }
 
     /** The top metals survive lava when you drop them. */

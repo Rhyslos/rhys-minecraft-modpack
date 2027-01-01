@@ -30,11 +30,17 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> DEEPSLATE_SINANITE_ORE = BLOCKS.registerSimpleBlock("deepslate_sinanite_ore", ore(6, SoundType.DEEPSLATE));
     public static final DeferredBlock<Block> RHYCORIUM_ORE = BLOCKS.registerSimpleBlock("rhycorium_ore", ore(3, SoundType.STONE).lightLevel(state -> 4));
     public static final DeferredBlock<Block> DEEPSLATE_RHYCORIUM_ORE = BLOCKS.registerSimpleBlock("deepslate_rhycorium_ore", ore(4.5F, SoundType.DEEPSLATE).lightLevel(state -> 4));
+    public static final DeferredBlock<Block> SILVER_ORE = BLOCKS.registerSimpleBlock("silver_ore", ore(3, SoundType.STONE));
+    public static final DeferredBlock<Block> DEEPSLATE_SILVER_ORE = BLOCKS.registerSimpleBlock("deepslate_silver_ore", ore(4.5F, SoundType.DEEPSLATE));
     public static final DeferredBlock<Block> TIN_BLOCK = BLOCKS.registerSimpleBlock("tin_block", metal(3));
     public static final DeferredBlock<Block> BRONZE_BLOCK = BLOCKS.registerSimpleBlock("bronze_block", metal(4));
     public static final DeferredBlock<Block> STEEL_BLOCK = BLOCKS.registerSimpleBlock("steel_block", metal(6));
     public static final DeferredBlock<Block> MITHRIL_BLOCK = BLOCKS.registerSimpleBlock("mithril_block", metal(8));
     public static final DeferredBlock<Block> SINANITE_BLOCK = BLOCKS.registerSimpleBlock("sinanite_block", metal(10));
+    public static final DeferredBlock<Block> SILVER_BLOCK = BLOCKS.registerSimpleBlock("silver_block", metal(4));
+    public static final DeferredBlock<Block> DARK_SILVER_BLOCK = BLOCKS.registerSimpleBlock("dark_silver_block", metal(5));
+    /** As hard to blow up as obsidian. */
+    public static final DeferredBlock<Block> BLACK_STEEL_BLOCK = BLOCKS.registerSimpleBlock("black_steel_block", metal(8).explosionResistance(1200));
     public static final DeferredBlock<Block> RHYCORIUM_BLOCK = BLOCKS.registerSimpleBlock("rhycorium_block",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.AMETHYST).strength(3, 6).requiresCorrectToolForDrops().lightLevel(state -> 8));
 

@@ -31,7 +31,7 @@ final class SmithingWiki {
         Wiki.craftedAt(result -> ArmourStands.isNeededFor(result) ? Items.ARMOR_STAND : null);
         Wiki.hide(item -> {
             Shape shape = Shape.of(item.getDefaultInstance());
-            return item == ModItems.UNFINISHED_PIECE.get() || item == ModItems.UNFINISHED_ARMOUR.get() || shape != null && shape.armour() == null;
+            return item == ModItems.UNFINISHED_PIECE.get() || item == ModItems.UNFINISHED_ARMOUR.get() || shape != null && shape.armour() == null || ModItems.isUseless(item);
         });
     }
 
@@ -52,6 +52,9 @@ final class SmithingWiki {
             ways.accept(new Way("melt", furnaces(recipe.value().heat()), recipe.value().ingredients().stream().map(part -> Part.of(part.ingredient(), part.count())).toList(), 0, recipe.value().result(), heat(recipe.value().heat())));
         }
         for (Metal metal : Metal.values()) {
+            if (ModItems.isUseless(metal.ingot())) {
+                continue;
+            }
             for (Forging.Choice choice : Forging.everything(level, metal)) {
                 List<Part> parts = new ArrayList<>();
                 parts.add(Part.of(metal.ingot(), choice.cost()));

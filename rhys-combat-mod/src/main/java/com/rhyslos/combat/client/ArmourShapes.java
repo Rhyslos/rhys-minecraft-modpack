@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.combat.Combat;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -34,14 +33,13 @@ public final class ArmourShapes {
 
     /** What gives a box its colour. */
     private enum Paint {
-        OWN, METAL, CAPE, LINING, EMBER;
+        OWN, METAL, CAPE, LINING;
 
         static Paint of(String look) {
             return switch (look) {
                 case "plate", "mail", "scale", "lames" -> METAL;
                 case "cape_cloth" -> CAPE;
                 case "lining" -> LINING;
-                case "ember" -> EMBER;
                 default -> OWN;
             };
         }
@@ -51,7 +49,7 @@ public final class ArmourShapes {
     private record Face(Paint paint, float[] corners, Vector3f normal) {
     }
 
-    public record Colours(int metal, int cape, int lining, boolean embers) {
+    public record Colours(int metal, int cape, int lining) {
     }
 
     /** @param left and right are different for arms and legs. On the head and the body they're the same. */
@@ -60,9 +58,6 @@ public final class ArmourShapes {
             Vector3f point = new Vector3f();
             Vector3f normal = new Vector3f();
             for (Face face : leftSide ? left : right) {
-                if (face.paint == Paint.EMBER && !colours.embers) {
-                    continue;
-                }
                 int colour = switch (face.paint) {
                     case METAL -> colours.metal;
                     case CAPE -> colours.cape;
@@ -72,7 +67,7 @@ public final class ArmourShapes {
                 pose.transformNormal(face.normal.x, face.normal.y, face.normal.z, normal);
                 for (int i = 0; i < 20; i += 5) {
                     pose.pose().transformPosition(face.corners[i], face.corners[i + 1], face.corners[i + 2], point);
-                    buffer.addVertex(point.x, point.y, point.z, 0xFF000000 | colour, face.corners[i + 3], face.corners[i + 4], OverlayTexture.NO_OVERLAY, face.paint == Paint.EMBER ? LightTexture.FULL_BRIGHT : light, normal.x, normal.y, normal.z);
+                    buffer.addVertex(point.x, point.y, point.z, 0xFF000000 | colour, face.corners[i + 3], face.corners[i + 4], OverlayTexture.NO_OVERLAY, light, normal.x, normal.y, normal.z);
                 }
             }
         }

@@ -61,6 +61,7 @@ public final class BlacksmithingClient {
         event.registerBlockEntityRenderer(ModBlocks.HEARTH_ENTITY.get(), HearthRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.QUENCHING_TUB_ENTITY.get(), QuenchingTubRenderer::new);
         event.registerEntityRenderer(ModEntities.EXPLOSIVE_ARROW.get(), ExplosiveArrowRenderer::new);
+        event.registerEntityRenderer(ModEntities.SILVER_ARROW.get(), SilverArrowRenderer::new);
     }
 
     @SubscribeEvent
@@ -82,6 +83,9 @@ public final class BlacksmithingClient {
             case MITHRIL -> 0xFFA9DAFC;
             case SINANITE -> 0xFF6CC096;
             case NETHERITE -> 0xFF7A6A6C;
+            case SILVER -> 0xFFDCE2EA;
+            case DARK_SILVER -> 0xFF8A8A90;
+            case BLACK_STEEL -> 0xFF4A4D57;
             default -> 0xFFFFFFFF;
         };
     }
@@ -161,7 +165,14 @@ public final class BlacksmithingClient {
         if (Fuel.speed(stack) > 1) {
             event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.fast_fuel").withStyle(ChatFormatting.GOLD));
         }
+        Metal gear = Metal.ofGear(stack);
+        if (stack.is(ModItems.SILVER_ARROW) || stack.is(ModItems.SILVER_ARROWHEAD) || gear == Metal.SILVER && !(stack.getItem() instanceof ArmorItem)) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.silver").withStyle(ChatFormatting.DARK_AQUA));
+        }
         Shape shape = Shape.of(stack);
+        if (gear == Metal.BLACK_STEEL && stack.getItem() instanceof ArmorItem || shape != null && shape.armour() != null && Metal.of(stack) == Metal.BLACK_STEEL) {
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing.black_steel").withStyle(ChatFormatting.DARK_AQUA));
+        }
         if (shape != null && shape.armour() != null) {
             event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing." + shape.armour().getName() + (Metal.of(stack).needsAnvil ? "_piece_stand" : "_piece")).withStyle(ChatFormatting.GRAY));
         }

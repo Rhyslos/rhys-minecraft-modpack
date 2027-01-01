@@ -2,6 +2,7 @@ package com.rhyslos.blacksmithing.registry;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.arrow.ExplosiveArrow;
+import com.rhyslos.blacksmithing.arrow.SilverArrow;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -18,6 +19,9 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<ExplosiveArrow>> EXPLOSIVE_ARROW = ENTITIES.register("explosive_arrow",
             () -> EntityType.Builder.<ExplosiveArrow>of(ExplosiveArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).build("explosive_arrow"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SilverArrow>> SILVER_ARROW = ENTITIES.register("silver_arrow",
+            () -> EntityType.Builder.<SilverArrow>of(SilverArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).build("silver_arrow"));
 
     private ModEntities() {
     }

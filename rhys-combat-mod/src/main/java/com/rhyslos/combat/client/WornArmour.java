@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.rhyslos.combat.CombatClientConfig;
 import com.rhyslos.combat.armour.Armour;
-import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.armour.ArmourRecipe;
 import com.rhyslos.combat.armour.Kind;
 import com.rhyslos.combat.armour.Part;
@@ -56,7 +55,7 @@ public final class WornArmour {
     }
 
     /** What's on this part of the body, also when it's only hanging on an armour stand. */
-    private static List<Part> parts(ItemStack stack) {
+    static List<Part> parts(ItemStack stack) {
         DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(PIECES);
         if (type != null && stack.get(type) instanceof ItemContainerContents pieces) {
             return pieces.nonEmptyStream().map(Armour::piece).filter(Objects::nonNull).toList();
@@ -75,7 +74,7 @@ public final class WornArmour {
 
     private static Colours colours(Part part, ItemStack armour, LivingEntity wearer) {
         ItemStack chest = wearer == null ? ItemStack.EMPTY : wearer.getItemBySlot(EquipmentSlot.CHEST);
-        return new Colours(part.metal().colour, 0xFF000000 | chest.getOrDefault(ModComponents.CAPE, ArmourRecipe.PLAIN_CAPE), lining(armour), part.metal() == ArmourMetal.RHYCORIUM);
+        return new Colours(part.metal().colour, 0xFF000000 | chest.getOrDefault(ModComponents.CAPE, ArmourRecipe.PLAIN_CAPE), lining(armour));
     }
 
     /** The colour of the warm lining, or 0 without one. */
@@ -149,7 +148,7 @@ public final class WornArmour {
     // The cape
 
     private static void cape(PoseStack pose, MultiBufferSource buffers, LivingEntity wearer, ItemStack armour, HumanoidModel<?> model, int light, float partialTick) {
-        Colours colours = new Colours(-1, 0xFF000000 | armour.getOrDefault(ModComponents.CAPE, ArmourRecipe.PLAIN_CAPE), 0, false);
+        Colours colours = new Colours(-1, 0xFF000000 | armour.getOrDefault(ModComponents.CAPE, ArmourRecipe.PLAIN_CAPE), 0);
         pose.pushPose();
         model.body.translateAndRotate(pose);
         pose.translate(0, 6 / 16F, 0);

@@ -250,6 +250,7 @@ public final class Fight {
 
     private static void strike(ServerLevel level, LivingEntity attacker, Fighter fighter) {
         Move move = fighter.move();
+        if (fighter.style() == Style.SPEAR) System.out.println("DBG strike " + attacker.getType() + move + attacker.position());
         sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
         ItemStack sword = attacker.getMainHandItem();
         boolean hit = false;
@@ -281,6 +282,7 @@ public final class Fight {
         Vec3 eye = attacker.getEyePosition();
         Vec3 look = attacker.getViewVector(1);
         AABB box = target.getBoundingBox();
+        if (style == Style.SPEAR) System.out.println("DBG " + attacker.getType() + " " + move + " reach " + reach + " eye " + eye + " look " + look + " box " + box + " open " + canCutThrough(attacker, target));
         boolean aimed = box.inflate(0.3).clip(eye, eye.add(look.scale(reach))).isPresent() || box.contains(eye);
         // A wide cut shouldn't hurt your dog, or a villager in the crowd.
         boolean careful = attacker instanceof Player && (target instanceof AbstractVillager || target instanceof Animal || target instanceof TamableAnimal || target.getType().getCategory().isFriendly());

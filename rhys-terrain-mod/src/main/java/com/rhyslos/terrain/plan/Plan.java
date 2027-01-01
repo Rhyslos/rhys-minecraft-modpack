@@ -409,7 +409,7 @@ public final class Plan {
                 weights += weight * weight * weight;
                 // Right by a waterfall the ground drops with it, and further away it slopes down instead of being a long wall.
                 levels += weight * weight * weight * lerp(ease(2, 20, out), river.smooth[point], river.sloping[point]);
-                strongest = Math.max(strongest, weight);
+                strongest += Math.pow(weight, 4);
             }
             if (out < closest || out <= 0 && river.level[point] < level) {
                 if (out <= 0 && closest <= 0 && river.level[point] >= level) {
@@ -426,7 +426,7 @@ public final class Plan {
             if (weight > 0) {
                 weights += weight * weight * weight;
                 levels += weight * weight * weight * lake.level();
-                strongest = Math.max(strongest, weight);
+                strongest += Math.pow(weight, 4);
             }
             if (out < closest) {
                 closest = out;
@@ -444,6 +444,8 @@ public final class Plan {
             tile.water[i] = (short) level;
             return bed;
         }
+        // Close to the strongest of them, but without a sharp edge on the ridge between two rivers.
+        strongest = Math.min(1, Math.pow(strongest, 0.25));
         // Rivers don't shape the sea floor.
         strongest *= ease(0, 0.015, place.inland);
         if (strongest > 0) {

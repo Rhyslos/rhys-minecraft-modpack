@@ -35,7 +35,7 @@ Minecraft builds the land from the plan, with its own caves, ores, biomes and st
 | Hills | Most of the land. It usually goes up or down 20 to 55 blocks within a short walk, with some calmer plains in between. |
 | Seas | Drop off quickly from the shore, and are about 25 blocks deep in most places and 45 in the deepest |
 | Coasts | Mostly sand all the way to the water, and some with a grassy edge above it |
-| Rivers | Always run downhill, join up, and end in the sea or a lake. There's nearly always one within 200 blocks, since that's the safest water to drink. |
+| Rivers | Always run downhill, join up, and end in the sea or a lake. There's usually water within 150 blocks, since that's the safest water to drink. |
 | Waterfalls | Where a river drops 12 blocks or more between two bends |
 | Forests | Most wild trees are about as tall as the spruces in a taiga, on a trunk one log thick, and each kind keeps its own look. Only ancient yews have a thick trunk. Near houses and roads they're ordinary, and so are trees from saplings. |
 | Yew | Single trees in forests, mostly where it's hilly, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |

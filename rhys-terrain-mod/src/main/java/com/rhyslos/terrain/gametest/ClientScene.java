@@ -112,7 +112,8 @@ public final class ClientScene {
             case 11 -> coast(plan);
             case 12 -> hills(plan);
             case 13 -> river(plan);
-            default -> new int[]{0, 100, 0};
+            // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
+            default -> new int[]{9000, 150, 9000};
         };
         if (at == null) {
             LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);

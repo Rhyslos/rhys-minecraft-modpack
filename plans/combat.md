@@ -24,14 +24,14 @@ The armour is built, and ready for playtesting. Rhy has signed off on the shapes
 | --- | --- | --- |
 | Plate | Arrows and magic | Hammered at the anvil |
 | Chainmail | Close combat | Rivets forged at the anvil, and then crafted into mail |
-| Medium | Less than the others, but you move freely | Leather with any metal. Rhycorium is the best. |
+| Medium | Less than the others, but you move freely | Leather with any metal. Dark silver is the best. |
 
 - **Lining:** plate and chainmail can be lined with sheepskin or fur, and then it shows as leather and fur. The stats are the same as now. Medium armour is leather, so it's already warm. Chainmail under plate is left out, because it's too strong.
 - **Medium armour and arrows:** each piece gives your quiver room for 4 more arrows, so 16 with a full set.
 - **Ranger:** one-shouldered, lamellar or hardened leather. Only ranger armour has the hood, which lies down behind the neck and follows the colour of the cape. The brigandine is medium armour too, but isn't the ranger's.
 - **Cape:** goes on any armour for the chest and can be dyed. It's added in a crafting grid, and comes off again the same way. The backpack lies on top of it.
 - **Grand Master set:** a calm look with a few gold edges. Its pattern comes from a really hard quest, which is designed later, or from a Grand Master blacksmith for 2000 coins. It has every piece of the set, and works for any metal.
-- **Best for knights:** mithril, sinanite and netherite.
+- **Best for knights:** mithril, sinanite and netherite. Black steel is the one against explosions.
 
 Numbers Claude picked, to be tested. They can be changed in the settings:
 
@@ -43,7 +43,6 @@ Numbers Claude picked, to be tested. They can be changed in the settings:
 | One ingot | 12 rivets or 4 small plates |
 
 - **Mail:** 4 rivets make a piece of mail, which is crafted in the same shapes as normal armour.
-- **Small plates in Rhycorium:** small steel plates coated with Rhycorium, because it's too brittle to hammer.
 - **Patterns:** soldier's, northern, knight's, heavy knight's and Grand Master's for metal. One-shouldered, lamellar and hardened leather for leather.
 
 | Piece | Shapes |
@@ -56,19 +55,19 @@ Numbers Claude picked, to be tested. They can be changed in the settings:
 | Greaves | Plain, ridged, splinted, mail stockings, leather wraps, scale, hardened leather, Grand Master |
 | Boots | Round, pointed, layered, soft boots, spurred, Grand Master |
 
-### Next for armour: silver, dark silver and black steel
+### Silver, dark silver and black steel
 
-Rhy's idea, not built yet. Rhycorium burns and explodes, so it doesn't make sense as armour. It goes back to only being fuel and explosives, and looks like it does today.
+Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. It looks like it always has. These three are built, in the Blacksmithing mod.
 
 | Metal | Where it comes from | Used for | What's special |
 | --- | --- | --- | --- |
-| Silver | A new ore | Swords, tools and arrowheads | Extra damage against the undead. Mines slightly faster than iron, but lasts a bit shorter. |
-| Dark silver | Silver mixed with Rhycorium | Armour. It takes over from Rhycorium in medium armour. | Dark grey, without any glow |
-| Black steel | Steel mixed with obsidian | Only weapons and armour, no tools | Explosions hurt much less. Otherwise only a smidge better than steel, for the extra work. Black, without any glow. |
+| Silver | A new ore between height -45 and 20, a bit rarer than iron. Needs an iron or bronze pickaxe. | Swords, tools, arrowheads and all kinds of armour | Swords, tools and arrows hurt the undead 50% more. Mines slightly faster than iron, but lasts a bit shorter. |
+| Dark silver | 3 silver and 1 Rhycorium make 3 | Only medium armour, where it's the best there is | Dark grey, without any glow |
+| Black steel | 3 steel and 1 obsidian make 3 | Swords and armour, no tools | Explosions hurt 60% less with a full set, and each piece gives its share. Otherwise only a smidge better than steel. Black, without any glow. |
 
-- **Protection on the armour stand:** you can see how much each piece protects in each category, and the total, while you put pieces together. That way people can work out the best mix for how they play.
-
-Still open: the numbers, where silver is found, whether dark silver is for plate and chainmail too, and whether there's armour in plain silver.
+- **Mixing:** both are made in a brick forge with bellows, like steel.
+- **Silver arrows:** one ingot is 8 arrowheads. Put one on an arrow at a crafting table.
+- **Protection on the armour stand:** look at a stand, and you see how much each piece protects and how much it slows you down, and the total. Hold another piece to see what it would add.
 
 ### Melee weapons and shields
 

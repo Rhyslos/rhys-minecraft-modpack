@@ -18,9 +18,10 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-blacksmithing-mod
 
-**0 of 63** placeholder textures replaced.
+**0 of 72** placeholder textures replaced.
 
 - [ ] `block/bellows.png`
+- [ ] `block/black_steel_block.png`
 - [ ] `block/brick_forge_front.png`
 - [ ] `block/brick_forge_side.png`
 - [ ] `block/brick_forge_top.png`
@@ -28,8 +29,10 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/crucible.png`
 - [ ] `block/crude_furnace_front.png`
 - [ ] `block/crude_furnace_side.png`
+- [ ] `block/dark_silver_block.png`
 - [ ] `block/deepslate_mithril_ore.png`
 - [ ] `block/deepslate_rhycorium_ore.png`
+- [ ] `block/deepslate_silver_ore.png`
 - [ ] `block/deepslate_sinanite_ore.png`
 - [ ] `block/deepslate_tin_ore.png`
 - [ ] `block/flat_stone_anvil.png`
@@ -44,11 +47,14 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/quenching_tub.png`
 - [ ] `block/rhycorium_block.png`
 - [ ] `block/rhycorium_ore.png`
+- [ ] `block/silver_block.png`
+- [ ] `block/silver_ore.png`
 - [ ] `block/sinanite_block.png`
 - [ ] `block/steel_block.png`
 - [ ] `block/tin_block.png`
 - [ ] `block/tin_ore.png`
 - [ ] `entity/projectiles/explosive_arrow.png`
+- [ ] `entity/projectiles/silver_arrow.png`
 - [ ] `item/arrowhead_mould.png`
 - [ ] `item/blazing_rhycorium.png`
 - [ ] `item/breastplate.png`
@@ -68,11 +74,14 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/raw_gold_nugget.png`
 - [ ] `item/raw_iron_nugget.png`
 - [ ] `item/raw_mithril_nugget.png`
+- [ ] `item/raw_silver_nugget.png`
 - [ ] `item/raw_sinanite_nugget.png`
 - [ ] `item/raw_tin_nugget.png`
 - [ ] `item/rhycorium.png`
 - [ ] `item/rhycorium_briquette.png`
 - [ ] `item/sabatons.png`
+- [ ] `item/silver_arrow.png`
+- [ ] `item/silver_arrowhead.png`
 - [ ] `item/skull_cap.png`
 - [ ] `item/smithing_hammer.png`
 - [ ] `item/tongs.png`

@@ -286,7 +286,7 @@
   "kind.rhys_combat.leather": "Medium: easy to move in, and warm",
   "kind.rhys_combat.mixed": "Mixed: a bit of each",
   "stand.rhys_combat.total": "Total",
-  "stand.rhys_combat.in_hand": "In your hand: %s",
+  "stand.rhys_combat.in_hand": "+ %s",
   "tooltip.rhys_combat.has_cape": "With a cape. Craft it alone to take the cape off",
   "tooltip.rhys_combat.strap": "Strap it together with other pieces",
   "tooltip.rhys_combat.pattern_leather": "Craft it together with a leather piece",

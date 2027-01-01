@@ -21,8 +21,9 @@ import java.util.Locale;
 /** Shows what each piece on the armour stand you look at is good for, and what the one in your hand would add. */
 final class StandNumbers {
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    private static final List<ItemStack> ICONS = List.of(new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.ARROW), new ItemStack(Items.SPLASH_POTION), new ItemStack(Items.TNT), new ItemStack(Items.FEATHER));
-    private static final int COLUMN = 32;
+    /** Arrows and magic always have the same number, so they share one. */
+    private static final List<List<ItemStack>> ICONS = List.of(List.of(new ItemStack(Items.IRON_CHESTPLATE)), List.of(new ItemStack(Items.IRON_SWORD)), List.of(new ItemStack(Items.SPLASH_POTION), new ItemStack(Items.ARROW)), List.of(new ItemStack(Items.TNT)), List.of(new ItemStack(Items.FEATHER)));
+    private static final int COLUMN = 29;
     private static final int LINE = 11;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int GREY = 0xFF7C7C84;
@@ -64,14 +65,16 @@ final class StandNumbers {
         for (Part part : parts) {
             names = Math.max(names, font.width(name(part)) + 10);
         }
-        int width = names + 8 + ICONS.size() * COLUMN + 8;
+        int width = names + 8 + ICONS.size() * COLUMN + 4;
         int height = 24 + (parts.size() + (held == null ? 1 : 2)) * LINE + 8;
         int left = 6;
         int top = Math.max((graphics.guiHeight() - 60 - height) / 2, 4);
         graphics.fill(left, top, left + width, top + height, 0xC8101014);
         graphics.renderOutline(left, top, width, height, 0xFF5A4A34);
         for (int i = 0; i < ICONS.size(); i++) {
-            graphics.renderItem(ICONS.get(i), left + names + 8 + i * COLUMN + COLUMN - 18, top + 4);
+            for (int j = 0; j < ICONS.get(i).size(); j++) {
+                graphics.renderItem(ICONS.get(i).get(j), left + names + 8 + i * COLUMN + COLUMN - 17 - j * 12, top + 4);
+            }
         }
         int y = top + 24;
         Numbers sum = Numbers.NONE;
@@ -99,12 +102,12 @@ final class StandNumbers {
     }
 
     private static void line(GuiGraphics graphics, Font font, Numbers numbers, int left, int y, boolean added) {
-        double[] values = {numbers.armour(), numbers.closeCombat() * 100, numbers.arrowsAndMagic() * 100, numbers.arrowsAndMagic() * 100, numbers.explosions() * 100, numbers.speed() * 100};
+        double[] values = {numbers.armour(), numbers.closeCombat() * 100, numbers.arrowsAndMagic() * 100, numbers.explosions() * 100, numbers.speed() * 100};
         for (int i = 0; i < values.length; i++) {
             // One decimal, but only when it's needed.
             double value = Math.round(values[i] * 10) / 10.0;
             String number = value == Math.rint(value) ? String.valueOf((int) value) : String.format(Locale.ROOT, "%.1f", value);
-            String text = value == 0 ? "-" : (added && value > 0 || i == 5 && value > 0 ? "+" : "") + number + (i == 0 ? "" : "%");
+            String text = value == 0 ? "-" : (added && value > 0 || i == 4 && value > 0 ? "+" : "") + number + (i == 0 ? "" : "%");
             graphics.drawString(font, text, left + (i + 1) * COLUMN - 2 - font.width(text), y, value == 0 ? GREY : value < 0 ? RED : added ? GREEN : WHITE);
         }
     }

@@ -160,6 +160,10 @@ public final class Skills {
     private Skills() {
     }
 
+    /** Makes sure that what it saves about players is ready in time. */
+    public static void init() {
+    }
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Rhylib.MOD_ID, path);
     }

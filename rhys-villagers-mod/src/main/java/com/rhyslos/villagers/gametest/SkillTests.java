@@ -163,20 +163,22 @@ public class SkillTests {
             while (!Skills.state(player).isDone(Skills.box("cooking/a1"))) {
                 player.getInventory().clearContent();
                 player.inventoryMenu.getSlot(1).set(new ItemStack(Items.WHEAT, 1));
+                player.inventoryMenu.getSlot(2).set(new ItemStack(Items.WHEAT, 1));
                 helper.assertTrue(player.inventoryMenu.getSlot(0).getItem().is(flour), "wheat should make flour, not " + player.inventoryMenu.getSlot(0).getItem());
                 player.inventoryMenu.clicked(0, 0, tries % 2 == 0 ? ClickType.PICKUP : ClickType.QUICK_MOVE, player);
                 tries++;
                 boolean worked = Skills.state(player).isDone(Skills.box("cooking/a1"));
                 int got = player.getInventory().countItem(flour);
                 helper.assertTrue(worked ? got > 0 : got == 0, "attempt " + tries + (worked ? " worked" : " failed") + ", but it gave " + got + " flour");
-                helper.assertTrue(player.inventoryMenu.getCarried().isEmpty() && !player.inventoryMenu.getSlot(1).hasItem() && player.getInventory().countItem(Items.WHEAT) <= (worked ? 0 : 1), "the wheat should be used up, or come back sometimes");
+                helper.assertTrue(player.inventoryMenu.getCarried().isEmpty() && !player.inventoryMenu.getSlot(1).hasItem() && !player.inventoryMenu.getSlot(2).hasItem() && player.getInventory().countItem(Items.WHEAT) == (worked ? 0 : 1), "a failure should give back one of the two wheat, not " + player.getInventory().countItem(Items.WHEAT));
                 helper.assertTrue(tries <= 10, "it should have worked by now");
             }
             // And after that it's normal crafting.
             player.getInventory().clearContent();
             player.inventoryMenu.getSlot(1).set(new ItemStack(Items.WHEAT, 5));
+            player.inventoryMenu.getSlot(2).set(new ItemStack(Items.WHEAT, 5));
             player.inventoryMenu.clicked(0, 0, ClickType.QUICK_MOVE, player);
-            helper.assertTrue(player.getInventory().countItem(flour) >= 5 && !player.inventoryMenu.getSlot(1).hasItem(), "five wheat should all become flour now");
+            helper.assertTrue(player.getInventory().countItem(flour) >= 5 && !player.inventoryMenu.getSlot(1).hasItem(), "ten wheat should all become flour now");
         } finally {
             Skills.testing = true;
         }

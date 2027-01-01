@@ -28,7 +28,7 @@ final class FarmingWiki {
         Wiki.addWays(FarmingWiki::ways);
         Wiki.addFacts((stack, facts) -> {
             for (Brew brew : Brew.values()) {
-                if (stack.is(ModItems.dish(brew.id()))) {
+                if (stack.is(ModItems.drink(brew))) {
                     facts.accept("Effect", brew.effect.value().getDisplayName().getString() + ", " + brew.seconds + " seconds");
                 }
             }
@@ -53,7 +53,7 @@ final class FarmingWiki {
         }
         for (Brew brew : Brew.values()) {
             List<Part> parts = brew.parts().stream().map(part -> new Part(BuiltInRegistries.ITEM.stream().filter(item -> part.ingredient().test(new ItemStack(item))).toList(), part.count())).toList();
-            ways.accept(new Way("brew", List.of(ModBlocks.BREWING_BARREL.asItem()), parts, 0, new ItemStack(ModItems.dish(brew.id()), 4), "And water. It takes 2 days, and you take it out with glass bottles."));
+            ways.accept(new Way("brew", List.of(ModBlocks.BREWING_BARREL.asItem()), parts, 0, new ItemStack(ModItems.drink(brew), 4), "And water. It takes 2 days, and you take it out with glass bottles."));
         }
     }
 }

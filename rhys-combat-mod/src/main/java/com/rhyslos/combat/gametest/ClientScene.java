@@ -246,7 +246,8 @@ public final class ClientScene {
                     throw new IllegalStateException("The player's game should know all eight helmets");
                 }
                 // The line that's already picked. Clicking it again starts.
-                clickRow(minecraft, ROW_OF_HELMETS);
+                minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, -1);
+                clickRow(minecraft, ROW_OF_HELMETS - 1);
             }
             case 350 -> {
                 Scene.server(player -> {

@@ -1,6 +1,12 @@
 {
-  "about": "Armour you put together yourself, chainmail, ranger armour, capes, bows, arrows and quivers.",
+  "about": "Two-handed swords, armour you put together yourself, chainmail, ranger armour, capes, bows, arrows and quivers.",
   "groups": [
+    {
+      "title": "Two-handed swords",
+      "items": [
+        "*_two_handed_sword"
+      ]
+    },
     {
       "title": "Bows",
       "items": [
@@ -70,10 +76,15 @@
     }
   ],
   "find": {
+    "*_two_handed_sword": "Some skeletons and wither skeletons carry one, and now and then they drop it.",
+    "crude_bow": "Skeletons and bogged carry one, and now and then they drop it.",
+    "hunting_bow": "Skeletons and strays carry one, and now and then they drop it. Archers and hunters sell it too.",
+    "longbow": "Some strays carry one, and now and then they drop it. Archers sell it too.",
     "sinew": "Cows, goats, horses, donkeys, llamas, camels and polar bears drop 1 or 2. Babies have none.",
     "grand_masters_pattern": "The Grand Master blacksmith sells it for 2000 coins. Later there will also be a really hard quest for it."
   },
   "use": {
+    "*_two_handed_sword": "Click for a cut, hold for a heavy hit, and right-click to block. See [[guide:fighting]].",
     "crude_bow": "Weak, short range and breaks quickly, but you can make it on the first day.",
     "hunting_bow": "A dependable bow for every day.",
     "longbow": "Takes longer to draw than the hunting bow, but shoots further and hits harder. It can't be used while riding.",
@@ -107,6 +118,12 @@
       "title": "Armour",
       "text": "Plate, chainmail or leather, the shapes, and capes.",
       "order": 35
+    },
+    {
+      "id": "fighting",
+      "title": "Fighting with a two-handed sword",
+      "text": "Cuts, heavy hits, parrying, dodging and stamina.",
+      "order": 34
     },
     {
       "id": "archery",

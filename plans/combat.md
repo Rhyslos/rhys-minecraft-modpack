@@ -84,7 +84,9 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. The first is one cut with the two-handed sword, and he likes it.
+Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on the first cut with the two-handed sword. The rest of its moves are built and wait for his word: the return cut, the overhead cut, the heavy hit, the stab, the block, the parry, the dodge and being off balance.
+
+Built for the two-handed sword: everything in this part, and stamina. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
 
 Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
 
@@ -113,6 +115,15 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 ### Enemies
 
 - **Skeletons** spawn with weapons, either melee weapons or bows. They use the same attacks and animations as players, so you can read them, parry them and dodge them. There are types, like sword and shield, spear, two-handed sword and bow, so you learn to recognise them.
+- **What they drop:** you see what a skeleton carries, and that's what it might drop. Every type has its own weapons and its own chance, which can be changed in the settings.
+
+| Type | Carries | Chance to drop it |
+| --- | --- | --- |
+| Skeleton | Crude or hunting bow. 3 of 10 have a two-handed sword of copper, bronze or iron | 8% |
+| Stray | Hunting bow or longbow | 6% |
+| Bogged | Crude bow | 12% |
+| Wither skeleton | Half have a two-handed sword of black steel | 4% |
+
 - **Zombies** are simpler. One is easy, and a swarm is dangerous.
 - **Everyone attacks at once.** They don't wait for their turn, so where you stand matters.
 
@@ -127,6 +138,8 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 ### Stamina
 
 XP orbs are removed, so mobs and ores no longer drop them. Normal enchanting costs only lapis, unless the Magic mod replaces it.
+
+For now the stamina bar only takes the place of the XP bar while you hold a two-handed sword. Removing XP itself comes later.
 
 XP is no longer a useful mechanic, since crafting works so differently. The XP bar becomes a stamina bar instead. Enchanting no longer uses XP, and gear is repaired by blacksmiths.
 
@@ -260,10 +273,10 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 A proposal from Claude. Each step should be playable before the next one starts.
 
 1. ~~Armour: shapes, chainmail, medium armour, lining and capes~~ Done, except the Grand Master quest
-2. New bows and the three-part arrows
-3. Quiver and switching arrows, with the bonus from medium armour
+2. ~~New bows and the three-part arrows~~ (done)
+3. ~~Quiver and switching arrows, with the bonus from medium armour~~ (done)
 4. Stamina, dodging, blocking and parrying with normal swords
-5. Two-handed sword, battle axe and spear
+5. ~~Two-handed sword~~ (built, waiting for playtesting), battle axe and spear
 6. Dual wielding and daggers
 7. The three shields
 8. Weapon proficiency and the first abilities

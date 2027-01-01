@@ -287,7 +287,7 @@ public class ArcheryTests {
             helper.assertTrue(Math.abs(speed - 3.15 * kind.speed) < 0.3, kind + " shoots at " + speed);
             helper.assertTrue(ArcheryEvents.throughArmour(shot.getFirst()) >= 0.5 + kind.throughArmour * 0.49, kind + " goes through " + ArcheryEvents.throughArmour(shot.getFirst()));
             helper.assertTrue(Quiver.count(Quiver.worn(player)) == 5 + --bolts, "a bolt should be used, and there are " + Quiver.count(Quiver.worn(player)));
-            helper.assertTrue(hasRecipe(helper, Combat.id(kind.id() + (SURVIVAL || kind == CrossbowKind.HEAVY ? "" : "_alone"))) || hasRecipe(helper, Combat.id(kind.id())), "a recipe for " + kind);
+            helper.assertTrue(hasRecipe(helper, Combat.id(kind.id())) != hasRecipe(helper, Combat.id(kind.id() + "_alone")), "a recipe for " + kind);
         }
         flying(helper).forEach(AbstractArrow::discard);
         ItemStack bow = new ItemStack(ModItems.BOWS.get(BowKind.HUNTING).get());

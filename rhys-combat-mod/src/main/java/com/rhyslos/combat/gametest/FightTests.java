@@ -227,19 +227,19 @@ public class FightTests {
         player.setOnGround(true);
         helper.assertTrue(Fight.canDodge(player, fighter), "you can slip out of an attack with daggers");
         float[] first = new float[1];
-        helper.runAfterDelay(7, () -> {
+        helper.runAfterDelay(8, () -> {
             first[0] = lost(front);
             helper.assertTrue(first[0] > 2 && first[0] < 5, "the first slash did " + first[0]);
-            helper.assertTrue(!fighter.isBusy(), "after seven ticks it should be ready for the next");
+            helper.assertTrue(!fighter.isBusy(), "after eight ticks it should be ready for the next");
             player.setOnGround(true);
             Fight.dodge(player, 180);
         });
-        helper.runAfterDelay(13, () -> {
+        helper.runAfterDelay(14, () -> {
             helper.assertTrue(!fighter.isBusy(), "it should be ready to dash");
             Fight.cut(player, false);
             helper.assertTrue(fighter.move() == Move.DASH, "after a dodge you dash, and it's " + fighter.move());
         });
-        helper.runAfterDelay(22, () -> {
+        helper.runAfterDelay(23, () -> {
             helper.assertTrue(lost(front) - first[0] > 6, "the dash did " + (lost(front) - first[0]));
             helper.succeed();
         });

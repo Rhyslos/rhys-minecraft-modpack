@@ -48,8 +48,8 @@ def still(t,end=None,**k):
     o['fp']={n:[[0,GF[n]],[t,k.get('f'+n,GF[n]),'out']]+([[end*.55,k.get('f'+n,GF[n])],[end,GF[n]]] if end else []) for n in('grip','blade','plane','handL','bladeL','look')}
     return dict(wind=t,hit=t,follow=t,end=end or t,step=[[0,0]],**o)
 M['guard']=still(.1)
-M['block']=still(.08,hip=[0,9.4,-.6],chest=[4,-6,0],yaw=-8,grip=[-3,16.4,11.6],blade=[.62,.77,.12],handL=[3,16.4,12.6],bladeL=[-.62,.77,.12],plane=Z,fgrip=[-5.2,15,20],fblade=[.55,.83,.1],fhandL=[5.2,15,21],fbladeL=[-.55,.83,.1],fplane=Z)
-M['parry']=still(.06,.45,hip=[0,9.6,1],chest=[6,0,0],yaw=-4,grip=[-7,18,13],blade=[-.2,.95,.2],handL=[7,18,13],bladeL=[.2,.95,.2],plane=Z,fgrip=[-9.5,17.5,21],fblade=[-.1,.98,.15],fhandL=[9.5,17.5,21],fbladeL=[.1,.98,.15],fplane=Z,flook=[-1.4,0,0])
+M['block']=still(.08,hip=[0,9.4,-.6],chest=[4,-6,0],yaw=-8,grip=[-3,16.4,11.6],blade=[.62,.77,.12],handL=[3,16.4,12.6],bladeL=[-.62,.77,.12],plane=[0,0,-1],fgrip=[-5.2,15,20],fblade=[.55,.83,.1],fhandL=[5.2,15,21],fbladeL=[-.55,.83,.1],fplane=[0,0,-1])
+M['parry']=still(.06,.45,hip=[0,9.6,1],chest=[6,0,0],yaw=-4,grip=[-7,18,13],blade=[-.2,.95,.2],handL=[7,18,13],bladeL=[.2,.95,.2],plane=[0,0,-1],fgrip=[-9.5,17.5,21],fblade=[-.1,.98,.15],fhandL=[9.5,17.5,21],fbladeL=[.1,.98,.15],fplane=[0,0,-1],flook=[-1.4,0,0])
 M['dodge']=still(.07,.42,hip=[0,7,-.6],yaw=-26,chest=[26,-26,0],grip=[-7.6,10.4,5],blade=[-.3,.2,.93],handL=[5,12.6,9],bladeL=[-.2,.4,.9],footL=[3.4,0,5.2],footR=[-4,0,-6.4],fgrip=[-10.5,12,17],fblade=[.1,.6,.8],fhandL=[10.5,12,17.5],fbladeL=[-.1,.6,.8],flook=[1.6,0,0])
 M['stagger']=still(.1,1.5,hip=[.5,9.2,-3.4],yaw=-36,chest=[-16,-30,-10],grip=[-11,14,2],blade=[-.6,.3,.74],handL=[9.6,12,3],bladeL=[.6,.1,.8],footL=[3.4,0,3],footR=[-4.2,0,-8],fgrip=[-13.5,11,16],fblade=[-.4,.6,.7],fhandL=[13,9,16],fbladeL=[.5,.4,.76],flook=[-4,-3,3])
 if __name__=='__main__':

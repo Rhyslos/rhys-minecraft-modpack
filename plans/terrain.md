@@ -1,0 +1,62 @@
+# Rhy's Terrain Mod
+
+A world that looks like a place in a fantasy book: mountain ranges that build up slowly, rivers that run to the sea, and roads that follow the land. Think of Kaer Morhen and Middle-earth.
+
+Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods fit together.
+
+## What we're going for
+
+- **Nothing starts from nowhere.** Hills become foothills, and foothills become mountains.
+- **Everything fits together.** Rivers, villages and roads are planned on one map before any land is made.
+- **Biomes stay as they are.** Same size as in normal Minecraft, and no tiny spots of one biome in another.
+- **Use it without getting lost in it.** Mountains have flat shelves to build on, and roads over them.
+
+## How it works
+
+Pick the world type **Rhy's World** when you make a world. Older worlds aren't changed.
+
+The plan is made in layers, and each one only looks at the ones above it:
+
+1. **Land:** seas, lowlands, hills and mountain ranges.
+2. **Rivers:** every 192 blocks there's a point that sends its water to the lowest point around it. The land is then shaped to meet the water, so it never floats or leaks.
+3. **Villages:** the gentlest of 24 spots in each area.
+4. **Roads:** made by the [Villagers mod](villagers.md), which searches for the easiest way through the land.
+5. **Ledges:** the land is cut to fit the roads.
+
+Minecraft builds the land from the plan, with its own caves, ores, biomes and structures.
+
+## What's in it right now
+
+| Part | How it is |
+| --- | --- |
+| World height | Open up to 560, instead of 320 |
+| Ordinary mountains | About 115 blocks above the land around them |
+| Really tall ranges | Rare. About 360 blocks above the land, with the highest peaks around 500. |
+| Rivers | Always run downhill, join up, and end in the sea or a lake |
+| Waterfalls | Where a river drops 12 blocks or more between two bends |
+| Trees | Get fewer from about 25 blocks up, and stop at 55. None on cliffs. |
+| Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
+| Village houses | Stand on stone when the ground slopes away under them |
+
+- **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
+- **Commands** for operators: `/terrain peak` and `/terrain waterfall` find good places nearby.
+- **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.
+
+## With and without the other mods
+
+| Without | What happens |
+| --- | --- |
+| Villagers | No roads and no ledges. Everything else is the same. |
+| This mod | The Villagers mod still searches for the best way for its roads, and digs a little where it has to. |
+
+Other mods that change the shape of the land, like Terralith and Tectonic, don't work together with this world type.
+
+## Later
+
+- **Yew:** the wood for longbows and the warbow. Single yews in hilly forests, and a rare grove with a few ancient ones, but no biome of its own. Old yews could also stand beside some village churches. Needs a log, leaves, planks and textures.
+- **Keeps:** ruins or a stronghold on a mountain shoulder, with a ledge road up to it. Needs at least one building.
+- **Villages in terraces:** built up a hillside on purpose, instead of on the gentlest ground.
+
+## Open questions
+
+- Are 115, 9 and 55 the right numbers for peaks, ledges and the treeline?

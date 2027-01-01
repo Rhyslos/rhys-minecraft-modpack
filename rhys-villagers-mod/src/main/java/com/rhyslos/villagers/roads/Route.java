@@ -18,6 +18,15 @@ public final class Route {
 
         /** The highest block of water, or {@link #DRY}. */
         int water(int x, int z);
+
+        /** The same, but it's fine to be a few blocks off. Used for searching, which asks about a lot of land. */
+        default int roughGround(int x, int z) {
+            return ground(x, z);
+        }
+
+        default int roughWater(int x, int z) {
+            return water(x, z);
+        }
     }
 
     public static final int DRY = Integer.MIN_VALUE;
@@ -132,8 +141,8 @@ public final class Route {
         if (ground[index] == Integer.MIN_VALUE) {
             int x = squareX * GRID + GRID / 2;
             int z = squareZ * GRID + GRID / 2;
-            ground[index] = land.ground(x, z);
-            water[index] = land.water(x, z);
+            ground[index] = land.roughGround(x, z);
+            water[index] = land.roughWater(x, z);
         }
     }
 

@@ -18,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -421,18 +422,62 @@ public final class VillageMap {
                 }
             };
         }
-        return new Route.Land() {
-            @Override
-            public int ground(int x, int z) {
-                return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, height, state) - 1;
-            }
+        return new MinecraftLand();
+    }
 
-            @Override
-            public int water(int x, int z) {
-                int top = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, state) - 1;
-                return top > ground(x, z) ? top : Route.DRY;
+    /** Asking Minecraft about one column takes long, so only every 16th is asked about, and the rest is guessed from those. */
+    private final class MinecraftLand implements Route.Land {
+        private static final int APART = 16;
+        private final Map<Long, int[]> columns = new ConcurrentHashMap<>();
+
+        /** The highest solid block and the highest block of anything. */
+        private int[] column(int x, int z) {
+            long key = ChunkPos.asLong(x, z);
+            int[] known = columns.get(key);
+            if (known == null) {
+                NoiseColumn column = generator.getBaseColumn(x, z, height, state);
+                int y = height.getMaxBuildHeight() - 1;
+                while (y > height.getMinBuildHeight() && column.getBlock(y).isAir()) {
+                    y--;
+                }
+                int top = y;
+                while (y > height.getMinBuildHeight() && !column.getBlock(y).getFluidState().isEmpty()) {
+                    y--;
+                }
+                known = new int[]{y, top};
+                if (columns.size() > 200000) {
+                    columns.clear();
+                }
+                columns.put(key, known);
             }
-        };
+            return known;
+        }
+
+        @Override
+        public int ground(int x, int z) {
+            return roughGround(x, z);
+        }
+
+        @Override
+        public int water(int x, int z) {
+            return roughWater(x, z);
+        }
+
+        @Override
+        public int roughGround(int x, int z) {
+            int cornerX = Math.floorDiv(x, APART) * APART;
+            int cornerZ = Math.floorDiv(z, APART) * APART;
+            double dx = (x - cornerX) / (double) APART;
+            double dz = (z - cornerZ) / (double) APART;
+            return (int) Math.round(Mth.lerp2(dx, dz, column(cornerX, cornerZ)[0], column(cornerX + APART, cornerZ)[0],
+                    column(cornerX, cornerZ + APART)[0], column(cornerX + APART, cornerZ + APART)[0]));
+        }
+
+        @Override
+        public int roughWater(int x, int z) {
+            int[] near = column(Math.round(x / (float) APART) * APART, Math.round(z / (float) APART) * APART);
+            return near[1] > near[0] ? near[1] : Route.DRY;
+        }
     }
 
     /** Lets the terrain mod cut our roads into the land. */

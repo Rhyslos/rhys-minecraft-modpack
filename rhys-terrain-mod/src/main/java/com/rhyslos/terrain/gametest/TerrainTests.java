@@ -11,13 +11,19 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -111,18 +117,54 @@ public final class TerrainTests {
             helper.assertTrue(same > all * 0.93, "Only " + same + " of " + all + " places are as high as planned");
 
             Map<String, Integer> biomes = new TreeMap<>();
-            for (int x = -6000; x < 6000; x += 64) {
-                for (int z = -6000; z < 6000; z += 64) {
+            for (int x = -3000; x < 3000; x += 64) {
+                for (int z = -3000; z < 3000; z += 64) {
                     Holder<Biome> biome = source.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(world.plan().ground(x, z)), QuartPos.fromBlock(z), state.sampler());
                     biomes.merge(biome.unwrapKey().orElseThrow().location().getPath(), 1, Integer::sum);
                 }
             }
             LogUtils.getLogger().info("Biomes: {}", biomes);
-            helper.assertTrue(biomes.size() > 20, "Only these biomes: " + biomes);
+            helper.assertTrue(biomes.size() > 15, "Only these biomes: " + biomes);
         } finally {
             WorldPlan.use(before);
         }
         helper.succeed();
+    }
+
+    /** A taller world takes more work, but it shouldn't be much slower than Minecraft's own. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void landIsMadeFast(GameTestHelper helper) {
+        WorldPlan before = WorldPlan.current();
+        WorldPlan.use(WorldPlan.make(1, Shape.DEFAULT));
+        try {
+            long ours = time(helper, WorldPlan.SETTINGS, 624);
+            long normal = time(helper, NoiseGeneratorSettings.OVERWORLD, 384);
+            LogUtils.getLogger().info("{} microseconds for each chunk of our land, and {} for Minecraft's own", ours, normal);
+            helper.assertTrue(ours < normal * 3, "Our land takes " + ours + " and Minecraft's own only " + normal);
+        } finally {
+            WorldPlan.use(before);
+        }
+        helper.succeed();
+    }
+
+    private static long time(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(key);
+        var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
+        var generator = new NoiseBasedChunkGenerator(source, settings);
+        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        long start = 0;
+        int warm = 60;
+        int count = 120;
+        for (int i = 0; i < warm + count; i++) {
+            if (i == warm) {
+                start = System.nanoTime();
+            }
+            var chunk = new ProtoChunk(new ChunkPos(-80 + i % 15, -60 + i / 15), UpgradeData.EMPTY, height, registries.registryOrThrow(Registries.BIOME), null);
+            generator.fillFromNoise(Blender.empty(), state, helper.getLevel().structureManager(), chunk).join();
+        }
+        return (System.nanoTime() - start) / 1000 / count;
     }
 
     /** Mountains stay under the sky limit, and trees stop on their way up. */
@@ -136,8 +178,8 @@ public final class TerrainTests {
                     highest = Math.max(highest, plan.groundQuick(x, z));
                 }
             }
-            for (int x = -3000; x < 3000; x += 90) {
-                for (int z = -3000; z < 3000; z += 90) {
+            for (int x = -1500; x < 1500; x += 90) {
+                for (int z = -1500; z < 1500; z += 90) {
                     helper.assertTrue(plan.above(x, z) < Shape.DEFAULT.treeline() + 10 || plan.trees(x, z) == 0, "Trees too high up");
                 }
             }

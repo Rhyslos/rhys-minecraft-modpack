@@ -7,6 +7,7 @@ import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.world.WorldPlan;
+import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.GameType;
 import net.neoforged.api.distmarker.Dist;
@@ -38,11 +39,12 @@ public final class ClientScene {
             Scene.run("gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "time set 3000");
             minecraft.options.renderDistance().set(10);
             minecraft.options.hideGui = true;
+            minecraft.options.cloudStatus().set(CloudStatus.OFF);
             Scene.server(player -> player.setGameMode(GameType.SPECTATOR));
             next();
         } else if (step == NAMES.length) {
             minecraft.stop();
-        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 380 && minecraft.levelRenderer.hasRenderedAllSections()) {
+        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 300 && minecraft.levelRenderer.hasRenderedAllSections()) {
             LogUtils.getLogger().info("rhys_terrain: {} after {} ticks with {} chunks", NAMES[step], waited, loaded(minecraft));
             Scene.picture(NAMES[step]);
             next();
@@ -50,7 +52,13 @@ public final class ClientScene {
     }
 
     private static int loaded(Minecraft minecraft) {
-        return minecraft.level.getChunkSource().getLoadedChunksCount();
+        int count = 0;
+        for (int x = -9; x <= 9; x++) {
+            for (int z = -9; z <= 9; z++) {
+                count += minecraft.level.getChunkSource().hasChunk(minecraft.player.chunkPosition().x + x, minecraft.player.chunkPosition().z + z) ? 1 : 0;
+            }
+        }
+        return count;
     }
 
     private static void next() {

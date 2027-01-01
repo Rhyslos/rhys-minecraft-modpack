@@ -28,6 +28,7 @@ A proposal from Claude, based on what the plans share.
 | Calendar | The four months, their length and the day count | Farming and cooking, Survival, Villagers |
 | Special places | Tells when someone is in a village, a tavern or a raid | Villagers, Music |
 | Cartography | Villages and roads on maps, and work that cartographers do on atlases | Villagers, Atlas |
+| Landscape | Lets roads and terrain plan together before any land is made | Villagers, Terrain |
 | Catching up on time | Lets the world catch up on the hours skipped by sleeping | Survival, Farming and cooking, Blacksmithing |
 | Shared materials | Gears, the water wheel, twine, resin and other items that several mods need | Survival, Blacksmithing, Magic and Combat |
 | Is it installed? | Checks which of the other mods are present | All mods |
@@ -60,7 +61,7 @@ Type `/rhylib help` and the wiki opens in the browser. `/rhylib help tongs` look
 
 - **Written by the game:** the recipes, numbers and pictures come from the game you're playing, so they're right for your version, your settings and the mods you have. It's made again each time you join a world. Nothing is sent anywhere.
 - **Every item** has a page with what you have to learn, where to find it, how to make it, what it's used for and the rest of the mod at the bottom.
-- **Guides:** your first day, how learning works, tutorials for woodworking, cooking and smithing, water and warmth, leather and bags, farming, villages, the atlas and music.
+- **Guides:** your first day, how learning works, tutorials for woodworking, cooking and smithing, water and warmth, leather and bags, farming, villages, the land, the atlas and music.
 - **Texts** are in `assets/<mod>/wiki/`: where to find things in `wiki.json`, and one file for each guide.
 - **Rule:** the wiki is updated with every update. New things get a text, and the guides are changed when something works in a new way.
 - **A test** stops the build if an item has neither a recipe nor a text about where to find it, or if a link goes nowhere.

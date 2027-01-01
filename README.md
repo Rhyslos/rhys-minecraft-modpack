@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, and Atlas are ready for playtesting. Magic and Combat is planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, Atlas, and Terrain are ready for playtesting. Magic and Combat is planned, but not started.
 
 ## The mods
 
@@ -20,6 +20,7 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Rhy's Villagers Mod | Jobs, trading, dialogue, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
 | Rhy's Music Mod | Plays your own songs depending on where you are, and has a music player | [music.md](plans/music.md) |
 | Rhy's Atlas Mod | A book that draws a map by hand of everywhere you walk | [atlas.md](plans/atlas.md) |
+| Rhy's Terrain Mod | A world type with real mountain ranges, rivers that run to the sea, and ledge roads | [terrain.md](plans/terrain.md) |
 
 ## Trying the mods
 
@@ -42,6 +43,7 @@ In the game, type `/rhylib help` to open the wiki, with tutorials and a page for
 | `rhys-villagers-mod` | Rhy's Villagers Mod |
 | `rhys-music-mod` | Rhy's Music Mod. Songs are never in this repo. |
 | `rhys-atlas-mod` | Rhy's Atlas Mod |
+| `rhys-terrain-mod` | Rhy's Terrain Mod |
 | `rhys-magic-and-combat-mod` | Only placeholder textures so far |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |
@@ -78,5 +80,5 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 
 ## Not planned yet
 
-- **New biomes:** maybe a couple.
+- **New biomes:** maybe a couple. Yew trees are planned, but not as a biome. See [terrain.md](plans/terrain.md).
 - **New dimensions:** none, since that seems too extreme.

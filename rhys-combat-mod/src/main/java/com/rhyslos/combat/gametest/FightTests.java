@@ -185,6 +185,8 @@ public class FightTests {
             attacker.setTarget(player);
             look(attacker, 180);
             look(player, 0);
+            // A shield has to be up for a moment, and the pretend player doesn't count by itself.
+            player.doTick();
         });
         helper.assertTrue(Weapons.style(player) == Style.SHIELD, "it's a sword and a shield");
         // You can't be hurt right after you join.

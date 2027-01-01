@@ -56,6 +56,20 @@ Numbers Claude picked, to be tested. They can be changed in the settings:
 | Greaves | Plain, ridged, splinted, mail stockings, leather wraps, scale, hardened leather, Grand Master |
 | Boots | Round, pointed, layered, soft boots, spurred, Grand Master |
 
+### Next for armour: silver, dark silver and black steel
+
+Rhy's idea, not built yet. Rhycorium burns and explodes, so it doesn't make sense as armour. It goes back to only being fuel and explosives, and looks like it does today.
+
+| Metal | Where it comes from | Used for | What's special |
+| --- | --- | --- | --- |
+| Silver | A new ore | Swords, tools and arrowheads | Extra damage against the undead. Mines slightly faster than iron, but lasts a bit shorter. |
+| Dark silver | Silver mixed with Rhycorium | Armour. It takes over from Rhycorium in medium armour. | Dark grey, without any glow |
+| Black steel | Steel mixed with obsidian | Only weapons and armour, no tools | Explosions hurt much less. Otherwise only a smidge better than steel, for the extra work. Black, without any glow. |
+
+- **Protection on the armour stand:** you can see how much each piece protects in each category, and the total, while you put pieces together. That way people can work out the best mix for how they play.
+
+Still open: the numbers, where silver is found, whether dark silver is for plate and chainmail too, and whether there's armour in plain silver.
+
 ### Melee weapons and shields
 
 | Weapon | Best at | Weak at |

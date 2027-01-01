@@ -35,7 +35,7 @@ Minecraft builds the land from the plan, with its own caves, ores, biomes and st
 | Rivers | Always run downhill, join up, and end in the sea or a lake |
 | Waterfalls | Where a river drops 12 blocks or more between two bends |
 | Forests | Most wild trees are big: about as tall as a spruce or taller, and each kind keeps its own look. Near houses and roads they're ordinary, and so are trees from saplings. |
-| Yew | Single trees in hilly forests, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
+| Yew | Single trees in forests, mostly where it's hilly, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
 | Trees in the mountains | Get fewer from about 25 blocks up, and stop at 55. None on cliffs. |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |

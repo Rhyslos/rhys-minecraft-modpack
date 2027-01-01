@@ -30,7 +30,7 @@ public class YewFeature extends Feature<NoneFeatureConfiguration> {
         }
         Plan plan = WorldPlan.of(level);
         BlockPos origin = context.origin();
-        if (!isHilly(plan, origin)) {
+        if (!likes(plan, origin, random)) {
             return false;
         }
         if (!grove) {
@@ -44,8 +44,8 @@ public class YewFeature extends Feature<NoneFeatureConfiguration> {
         return placed;
     }
 
-    /** They like slopes and chalky hills, and not mountains. */
-    private static boolean isHilly(Plan plan, BlockPos pos) {
-        return plan == null || plan.above(pos.getX(), pos.getZ()) > 3 && plan.trees(pos.getX(), pos.getZ()) > 0.6 && plan.road(pos.getX(), pos.getZ()) > 8;
+    /** They like chalky hills the most, and never grow high up in the mountains. */
+    private static boolean likes(Plan plan, BlockPos pos, RandomSource random) {
+        return plan == null || (plan.above(pos.getX(), pos.getZ()) > 4 || random.nextInt(3) == 0) && plan.trees(pos.getX(), pos.getZ()) > 0.6 && plan.road(pos.getX(), pos.getZ()) > 8;
     }
 }

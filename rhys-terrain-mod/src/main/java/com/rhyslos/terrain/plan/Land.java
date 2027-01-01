@@ -95,7 +95,7 @@ final class Land {
     double height(Place place, double x, double z) {
         double lowland = 1 - ease(0.15, 0.6, place.range);
         double coast = ease(0.0, 0.16, place.inland);
-        double amount = lerp(ease(-0.45, 0.5, hilly.at(x / 900, z / 900)), 3, 19);
+        double amount = lerp(ease(-0.45, 0.5, hilly.at(x / 900, z / 900)), 5, 36);
         double height = place.floor + place.rise + hills.layers(x / 170, z / 170, 3) * amount * coast * lerp(lowland, 1.1, 1);
 
         double steep = ease(0.2, 0.75, place.range);

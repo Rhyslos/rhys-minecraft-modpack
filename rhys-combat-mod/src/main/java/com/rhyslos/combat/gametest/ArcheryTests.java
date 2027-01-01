@@ -12,10 +12,12 @@ import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -265,6 +267,10 @@ public class ArcheryTests {
         helper.assertTrue(longbows == 1, "there are " + longbows + " recipes for a longbow");
         helper.assertTrue(hasRecipe(helper, Combat.id("bodkin_arrowhead")) != SMITHING, "with smithing, arrowheads are made at the anvil");
         helper.assertTrue(!hasRecipe(helper, ResourceLocation.withDefaultNamespace("bow")), "the hunting bow takes its place");
+        if (SURVIVAL) {
+            helper.assertTrue(new ItemStack(ModItems.BOWS.get(BowKind.WARBOW).get()).is(TagKey.create(Registries.ITEM, ResourceLocation.parse("rhys_survival:made_at_woodworking_bench"))), "bows should be made at the bench");
+            helper.assertTrue(new ItemStack(ModItems.SINEW.get()).is(TagKey.create(Registries.ITEM, ResourceLocation.parse("rhys_survival:just_dries"))), "sinew should go on the rack as it is");
+        }
         if (YEW) {
             Item yew = BuiltInRegistries.ITEM.get(ResourceLocation.parse("rhys_terrain:yew_planks"));
             for (String name : List.of("longbow" + without, "recurve_bow" + without, "warbow")) {

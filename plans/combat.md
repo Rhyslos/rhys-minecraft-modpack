@@ -155,9 +155,9 @@ The best bow depends on how you fight. The recurve bow is for shorter range and 
 | --- | --- | --- | --- |
 | Crude bow | Early | Stick and twine | Weak, short range, breaks quickly |
 | Hunting bow | Early to mid | Proper planks, sinew string, pigskin grip | Dependable everyday bow |
-| Longbow | Mid | Proper planks, sinew string, pigskin grip | Slower to draw than the hunting bow, longer range, hits harder |
-| Recurve bow | Top | Advanced woodworking, layers of wood and sinew, silk string, pigskin grip | Quick to draw, shorter range, good on the move |
-| Warbow | Top | Advanced woodworking, silk string, pigskin grip | Draws a little slower than the longbow, shoots really far, deals hefty damage. Slows you to a crawl while drawn. |
+| Longbow | Mid | Yew planks, sinew string, pigskin grip | Slower to draw than the hunting bow, longer range, hits harder |
+| Recurve bow | Top | Advanced woodworking, layers of yew and sinew, silk string, pigskin grip | Quick to draw, shorter range, good on the move |
+| Warbow | Top | Advanced woodworking, yew logs and planks, silk string, pigskin grip | Draws a little slower than the longbow, shoots really far, deals hefty damage. Slows you to a crawl while drawn. |
 
 - **On horseback:** the recurve bow works best. The crude and hunting bows can be used too, but with worse aim. The longbow and warbow can't be used while riding.
 - **Warbow look:** a stronger-looking longbow, preferably based on a real medieval design, such as the English yew warbow with its two-tone wood and horn tips.
@@ -165,6 +165,7 @@ The best bow depends on how you fight. The recurve bow is for shorter range and 
 - **Sinew string:** sinew drops from larger animals such as cows and goats. You dry it on the pelt rack, then twist it.
 - **Silk string:** twisted from normal spider string. The strongest of the three.
 - **Grip:** steadies your aim, so a full draw doesn't start to shake as quickly.
+- **Yew:** the longbow, the recurve bow and the warbow are made of yew from the Terrain mod. Without that mod they take any wood.
 - **Arrows:** go from sharpened sticks to flint tips to metal tips. Feathers make them fly straighter. The better arrows are made at the fletching table.
 
 #### Arrow making and quiver
@@ -190,7 +191,9 @@ A crafted quiver holds your arrows.
 - The quiver has its own slot, and you press a key to switch arrow type.
 - A small quiver is made from rabbit pelts, and a big one from thick leather.
 - Most arrows can be picked up again, including ones that hit a mob.
-- One feather fletches 4 arrows, and one iron nugget makes 2 arrowheads.
+- One feather fletches 4 arrows, and one iron nugget makes 2 arrowheads. With the Blacksmithing mod, one ingot makes 16 at the anvil.
+
+Built so far: all five bows, the flint, hunting, bodkin and fire arrows, both quivers and the fletching table. The flint arrow is Minecraft's own arrow with a new name, and the hunting bow takes the place of its bow. Crossbows and bolts come later.
 
 #### Crossbows
 

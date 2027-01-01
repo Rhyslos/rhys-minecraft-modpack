@@ -262,7 +262,7 @@ public final class ClientScene {
                 Scene.picture("93-skill-tree");
                 minecraft.setScreen(null);
                 Skills.testing = true;
-                Scene.run("kill @e[type=!player]", "setblock 0 -60 2 air", "tp @a 0.5 -60 0 0 0");
+                Scene.run("clear @a", "kill @e[type=!player]", "setblock 0 -60 2 air", "tp @a 0.5 -60 0 0 0");
                 Scene.server(player -> {
                     dress(player, SETS[7]);
                     ItemStack quiver = new ItemStack(ModItems.LARGE_QUIVER.get());
@@ -289,7 +289,7 @@ public final class ClientScene {
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 minecraft.options.hideGui = false;
             }
-            case 494 -> {
+            case 500 -> {
                 Scene.server(player -> {
                     if (Quiver.count(Quiver.worn(player)) != 35) {
                         throw new IllegalStateException("An arrow from the quiver should have been shot, and there are " + Quiver.count(Quiver.worn(player)));
@@ -297,7 +297,7 @@ public final class ClientScene {
                 });
                 KeyMapping.click(ArcheryClient.SWITCH.getKey());
             }
-            case 504 -> {
+            case 512 -> {
                 Scene.server(player -> {
                     if (!Quiver.selected(Quiver.worn(player)).is(ModItems.ARROWS.get(ArrowKind.BODKIN).get())) {
                         throw new IllegalStateException("The key should switch arrows");
@@ -310,8 +310,8 @@ public final class ClientScene {
                     }
                 });
             }
-            case 510 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
-            case 520 -> {
+            case 518 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 528 -> {
                 Scene.picture("97-archery-inventory");
                 minecraft.setScreen(null);
                 minecraft.options.hideGui = true;
@@ -334,7 +334,7 @@ public final class ClientScene {
                     }
                 });
             }
-            case 540 -> {
+            case 548 -> {
                 Scene.picture("98-all-bows-and-arrows");
                 minecraft.stop();
             }

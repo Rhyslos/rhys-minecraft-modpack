@@ -27,7 +27,6 @@ import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -42,11 +41,11 @@ public final class Quiver {
     /** Medium armour has room for more arrows. */
     private static final int ROOM_IN_ARMOUR = 4;
 
-    /** An arrow that a bow has been handed, and might have used up. The two sides of the game can both have some at once. */
+    /** An arrow that a bow has been handed, and might have used up. Only on the server, because in singleplayer your own game has a player with the same number. */
     private record Handed(ItemStack given, int count) {
     }
 
-    private static final Map<Player, Handed> HANDED = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Handed> HANDED = new WeakHashMap<>();
 
     private Quiver() {
     }
@@ -216,14 +215,16 @@ public final class Quiver {
             return;
         }
         // The weapon takes an arrow from this one, and afterwards it's taken from the quiver too.
-        HANDED.put(player, new Handed(arrow, arrow.getCount()));
+        if (!player.level().isClientSide) {
+            HANDED.put(player, new Handed(arrow, arrow.getCount()));
+        }
         event.setProjectileItemStack(arrow);
     }
 
     /** Takes what was shot out of the quiver. */
     private static void finish(Player player) {
-        Handed handed = HANDED.remove(player);
-        if (handed == null || player.level().isClientSide || handed.count == handed.given.getCount()) {
+        Handed handed = player.level().isClientSide ? null : HANDED.remove(player);
+        if (handed == null || handed.count == handed.given.getCount()) {
             return;
         }
         ItemStack quiver = worn(player);

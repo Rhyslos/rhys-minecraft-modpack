@@ -174,7 +174,7 @@ public final class ClientScene {
                 Scene.picture("38-all-the-gear");
                 minecraft.setScreen(null);
                 Skills.testing = false;
-                Scene.run("skills reset", "clear @a", "give @a rhys_survival:crude_planks 12", "give @a rhys_survival:copper_saw_blade", "give @a ladder", "give @a oak_planks 6", "give @a stick 9", "give @a" + m + "tongs", "give @a" + m + "nails");
+                Scene.run("execute as @a run skills reset", "clear @a", "give @a rhys_survival:crude_planks 12", "give @a rhys_survival:copper_saw_blade", "give @a ladder", "give @a oak_planks 6", "give @a stick 9", "give @a" + m + "tongs", "give @a" + m + "nails");
             }
             case 730 -> {
                 // Two pages with something going on: one box being learned, and some finished.
@@ -188,7 +188,7 @@ public final class ClientScene {
             }
             case 800 -> Scene.picture("40-smithing-skills");
             case 801 -> {
-                Scene.run("skills finish");
+                Scene.run("execute as @a run skills finish");
                 minecraft.setScreen(new InventoryScreen(minecraft.player));
             }
             case 815 -> {

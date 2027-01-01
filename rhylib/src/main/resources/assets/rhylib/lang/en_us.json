@@ -34,5 +34,6 @@
   "message.rhylib.learned": "Learned: %s.",
   "message.rhylib.now_make": "Now make: %s",
   "message.rhylib.done": "Finished: %s.",
-  "message.rhylib.next": "You can learn something new (%s)"
+  "message.rhylib.next": "You can learn something new (%s)",
+  "message.rhylib.welcome": "You learn to make new things in the skill trees. Press %s to open them."
 }

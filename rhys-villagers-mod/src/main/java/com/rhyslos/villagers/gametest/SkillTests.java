@@ -56,6 +56,7 @@ public class SkillTests {
         Set<SkillBox> learned = new HashSet<>();
         Set<String> done = new HashSet<>();
         Set<Item> made = new HashSet<>(FOUND);
+        made.add(BuiltInRegistries.ITEM.get(ResourceLocation.parse("rhys_blacksmithing:rhycorium")));
         boolean news = true;
         while (news) {
             news = false;

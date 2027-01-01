@@ -14,11 +14,11 @@ import java.util.List;
 
 /** One craft at a time, from novice on the left to master on the right. Drag to look around. */
 public class SkillScreen extends Screen {
-    private static final int BOX_WIDTH = 112;
-    private static final int BOX_HEIGHT = 48;
+    private static final int BOX_WIDTH = 124;
+    private static final int BOX_HEIGHT = 42;
     private static final int ACROSS = BOX_WIDTH + 20;
-    private static final int DOWN = BOX_HEIGHT + 10;
-    private static final int TOP = 42;
+    private static final int DOWN = BOX_HEIGHT + 3;
+    private static final int TOP = 38;
     private static final int ICONS = 5;
 
     private static final int PAPER = 0xFFDEC896;
@@ -88,7 +88,7 @@ public class SkillScreen extends Screen {
         int columns = shown == null ? 0 : shown.boxes().stream().mapToInt(SkillBox::column).max().orElse(0) + 1;
         int rows = shown == null ? 0 : shown.boxes().stream().mapToInt(SkillBox::row).max().orElse(0) + 1;
         scrollX = Mth.clamp(scrollX, 0, Math.max(columns * ACROSS + 8 - (width - 16), 0));
-        scrollY = Mth.clamp(scrollY, 0, Math.max(rows * DOWN + 6 - (height - TOP - 10), 0));
+        scrollY = Mth.clamp(scrollY, 0, Math.max(rows * DOWN + 2 - (height - TOP - 8), 0));
     }
 
     private int x(SkillBox box) {
@@ -96,7 +96,7 @@ public class SkillScreen extends Screen {
     }
 
     private int y(SkillBox box) {
-        return TOP + 6 + box.row() * DOWN - Math.round(scrollY);
+        return TOP + 2 + box.row() * DOWN - Math.round(scrollY);
     }
 
     private SkillBox at(double mouseX, double mouseY) {
@@ -133,7 +133,7 @@ public class SkillScreen extends Screen {
             int from = 18 + first * ACROSS - Math.round(scrollX);
             int to = 18 + last * ACROSS + BOX_WIDTH - Math.round(scrollX);
             Component name = Component.translatable("rank.rhylib." + rank);
-            graphics.drawString(font, name, (from + to - font.width(name)) / 2, 30, INK, false);
+            graphics.drawString(font, name, (from + to - font.width(name)) / 2, 28, INK, false);
             if (rank > 0) {
                 graphics.fill(from - 10, 28, from - 9, height - 8, 0x40705030);
             }
@@ -184,10 +184,10 @@ public class SkillScreen extends Screen {
         graphics.fill(x, y, x + BOX_WIDTH, y + BOX_HEIGHT, fill);
         if (learning) {
             int full = Math.round(BOX_WIDTH * (1 - state.ticksLeft(box) / (float) Skills.ticks(box)));
-            graphics.fill(x, y + BOX_HEIGHT - 3, x + full, y + BOX_HEIGHT, GOLD);
+            graphics.fill(x, y + BOX_HEIGHT - 2, x + full, y + BOX_HEIGHT, GOLD);
         }
         boolean reachable = learned || state.isOpen(box);
-        graphics.drawString(font, font.plainSubstrByWidth(box.title(), BOX_WIDTH - 8), x + 4, y + 4, reachable ? INK : FAINT, false);
+        graphics.drawString(font, font.plainSubstrByWidth(box.title(), BOX_WIDTH - 8), x + 4, y + 3, reachable ? INK : FAINT, false);
         List<Thing> things = box.things();
         // The key always has a place, also when there are more things than room.
         List<Thing> icons = new ArrayList<>(things.subList(0, Math.min(things.size(), ICONS)));
@@ -195,18 +195,18 @@ public class SkillScreen extends Screen {
             int ix = x + 4 + i * 21;
             Thing thing = icons.get(i);
             boolean key = box.isKey(new ItemStack(thing.icon()));
-            graphics.fill(ix, y + 14, ix + 19, y + 33, key ? GOLD : 0x60705030);
-            graphics.fill(ix + 1, y + 15, ix + 18, y + 32, reachable ? 0xFFEADCB4 : 0xFFC8B384);
-            graphics.renderItem(new ItemStack(thing.icon()), ix + 1, y + 15);
+            graphics.fill(ix, y + 12, ix + 19, y + 31, key ? GOLD : 0x60705030);
+            graphics.fill(ix + 1, y + 13, ix + 18, y + 30, reachable ? 0xFFEADCB4 : 0xFFC8B384);
+            graphics.renderItem(new ItemStack(thing.icon()), ix + 1, y + 13);
         }
         if (!reachable) {
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 200);
-            graphics.fill(x, y + 14, x + BOX_WIDTH, y + 34, 0x60D2BC8C);
+            graphics.fill(x, y + 12, x + BOX_WIDTH, y + 31, 0x60D2BC8C);
             graphics.pose().popPose();
         }
         Component status = status(box, state);
-        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), BOX_WIDTH - 8), x + 4, y + 36, done ? GREEN : learning ? 0xFF8A5A08 : learned ? RED : waiting ? box.needs().colour() : reachable ? 0xFF8A5A08 : FAINT, false);
+        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), BOX_WIDTH - 8), x + 4, y + 32, done ? GREEN : learning ? 0xFF8A5A08 : learned ? RED : waiting ? box.needs().colour() : reachable ? 0xFF8A5A08 : FAINT, false);
     }
 
     private Component status(SkillBox box, Skills.State state) {
@@ -245,7 +245,7 @@ public class SkillScreen extends Screen {
     private void tooltip(GuiGraphics graphics, SkillBox box, Skills.State state, int mouseX, int mouseY) {
         List<FormattedCharSequence> lines = new ArrayList<>();
         int icon = (mouseX - x(box) - 4) / 21;
-        if (mouseY >= y(box) + 14 && mouseY < y(box) + 33 && mouseX >= x(box) + 4 && icon < Math.min(box.things().size(), ICONS)) {
+        if (mouseY >= y(box) + 12 && mouseY < y(box) + 31 && mouseX >= x(box) + 4 && icon < Math.min(box.things().size(), ICONS)) {
             Thing thing = box.things().get(icon);
             add(lines, name(thing), 0xFFFFFF);
             if (thing.group() != null) {

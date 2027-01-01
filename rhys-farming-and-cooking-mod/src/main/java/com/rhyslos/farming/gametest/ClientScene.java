@@ -65,7 +65,7 @@ public final class ClientScene {
             }
             case 60 -> {
                 Skills.testing = false;
-                Scene.run("skills all");
+                Scene.run("execute as @a run skills all");
             }
             case 75 -> {
                 SkillScreen.show(Skills.box("cooking/n2"));
@@ -75,7 +75,7 @@ public final class ClientScene {
                 Scene.picture("29-cooking-skills");
                 minecraft.setScreen(null);
                 Skills.testing = true;
-                Scene.run("skills reset");
+                Scene.run("execute as @a run skills reset");
             }
             case 100 -> Scene.picture("30-farm");
             case 101 -> Scene.run("clear @a", "fill -9 -60 1 9 -50 12 air", "fill -4 -61 3 4 -61 5 grass_block", "setblock 0 -60 -1 air", "tp @a 0.5 -60 0.5 0 25", "setblock 0 -60 3" + m + "cooking_oven[facing=north]", "setblock 1 -60 3" + m + "pantry[facing=north]",

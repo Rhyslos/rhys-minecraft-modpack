@@ -31,6 +31,8 @@ public final class SkillClient {
     private static final int BUTTON_X = 77;
     private static final int BUTTON_Y = 42;
 
+    private static final SystemToast.SystemToastId TOAST = new SystemToast.SystemToastId();
+
     private SkillClient() {
     }
 
@@ -75,6 +77,9 @@ public final class SkillClient {
     private static void onNews(Skills.State before) {
         Minecraft minecraft = Minecraft.getInstance();
         Skills.State now = Skills.received();
+        if (!before.on() && now.on() && now.progress().learned.isEmpty() && minecraft.player != null) {
+            minecraft.player.displayClientMessage(Component.translatable("message.rhylib.welcome", OPEN.getTranslatedKeyMessage()).withStyle(ChatFormatting.GOLD), false);
+        }
         if (!before.on() || minecraft.player == null) {
             return;
         }
@@ -92,7 +97,8 @@ public final class SkillClient {
     private static void say(String what, SkillBox box, Component then) {
         Minecraft minecraft = Minecraft.getInstance();
         Component title = Component.translatable("message.rhylib." + what, box.title());
-        SystemToast.add(minecraft.getToasts(), new SystemToast.SystemToastId(), title, then);
+        // Only one at a time, so they don't cover the screen. The chat has all of them.
+        SystemToast.addOrUpdate(minecraft.getToasts(), TOAST, title, then);
         minecraft.player.displayClientMessage(title.copy().withStyle(ChatFormatting.GOLD).append(" ").append(then.copy().withStyle(ChatFormatting.GRAY)), false);
     }
 
@@ -111,7 +117,7 @@ public final class SkillClient {
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             graphics.fill(getX(), getY(), getX() + 18, getY() + 18, isHovered() ? 0xFFFFFFFF : 0xFF373737);
             graphics.fill(getX() + 1, getY() + 1, getX() + 17, getY() + 17, isHovered() ? 0xFFB8B8D8 : 0xFF8B8B8B);
-            graphics.renderItem(new ItemStack(Items.KNOWLEDGE_BOOK), getX() + 1, getY() + 1);
+            graphics.renderItem(new ItemStack(Items.WRITABLE_BOOK), getX() + 1, getY() + 1);
         }
 
         /** The recipe book moves the whole inventory. */

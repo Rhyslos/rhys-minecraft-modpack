@@ -56,6 +56,34 @@ Armour is the first thing to be built. Rhy has signed off on the shapes in a moc
 
 **Parrying and blocking:** you can parry and block with swords as well as shields. Blocking at the last moment throws the enemy off balance, open for a stronger hit. A shield makes it more forgiving.
 
+### How fighting feels
+
+Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
+
+- **Swings have weight.** They start, hit and recover, like the smithing hammer.
+- **Combos and heavy hits:** clicking in rhythm gives a combo, and holding the button gives a heavy hit.
+- **Each weapon reaches differently.** Daggers hit one enemy, and the spear hits in a line.
+- **Two-handed sword:** versatile, with wide cuts, thrusts, parries and quick changes between them. Think of Aragorn, and the Warden in For Honor.
+- **Up and down:** aiming high or low turns any attack into a stab with longer reach, so flying enemies and things below you can be hit.
+
+| Move | Stamina |
+| --- | --- |
+| Attacking | Costs some |
+| Heavy hit | Costs more |
+| Blocking a hit | Costs some |
+| Parrying | Free |
+| Dodging | Free, but costs stamina if you spam it |
+
+- **Dodging** is a quick step back or to the side, the same for everyone. Medium armour can chain three of them for free.
+- **Out of stamina:** you lose the moves until it's back. You don't get slower.
+
+**Two kinds of fighter:** knights in heavy armour stand their ground, and medium armour is for agile fighters. The spear and the two-handed sword suit both, so medium armour isn't only for archers.
+
+### Enemies
+
+- **Skeletons** spawn with weapons, either melee weapons or bows. They use the same attacks and animations as players, so you can read them, parry them and dodge them.
+- **Zombies** are simpler. One is easy, and a swarm is dangerous.
+
 #### Shield types (maybe)
 
 | Shield | What it's like |
@@ -76,7 +104,6 @@ Practising with a weapon type gives you proficiency in it and unlocks abilities.
 
 - **Shield:** shield bash and shield charge
 - **Two-handed sword and battle axe:** heavy strike
-- **Dodging:** fighters can dodge.
 - **Choosing abilities:** fighters have a limited number of ability slots, so they have to choose, like mages do with their tome.
 - **Getting better:** you improve by fighting real enemies, and tougher ones teach you more.
 
@@ -210,8 +237,7 @@ A proposal from Claude. Each step should be playable before the next one starts.
 
 ## Still to decide
 
-- **How melee feels:** the weapon types are there, but not how fighting with them works.
-- **Smarter enemies** haven't been planned at all yet.
+- **Other enemies** than skeletons and zombies haven't been planned yet.
 - **Abilities:** only shield bash, shield charge and heavy strike are named. Each weapon needs a few, plus a signature move.
 - **Ability slots:** how many does a fighter get at each tier?
 - **Can mages dodge too,** or only fighters?

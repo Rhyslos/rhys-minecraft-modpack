@@ -1,5 +1,6 @@
 package com.rhyslos.atlas;
 
+import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.map.Surveying;
 import com.rhyslos.atlas.party.PartyMessages;
@@ -46,6 +47,7 @@ public class Atlas {
                 event.accept(ATLAS.get());
             }
         });
+        Wiki.addMod(MOD_ID);
         NeoForge.EVENT_BUS.register(Surveying.class);
         NeoForge.EVENT_BUS.register(PartyServer.class);
         Cartography.setAtlases(new CartographerWork());

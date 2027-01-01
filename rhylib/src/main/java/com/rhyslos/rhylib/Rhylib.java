@@ -1,5 +1,6 @@
 package com.rhyslos.rhylib;
 
+import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.rhylib.shared.Warmth;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.network.PlayerActions;
@@ -30,6 +31,7 @@ public class Rhylib {
         Skills.init();
         Discoveries.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, RhylibConfig.SPEC);
+        Wiki.addMod(MOD_ID);
         NeoForge.EVENT_BUS.register(PlayerLooks.class);
         NeoForge.EVENT_BUS.register(Discoveries.class);
         NeoForge.EVENT_BUS.register(Warmth.class);

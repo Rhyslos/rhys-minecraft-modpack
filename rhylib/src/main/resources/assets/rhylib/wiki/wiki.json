@@ -1,0 +1,11 @@
+{
+  "about": "What all the mods share.",
+  "pages": [
+    {
+      "id": "skills",
+      "title": "How learning works",
+      "text": "Skill trees, attempts and what you get back when they fail.",
+      "order": 5
+    }
+  ]
+}

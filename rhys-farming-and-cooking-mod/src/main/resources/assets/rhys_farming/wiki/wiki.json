@@ -1,0 +1,199 @@
+{
+  "about": "Crops, fruit, the oven, dishes and drinks.",
+  "find": {
+    "onion": "Grow it from [[onion_seeds]].",
+    "garlic": "Grow it from [[garlic_seeds]].",
+    "leek": "Grow it from [[leek_seeds]].",
+    "tomato": "Grow it from [[tomato_seeds]].",
+    "bell_pepper": "Grow it from [[bell_pepper_seeds]].",
+    "cabbage": "Grow it from [[cabbage_seeds]].",
+    "broccoli": "Grow it from [[broccoli_seeds]].",
+    "lettuce": "Grow it from [[lettuce_seeds]].",
+    "beans": "Grow it from [[beans_seeds]].",
+    "peas": "Grow it from [[peas_seeds]].",
+    "rice": "Grow it from [[rice_seeds]].",
+    "barley": "Grow it from [[barley_seeds]].",
+    "oats": "Grow it from [[oats_seeds]].",
+    "hops": "Grow it from [[hops_seeds]].",
+    "thyme": "Grow it from [[thyme_seeds]].",
+    "basil": "Grow it from [[basil_seeds]].",
+    "parsley": "Grow it from [[parsley_seeds]].",
+    "*_seeds": "Cut grass. There's an 8% chance to get seeds for one of the new crops. A ripe plant gives seeds too.",
+    "blueberry": "Right-click a ripe bush to pick them. Wild bushes grow in forests and on plains, and have no berries in winter.",
+    "raspberry": "Right-click a ripe bush to pick them. Wild bushes grow in forests and on plains, and have no berries in winter.",
+    "strawberry": "Right-click a ripe bush to pick them. Wild bushes grow in forests and on plains, and have no berries in winter.",
+    "blackberry": "Right-click a ripe bush to pick them. Wild bushes grow in forests and on plains, and have no berries in winter.",
+    "chanterelle porcini button_mushroom oyster_mushroom": "Grows on the ground in forests. New ones come up around you, and most of them in the fall.",
+    "pear": "Right-click the fruit on a pear tree in the fall. The trees grow wild now and then, and you can plant your own.",
+    "pear_sapling": "Break the leaves of a pear tree. Some of them drop one.",
+    "pear_leaves": "Cut them from a pear tree with shears.",
+    "plum": "Right-click the fruit on a plum tree in the fall. The trees grow wild now and then, and you can plant your own.",
+    "plum_sapling": "Break the leaves of a plum tree. Some of them drop one.",
+    "plum_leaves": "Cut them from a plum tree with shears.",
+    "cherry": "Right-click the fruit on a cherry tree in the fall. The trees grow wild now and then, and you can plant your own.",
+    "cherry_sapling": "Break the leaves of a cherry tree. Some of them drop one.",
+    "cherry_leaves": "Cut them from a cherry tree with shears.",
+    "yeast": "Left over when you take the last [[beer]] out of a [[brewing_barrel]].",
+    "plain_mash": "What you get when the oven doesn't know the mix, or when an attempt to cook something fails.",
+    "minecraft:milk_bucket": "Use a bucket on a cow."
+  },
+  "use": {
+    "onion_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "garlic_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "leek_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "tomato_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "bell_pepper_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "cabbage_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "broccoli_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "lettuce_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "beans_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "peas_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "rice_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "barley_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "oats_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "hops_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "thyme_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "basil_seeds": "Plant it on wet farmland. It grows slowly in summer and winter.",
+    "parsley_seeds": "Plant it on wet farmland. It also grows a bit in winter.",
+    "cooking_oven": "Put in up to 4 ingredients and fuel, and press Cook. With nothing else it bakes, with a [[pan]] it fries, and with a pot or a cauldron it boils. Dishes you've found are shown in a list beside it. See [[guide:cooking]].",
+    "pan": "Put it in the [[cooking_oven]] to fry.",
+    "copper_watering_can": "Waters 9 blocks at a time, 12 times. Use it on water to fill it.",
+    "pantry": "Six rows of storage. Food keeps forever in it, as long as no sunlight reaches it.",
+    "brewing_barrel": "Right-click with the ingredients and water, wait 2 days, and take out 4 drinks with glass bottles. Sneak and use it with an empty hand to empty it.",
+    "beer": "Makes you tougher, quenches your thirst and keeps you warm for 3 minutes. The screen sways if you have more than 2.",
+    "mead": "Heals you slowly, quenches your thirst and keeps you warm for 3 minutes.",
+    "apple_cider pear_cider berry_cider": "Makes you faster, quenches your thirst and keeps you warm for 3 minutes.",
+    "plain_mash": "Eat it if you have nothing else.",
+    "yeast": "Makes [[flour]] into [[fresh_bread]].",
+    "blueberry raspberry strawberry blackberry": "Plant one on grass or dirt, and it becomes a bush. Bushes don't grow berries in winter.",
+    "pear_sapling plum_sapling cherry_sapling": "Plant it. The tree gets fruit once a year, in the fall."
+  },
+  "groups": [
+    {
+      "title": "Workplace",
+      "items": [
+        "cooking_oven",
+        "pan",
+        "pantry",
+        "brewing_barrel",
+        "copper_watering_can"
+      ]
+    },
+    {
+      "title": "Vegetables",
+      "items": [
+        "onion",
+        "garlic",
+        "leek",
+        "tomato",
+        "bell_pepper",
+        "cabbage",
+        "broccoli",
+        "lettuce",
+        "beans",
+        "peas"
+      ]
+    },
+    {
+      "title": "Grain and hops",
+      "items": [
+        "rice",
+        "barley",
+        "oats",
+        "hops"
+      ]
+    },
+    {
+      "title": "Herbs",
+      "items": [
+        "thyme",
+        "basil",
+        "parsley"
+      ]
+    },
+    {
+      "title": "Seeds",
+      "items": [
+        "*_seeds"
+      ]
+    },
+    {
+      "title": "Fruit and berries",
+      "items": [
+        "pear",
+        "plum",
+        "cherry",
+        "blueberry",
+        "raspberry",
+        "strawberry",
+        "blackberry"
+      ]
+    },
+    {
+      "title": "Mushrooms",
+      "items": [
+        "chanterelle",
+        "porcini",
+        "button_mushroom",
+        "oyster_mushroom"
+      ]
+    },
+    {
+      "title": "Fruit trees",
+      "items": [
+        "*_sapling",
+        "*_leaves"
+      ]
+    },
+    {
+      "title": "For cooking",
+      "items": [
+        "flour",
+        "yeast",
+        "cheese"
+      ]
+    },
+    {
+      "title": "Drinks",
+      "items": [
+        "beer",
+        "mead",
+        "*_cider"
+      ]
+    },
+    {
+      "title": "Dishes",
+      "items": [
+        "flatbread",
+        "fresh_bread",
+        "baked_potato",
+        "cheese_sandwich",
+        "garden_salad",
+        "porridge",
+        "*_soup",
+        "*_stew",
+        "beef_and_potatoes",
+        "rice_bowl",
+        "*_pie",
+        "roast_dinner",
+        "dried_meat",
+        "smoked_fish",
+        "plain_mash"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "cooking",
+      "title": "Cooking tutorial",
+      "text": "The oven, every dish, and how to keep food fresh.",
+      "order": 20
+    },
+    {
+      "id": "farming",
+      "title": "Farming and the year",
+      "text": "Watering, weeds, months and winter.",
+      "order": 60
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "about": "Villages, quests, trading, roads and Grand Masters.",
+  "groups": [
+    {
+      "title": "Items",
+      "items": [
+        "quest_book",
+        "gold_coin",
+        "letter",
+        "road_map"
+      ]
+    }
+  ],
+  "find": {
+    "gold_coin": "Sell things to villagers, or do quests. A banker also gives one for 5 gold nuggets, up to 30 a day.",
+    "letter": "You get it from a villager who wants it delivered to another village.",
+    "road_map": "Buy it from a cartographer for 8 coins."
+  },
+  "use": {
+    "gold_coin": "Pays for everything in the villages.",
+    "quest_book": "Right-click to see the quests you've taken.",
+    "letter": "Bring it to the one it's for.",
+    "road_map": "Shows the way to another village."
+  },
+  "pages": [
+    {
+      "id": "villagers",
+      "title": "Villages, trading and quests",
+      "text": "Money, reputation, raids and who does what.",
+      "order": 70
+    }
+  ]
+}

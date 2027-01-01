@@ -35,6 +35,10 @@ public enum Brew {
         this.parts = List.of(parts);
     }
 
+    public List<Part> parts() {
+        return parts;
+    }
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

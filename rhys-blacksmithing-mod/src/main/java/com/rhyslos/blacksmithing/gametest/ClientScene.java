@@ -16,6 +16,7 @@ import com.rhyslos.blacksmithing.smithing.Work;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.scene.Scene;
 import com.rhyslos.rhylib.skills.SkillScreen;
+import com.rhyslos.rhylib.wiki.WikiBook;
 import com.rhyslos.rhylib.skills.Skills;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -195,7 +196,21 @@ public final class ClientScene {
                 SkillScreen.show(Skills.box("smithing/n1"));
                 minecraft.setScreen(new SkillScreen());
             }
-            case 800 -> Scene.picture("40-smithing-skills");
+            case 800 -> {
+                Scene.picture("40-smithing-skills");
+                // Somewhere on the screen is a thing, and right-clicking it has to open its page.
+                java.util.Set<String> opened = new java.util.HashSet<>();
+                for (int x = 5; x < minecraft.screen.width; x += 7) {
+                    for (int y = 40; y < minecraft.screen.height - 5; y += 6) {
+                        if (minecraft.screen.mouseClicked(x, y, 1)) {
+                            opened.add(WikiBook.lastOpened().split("/")[0]);
+                        }
+                    }
+                }
+                if (!opened.containsAll(List.of("item", "skill"))) {
+                    throw new IllegalStateException("Right-clicking in the skill tree only opened " + opened);
+                }
+            }
             case 801 -> {
                 minecraft.setScreen(new InventoryScreen(minecraft.player));
             }

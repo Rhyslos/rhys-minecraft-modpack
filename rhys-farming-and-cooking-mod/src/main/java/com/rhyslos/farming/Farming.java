@@ -45,6 +45,7 @@ public class Farming {
         Calendar.start(() -> FarmingConfig.SPEC.isLoaded() ? FarmingConfig.DAYS_PER_MONTH.get() : FarmingConfig.DAYS_PER_MONTH.getDefault());
         OvenMenu.init();
         Skills.addPage(MOD_ID, "cooking");
+        FarmingWiki.init();
         Skills.addLeftovers((wanted, used, back) -> {
             // Food you got wrong is still food, only not very good.
             if (wanted.has(DataComponents.FOOD)) {

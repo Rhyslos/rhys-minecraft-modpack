@@ -185,21 +185,7 @@ public final class Forging {
 
     /** Everything this metal can become. It follows the crafting recipes, so they always agree. */
     public static List<Choice> choices(Player player, Metal metal) {
-        List<Choice> choices = new ArrayList<>();
-        List<RecipeHolder<CraftingRecipe>> recipes = player.level().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value() instanceof AssemblyRecipe).sorted(Comparator.comparing(recipe -> recipe.id().toString())).toList();
-        for (int i = 0; i < recipes.size(); i++) {
-            Choice choice = fromRecipe(i, (AssemblyRecipe) recipes.get(i).value(), metal);
-            if (choice != null) {
-                choices.add(choice);
-            }
-        }
-        for (Shape shape : Shape.values()) {
-            ItemStack made = shape.isPart() && shape.armour() == null ? ItemStack.EMPTY : shape.made(metal);
-            if (!made.isEmpty()) {
-                choices.add(new Choice(recipes.size() + shape.ordinal(), made, made.getItem(), metal, shape.cost, Work.withSettings(shape.hits), List.of(), false));
-            }
-        }
+        List<Choice> choices = everything(player.level(), metal);
         choices.removeIf(choice -> !Skills.canMake(player, choice.made));
         choices.sort(Comparator.comparingInt(choice -> order(choice.made)));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -211,6 +197,26 @@ public final class Forging {
                 ItemStack fixed = gear.copy();
                 fixed.setDamageValue(Math.max(gear.getDamageValue() - third * cost, 0));
                 choices.add(new Choice(REPAIRS + i, fixed, gear.getItem(), metal, cost, BlacksmithingConfig.REPAIR_HITS.get(), List.of(), true));
+            }
+        }
+        return choices;
+    }
+
+    /** The same for everyone, whatever they've learned. */
+    public static List<Choice> everything(Level level, Metal metal) {
+        List<Choice> choices = new ArrayList<>();
+        List<RecipeHolder<CraftingRecipe>> recipes = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> recipe.value() instanceof AssemblyRecipe).sorted(Comparator.comparing(recipe -> recipe.id().toString())).toList();
+        for (int i = 0; i < recipes.size(); i++) {
+            Choice choice = fromRecipe(i, (AssemblyRecipe) recipes.get(i).value(), metal);
+            if (choice != null) {
+                choices.add(choice);
+            }
+        }
+        for (Shape shape : Shape.values()) {
+            ItemStack made = shape.isPart() && shape.armour() == null ? ItemStack.EMPTY : shape.made(metal);
+            if (!made.isEmpty()) {
+                choices.add(new Choice(recipes.size() + shape.ordinal(), made, made.getItem(), metal, shape.cost, Work.withSettings(shape.hits), List.of(), false));
             }
         }
         return choices;

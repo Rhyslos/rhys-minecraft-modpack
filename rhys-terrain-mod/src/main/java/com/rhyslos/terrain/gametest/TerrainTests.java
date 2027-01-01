@@ -5,8 +5,10 @@ import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
+import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.trees.TreeShape;
 import com.rhyslos.terrain.world.WorldPlan;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +21,9 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -220,6 +225,23 @@ public final class TerrainTests {
             generator.fillFromNoise(Blender.empty(), state, structures, chunk).join();
         }
         return (System.nanoTime() - start) / 1000 / count;
+    }
+
+    /** A sapling becomes a yew, with leaves that stay on. */
+    @GameTest(template = "empty")
+    public static void yewSaplingsGrow(GameTestHelper helper) {
+        // High up, where nothing from the other tests is in the way.
+        BlockPos ground = helper.absolutePos(new BlockPos(3, 60, 3));
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(ground, Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(ground.above(), ModBlocks.YEW_SAPLING.get().defaultBlockState().setValue(SaplingBlock.STAGE, 1));
+        ModBlocks.YEW_SAPLING.get().advanceTree(level, ground.above(), level.getBlockState(ground.above()), level.random);
+        helper.assertTrue(level.getBlockState(ground.above()).is(ModBlocks.YEW_LOG), "The sapling didn't grow");
+        helper.assertTrue(level.getBlockState(ground.above()).is(BlockTags.LOGS), "A yew log doesn't count as a log");
+        long leaves = BlockPos.betweenClosedStream(ground.offset(-9, 0, -9), ground.offset(9, 14, 9)).filter(pos -> level.getBlockState(pos).is(ModBlocks.YEW_LEAVES)).count();
+        helper.assertTrue(leaves > 80, "Only " + leaves + " leaves");
+        BlockPos.betweenClosedStream(ground.offset(-10, -6, -10), ground.offset(10, 16, 10)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+        helper.succeed();
     }
 
     /** Every kind grows tall, keeps its leaves, and is small enough to be cut down with the survival mod. */

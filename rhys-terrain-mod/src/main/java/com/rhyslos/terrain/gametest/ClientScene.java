@@ -6,30 +6,33 @@ import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Tile;
-import com.rhyslos.terrain.trees.BigTrees;
+import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
     private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew"};
+    private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
 
@@ -195,17 +198,37 @@ public final class ClientScene {
         BlockPos pos = found.getFirst();
         int x = pos.getX() + Integer.signum(pos.getX()) * 50;
         int z = pos.getZ() + Integer.signum(pos.getZ()) * 50;
-        return new int[]{x, WorldPlan.current().plan().top(x, z), z};
+        int[] at = {x, WorldPlan.current().plan().top(x, z), z};
+        FORESTS.add(at);
+        return at;
     }
 
-    /** One grown by hand on a field, next to where the villages are. */
+    /** Looks for one that grew by itself, in the land made for the other pictures. */
     private static int[] yew(ServerLevel level) {
-        int[] at = biome(level, Biomes.PLAINS);
-        if (at != null) {
-            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(at[0], 0, at[2]));
-            LogUtils.getLogger().info("rhys_terrain: a yew grew: {}, and an old one: {}", BigTrees.placeYew(level, pos, false, level.random), BigTrees.placeYew(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.offset(16, 0, 4)), true, level.random));
+        BlockPos first = null;
+        int count = 0;
+        for (int[] middle : FORESTS) {
+            for (int x = -9; x <= 9; x++) {
+                for (int z = -9; z <= 9; z++) {
+                    var chunk = level.getChunk((middle[0] >> 4) + x, (middle[2] >> 4) + z);
+                    for (int i = 0; i < chunk.getSectionsCount(); i++) {
+                        var section = chunk.getSection(i);
+                        if (!section.maybeHas(state -> state.is(ModBlocks.YEW_LOG))) {
+                            continue;
+                        }
+                        for (int block = 0; block < 4096; block++) {
+                            if (section.getBlockState(block & 15, block >> 8, block >> 4 & 15).is(ModBlocks.YEW_LOG)) {
+                                count++;
+                                BlockPos pos = new BlockPos(chunk.getPos().getBlockX(block & 15), SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i), block >> 8), chunk.getPos().getBlockZ(block >> 4 & 15));
+                                first = first == null ? pos : first;
+                            }
+                        }
+                    }
+                }
+            }
         }
-        return at;
+        LogUtils.getLogger().info("rhys_terrain: {} yew logs in the forests, the first at {}", count, first);
+        return first == null ? null : new int[]{first.getX(), first.getY(), first.getZ()};
     }
 
     private static int[] waterfall(Plan plan) {

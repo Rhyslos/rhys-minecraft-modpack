@@ -394,6 +394,7 @@ public final class ClientScene {
                 }
                 for (int i = 111; i < way.x().length - 110 && other != way; i++) {
                     if (there.contains(BlockPos.asLong(way.x()[i], 0, way.z()[i])) != there.contains(BlockPos.asLong(way.x()[i - 1], 0, way.z()[i - 1]))) {
+                        LogUtils.getLogger().info("rhys_terrain: a crossroads at {} {}", way.x()[i], way.z()[i]);
                         return new int[]{way.x()[i], (int) way.y()[i], way.z()[i]};
                     }
                 }

@@ -54,8 +54,10 @@ import java.util.stream.IntStream;
 public final class VillageMap {
     private static final Job[] MASTERS = {Job.BLACKSMITH, Job.MERCHANT, Job.PRIEST, Job.CARTOGRAPHER};
     /** How far apart two villages can be and still have a road. */
-    private static final int LONGEST_ROAD = 1100;
-    private static final int ROADS_PER_VILLAGE = 2;
+    private static final int LONGEST_ROAD = 1400;
+    private static final int ROADS_PER_VILLAGE = 3;
+    /** Squares to each side where a road that long can end. */
+    private static final int REGIONS = 3;
     /** The road begins this many steps from the middle of a village. */
     public static final int START = 18;
     /** Inside this many steps the road follows the ground and leaves it as it is. */
@@ -246,9 +248,9 @@ public final class VillageMap {
         return around(pos.getX(), pos.getZ(), 5).stream().min(Comparator.comparingDouble(spot -> Villages.flatDistance(spot.center(), pos))).orElse(null);
     }
 
-    /** The nearest two or so villages, which have roads between them. */
+    /** The nearest three or so villages, which have roads between them. */
     public List<Spot> neighbours(Spot spot) {
-        return neighbours.computeIfAbsent(spot.chunk.toLong(), key -> around(spot.center().getX(), spot.center().getZ(), 2).stream()
+        return neighbours.computeIfAbsent(spot.chunk.toLong(), key -> around(spot.center().getX(), spot.center().getZ(), REGIONS).stream()
                 .filter(other -> !other.chunk.equals(spot.chunk) && Villages.flatDistance(other.center(), spot.center()) < LONGEST_ROAD)
                 .sorted(Comparator.comparingDouble(other -> Villages.flatDistance(other.center(), spot.center()))).limit(ROADS_PER_VILLAGE).toList());
     }
@@ -298,7 +300,7 @@ public final class VillageMap {
             int minX = region(chunk.x) * size;
             int minZ = region(chunk.z) * size;
             Set<Road> found = new LinkedHashSet<>();
-            for (Spot spot : around(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), 2)) {
+            for (Spot spot : around(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), REGIONS)) {
                 for (Spot other : neighbours(spot)) {
                     BlockPos a = spot.center();
                     BlockPos b = other.center();
@@ -352,7 +354,7 @@ public final class VillageMap {
     /** Everyone this village has a road to, also when it's the other one that wants it. */
     private List<Spot> linked(Spot spot) {
         Set<Spot> all = new LinkedHashSet<>(neighbours(spot));
-        around(spot.center().getX(), spot.center().getZ(), 2).stream().filter(other -> !other.equals(spot) && neighbours(other).contains(spot)).forEach(all::add);
+        around(spot.center().getX(), spot.center().getZ(), REGIONS).stream().filter(other -> !other.equals(spot) && neighbours(other).contains(spot)).forEach(all::add);
         return List.copyOf(all);
     }
 

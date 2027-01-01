@@ -94,7 +94,7 @@ The mod gets a quest system, and villagers can give quests. Some could be about 
 
 ### Roads and the places between villages
 
-- **Roads:** every village connects to its nearest two or so neighbours, with quests and merchants to find along the way. The routes are worked out from the world's seed as new land is created, so they never cut through land that already exists.
+- **Roads:** every village connects to its nearest three or so neighbours, with quests and merchants to find along the way. The routes are worked out from the world's seed as new land is created, so they never cut through land that already exists.
 - **Villages in different states:** some are abandoned, some have been attacked and some are just fine.
 - **Signposts:** show the distances between villages.
 - **Crossroads:** where roads split, there could be a mini village for travellers, with a tavern, a small farm, a guard tower and maybe a hut or two.
@@ -189,7 +189,7 @@ Everything below is built. The numbers are first guesses, and most can be change
 
 **Roads**
 
-- New land gets roads from each village to its nearest two, with signposts. The road to the nearest one is wider. Roads that would run side by side become one, and split where they have to, with a sign at the crossroads.
+- New land gets roads from each village to its nearest three, with signposts. The road to the nearest one is wider. Roads that would run side by side become one, and split where they have to, with a sign at the crossroads.
 - Roads never go up faster than one block for every four, with slabs on the half steps. Dirt and dirt path have their own slabs for that, and a shovel turns one into the other. Small bumps are cut away and dips are filled.
 - Packed earth on grass, sandstone in the desert, and cobbles on rock and in snow.
 - Bridges have railings, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.

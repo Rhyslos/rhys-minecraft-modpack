@@ -62,6 +62,7 @@ Type `/rhylib help` and the wiki opens in the browser. `/rhylib help tongs` look
 - **Every item** has a page with what you have to learn, where to find it, how to make it, what it's used for and the rest of the mod at the bottom.
 - **Guides:** your first day, how learning works, tutorials for woodworking, cooking and smithing, water and warmth, leather and bags, farming, villages, the atlas and music.
 - **Texts** are in `assets/<mod>/wiki/`: where to find things in `wiki.json`, and one file for each guide.
+- **Rule:** the wiki is updated with every update. New things get a text, and the guides are changed when something works in a new way.
 - **A test** stops the build if an item has neither a recipe nor a text about where to find it, or if a link goes nowhere.
 
 ## What's in it right now
@@ -95,6 +96,11 @@ Rhylib grows together with the first mod that needs each part.
 6. The calendar and catching up on time, together with rotting food and farming
 7. Base plus ingredients, together with cooking
 8. Three tiers, together with weapon proficiency in Magic and Combat
+
+## Later
+
+- **Third person mod:** a mod of its own, with a tight camera over the shoulder that also shows what you're doing with your hands.
+- **In the wiki:** the smithing tutorial shows raw iron instead of raw iron nuggets for the iron ingot.
 
 ## Still to decide
 

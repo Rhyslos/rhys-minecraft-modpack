@@ -1,0 +1,348 @@
+{
+  "name": "Smithing",
+  "order": 1,
+  "colour": "4a86c0",
+  "boxes": {
+    "n1": {
+      "title": "Copper",
+      "text": "",
+      "rank": 0,
+      "column": 0,
+      "row": 0,
+      "after": [],
+      "things": ["rhys_blacksmithing:crude_furnace", "rhys_blacksmithing:flat_stone_anvil", "rhys_blacksmithing:tongs", "rhys_blacksmithing:copper_pickaxe", "rhys_blacksmithing:copper_axe", "rhys_blacksmithing:copper_shovel", "rhys_blacksmithing:copper_hoe", "rhys_blacksmithing:copper_sword"],
+      "key": ["rhys_blacksmithing:tongs"]
+    },
+    "a1": {
+      "title": "Bronze tools",
+      "text": "",
+      "rank": 1,
+      "column": 1,
+      "row": 0,
+      "after": ["n1"],
+      "things": ["?rhys_blacksmithing:bronze_ingot", "rhys_blacksmithing:bronze_pickaxe", "rhys_blacksmithing:bronze_axe", "rhys_blacksmithing:bronze_shovel", "rhys_blacksmithing:bronze_hoe"],
+      "key": ["rhys_blacksmithing:bronze_pickaxe"]
+    },
+    "a5": {
+      "title": "Bronze weapons",
+      "text": "",
+      "rank": 1,
+      "column": 2,
+      "row": 0,
+      "after": ["a1"],
+      "things": ["rhys_blacksmithing:bronze_sword", "rhys_blacksmithing:bronze_dagger"],
+      "key": ["rhys_blacksmithing:bronze_sword"]
+    },
+    "j1": {
+      "title": "Iron tools",
+      "text": "Iron is too hard for a flat stone, so you need an iron anvil.",
+      "rank": 2,
+      "column": 3,
+      "row": 0,
+      "after": ["a5", "a7"],
+      "things": ["minecraft:iron_pickaxe", "minecraft:iron_axe", "minecraft:iron_shovel", "minecraft:iron_hoe"],
+      "key": ["minecraft:iron_pickaxe"],
+      "needs": {
+        "thing": "minecraft:anvil",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "j5": {
+      "title": "Iron weapons",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 0,
+      "after": ["j1"],
+      "things": ["minecraft:iron_sword", "rhys_blacksmithing:bodkin_arrowhead", "rhys_blacksmithing:iron_trigger"],
+      "key": ["minecraft:iron_sword"]
+    },
+    "e1": {
+      "title": "Steel tools",
+      "text": "",
+      "rank": 3,
+      "column": 5,
+      "row": 0,
+      "after": ["j5"],
+      "things": ["?rhys_blacksmithing:steel_ingot", "rhys_blacksmithing:steel_pickaxe", "rhys_blacksmithing:steel_axe", "rhys_blacksmithing:steel_shovel", "rhys_blacksmithing:steel_hoe"],
+      "key": ["rhys_blacksmithing:steel_pickaxe"]
+    },
+    "e5": {
+      "title": "Steel weapons",
+      "text": "",
+      "rank": 3,
+      "column": 6,
+      "row": 0,
+      "after": ["e1"],
+      "things": ["rhys_blacksmithing:steel_sword", "rhys_blacksmithing:steel_skull_cap", "rhys_blacksmithing:steel_breastplate", "rhys_blacksmithing:steel_sabatons", "rhys_blacksmithing:steel_greaves", "rhys_blacksmithing:steel_cuisses", "rhys_blacksmithing:steel_gauntlets", "rhys_blacksmithing:steel_pauldrons", "rhys_blacksmithing:steel_visor"],
+      "key": ["rhys_blacksmithing:steel_sword"]
+    },
+    "m1": {
+      "title": "Mithril",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 0,
+      "after": ["e5", "e7"],
+      "things": ["?rhys_blacksmithing:mithril_ingot", "rhys_blacksmithing:mithril_pickaxe", "rhys_blacksmithing:mithril_axe", "rhys_blacksmithing:mithril_shovel", "rhys_blacksmithing:mithril_hoe", "rhys_blacksmithing:mithril_sword", "rhys_blacksmithing:mithril_skull_cap", "rhys_blacksmithing:mithril_breastplate", "rhys_blacksmithing:mithril_sabatons", "rhys_blacksmithing:mithril_greaves", "rhys_blacksmithing:mithril_cuisses", "rhys_blacksmithing:mithril_gauntlets", "rhys_blacksmithing:mithril_pauldrons", "rhys_blacksmithing:mithril_visor"],
+      "key": ["rhys_blacksmithing:mithril_pickaxe"]
+    },
+    "a2": {
+      "title": "Cap and breastplate",
+      "text": "The first pieces of armour, in copper, bronze or iron. Strap a skull cap and a visor together for a helmet.",
+      "rank": 1,
+      "column": 1,
+      "row": 1,
+      "after": ["n1"],
+      "things": ["rhys_blacksmithing:bronze_skull_cap", "rhys_blacksmithing:bronze_breastplate", "rhys_blacksmithing:copper_skull_cap", "rhys_blacksmithing:copper_breastplate", "rhys_blacksmithing:iron_skull_cap", "rhys_blacksmithing:iron_breastplate"],
+      "key": ["rhys_blacksmithing:bronze_breastplate", "rhys_blacksmithing:copper_breastplate", "rhys_blacksmithing:iron_breastplate"]
+    },
+    "a6": {
+      "title": "Boots and shin plates",
+      "text": "",
+      "rank": 1,
+      "column": 2,
+      "row": 1,
+      "after": ["a2"],
+      "things": ["rhys_blacksmithing:bronze_sabatons", "rhys_blacksmithing:bronze_greaves", "rhys_blacksmithing:copper_sabatons", "rhys_blacksmithing:copper_greaves", "rhys_blacksmithing:iron_sabatons", "rhys_blacksmithing:iron_greaves"],
+      "key": ["rhys_blacksmithing:bronze_sabatons", "rhys_blacksmithing:copper_sabatons", "rhys_blacksmithing:iron_sabatons"]
+    },
+    "j2": {
+      "title": "Thigh plates and gloves",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 1,
+      "after": ["a6"],
+      "things": ["rhys_blacksmithing:bronze_cuisses", "rhys_blacksmithing:bronze_gauntlets", "rhys_blacksmithing:copper_cuisses", "rhys_blacksmithing:copper_gauntlets", "rhys_blacksmithing:iron_cuisses", "rhys_blacksmithing:iron_gauntlets"],
+      "key": ["rhys_blacksmithing:bronze_gauntlets", "rhys_blacksmithing:copper_gauntlets", "rhys_blacksmithing:iron_gauntlets"]
+    },
+    "j6": {
+      "title": "Shoulders and visor",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 1,
+      "after": ["j2"],
+      "things": ["rhys_blacksmithing:bronze_pauldrons", "rhys_blacksmithing:bronze_visor", "rhys_blacksmithing:copper_pauldrons", "rhys_blacksmithing:copper_visor", "rhys_blacksmithing:iron_pauldrons", "rhys_blacksmithing:iron_visor"],
+      "key": ["rhys_blacksmithing:bronze_pauldrons", "rhys_blacksmithing:copper_pauldrons", "rhys_blacksmithing:iron_pauldrons"]
+    },
+    "e2": {
+      "title": "Warm lining",
+      "text": "Boots with fur inside. They keep you warm, and can walk on powder snow.",
+      "rank": 3,
+      "column": 5,
+      "row": 1,
+      "after": ["j6"],
+      "things": ["rhys_survival:fur_lined_boots"]
+    },
+    "e6": {
+      "title": "Inlays and trims",
+      "text": "",
+      "rank": 3,
+      "column": 6,
+      "row": 1,
+      "after": ["e2"],
+      "things": ["rhys_blacksmithing:cooling_inlay"]
+    },
+    "m2": {
+      "title": "Netherite",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 1,
+      "after": ["e7"],
+      "things": ["?minecraft:netherite_ingot", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:netherite_shovel", "minecraft:netherite_hoe", "minecraft:netherite_sword", "rhys_blacksmithing:netherite_skull_cap", "rhys_blacksmithing:netherite_breastplate", "rhys_blacksmithing:netherite_sabatons", "rhys_blacksmithing:netherite_greaves", "rhys_blacksmithing:netherite_cuisses", "rhys_blacksmithing:netherite_gauntlets", "rhys_blacksmithing:netherite_pauldrons", "rhys_blacksmithing:netherite_visor"],
+      "key": ["minecraft:netherite_pickaxe"]
+    },
+    "a3": {
+      "title": "Bellows",
+      "text": "",
+      "rank": 1,
+      "column": 1,
+      "row": 2,
+      "after": ["n1"],
+      "things": ["rhys_blacksmithing:bellows"]
+    },
+    "a7": {
+      "title": "Brick forge",
+      "text": "",
+      "rank": 1,
+      "column": 2,
+      "row": 2,
+      "after": ["a3"],
+      "things": ["rhys_blacksmithing:brick_forge", "?minecraft:iron_ingot"]
+    },
+    "j7": {
+      "title": "Iron anvil",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 2,
+      "after": ["a7"],
+      "things": ["minecraft:anvil", "rhys_survival:iron_saw_blade"],
+      "key": ["minecraft:anvil"]
+    },
+    "j0": {
+      "title": "Rhycorium",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 2,
+      "after": ["j7"],
+      "things": ["?rhys_blacksmithing:rhycorium", "rhys_blacksmithing:rhycorium_briquette", "rhys_blacksmithing:explosive_arrowhead"],
+      "key": ["rhys_blacksmithing:rhycorium_briquette"]
+    },
+    "e3": {
+      "title": "The foundry",
+      "text": "The hottest fire there is, for the best metals. It only makes ingots.",
+      "rank": 3,
+      "column": 5,
+      "row": 2,
+      "after": ["j0"],
+      "things": ["rhys_blacksmithing:crucible", "rhys_blacksmithing:foundry", "rhys_blacksmithing:ingot_mould"],
+      "key": ["rhys_blacksmithing:foundry"],
+      "needs": {
+        "thing": "rhys_survival:water_wheel",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "e7": {
+      "title": "Blazing rhycorium",
+      "text": "",
+      "rank": 3,
+      "column": 6,
+      "row": 2,
+      "after": ["e3"],
+      "things": ["rhys_blacksmithing:blazing_rhycorium"]
+    },
+    "m3": {
+      "title": "Sinanite",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 2,
+      "after": ["e7"],
+      "things": ["?rhys_blacksmithing:sinanite_ingot", "rhys_blacksmithing:sinanite_pickaxe", "rhys_blacksmithing:sinanite_axe", "rhys_blacksmithing:sinanite_shovel", "rhys_blacksmithing:sinanite_hoe", "rhys_blacksmithing:sinanite_sword", "rhys_blacksmithing:sinanite_skull_cap", "rhys_blacksmithing:sinanite_breastplate", "rhys_blacksmithing:sinanite_sabatons", "rhys_blacksmithing:sinanite_greaves", "rhys_blacksmithing:sinanite_cuisses", "rhys_blacksmithing:sinanite_gauntlets", "rhys_blacksmithing:sinanite_pauldrons", "rhys_blacksmithing:sinanite_visor"],
+      "key": ["rhys_blacksmithing:sinanite_pickaxe"]
+    },
+    "n3": {
+      "title": "Nails and blades",
+      "text": "",
+      "rank": 0,
+      "column": 0,
+      "row": 3,
+      "after": [],
+      "things": ["rhys_blacksmithing:nails", "rhys_survival:copper_saw_blade"],
+      "key": ["rhys_survival:copper_saw_blade", "rhys_blacksmithing:nails"]
+    },
+    "j3": {
+      "title": "Buckets and hinges",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 3,
+      "after": ["n3", "a7"],
+      "things": ["minecraft:bucket", "minecraft:shears", "rhys_blacksmithing:hinge"],
+      "key": ["rhys_blacksmithing:hinge", "minecraft:shears"],
+      "needs": {
+        "thing": "minecraft:anvil",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "j8": {
+      "title": "Gears and chains",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 3,
+      "after": ["j3"],
+      "things": ["rhys_survival:gear", "minecraft:chain", "minecraft:iron_bars"],
+      "key": ["rhys_survival:gear", "minecraft:chain"]
+    },
+    "e8": {
+      "title": "Iron doors",
+      "text": "",
+      "rank": 3,
+      "column": 5,
+      "row": 3,
+      "after": ["j8"],
+      "things": ["minecraft:iron_door", "minecraft:iron_trapdoor"],
+      "key": ["minecraft:iron_door"]
+    },
+    "e9": {
+      "title": "Rails and carts",
+      "text": "",
+      "rank": 3,
+      "column": 6,
+      "row": 3,
+      "after": ["e8"],
+      "things": ["#minecraft:rails minecraft:rail", "minecraft:minecart", "minecraft:hopper"],
+      "key": ["#minecraft:rails minecraft:rail"]
+    },
+    "n2": {
+      "title": "Bricks and windows",
+      "text": "",
+      "rank": 0,
+      "column": 0,
+      "row": 4,
+      "after": [],
+      "things": ["minecraft:bricks", "rhys_survival:clay_pot", "?minecraft:glass", "minecraft:glass_pane", "?minecraft:red_stained_glass"],
+      "key": ["minecraft:bricks", "minecraft:brick"]
+    },
+    "a4": {
+      "title": "Glassmaking",
+      "text": "",
+      "rank": 1,
+      "column": 1,
+      "row": 4,
+      "after": ["n2"],
+      "things": ["rhys_blacksmithing:blowpipe", "minecraft:glass_bottle"],
+      "key": ["minecraft:glass_bottle"]
+    },
+    "a8": {
+      "title": "Glass lamps",
+      "text": "Brighter than a torch, and it never burns out.",
+      "rank": 1,
+      "column": 2,
+      "row": 4,
+      "after": ["a4"],
+      "things": ["rhys_blacksmithing:glass_lantern", "minecraft:lantern"],
+      "key": ["rhys_blacksmithing:glass_lantern", "minecraft:lantern"]
+    },
+    "j4": {
+      "title": "Jars",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 4,
+      "after": ["a8"],
+      "things": ["rhys_blacksmithing:jar"]
+    },
+    "j9": {
+      "title": "Lenses",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 4,
+      "after": ["j4"],
+      "things": ["rhys_blacksmithing:lens", "minecraft:spyglass"],
+      "key": ["rhys_blacksmithing:lens", "minecraft:spyglass"]
+    },
+    "m4": {
+      "title": "Greenhouse glass",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 4,
+      "after": ["j9"],
+      "things": ["rhys_blacksmithing:greenhouse_glass"]
+    }
+  }
+}

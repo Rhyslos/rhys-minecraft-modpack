@@ -2,6 +2,7 @@ package com.rhyslos.survival;
 
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.mojang.logging.LogUtils;
+import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.shared.WaterPower;
 import com.rhyslos.survival.bags.Bags;
@@ -62,6 +63,7 @@ public class Survival {
         Bags.init();
         GrapplingHook.init();
         WaterPower.addWheel((level, pos) -> level.getBlockState(pos).is(ModBlocks.WATER_WHEEL) && WaterWheelBlock.isTurning(level, pos));
+        Skills.addPage(MOD_ID, "woodworking");
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> GrapplingHook.forgetAll());
         NeoForge.EVENT_BUS.register(WoodEvents.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);

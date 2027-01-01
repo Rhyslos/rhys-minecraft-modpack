@@ -9,6 +9,7 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerLooks;
@@ -197,6 +198,7 @@ public final class Forging {
                 choices.add(new Choice(recipes.size() + shape.ordinal(), made, made.getItem(), metal, shape.cost, Work.withSettings(shape.hits), List.of(), false));
             }
         }
+        choices.removeIf(choice -> !Skills.canMake(player, choice.made));
         choices.sort(Comparator.comparingInt(choice -> order(choice.made)));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack gear = player.getInventory().getItem(i);
@@ -356,6 +358,9 @@ public final class Forging {
         boolean hot = Hot.isHot(taken);
         boolean unfinished = taken.is(ModItems.UNFINISHED_PIECE);
         piece.discard();
+        if (!unfinished && player instanceof ServerPlayer smith) {
+            Skills.made(smith, taken);
+        }
         if (!player.getInventory().add(taken)) {
             player.drop(taken, false);
         }

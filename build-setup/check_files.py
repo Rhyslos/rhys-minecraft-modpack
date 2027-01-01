@@ -93,6 +93,13 @@ for mod, folder in MODS.items():
                 if key == 'item' and not exists(name, (items, blocks)):
                     problem(where, f'{name} does not exist')
             continue
+        # Skill trees skip what isn't there, because it can be missing or not made yet. Only the page's own mod is certain.
+        if parts[2] == 'skills':
+            for name, box in data['boxes'].items():
+                for other in box['after']:
+                    if other not in data['boxes']:
+                        problem(where, f'{name} comes after {other}, which does not exist')
+            continue
         # Handing a file to another mod by putting it in its folder is fine too.
         for other in others - optional - {parts[1]}:
             problem(where, f'needs {other}, but would also be loaded without it')

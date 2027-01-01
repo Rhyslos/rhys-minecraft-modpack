@@ -1,0 +1,338 @@
+{
+  "name": "Farming and cooking",
+  "order": 2,
+  "colour": "d0793a",
+  "boxes": {
+    "n1": {
+      "title": "Farming basics",
+      "text": "",
+      "rank": 0,
+      "column": 0,
+      "row": 0,
+      "after": [],
+      "things": ["#minecraft:hoes minecraft:stone_hoe", "?minecraft:wheat_seeds"],
+      "key": ["#minecraft:hoes minecraft:stone_hoe"]
+    },
+    "a1": {
+      "title": "Grain",
+      "text": "Growing barley, oats and rice, and making flour.",
+      "rank": 1,
+      "column": 1,
+      "row": 0,
+      "after": ["n1"],
+      "things": ["rhys_farming:barley_seeds", "rhys_farming:oats_seeds", "rhys_farming:rice_seeds", "rhys_farming:flour"],
+      "key": ["rhys_farming:flour"]
+    },
+    "a5": {
+      "title": "Vegetables and herbs",
+      "text": "A watering can, and growing vegetables and herbs.",
+      "rank": 1,
+      "column": 2,
+      "row": 0,
+      "after": ["a1"],
+      "things": ["rhys_farming:copper_watering_can", "rhys_farming:cabbage_seeds", "rhys_farming:tomato_seeds", "rhys_farming:lettuce_seeds", "rhys_farming:onion_seeds", "rhys_farming:garlic_seeds", "rhys_farming:leek_seeds", "rhys_farming:bell_pepper_seeds", "rhys_farming:broccoli_seeds", "rhys_farming:beans_seeds", "rhys_farming:peas_seeds", "rhys_farming:thyme_seeds", "rhys_farming:basil_seeds", "rhys_farming:parsley_seeds"],
+      "key": ["rhys_farming:copper_watering_can"],
+      "needs": {
+        "thing": "minecraft:copper_ingot",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "j1": {
+      "title": "Berries",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 0,
+      "after": ["a5"],
+      "things": ["rhys_farming:blueberry_bush", "rhys_farming:raspberry_bush", "rhys_farming:strawberry_bush", "rhys_farming:blackberry_bush"],
+      "key": ["rhys_farming:blueberry_bush", "rhys_farming:raspberry_bush", "rhys_farming:strawberry_bush", "rhys_farming:blackberry_bush"]
+    },
+    "j5": {
+      "title": "Orchards",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 0,
+      "after": ["j1"],
+      "things": ["rhys_farming:cherry_sapling", "rhys_farming:pear_sapling", "rhys_farming:plum_sapling"],
+      "key": ["rhys_farming:cherry_sapling", "rhys_farming:pear_sapling", "rhys_farming:plum_sapling"]
+    },
+    "e1": {
+      "title": "Irrigation",
+      "text": "",
+      "rank": 3,
+      "column": 5,
+      "row": 0,
+      "after": ["j5"],
+      "things": ["rhys_farming:sprinkler"]
+    },
+    "m1": {
+      "title": "Winter crops",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 0,
+      "after": ["e1"],
+      "things": [],
+      "needs": {
+        "thing": "rhys_blacksmithing:greenhouse_glass",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "n2": {
+      "title": "Campfire cooking",
+      "text": "",
+      "rank": 0,
+      "column": 0,
+      "row": 1,
+      "after": [],
+      "things": ["minecraft:campfire", "?minecraft:cooked_beef"],
+      "key": ["minecraft:campfire"]
+    },
+    "a2": {
+      "title": "Skewers and potatoes",
+      "text": "",
+      "rank": 1,
+      "column": 1,
+      "row": 1,
+      "after": ["n2"],
+      "things": ["rhys_farming:skewer", "rhys_farming:baked_potato"],
+      "key": ["rhys_farming:skewer", "?minecraft:baked_potato"],
+      "gotten": true
+    },
+    "a6": {
+      "title": "The oven",
+      "text": "",
+      "rank": 1,
+      "column": 2,
+      "row": 1,
+      "after": ["a2"],
+      "things": ["rhys_farming:cooking_oven", "rhys_farming:flatbread"],
+      "key": ["rhys_farming:flatbread"]
+    },
+    "j2": {
+      "title": "The frying pan",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 1,
+      "after": ["a6"],
+      "things": ["rhys_farming:pan", "rhys_farming:beef_and_potatoes", "rhys_farming:rice_bowl"],
+      "key": ["rhys_farming:beef_and_potatoes"],
+      "needs": {
+        "thing": "minecraft:iron_ingot",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "j6": {
+      "title": "Stews",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 1,
+      "after": ["j2"],
+      "things": ["rhys_farming:hearty_stew", "rhys_farming:fish_stew"],
+      "key": ["rhys_farming:hearty_stew"]
+    },
+    "e2": {
+      "title": "Pies",
+      "text": "",
+      "rank": 3,
+      "column": 5,
+      "row": 1,
+      "after": ["j6"],
+      "things": ["rhys_farming:meat_pie", "rhys_farming:berry_pie", "rhys_farming:fruit_pie"],
+      "key": ["rhys_farming:meat_pie"]
+    },
+    "e6": {
+      "title": "Roast dinner",
+      "text": "",
+      "rank": 3,
+      "column": 6,
+      "row": 1,
+      "after": ["e2"],
+      "things": ["rhys_farming:roast_dinner"]
+    },
+    "m2": {
+      "title": "Feasts",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 1,
+      "after": ["e6", "e7"],
+      "things": ["rhys_farming:feast"]
+    },
+    "a4": {
+      "title": "Porridge and salad",
+      "text": "",
+      "rank": 1,
+      "column": 1,
+      "row": 2,
+      "after": ["n2"],
+      "things": ["rhys_farming:garden_salad", "rhys_farming:porridge"],
+      "key": ["rhys_farming:garden_salad"]
+    },
+    "a7": {
+      "title": "Soups",
+      "text": "",
+      "rank": 1,
+      "column": 2,
+      "row": 2,
+      "after": ["a4"],
+      "things": ["rhys_survival:copper_pot", "rhys_farming:vegetable_soup", "rhys_farming:mushroom_soup", "rhys_farming:tomato_soup"],
+      "key": ["rhys_farming:vegetable_soup"],
+      "needs": {
+        "thing": "rhys_farming:cooking_oven",
+        "mod": "rhys_farming",
+        "from": "Cooking",
+        "colour": "d0793a"
+      }
+    },
+    "j7": {
+      "title": "Cheese",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 2,
+      "after": ["a7"],
+      "things": ["rhys_farming:cheese"]
+    },
+    "e4": {
+      "title": "Bread",
+      "text": "",
+      "rank": 3,
+      "column": 5,
+      "row": 2,
+      "after": ["j7", "j4"],
+      "things": ["?rhys_farming:yeast", "rhys_farming:fresh_bread"],
+      "key": ["rhys_farming:fresh_bread"]
+    },
+    "e7": {
+      "title": "Sandwiches",
+      "text": "",
+      "rank": 3,
+      "column": 6,
+      "row": 2,
+      "after": ["e4"],
+      "things": ["rhys_farming:cheese_sandwich"]
+    },
+    "n3": {
+      "title": "Air drying",
+      "text": "",
+      "rank": 0,
+      "column": 0,
+      "row": 3,
+      "after": [],
+      "things": ["rhys_survival:food_drying_rack", "?rhys_farming:dried_meat"],
+      "key": ["rhys_survival:food_drying_rack"]
+    },
+    "a3": {
+      "title": "Salting",
+      "text": "",
+      "rank": 1,
+      "column": 1,
+      "row": 3,
+      "after": ["n3"],
+      "things": ["?rhys_survival:salt", "rhys_survival:salted_barrel"],
+      "key": ["rhys_survival:salted_barrel"],
+      "needs": {
+        "thing": "minecraft:barrel",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "j3": {
+      "title": "Smoking",
+      "text": "",
+      "rank": 2,
+      "column": 3,
+      "row": 3,
+      "after": ["a3"],
+      "things": ["rhys_farming:smoked_fish"]
+    },
+    "j8": {
+      "title": "The pantry",
+      "text": "",
+      "rank": 2,
+      "column": 4,
+      "row": 3,
+      "after": ["j3"],
+      "things": ["rhys_farming:pantry"],
+      "needs": {
+        "thing": "#minecraft:wooden_trapdoors minecraft:oak_trapdoor",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "e3": {
+      "title": "Jam and pickles",
+      "text": "",
+      "rank": 3,
+      "column": 5,
+      "row": 3,
+      "after": ["j8"],
+      "things": ["rhys_farming:jam", "rhys_farming:pickles"],
+      "key": ["rhys_farming:jam"],
+      "needs": {
+        "thing": "rhys_blacksmithing:jar",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "m3": {
+      "title": "The ice box",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 3,
+      "after": ["e3"],
+      "things": ["rhys_farming:ice_box"]
+    },
+    "j4": {
+      "title": "Beer",
+      "text": "Grow hops and brew beer.",
+      "rank": 2,
+      "column": 3,
+      "row": 4,
+      "after": ["a7"],
+      "things": ["?rhys_farming:hops", "rhys_farming:hops_seeds", "rhys_farming:brewing_barrel", "?rhys_farming:beer"],
+      "key": ["?rhys_farming:beer"],
+      "gotten": true,
+      "needs": {
+        "thing": "minecraft:barrel",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "j9": {
+      "title": "Cider and mead",
+      "text": "More things to brew. Hold one in your hand to finish this.",
+      "rank": 2,
+      "column": 4,
+      "row": 4,
+      "after": ["j4"],
+      "things": ["rhys_farming:apple_cider", "rhys_farming:pear_cider", "rhys_farming:berry_cider", "rhys_farming:mead"],
+      "key": ["rhys_farming:apple_cider"],
+      "gotten": true
+    },
+    "m4": {
+      "title": "Aged drinks",
+      "text": "",
+      "rank": 4,
+      "column": 7,
+      "row": 4,
+      "after": ["j9"],
+      "things": ["rhys_farming:wine"]
+    }
+  }
+}

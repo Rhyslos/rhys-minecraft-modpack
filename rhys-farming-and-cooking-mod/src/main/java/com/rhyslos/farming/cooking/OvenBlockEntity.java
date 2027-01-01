@@ -6,6 +6,8 @@ import com.rhyslos.farming.registry.ModItems;
 import com.rhyslos.farming.registry.ModRecipes;
 import com.rhyslos.rhylib.shared.Discoveries;
 import com.rhyslos.rhylib.shared.Fuel;
+import com.rhyslos.rhylib.skills.SkillBox;
+import com.rhyslos.rhylib.skills.Skills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -89,6 +91,11 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
             return false;
         }
         Optional<RecipeHolder<DishRecipe>> dish = find(level, base(), ingredients);
+        SkillBox missing = player == null || dish.isEmpty() ? null : Skills.missing(player, dish.get().value().result());
+        if (missing != null) {
+            Skills.tell(player, missing);
+            return false;
+        }
         cooking = dish.map(found -> found.value().result().copy()).orElseGet(() -> new ItemStack(ModItems.dish("plain_mash")));
         for (int i = 0; i < INGREDIENTS; i++) {
             ItemStack remainder = items.get(i).getCraftingRemainingItem();
@@ -100,6 +107,9 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
                     Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), remainder);
                 }
             }
+        }
+        if (player != null && dish.isPresent()) {
+            Skills.made(player, cooking);
         }
         if (player != null && dish.isPresent() && Discoveries.learn(player, dish.get().id())) {
             player.displayClientMessage(Component.translatable("message.rhys_farming.learned", cooking.getHoverName()), false);

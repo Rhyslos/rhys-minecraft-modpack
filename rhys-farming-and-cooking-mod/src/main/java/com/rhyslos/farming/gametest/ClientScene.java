@@ -8,6 +8,8 @@ import com.rhyslos.farming.registry.ModAttachments;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.skills.SkillScreen;
+import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.rhylib.shared.Discoveries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -60,6 +62,20 @@ public final class ClientScene {
                         "setblock 1 -60 5" + m + "chanterelle", "setblock 0 -60 5" + m + "porcini", "place feature" + m + "pear_tree 6 -60 9", "place feature" + m + "cherry_tree 0 -60 10", "place feature" + m + "plum_tree -6 -60 9",
                         "fill -9 -60 6 9 -52 12" + m + "cherry_leaves[fruit=1,persistent=true] replace" + m + "cherry_leaves", "tp @a 0.5 -59 -0.5 0 18", "setblock 0 -60 -1 grass_block", "give @a" + m + "copper_watering_can"));
                 Scene.run(commands.toArray(String[]::new));
+            }
+            case 60 -> {
+                Skills.testing = false;
+                Scene.run("execute as @a run skills all");
+            }
+            case 75 -> {
+                SkillScreen.show(Skills.box("cooking/n2"));
+                minecraft.setScreen(new SkillScreen());
+            }
+            case 85 -> {
+                Scene.picture("29-cooking-skills");
+                minecraft.setScreen(null);
+                Skills.testing = true;
+                Scene.run("execute as @a run skills reset");
             }
             case 100 -> Scene.picture("30-farm");
             case 101 -> Scene.run("clear @a", "fill -9 -60 1 9 -50 12 air", "fill -4 -61 3 4 -61 5 grass_block", "setblock 0 -60 -1 air", "tp @a 0.5 -60 0.5 0 25", "setblock 0 -60 3" + m + "cooking_oven[facing=north]", "setblock 1 -60 3" + m + "pantry[facing=north]",

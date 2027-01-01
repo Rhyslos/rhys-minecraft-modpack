@@ -57,6 +57,8 @@ tell 'item replace entity Ola hotbar.1 with rhys_atlas:atlas'
 tell 'item replace entity Kari hotbar.1 with rhys_atlas:atlas'
 tell 'item replace entity Kari hotbar.2 with rhys_survival:backpack'
 tell 'summon rhys_villagers:villager 6 -60 6'
+# On a real server you have to learn to make things first. The rest of this test isn't about that.
+tell 'execute as @a run skills all'
 sleep 2
 tell 'gamerule doDaylightCycle true'; tell 'time set 1000'
 

@@ -2,6 +2,7 @@ package com.rhyslos.music.gametest;
 
 import java.util.ArrayList;
 import com.rhyslos.music.Music;
+import com.rhyslos.music.songs.BothEars;
 import com.rhyslos.music.songs.Groups;
 import com.rhyslos.music.songs.Messages;
 import com.rhyslos.music.songs.OggInfo;
@@ -123,6 +124,22 @@ public class MusicTests {
         Files.writeString(root.resolve("places.json"), "[{oops");
         SongLibrary broken = new SongLibrary(root);
         helper.assertTrue(broken.places(id).isEmpty() && Files.exists(root.resolve("places-broken.json")), "Didn't keep the broken file");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void bothEarsHearTheSame(GameTestHelper helper) {
+        ByteBuffer sound = ByteBuffer.allocateDirect(12).order(ByteOrder.LITTLE_ENDIAN);
+        for (int sample : new int[]{1000, 0, -30000, -32768, 500, -500}) {
+            sound.putShort((short) sample);
+        }
+        sound.flip();
+        BothEars.mix(sound);
+        helper.assertTrue(sound.remaining() == 12, "no sound should get lost");
+        int[] wanted = {500, 500, -31384, -31384, 0, 0};
+        for (int i = 0; i < wanted.length; i++) {
+            helper.assertTrue(sound.getShort(i * 2) == wanted[i], "sample " + i + " should be " + wanted[i] + ", not " + sound.getShort(i * 2));
+        }
         helper.succeed();
     }
 

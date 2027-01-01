@@ -12,6 +12,7 @@ import com.rhyslos.rhylib.scene.Scene;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,6 +32,7 @@ public final class ClientScene {
     private static int waited;
     private static boolean leaving;
     private static int menu;
+    private static boolean settings;
 
     private ClientScene() {
     }
@@ -154,7 +156,12 @@ public final class ClientScene {
     /** There's no world here, so the scene has no clock of its own. */
     private static void onMainMenu() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level != null || !(minecraft.screen instanceof TitleScreen)) {
+        if (settings && ++menu > 320) {
+            Scene.picture("69-sound-settings");
+            minecraft.stop();
+            return;
+        }
+        if (settings || minecraft.level != null || !(minecraft.screen instanceof TitleScreen)) {
             return;
         }
         if (++menu == 300) {
@@ -162,8 +169,9 @@ public final class ClientScene {
                 throw new IllegalStateException("The main menu should have a song, from " + MenuSong.file());
             }
             Scene.picture("66-main-menu");
+            minecraft.setScreen(new SoundOptionsScreen(minecraft.screen, minecraft.options));
+            settings = true;
             LogUtils.getLogger().info("rhys_music scene: plays on the main menu");
-            minecraft.stop();
         }
     }
 

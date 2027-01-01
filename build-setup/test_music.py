@@ -8,10 +8,12 @@ import array, math, os, struct, subprocess, sys, wave
 RECORDING = '/tmp/rhys_music.wav'
 BEEPS = {'Beep Plains': 440, 'Beep Night': 880, 'Beep Desert': 1320, 'Beep Menu': 660}
 
-def beep(path, tone, seconds):
+def beep(path, tone, seconds, left_only=False):
     samples = array.array('h', (int(12000 * math.sin(2 * math.pi * tone * i / 44100)) for i in range(44100 * seconds)))
+    if left_only:
+        samples = array.array('h', (s for sample in samples for s in (sample, 0)))
     with wave.open(path + '.wav', 'wb') as f:
-        f.setnchannels(1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(samples.tobytes())
+        f.setnchannels(2 if left_only else 1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(samples.tobytes())
     subprocess.run(['oggenc', '-Q', path + '.wav', '-o', path + '.ogg'], check=True)
     os.remove(path + '.wav')
 
@@ -19,7 +21,7 @@ def make(folder):
     songs = os.path.join(folder, 'config/rhys_music/songs')
     os.makedirs(songs, exist_ok=True)
     for name, tone in BEEPS.items():
-        beep(os.path.join(songs, name), tone, 60)
+        beep(os.path.join(songs, name), tone, 60, left_only=name == 'Beep Desert')
     for i in range(9):
         beep(os.path.join(songs, f'Other Beep {i + 1}'), 200 + i * 10, 70 + i * 11)
     open(os.path.join(songs, 'Wrong File.mp3'), 'w').write('not a song')
@@ -48,6 +50,7 @@ def listen():
     body = data[start:start + (len(data) - start) // size * size]
     samples = array.array(kind); samples.frombytes(body)
     left = samples[::channels]
+    right = samples[1::channels]
     scale = {'f': 1, 'h': 32768, 'i': 2 ** 31}[kind]
     heard = []
     for second in range(len(left) // rate):
@@ -55,6 +58,11 @@ def listen():
         levels = {name: strength(part, rate, tone) for name, tone in BEEPS.items()}
         best = max(levels, key=levels.get)
         heard.append(best if levels[best] > 0.004 else 'silence')
+    # The song that is only in the left ear has to be just as loud in the right one.
+    for second in [i for i, name in enumerate(heard) if name == 'Beep Desert'][1:-1]:
+        ears = [strength([s / scale for s in side[second * rate:second * rate + rate // 5]], rate, BEEPS['Beep Desert']) for side in (left, right)]
+        print('EARS', second, [round(e, 4) for e in ears])
+        assert min(ears) > max(ears) * .9, 'one ear hears more than the other'
     runs = []
     for name in heard:
         if runs and runs[-1][0] == name: runs[-1][1] += 1

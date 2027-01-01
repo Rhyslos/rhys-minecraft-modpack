@@ -3,6 +3,7 @@ package com.rhyslos.music.client;
 import com.mojang.logging.LogUtils;
 import com.rhyslos.music.Music;
 import com.rhyslos.music.MusicConfig;
+import com.rhyslos.music.songs.BothEars;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -17,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.ConstantFloat;
 
 import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
@@ -74,7 +76,7 @@ public class SongSound extends AbstractTickableSoundInstance {
             try {
                 InputStream in = new BufferedInputStream(Files.newInputStream(file), 65536);
                 try {
-                    return new JOrbisAudioStream(in);
+                    return new InBothEars(new JOrbisAudioStream(in));
                 } catch (Exception e) {
                     in.close();
                     throw e;
@@ -84,6 +86,28 @@ public class SongSound extends AbstractTickableSoundInstance {
                 return new Silence();
             }
         });
+    }
+
+    /** The setting is looked at all the time, so changing it is heard within a second or so. */
+    private record InBothEars(AudioStream song) implements AudioStream {
+        @Override
+        public AudioFormat getFormat() {
+            return song.getFormat();
+        }
+
+        @Override
+        public ByteBuffer read(int size) throws IOException {
+            ByteBuffer sound = song.read(size);
+            if (sound != null && song.getFormat().getChannels() == 2 && !MusicConfig.STEREO.get()) {
+                BothEars.mix(sound);
+            }
+            return sound;
+        }
+
+        @Override
+        public void close() throws IOException {
+            song.close();
+        }
     }
 
     /** Ends right away, so the next song gets its turn. */

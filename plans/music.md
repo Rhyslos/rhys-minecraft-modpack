@@ -38,6 +38,10 @@ A song can have as many places as you like. When several places fit, the most sp
 - **After a song:** 5 to 15 seconds of silence before the next one.
 - **Places without songs:** normal Minecraft music.
 
+**Both ears**
+
+- Songs sound the same in the left and the right ear. **Songs in Stereo** under Options, Music & Sounds turns the difference back on. Each player chooses for themselves.
+
 **The main menu**
 
 - One song plays there, with a few seconds of silence before it starts over.

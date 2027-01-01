@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, and Atlas are ready for playtesting. Combat and Magic are planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, and Atlas are ready for playtesting. Combat has its armour so far, on its own branch. Magic is planned, but not started.
 
 ## The mods
 
@@ -43,6 +43,7 @@ In the game, type `/rhylib help` to open the wiki, with tutorials and a page for
 | `rhys-villagers-mod` | Rhy's Villagers Mod |
 | `rhys-music-mod` | Rhy's Music Mod. Songs are never in this repo. |
 | `rhys-atlas-mod` | Rhy's Atlas Mod |
+| `rhys-combat-mod` | The Combat mod |
 | `rhys-magic-and-combat-mod` | Placeholder textures for both the Combat and the Magic mod so far |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |
@@ -66,9 +67,10 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 | Farming and cooking | 170 | 153 | 4 | 0 |
 | Blacksmithing | 63 | 53 | 6 | 0 |
 | Magic and Combat | 359 | 283 | 36 | 1 |
+| Combat, the armour | 107 | 107 | 0 | 0 |
 | Villagers | 22 | 22 | 2 | 15 |
 | Atlas | 9 | 9 | 0 | 0 |
-| **Total** | **687** | **574** | **63** | **16** |
+| **Total** | **794** | **681** | **63** | **16** |
 
 ## Working with the plans
 

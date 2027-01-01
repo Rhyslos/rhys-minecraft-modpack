@@ -12,11 +12,11 @@ It used to be one half of the Magic and Combat mod, and is now a mod of its own.
 
 ### Armour
 
-Armour is the first thing to be built. Rhy has signed off on the shapes in a mockup.
+The armour is built, and ready for playtesting. Rhy has signed off on the shapes in a mockup, and the game uses exactly those.
 
-- **Pieces:** pauldrons, breastplate and gauntlets, and cuisses and greaves, are strapped together on the armour stand and worn as one item. Metals and shapes can be mixed, and some pieces can be left out. You wear one helmet and one pair of boots.
+- **Pieces:** pauldrons, breastplate and gauntlets, and cuisses and greaves, are strapped together on the armour stand and worn as one item. Metals and shapes can be mixed, and some pieces can be left out by sneaking. Something for the body or the thighs always has to be there. You wear one helmet and one pair of boots.
 - **Sizes:** helmet, gauntlets and leg pieces are close to the size of the body. Breastplate, pauldrons and boots stick out a little. The outer layer of the skin is hidden where there's armour.
-- **Shapes are only looks.** You pick one at the anvil. The basic one can always be made, and the others are learned in the skill tree or from others.
+- **Shapes are only looks.** You pick one at the anvil. The basic one can always be made. The others are on **patterns**, which are made through the skill tree and never used up. Studying one teaches you its shapes, and then you can give it to a friend. Leather pieces are crafted together with the pattern instead.
 - **Settings:** the armour we have today stays as a setting, and it's what you get without this mod.
 - **Metal armour first.** Leather and fur clothes come later. Armour trims don't fit the new shapes.
 
@@ -29,9 +29,22 @@ Armour is the first thing to be built. Rhy has signed off on the shapes in a moc
 - **Lining:** plate and chainmail can be lined with sheepskin or fur, and then it shows as leather and fur. The stats are the same as now. Medium armour is leather, so it's already warm. Chainmail under plate is left out, because it's too strong.
 - **Medium armour and arrows:** each piece gives your quiver room for 4 more arrows, so 16 with a full set.
 - **Ranger:** one-shouldered, lamellar or hardened leather. Only ranger armour has the hood, which lies down behind the neck and follows the colour of the cape. The brigandine is medium armour too, but isn't the ranger's.
-- **Cape:** goes on any armour and can be dyed. The backpack lies on top of it.
-- **Grand Master set:** a calm look with a few gold edges. From a really hard quest, which is designed later, or 2000 coins for the whole set.
+- **Cape:** goes on any armour for the chest and can be dyed. It's added in a crafting grid, and comes off again the same way. The backpack lies on top of it.
+- **Grand Master set:** a calm look with a few gold edges. Its pattern comes from a really hard quest, which is designed later, or from a Grand Master blacksmith for 2000 coins. It has every piece of the set, and works for any metal.
 - **Best for knights:** mithril, sinanite and netherite.
+
+Numbers Claude picked, to be tested. They can be changed in the settings:
+
+| What | How much |
+| --- | --- |
+| A full set of plate | Arrows and magic hurt 20% less. 1.5% slower for each piece. |
+| A full set of chainmail | Close combat hurts 20% less. 1% slower for each piece. |
+| Medium armour | Protects about a fifth less than plate of the same metal. Not slower at all. |
+| One ingot | 12 rivets or 4 small plates |
+
+- **Mail:** 4 rivets make a piece of mail, which is crafted in the same shapes as normal armour.
+- **Small plates in Rhycorium:** small steel plates coated with Rhycorium, because it's too brittle to hammer.
+- **Patterns:** soldier's, northern, knight's, heavy knight's and Grand Master's for metal. One-shouldered, lamellar and hardened leather for leather.
 
 | Piece | Shapes |
 | --- | --- |
@@ -230,7 +243,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 
 A proposal from Claude. Each step should be playable before the next one starts.
 
-1. Armour: shapes, chainmail, medium armour, lining and capes
+1. ~~Armour: shapes, chainmail, medium armour, lining and capes~~ Done, except the Grand Master quest
 2. New bows and the three-part arrows
 3. Quiver and switching arrows, with the bonus from medium armour
 4. Stamina, dodging, blocking and parrying with normal swords

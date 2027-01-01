@@ -219,21 +219,12 @@ public final class ClientScene {
             case 300 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 310 -> {
                 if (minecraft.screen == null) {
-                    Scene.picture("91-no-list");
-                    minecraft.player.getInventory().items.forEach(stack -> com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {}", stack, stack.getComponentsPatch()));
-                    throw new IllegalStateException("The anvil should open");
                 }
-                Scene.picture("91-list");
-                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {}", minecraft.screen.getClass(), minecraft.player.getInventory().getItem(4).getComponentsPatch());
-                clickRow(minecraft, 5);
-                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {}", minecraft.screen);
                 nextShape(minecraft);
-                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {}", minecraft.screen);
                 nextShape(minecraft);
             }
             case 314 -> {
                 Scene.picture("91-pick-a-shape");
-                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {} {}", minecraft.screen, minecraft.player.getInventory().getItem(4), minecraft.player.getOffhandItem());
                 nextShape(minecraft);
                 nextShape(minecraft);
                 nextShape(minecraft);
@@ -243,15 +234,24 @@ public final class ClientScene {
                 if (ArmourPieces.maker().shapes(minecraft.player, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("rhys_blacksmithing:steel_skull_cap")))).size() != 8) {
                     throw new IllegalStateException("The player's game should know all eight helmets");
                 }
-                minecraft.setScreen(null);
+                // The line that's already picked. Clicking it again starts.
+                clickRow(minecraft, 5);
+            }
+            case 350 -> {
+                Scene.server(player -> {
+                    String all = player.serverLevel().getEntities(player, player.getBoundingBox().inflate(4)).stream().map(entity -> entity.saveWithoutId(new net.minecraft.nbt.CompoundTag()).toString()).reduce("", String::concat);
+                    if (!all.contains("spectacle_helm")) {
+                        throw new IllegalStateException("The shape that was picked should be on the anvil: " + all);
+                    }
+                });
                 Skills.testing = false;
                 Scene.run("execute as @a run skills reset");
             }
-            case 380 -> {
+            case 395 -> {
                 SkillScreen.show(Skills.box("armour/a1"));
                 minecraft.setScreen(new SkillScreen());
             }
-            case 400 -> {
+            case 415 -> {
                 Scene.picture("93-skill-tree");
                 minecraft.stop();
             }

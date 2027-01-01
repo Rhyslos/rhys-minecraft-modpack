@@ -104,6 +104,9 @@ def paint(model, picture):
 def save(image, name):
     path = MOD / 'placeholder-textures' / f'{name}.png'
     path.parent.mkdir(parents=True, exist_ok=True)
+    # The same pink corner as on every other placeholder, but not on what's worn.
+    for x, y in ((15, 0), (14, 0), (15, 1)) if name.startswith('item/') and not name.endswith(('_metal', '_clasp')) else ():
+        image.putpixel((x, y), (255, 0, 200, 255))
     image.save(path)
     written.append(str(path))
 

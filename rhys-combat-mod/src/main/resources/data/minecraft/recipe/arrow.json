@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "rhys_combat:flint_arrowhead"
+    },
+    {
+      "item": "rhys_combat:arrow_shaft"
+    },
+    {
+      "tag": "rhys_combat:fletchings"
+    }
+  ],
+  "result": {
+    "id": "minecraft:arrow",
+    "count": 1
+  }
+}

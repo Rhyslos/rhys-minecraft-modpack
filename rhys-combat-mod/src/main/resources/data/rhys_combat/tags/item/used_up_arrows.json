@@ -1,0 +1,9 @@
+{
+  "values": [
+    "rhys_combat:fire_arrow",
+    {
+      "id": "rhys_blacksmithing:explosive_arrow",
+      "required": false
+    }
+  ]
+}

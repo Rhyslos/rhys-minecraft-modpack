@@ -82,6 +82,9 @@ public class RackBlockEntity extends ShownBlockEntity {
         if (Freshness.isRotten(stack)) {
             return "hide_rotten";
         }
+        if (stack.is(ModTags.JUST_DRIES)) {
+            return null;
+        }
         if (!stack.has(ModComponents.SCRAPED)) {
             return "hide_needs_scraping";
         }

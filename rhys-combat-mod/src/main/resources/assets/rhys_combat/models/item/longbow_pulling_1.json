@@ -1,0 +1,6 @@
+{
+  "parent": "rhys_combat:item/longbow",
+  "textures": {
+    "layer0": "rhys_combat:item/longbow_pulling_1"
+  }
+}

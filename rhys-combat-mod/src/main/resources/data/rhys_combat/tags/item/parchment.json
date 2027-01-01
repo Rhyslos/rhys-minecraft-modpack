@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "rhys_survival:thin_leather",
+      "required": false
+    },
+    {
+      "id": "rhys_survival:sheepskin",
+      "required": false
+    }
+  ]
+}

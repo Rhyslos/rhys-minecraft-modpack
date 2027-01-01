@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_survival"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PTP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_survival:cured_rabbit_pelt"
+    },
+    "T": {
+      "item": "rhys_survival:twine"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:small_quiver",
+    "count": 1
+  }
+}

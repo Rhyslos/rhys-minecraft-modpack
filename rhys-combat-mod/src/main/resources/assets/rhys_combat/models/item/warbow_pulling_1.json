@@ -1,0 +1,6 @@
+{
+  "parent": "rhys_combat:item/warbow",
+  "textures": {
+    "layer0": "rhys_combat:item/warbow_pulling_1"
+  }
+}

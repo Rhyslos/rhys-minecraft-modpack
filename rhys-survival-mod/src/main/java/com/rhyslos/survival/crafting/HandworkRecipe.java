@@ -46,7 +46,7 @@ public class HandworkRecipe extends CustomRecipe {
         }
 
         boolean worksOn(ItemStack stack) {
-            boolean rawHide = stack.getItemHolder().getData(ModDataMaps.DRIES_INTO) != null;
+            boolean rawHide = stack.getItemHolder().getData(ModDataMaps.DRIES_INTO) != null && !stack.is(ModTags.JUST_DRIES);
             return switch (this) {
                 case SCRAPE -> rawHide && !stack.has(ModComponents.SCRAPED) && !Freshness.isRotten(stack);
                 case SALT -> (stack.is(ModTags.CAN_BE_SALTED) || rawHide && stack.has(ModComponents.SCRAPED) && !stack.is(Items.RABBIT_HIDE))

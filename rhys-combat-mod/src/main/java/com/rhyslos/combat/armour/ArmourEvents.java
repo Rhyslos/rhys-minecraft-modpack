@@ -2,6 +2,8 @@ package com.rhyslos.combat.armour;
 
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.CombatConfig;
+import com.rhyslos.combat.archery.ArcheryEvents;
+import com.rhyslos.combat.archery.ArrowKind;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -33,7 +35,9 @@ public final class ArmourEvents {
             return 0;
         }
         if (source.is(DamageTypeTags.IS_PROJECTILE) || source.is(Tags.DamageTypes.IS_MAGIC)) {
-            return Armour.covered(wearer, Kind.PLATE) * CombatConfig.PLATE_BONUS.get().floatValue();
+            // A bodkin gets through what it can of this too.
+            float left = ArcheryEvents.kind(source.getDirectEntity()) == ArrowKind.BODKIN ? 1 - CombatConfig.BODKIN_THROUGH_ARMOUR.get().floatValue() : 1;
+            return Armour.covered(wearer, Kind.PLATE) * CombatConfig.PLATE_BONUS.get().floatValue() * left;
         }
         if (source.getDirectEntity() instanceof LivingEntity && source.getDirectEntity() == source.getEntity() && !source.is(DamageTypeTags.IS_EXPLOSION)) {
             return Armour.covered(wearer, Kind.MAIL) * CombatConfig.MAIL_BONUS.get().floatValue();

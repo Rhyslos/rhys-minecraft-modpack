@@ -19,6 +19,8 @@ public final class ModTags {
     /** Food that can hang on a drying rack. */
     public static final TagKey<Item> CAN_BE_DRIED = item("can_be_dried");
     public static final TagKey<Item> CAN_BE_SALTED = item("can_be_salted");
+    /** Things for the pelt rack that don't need scraping or salt, like sinew from the Combat mod. */
+    public static final TagKey<Item> JUST_DRIES = item("just_dries");
     /** Warm materials that armour can be lined with. */
     public static final TagKey<Item> LININGS = item("linings");
     /** Something cold to put in armour, for the desert. Added by the Blacksmithing mod. */

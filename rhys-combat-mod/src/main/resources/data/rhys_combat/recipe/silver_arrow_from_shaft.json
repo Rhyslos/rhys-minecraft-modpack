@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_blacksmithing"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_blacksmithing:silver_arrowhead"
+    },
+    {
+      "item": "rhys_combat:arrow_shaft"
+    },
+    {
+      "tag": "rhys_combat:fletchings"
+    }
+  ],
+  "result": {
+    "id": "rhys_blacksmithing:silver_arrow",
+    "count": 1
+  }
+}

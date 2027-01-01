@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "rhys_survival"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_combat:flint_arrowhead"
+    },
+    {
+      "item": "rhys_combat:flint_arrowhead"
+    },
+    {
+      "item": "rhys_combat:flint_arrowhead"
+    },
+    {
+      "item": "rhys_combat:flint_arrowhead"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:coal"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:fire_arrowhead",
+    "count": 4
+  }
+}

@@ -212,8 +212,8 @@
       "column": 2,
       "row": 3,
       "after": ["w4"],
-      "things": ["rhys_survival:hunting_bow", "minecraft:bow"],
-      "key": ["rhys_survival:hunting_bow", "minecraft:bow"],
+      "things": ["rhys_combat:hunting_bow", "minecraft:bow"],
+      "key": ["rhys_combat:hunting_bow", "minecraft:bow"],
       "needs": {
         "thing": "#minecraft:planks minecraft:oak_planks",
         "mod": "rhys_survival",
@@ -228,7 +228,7 @@
       "column": 4,
       "row": 3,
       "after": ["a4"],
-      "things": ["rhys_survival:longbow"]
+      "things": ["rhys_combat:longbow"]
     },
     "e4": {
       "title": "Crossbows and shields",
@@ -237,7 +237,7 @@
       "column": 6,
       "row": 3,
       "after": ["j4"],
-      "things": ["rhys_survival:hand_crossbow", "minecraft:crossbow", "minecraft:shield"],
+      "things": ["rhys_combat:hand_crossbow", "minecraft:crossbow", "minecraft:shield"],
       "key": ["minecraft:crossbow"],
       "needs": {
         "thing": "rhys_blacksmithing:iron_trigger",
@@ -253,7 +253,7 @@
       "column": 7,
       "row": 3,
       "after": ["e4"],
-      "things": ["rhys_survival:recurve_bow", "rhys_survival:warbow", "rhys_survival:heavy_crossbow"],
+      "things": ["rhys_combat:recurve_bow", "rhys_combat:warbow", "rhys_combat:heavy_crossbow"],
       "needs": {
         "thing": "rhys_blacksmithing:steel_ingot",
         "mod": "rhys_blacksmithing",
@@ -268,8 +268,8 @@
       "column": 0,
       "row": 4,
       "after": [],
-      "things": ["rhys_survival:arrow_shaft", "rhys_survival:flint_arrow", "minecraft:arrow"],
-      "key": ["rhys_survival:flint_arrow", "minecraft:arrow"]
+      "things": ["rhys_combat:arrow_shaft", "rhys_combat:flint_arrowhead", "rhys_combat:feather_fletching", "rhys_combat:parchment_fletching", "rhys_combat:crude_bow", "minecraft:arrow"],
+      "key": ["minecraft:arrow"]
     },
     "a7": {
       "title": "Fletching",
@@ -278,7 +278,7 @@
       "column": 1,
       "row": 4,
       "after": ["w4"],
-      "things": ["minecraft:fletching_table", "rhys_survival:hunting_arrow", "rhys_survival:small_quiver"],
+      "things": ["minecraft:fletching_table", "rhys_combat:hunting_arrow", "rhys_combat:small_quiver"],
       "key": ["minecraft:fletching_table"],
       "needs": {
         "thing": "#minecraft:planks minecraft:oak_planks",
@@ -294,10 +294,10 @@
       "column": 3,
       "row": 4,
       "after": ["a7"],
-      "things": ["rhys_survival:bodkin_arrow", "rhys_survival:fire_arrow", "rhys_survival:large_quiver"],
-      "key": ["rhys_survival:bodkin_arrow"],
+      "things": ["rhys_combat:bodkin_arrow", "rhys_combat:fire_arrow", "rhys_combat:large_quiver"],
+      "key": ["rhys_combat:bodkin_arrow"],
       "needs": {
-        "thing": "rhys_blacksmithing:bodkin_arrowhead",
+        "thing": "rhys_combat:bodkin_arrowhead",
         "mod": "rhys_blacksmithing",
         "from": "Smithing",
         "colour": "4a86c0"

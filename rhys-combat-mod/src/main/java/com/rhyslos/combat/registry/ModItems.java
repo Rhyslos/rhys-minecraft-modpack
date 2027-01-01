@@ -1,6 +1,11 @@
 package com.rhyslos.combat.registry;
 
 import com.rhyslos.combat.Combat;
+import com.rhyslos.combat.archery.ArrowKind;
+import com.rhyslos.combat.archery.BowKind;
+import com.rhyslos.combat.archery.CombatArrowItem;
+import com.rhyslos.combat.archery.CombatBow;
+import com.rhyslos.combat.archery.QuiverItem;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.armour.Kind;
 import com.rhyslos.combat.armour.Pattern;
@@ -67,6 +72,34 @@ public final class ModItems {
         MADE.keySet().stream().filter(name -> name.startsWith("dark_silver_")).forEach(name -> ITEMS.addAlias(Combat.id(name.replace("dark_silver_", "rhycorium_")), Combat.id(name)));
     }
 
+    public static final Map<BowKind, DeferredItem<CombatBow>> BOWS = new EnumMap<>(BowKind.class);
+    public static final Map<ArrowKind, DeferredItem<CombatArrowItem>> ARROWS = new EnumMap<>(ArrowKind.class);
+
+    static {
+        for (BowKind kind : BowKind.values()) {
+            BOWS.put(kind, ITEMS.register(kind.id(), () -> new CombatBow(kind)));
+        }
+        for (ArrowKind kind : ArrowKind.values()) {
+            ARROWS.put(kind, ITEMS.register(kind.id(), () -> new CombatArrowItem(kind)));
+        }
+    }
+
+    public static final DeferredItem<QuiverItem> SMALL_QUIVER = ITEMS.register("small_quiver", () -> new QuiverItem(false, 32));
+    public static final DeferredItem<QuiverItem> LARGE_QUIVER = ITEMS.register("large_quiver", () -> new QuiverItem(true, 64));
+    public static final DeferredItem<Item> ARROW_SHAFT = ITEMS.registerSimpleItem("arrow_shaft");
+    public static final DeferredItem<Item> FEATHER_FLETCHING = ITEMS.registerSimpleItem("feather_fletching");
+    public static final DeferredItem<Item> PARCHMENT_FLETCHING = ITEMS.registerSimpleItem("parchment_fletching");
+    public static final DeferredItem<Item> FLINT_ARROWHEAD = ITEMS.registerSimpleItem("flint_arrowhead");
+    public static final DeferredItem<Item> HUNTING_ARROWHEAD = ITEMS.registerSimpleItem("hunting_arrowhead");
+    public static final DeferredItem<Item> BODKIN_ARROWHEAD = ITEMS.registerSimpleItem("bodkin_arrowhead");
+    public static final DeferredItem<Item> FIRE_ARROWHEAD = ITEMS.registerSimpleItem("fire_arrowhead");
+    /** Sinew and the strings need the Survival mod, which has the rack to dry it on. */
+    public static final DeferredItem<Item> SINEW = ITEMS.registerSimpleItem("sinew");
+    public static final DeferredItem<Item> DRIED_SINEW = ITEMS.registerSimpleItem("dried_sinew");
+    public static final DeferredItem<Item> SINEW_STRING = ITEMS.registerSimpleItem("sinew_string");
+    public static final DeferredItem<Item> SILK_STRING = ITEMS.registerSimpleItem("silk_string");
+    public static final DeferredItem<Item> BOW_GRIP = ITEMS.registerSimpleItem("bow_grip");
+
     public static final DeferredItem<Item> CAPE = ITEMS.registerSimpleItem("cape", new Item.Properties().stacksTo(1));
     public static final Map<Pattern, DeferredItem<PatternItem>> PATTERNS = new EnumMap<>(Pattern.class);
 
@@ -97,6 +130,9 @@ public final class ModItems {
 
     /** Without the Blacksmithing mod there's no bronze, steel and so on. */
     public static boolean canBeMade(Item item) {
+        if (item == SINEW.get() || item == DRIED_SINEW.get() || item == SINEW_STRING.get()) {
+            return RhyMods.isInstalled(RhyMods.SURVIVAL);
+        }
         Made made = made(item);
         return made == null || RhyMods.isInstalled(RhyMods.BLACKSMITHING) || Set.copyOf(List.of(ArmourMetal.COPPER, ArmourMetal.IRON, ArmourMetal.NETHERITE)).contains(made.metal);
     }

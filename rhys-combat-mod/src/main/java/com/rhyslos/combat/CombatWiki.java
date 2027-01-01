@@ -1,5 +1,6 @@
 package com.rhyslos.combat;
 
+import com.rhyslos.combat.archery.Fletching;
 import com.rhyslos.combat.armour.Armour;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.RhyMods;
@@ -27,6 +28,7 @@ final class CombatWiki {
         Wiki.addMod(Combat.MOD_ID);
         Wiki.addWays(CombatWiki::ways);
         Wiki.hide(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Combat.MOD_ID) && !ModItems.canBeMade(item));
+        Wiki.craftedAt(result -> result.is(Fletching.NEEDS_TABLE) ? Items.FLETCHING_TABLE : null);
         Wiki.addFacts((stack, facts) -> {
             if (stack.getItem() instanceof ArmorItem && !Armour.parts(stack).isEmpty()) {
                 facts.accept("Kind", switch (Armour.parts(stack).getFirst().kind()) {

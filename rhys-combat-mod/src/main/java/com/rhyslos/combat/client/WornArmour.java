@@ -94,6 +94,9 @@ public final class WornArmour {
 
     /** @return false when it should be drawn the way Minecraft does it */
     public static boolean draw(PoseStack pose, MultiBufferSource buffers, LivingEntity wearer, EquipmentSlot slot, int light, HumanoidModel<?> model, float partialTick) {
+        if (slot == EquipmentSlot.LEGS && !wearer.isBaby()) {
+            ArcheryClient.drawWorn(pose, buffers, wearer, model, light);
+        }
         ItemStack armour = wearer.getItemBySlot(slot);
         boolean known = draws(wearer, slot);
         if (known) {

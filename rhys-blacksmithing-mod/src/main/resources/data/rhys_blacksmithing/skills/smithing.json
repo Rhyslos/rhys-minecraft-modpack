@@ -56,7 +56,7 @@
       "column": 4,
       "row": 0,
       "after": ["j1"],
-      "things": ["minecraft:iron_sword", "rhys_blacksmithing:bodkin_arrowhead", "rhys_blacksmithing:iron_trigger"],
+      "things": ["minecraft:iron_sword", "rhys_combat:bodkin_arrowhead", "rhys_blacksmithing:iron_trigger"],
       "key": ["minecraft:iron_sword"]
     },
     "e1": {

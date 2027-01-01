@@ -2,10 +2,15 @@ package com.rhyslos.combat.gametest;
 
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.CombatClientConfig;
+import com.rhyslos.combat.archery.ArrowKind;
+import com.rhyslos.combat.archery.BowKind;
+import com.rhyslos.combat.archery.CombatArrow;
+import com.rhyslos.combat.archery.Quiver;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.armour.Part;
 import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.armour.Piece;
+import com.rhyslos.combat.client.ArcheryClient;
 import com.rhyslos.combat.registry.ModComponents;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.scene.Scene;
@@ -21,6 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -254,6 +260,82 @@ public final class ClientScene {
             }
             case 415 -> {
                 Scene.picture("93-skill-tree");
+                minecraft.setScreen(null);
+                Skills.testing = true;
+                Scene.run("kill @e[type=!player]", "setblock 0 -60 2 air", "tp @a 0.5 -60 0 0 0");
+                Scene.server(player -> {
+                    dress(player, SETS[7]);
+                    ItemStack quiver = new ItemStack(ModItems.LARGE_QUIVER.get());
+                    for (ArrowKind kind : ArrowKind.values()) {
+                        Quiver.add(quiver, new ItemStack(ModItems.ARROWS.get(kind).get(), 12), 64);
+                    }
+                    Quiver.wear(player, quiver);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BOWS.get(BowKind.WARBOW).get()));
+                });
+            }
+            case 430 -> minecraft.options.keyUse.setDown(true);
+            case 474 -> {
+                Scene.picture("94-warbow-drawn");
+                minecraft.options.hideGui = true;
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            }
+            case 480 -> {
+                Scene.picture("95-archer-in-front");
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 486 -> {
+                Scene.picture("96-archer-from-behind");
+                minecraft.options.keyUse.setDown(false);
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.options.hideGui = false;
+            }
+            case 494 -> {
+                Scene.server(player -> {
+                    if (Quiver.count(Quiver.worn(player)) != 35) {
+                        throw new IllegalStateException("An arrow from the quiver should have been shot, and there are " + Quiver.count(Quiver.worn(player)));
+                    }
+                });
+                KeyMapping.click(ArcheryClient.SWITCH.getKey());
+            }
+            case 504 -> {
+                Scene.server(player -> {
+                    if (!Quiver.selected(Quiver.worn(player)).is(ModItems.ARROWS.get(ArrowKind.BODKIN).get())) {
+                        throw new IllegalStateException("The key should switch arrows");
+                    }
+                    int slot = 9;
+                    for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+                        if (id.getNamespace().equals(Combat.MOD_ID) && slot < 36 && id.getPath().matches(".*(bow|arrow|arrowhead|quiver|fletching|shaft|sinew|silk_string|sinew_string|grip)")) {
+                            player.getInventory().setItem(slot++, new ItemStack(BuiltInRegistries.ITEM.get(id)));
+                        }
+                    }
+                });
+            }
+            case 510 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 520 -> {
+                Scene.picture("97-archery-inventory");
+                minecraft.setScreen(null);
+                minecraft.options.hideGui = true;
+                Scene.run("clear @a", "tp @a 0.5 -60 0 0 8");
+                Scene.server(player -> {
+                    Quiver.wear(player, ItemStack.EMPTY);
+                    for (BowKind kind : BowKind.values()) {
+                        ArmorStand stand = new ArmorStand(player.level(), 3.5 - kind.ordinal() * 1.5, -60, 3.6);
+                        stand.setYRot(140);
+                        stand.setYBodyRot(140);
+                        stand.setShowArms(true);
+                        stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.BOWS.get(kind).get()));
+                        player.level().addFreshEntity(stand);
+                    }
+                    for (ArrowKind kind : ArrowKind.values()) {
+                        CombatArrow arrow = new CombatArrow(player.level(), 2 - kind.ordinal() * 1.5, -57.2, 4, new ItemStack(ModItems.ARROWS.get(kind).get()), kind);
+                        arrow.setNoGravity(true);
+                        arrow.setYRot(70);
+                        player.level().addFreshEntity(arrow);
+                    }
+                });
+            }
+            case 540 -> {
+                Scene.picture("98-all-bows-and-arrows");
                 minecraft.stop();
             }
             default -> {

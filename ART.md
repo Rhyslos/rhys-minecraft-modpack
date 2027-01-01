@@ -95,7 +95,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-combat-mod
 
-**0 of 107** placeholder textures replaced.
+**0 of 152** placeholder textures replaced.
 
 - [ ] `armour/boots/grand_master.png`
 - [ ] `armour/boots/layered.png`
@@ -167,25 +167,57 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `armour/pauldrons/round.png`
 - [ ] `armour/pauldrons/scale.png`
 - [ ] `armour/pauldrons/spiked.png`
+- [ ] `armour/quiver/large.png`
+- [ ] `armour/quiver/large_arrows.png`
+- [ ] `armour/quiver/small.png`
+- [ ] `armour/quiver/small_arrows.png`
+- [ ] `entity/projectiles/bodkin_arrow.png`
+- [ ] `entity/projectiles/fire_arrow.png`
+- [ ] `entity/projectiles/hunting_arrow.png`
 - [ ] `item/archers_caps.png`
 - [ ] `item/archers_caps_metal.png`
+- [ ] `item/arrow_shaft.png`
+- [ ] `item/bodkin_arrow.png`
+- [ ] `item/bodkin_arrowhead.png`
+- [ ] `item/bow_grip.png`
 - [ ] `item/bracers.png`
 - [ ] `item/bracers_metal.png`
 - [ ] `item/brigandine.png`
 - [ ] `item/brigandine_metal.png`
 - [ ] `item/cape.png`
 - [ ] `item/cape_clasp.png`
+- [ ] `item/crude_bow.png`
+- [ ] `item/crude_bow_pulling_0.png`
+- [ ] `item/crude_bow_pulling_1.png`
+- [ ] `item/crude_bow_pulling_2.png`
+- [ ] `item/dried_sinew.png`
+- [ ] `item/empty_slot_quiver.png`
+- [ ] `item/feather_fletching.png`
+- [ ] `item/fire_arrow.png`
+- [ ] `item/fire_arrowhead.png`
+- [ ] `item/flint_arrowhead.png`
 - [ ] `item/grand_masters_pattern.png`
 - [ ] `item/hardened_leather_pattern.png`
 - [ ] `item/heavy_knights_pattern.png`
+- [ ] `item/hunting_arrow.png`
+- [ ] `item/hunting_arrowhead.png`
+- [ ] `item/hunting_bow.png`
+- [ ] `item/hunting_bow_pulling_0.png`
+- [ ] `item/hunting_bow_pulling_1.png`
+- [ ] `item/hunting_bow_pulling_2.png`
 - [ ] `item/knights_pattern.png`
 - [ ] `item/lamellar_pattern.png`
+- [ ] `item/large_quiver.png`
 - [ ] `item/leather_chestplate.png`
 - [ ] `item/leather_chestplate_metal.png`
 - [ ] `item/leather_leggings.png`
 - [ ] `item/leather_leggings_metal.png`
 - [ ] `item/leg_wraps.png`
 - [ ] `item/leg_wraps_metal.png`
+- [ ] `item/longbow.png`
+- [ ] `item/longbow_pulling_0.png`
+- [ ] `item/longbow_pulling_1.png`
+- [ ] `item/longbow_pulling_2.png`
 - [ ] `item/mail.png`
 - [ ] `item/mail_coif.png`
 - [ ] `item/mail_gloves.png`
@@ -195,15 +227,28 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/mail_stockings.png`
 - [ ] `item/northern_pattern.png`
 - [ ] `item/one_shouldered_pattern.png`
+- [ ] `item/parchment_fletching.png`
 - [ ] `item/plated_trousers.png`
 - [ ] `item/plated_trousers_metal.png`
 - [ ] `item/plates.png`
 - [ ] `item/rangers_hood.png`
 - [ ] `item/rangers_hood_metal.png`
+- [ ] `item/recurve_bow.png`
+- [ ] `item/recurve_bow_pulling_0.png`
+- [ ] `item/recurve_bow_pulling_1.png`
+- [ ] `item/recurve_bow_pulling_2.png`
 - [ ] `item/rivets.png`
+- [ ] `item/silk_string.png`
+- [ ] `item/sinew.png`
+- [ ] `item/sinew_string.png`
+- [ ] `item/small_quiver.png`
 - [ ] `item/soft_boots.png`
 - [ ] `item/soft_boots_metal.png`
 - [ ] `item/soldiers_pattern.png`
+- [ ] `item/warbow.png`
+- [ ] `item/warbow_pulling_0.png`
+- [ ] `item/warbow_pulling_1.png`
+- [ ] `item/warbow_pulling_2.png`
 
 ## rhys-farming-and-cooking-mod
 
@@ -382,7 +427,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-magic-and-combat-mod
 
-**0 of 362** placeholder textures replaced.
+**0 of 319** placeholder textures replaced.
 
 - [ ] `block/alchemy_station_bottom.png`
 - [ ] `block/alchemy_station_side.png`
@@ -407,20 +452,14 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/shrine_top.png`
 - [ ] `block/shrine_water.png`
 - [ ] `block/snare_trap.png`
-- [ ] `entity/large_quiver.png`
-- [ ] `entity/projectiles/bodkin_arrow.png`
 - [ ] `entity/projectiles/bodkin_bolt.png`
-- [ ] `entity/projectiles/fire_arrow.png`
 - [ ] `entity/projectiles/fire_bolt.png`
-- [ ] `entity/projectiles/flint_arrow.png`
 - [ ] `entity/projectiles/flint_bolt.png`
-- [ ] `entity/projectiles/hunting_arrow.png`
 - [ ] `entity/projectiles/hunting_bolt.png`
 - [ ] `entity/shield/kite_shield.png`
 - [ ] `entity/shield/round_shield.png`
 - [ ] `entity/shield/tower_shield.png`
 - [ ] `entity/shield_bubble.png`
-- [ ] `entity/small_quiver.png`
 - [ ] `gui/research_tree.png`
 - [ ] `gui/spell_crafting.png`
 - [ ] `gui/sprites/ability/heavy_strike.png`
@@ -566,7 +605,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/air_robe.png`
 - [ ] `item/air_staff.png`
 - [ ] `item/air_tome.png`
-- [ ] `item/arrow_shaft.png`
 - [ ] `item/blank_page.png`
 - [ ] `item/blink_gem.png`
 - [ ] `item/blood.png`
@@ -576,12 +614,9 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/blood_robe.png`
 - [ ] `item/blood_staff.png`
 - [ ] `item/blood_tome.png`
-- [ ] `item/bodkin_arrow.png`
-- [ ] `item/bodkin_arrowhead.png`
 - [ ] `item/bodkin_bolt.png`
 - [ ] `item/bolt_fletching.png`
 - [ ] `item/bolt_shaft.png`
-- [ ] `item/bow_grip.png`
 - [ ] `item/bronze_battle_axe.png`
 - [ ] `item/bronze_dagger.png`
 - [ ] `item/bronze_spear.png`
@@ -590,10 +625,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/copper_dagger.png`
 - [ ] `item/copper_spear.png`
 - [ ] `item/copper_two_handed_sword.png`
-- [ ] `item/crude_bow.png`
-- [ ] `item/crude_bow_pulling_0.png`
-- [ ] `item/crude_bow_pulling_1.png`
-- [ ] `item/crude_bow_pulling_2.png`
 - [ ] `item/curses_boots.png`
 - [ ] `item/curses_hood.png`
 - [ ] `item/curses_leggings.png`
@@ -603,10 +634,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/decoy_gem.png`
 - [ ] `item/ember_gem.png`
 - [ ] `item/empty_tome.png`
-- [ ] `item/feather_fletching.png`
 - [ ] `item/featherfall_gem.png`
-- [ ] `item/fire_arrow.png`
-- [ ] `item/fire_arrowhead.png`
 - [ ] `item/fire_bolt.png`
 - [ ] `item/fire_boots.png`
 - [ ] `item/fire_hood.png`
@@ -614,8 +642,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/fire_robe.png`
 - [ ] `item/fire_staff.png`
 - [ ] `item/fire_tome.png`
-- [ ] `item/flint_arrow.png`
-- [ ] `item/flint_arrowhead.png`
 - [ ] `item/flint_bolt.png`
 - [ ] `item/freeze_gem.png`
 - [ ] `item/hand_crossbow.png`
@@ -629,28 +655,17 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/heavy_crossbow_pulling_0.png`
 - [ ] `item/heavy_crossbow_pulling_1.png`
 - [ ] `item/heavy_crossbow_pulling_2.png`
-- [ ] `item/hunting_arrow.png`
-- [ ] `item/hunting_arrowhead.png`
 - [ ] `item/hunting_bolt.png`
-- [ ] `item/hunting_bow.png`
-- [ ] `item/hunting_bow_pulling_0.png`
-- [ ] `item/hunting_bow_pulling_1.png`
-- [ ] `item/hunting_bow_pulling_2.png`
 - [ ] `item/iron_battle_axe.png`
 - [ ] `item/iron_dagger.png`
 - [ ] `item/iron_spear.png`
 - [ ] `item/iron_two_handed_sword.png`
-- [ ] `item/large_quiver.png`
 - [ ] `item/light_crossbow.png`
 - [ ] `item/light_crossbow_loaded.png`
 - [ ] `item/light_crossbow_pulling_0.png`
 - [ ] `item/light_crossbow_pulling_1.png`
 - [ ] `item/light_crossbow_pulling_2.png`
 - [ ] `item/light_gem.png`
-- [ ] `item/longbow.png`
-- [ ] `item/longbow_pulling_0.png`
-- [ ] `item/longbow_pulling_1.png`
-- [ ] `item/longbow_pulling_2.png`
 - [ ] `item/magic_fuel.png`
 - [ ] `item/magical_note_tier_1.png`
 - [ ] `item/magical_note_tier_2.png`
@@ -672,21 +687,12 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/netherite_dagger.png`
 - [ ] `item/netherite_spear.png`
 - [ ] `item/netherite_two_handed_sword.png`
-- [ ] `item/parchment_fletching.png`
-- [ ] `item/recurve_bow.png`
-- [ ] `item/recurve_bow_pulling_0.png`
-- [ ] `item/recurve_bow_pulling_1.png`
-- [ ] `item/recurve_bow_pulling_2.png`
 - [ ] `item/research_book.png`
 - [ ] `item/ritual_knife.png`
 - [ ] `item/ritual_knife_charged.png`
 - [ ] `item/shield_gem.png`
 - [ ] `item/shockwave_gem.png`
 - [ ] `item/silence_gem.png`
-- [ ] `item/silk_string.png`
-- [ ] `item/sinew.png`
-- [ ] `item/sinew_string.png`
-- [ ] `item/small_quiver.png`
 - [ ] `item/snare_gem.png`
 - [ ] `item/spell_page.png`
 - [ ] `item/steel_battle_axe.png`
@@ -694,10 +700,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/steel_spear.png`
 - [ ] `item/steel_two_handed_sword.png`
 - [ ] `item/temperature_gem.png`
-- [ ] `item/warbow.png`
-- [ ] `item/warbow_pulling_0.png`
-- [ ] `item/warbow_pulling_1.png`
-- [ ] `item/warbow_pulling_2.png`
 - [ ] `item/water_boots.png`
 - [ ] `item/water_hood.png`
 - [ ] `item/water_leggings.png`

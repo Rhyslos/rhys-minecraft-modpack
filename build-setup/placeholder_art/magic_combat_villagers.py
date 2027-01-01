@@ -1,7 +1,7 @@
 from draw import *
 from shapes import *
 
-M, V = 'rhys-magic-and-combat-mod', 'rhys-villagers-mod'
+M, COMBAT, V = 'rhys-magic-and-combat-mod', 'rhys-combat-mod', 'rhys-villagers-mod'
 SIX = ('copper', 'bronze', 'iron', 'steel', 'mithril', 'netherite')
 
 
@@ -55,6 +55,32 @@ def bar(mod, name, c):
         save(mod, f'gui/sprites/hud/{name}_bar_{part}', im)
 
 
+def archery():
+    """Bows, arrows and quivers, for the Combat mod."""
+    bows = dict(crude_bow=('8a6a44', 'c2aa6b', 0, False, None), hunting_bow=('a5682e', 'e6dcc2', 0, False, None), longbow=('9a7038', 'e6dcc2', 1, False, None),
+                recurve_bow=('6b3420', 'f4f4f4', 0, True, 'e8dcc0'), warbow=('b8884a', 'f4f4f4', 2, False, '3b2a1c'))
+    for n, (w, s, size, rec, tips) in bows.items():
+        for pull in range(4):
+            save(COMBAT, f'item/{n}' + (f'_pulling_{pull - 1}' if pull else ''), bow(w, s, pull, size, rec, tips).image())
+    save(COMBAT, 'item/sinew', C().line([(3, 13), (6, 7), (12, 3)], 'e8c8b0', 2).line([(6, 13), (9, 8), (13, 6)], 'd8a890').image())
+    save(COMBAT, 'item/sinew_string', coil('e8cdb4').image())
+    save(COMBAT, 'item/silk_string', coil('f4f4f8').image())
+    save(COMBAT, 'item/bow_grip', C().rect(5, 3, 10, 12, 'e0a39a').line([(5, 5), (10, 4)], 'a86a5c').line([(5, 8), (10, 7)], 'a86a5c').line([(5, 11), (10, 10)], 'a86a5c').image())
+    save(COMBAT, 'item/arrow_shaft', C().line([(3, 13), (13, 3)], 'b99a66').image())
+    save(COMBAT, 'item/feather_fletching', C().poly([(3, 12), (5, 6), (11, 2), (12, 4), (9, 9), (5, 12)], 'f2efe6').line([(3, 13), (11, 4)], 'b99a66').image())
+    save(COMBAT, 'item/parchment_fletching', C().poly([(3, 11), (6, 5), (12, 3), (10, 9), (5, 12)], 'dcc48e').line([(3, 13), (11, 4)], '9a7c4a').image())
+    save(COMBAT, 'item/dried_sinew', C().line([(4, 13), (7, 7), (12, 3)], 'b98a5c').line([(7, 13), (10, 8), (13, 6)], '9c7044').image())
+    save(COMBAT, 'item/flint_arrowhead', HEADS['flint']().image())
+    for n in ('hunting', 'bodkin', 'fire'):
+        save(COMBAT, f'item/{n}_arrowhead', HEADS[n]().image())
+        save(COMBAT, f'item/{n}_arrow', arrow(HEAD_COLOURS[n]).image())
+        flying(COMBAT, f'entity/projectiles/{n}_arrow', HEAD_COLOURS[n], 'ece8dc')
+    for n, c, wide in (('small_quiver', 'b08a5e', 0), ('large_quiver', '8a4f2a', 1)):
+        q = C().line([(5, 5), (4, 1)], 'b99a66').line([(8, 5), (9, 1)], 'b99a66').line([(11, 5), (12, 2)], 'b99a66').dots([(4, 1), (9, 1), (12, 2), (5, 2), (8, 2)], 'f2efe6')
+        save(COMBAT, f'item/{n}', q.poly([(4 - wide, 5), (11 + wide, 5), (10, 14), (5, 14)], c).line([(4, 7), (11, 7)], mul(c, .65)).image())
+    save(COMBAT, 'item/empty_slot_quiver', C().line([(5, 5), (4, 2)], '555555').line([(10, 5), (11, 2)], '555555').line([(4, 5), (11, 5), (10, 13), (5, 13), (4, 5)], '555555').image())
+
+
 def combat():
     for m in SIX:
         for n, f in dict(two_handed_sword=two_handed_sword, battle_axe=battle_axe, dagger=dagger, spear=spear).items():
@@ -62,33 +88,14 @@ def combat():
     shield(M, 'round_shield', 'a8402f', '9aa0a6', lambda x, y: mul('d9c48a', 1) if abs(x - 5.5) < 1.6 and abs(y - 10.5) < 2 else (mul('e6dcc2', 1) if (x < 6) == (y < 11) else None), 'round')
     shield(M, 'kite_shield', '2f5aa8', 'd9b84a', lambda x, y: mul('e8e4d8', 1) if x in (5, 6) or y in (7, 8) else None, 'kite')
     shield(M, 'tower_shield', '7a5a36', '6a6e74', lambda x, y: mul('6a6e74', 1.1) if y in (5, 16) else (mul('b03028', 1) if 3 < x < 8 and 8 < y < 13 else None), 'tower')
-    bows = dict(crude_bow=('8a6a44', 'c2aa6b', 0, False, None), hunting_bow=('a5682e', 'e6dcc2', 0, False, None), longbow=('9a7038', 'e6dcc2', 1, False, None),
-                recurve_bow=('6b3420', 'f4f4f4', 0, True, 'e8dcc0'), warbow=('b8884a', 'f4f4f4', 2, False, '3b2a1c'))
-    for n, (w, s, size, rec, tips) in bows.items():
-        for pull in range(4):
-            save(M, f'item/{n}' + (f'_pulling_{pull - 1}' if pull else ''), bow(w, s, pull, size, rec, tips).image())
     for n, w, limb, small in (('light_crossbow', 'a5682e', '8a5a2a', 0), ('hand_crossbow', '8a5a2a', 'b98a3c', 1), ('heavy_crossbow', '5f4124', '7f8a98', 0)):
         for pull, suffix in ((0, ''), (1, '_pulling_0'), (2, '_pulling_1'), (3, '_pulling_2'), (3, '_loaded')):
             save(M, f'item/{n}{suffix}', crossbow(w, limb, pull, suffix == '_loaded', small).image())
-    save(M, 'item/sinew', C().line([(3, 13), (6, 7), (12, 3)], 'e8c8b0', 2).line([(6, 13), (9, 8), (13, 6)], 'd8a890').image())
-    save(M, 'item/sinew_string', coil('e8cdb4').image())
-    save(M, 'item/silk_string', coil('f4f4f8').image())
-    save(M, 'item/bow_grip', C().rect(5, 3, 10, 12, 'e0a39a').line([(5, 5), (10, 4)], 'a86a5c').line([(5, 8), (10, 7)], 'a86a5c').line([(5, 11), (10, 10)], 'a86a5c').image())
-    save(M, 'item/arrow_shaft', C().line([(3, 13), (13, 3)], 'b99a66').image())
-    save(M, 'item/feather_fletching', C().poly([(3, 12), (5, 6), (11, 2), (12, 4), (9, 9), (5, 12)], 'f2efe6').line([(3, 13), (11, 4)], 'b99a66').image())
-    save(M, 'item/parchment_fletching', C().poly([(3, 11), (6, 5), (12, 3), (10, 9), (5, 12)], 'dcc48e').line([(3, 13), (11, 4)], '9a7c4a').image())
     save(M, 'item/bolt_shaft', C().line([(5, 11), (11, 5)], 'a5824e', 2).image())
     save(M, 'item/bolt_fletching', C().poly([(4, 10), (7, 5), (11, 4), (10, 8), (6, 11)], 'a5683a').image())
     for n, f in HEADS.items():
-        save(M, f'item/{n}_arrowhead', f().image())
-        save(M, f'item/{n}_arrow', arrow(HEAD_COLOURS[n]).image())
         save(M, f'item/{n}_bolt', arrow(HEAD_COLOURS[n], 'a5683a', short=True).image())
-        flying(M, f'entity/projectiles/{n}_arrow', HEAD_COLOURS[n], 'ece8dc')
         flying(M, f'entity/projectiles/{n}_bolt', HEAD_COLOURS[n], 'a5683a', short=True)
-    for n, c, wide in (('small_quiver', 'b08a5e', 0), ('large_quiver', '8a4f2a', 1)):
-        q = C().line([(5, 5), (4, 1)], 'b99a66').line([(8, 5), (9, 1)], 'b99a66').line([(11, 5), (12, 2)], 'b99a66').dots([(4, 1), (9, 1), (12, 2), (5, 2), (8, 2)], 'f2efe6')
-        save(M, f'item/{n}', q.poly([(4 - wide, 5), (11 + wide, 5), (10, 14), (5, 14)], c).line([(4, 7), (11, 7)], mul(c, .65)).image())
-        save(M, f'entity/{n}', noise(c, .1, 32, 32))
     bar(M, 'stamina', 'e0b030')
     for n in ('shield_bash', 'shield_charge', 'heavy_strike'):
         save(M, f'gui/sprites/ability/{n}', badge('8a6a3a', GLYPHS[n]))

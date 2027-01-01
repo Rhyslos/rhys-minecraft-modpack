@@ -1,0 +1,6 @@
+{
+  "parent": "rhys_combat:item/crude_bow",
+  "textures": {
+    "layer0": "rhys_combat:item/crude_bow_pulling_1"
+  }
+}

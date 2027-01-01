@@ -1,0 +1,15 @@
+{
+  "values": [
+    "rhys_combat:hunting_arrow",
+    "rhys_combat:bodkin_arrow",
+    "rhys_combat:fire_arrow",
+    {
+      "id": "rhys_blacksmithing:silver_arrow",
+      "required": false
+    },
+    {
+      "id": "rhys_blacksmithing:explosive_arrow",
+      "required": false
+    }
+  ]
+}

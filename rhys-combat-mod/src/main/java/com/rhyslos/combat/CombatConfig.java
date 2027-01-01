@@ -19,6 +19,16 @@ public final class CombatConfig {
             .comment("How much slower each piece of chainmail makes you.")
             .defineInRange("chainmailSlowsPerPiece", 0.01, 0.0, 0.2);
 
+    public static final ModConfigSpec.DoubleValue HUNTING_BONUS = BUILDER
+            .comment("How much more hunting arrows hurt animals.")
+            .defineInRange("huntingArrowsAgainstAnimals", 0.6, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue BODKIN_THROUGH_ARMOUR = BUILDER
+            .comment("How much of someone's armour a bodkin arrow goes straight through. 0.5 is half of it.")
+            .defineInRange("bodkinThroughArmour", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue ARROWS_BACK = BUILDER
+            .comment("The chance that an arrow which hit someone can be picked up again. Arrows that hit the ground always can.")
+            .defineInRange("arrowsBackFromCreatures", 0.75, 0.0, 1.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private CombatConfig() {

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "rhys_combat:fire_arrowhead"
+    },
+    {
+      "item": "rhys_combat:arrow_shaft"
+    },
+    {
+      "tag": "rhys_combat:fletchings"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:fire_arrow",
+    "count": 1
+  }
+}

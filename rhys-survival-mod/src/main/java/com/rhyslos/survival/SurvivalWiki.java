@@ -48,7 +48,7 @@ final class SurvivalWiki {
         for (Item item : BuiltInRegistries.ITEM) {
             Item dried = new ItemStack(item).getItemHolder().getData(ModDataMaps.DRIES_INTO);
             if (dried != null) {
-                ways.accept(new Way("dry", List.of(ModItems.PELT_DRYING_RACK.get()), List.of(Part.of(item, 1)), 0, new ItemStack(dried), item == Items.RABBIT_HIDE ? "Scrape it with flint first. It takes one Minecraft day." : "Scrape it with flint and salt it first. It takes one Minecraft day."));
+                ways.accept(new Way("dry", List.of(ModItems.PELT_DRYING_RACK.get()), List.of(Part.of(item, 1)), 0, new ItemStack(dried), new ItemStack(item).is(ModTags.JUST_DRIES) ? "It takes one Minecraft day." : item == Items.RABBIT_HIDE ? "Scrape it with flint first. It takes one Minecraft day." : "Scrape it with flint and salt it first. It takes one Minecraft day."));
             }
         }
         ways.accept(new Way("light", List.of(Items.CAMPFIRE, Items.FLINT_AND_STEEL), List.of(Part.of(ModItems.UNLIT_RESIN_TORCH, 1)), 0, new ItemStack(ModItems.RESIN_TORCH.get()), "Click a fire with it, or use flint and steel on one that's placed."));

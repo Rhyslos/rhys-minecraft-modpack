@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_survival"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_terrain"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPS",
+    "G S",
+    "PPS"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_terrain:yew_planks"
+    },
+    "G": {
+      "item": "rhys_combat:bow_grip"
+    },
+    "S": {
+      "item": "rhys_combat:sinew_string"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:longbow",
+    "count": 1
+  }
+}

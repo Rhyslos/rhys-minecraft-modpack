@@ -1,6 +1,28 @@
 {
-  "about": "Armour you put together yourself, chainmail, ranger armour and capes.",
+  "about": "Armour you put together yourself, chainmail, ranger armour, capes, bows, arrows and quivers.",
   "groups": [
+    {
+      "title": "Bows",
+      "items": [
+        "*_bow",
+        "longbow",
+        "warbow",
+        "bow_grip",
+        "sinew",
+        "dried_sinew",
+        "*_string"
+      ]
+    },
+    {
+      "title": "Arrows and quivers",
+      "items": [
+        "*_quiver",
+        "*_arrow",
+        "*_arrowhead",
+        "*_shaft",
+        "*_fletching"
+      ]
+    },
     {
       "title": "Capes and patterns",
       "items": [
@@ -48,9 +70,27 @@
     }
   ],
   "find": {
+    "sinew": "Cows, goats, horses, donkeys, llamas, camels and polar bears drop 1 or 2. Babies have none.",
     "grand_masters_pattern": "The Grand Master blacksmith sells it for 2000 coins. Later there will also be a really hard quest for it."
   },
   "use": {
+    "crude_bow": "Weak, short range and breaks quickly, but you can make it on the first day.",
+    "hunting_bow": "A dependable bow for every day.",
+    "longbow": "Takes longer to draw than the hunting bow, but shoots further and hits harder. It can't be used while riding.",
+    "recurve_bow": "Quick to draw, and you can keep moving while you do. The best bow for riding.",
+    "warbow": "Shoots really far and hits really hard. You crawl while it is drawn, and it can't be used while riding.",
+    "sinew": "Hang it on a [[rhys_survival:pelt_drying_rack]] for a day. It needs no scraping or salt.",
+    "dried_sinew": "Twist it into bow string, or glue it into a [[recurve_bow]].",
+    "sinew_string": "String for the [[hunting_bow]] and the [[longbow]].",
+    "silk_string": "The strongest string, for the [[recurve_bow]] and the [[warbow]].",
+    "bow_grip": "Every good bow needs one.",
+    "arrow_shaft": "Craft it with an arrowhead and fletching.",
+    "feather_fletching parchment_fletching": "Craft it with an arrowhead and a shaft. Both kinds are just as good.",
+    "flint_arrowhead hunting_arrowhead bodkin_arrowhead fire_arrowhead": "Craft it with an [[arrow_shaft]] and fletching.",
+    "hunting_arrow": "Hurts animals 60% more, and half the time they drop an extra pelt. It is poor against armour.",
+    "bodkin_arrow": "Goes through half of any armour, also plate.",
+    "fire_arrow": "Sets what it hits on fire. It burns up, so you can't pick it up again. Water puts it out.",
+    "*_quiver": "Right-click to wear it, or put it in its slot in the inventory. Press <kbd>R</kbd> to switch arrows, and sneak while you press it to fill the quiver. See [[guide:archery]].",
     "cape": "Craft it together with any armour for the chest. Craft that armour alone to take the cape off again. Dye it in a crafting grid, like leather armour. See [[guide:armour]].",
     "soldiers_pattern northern_pattern knights_pattern heavy_knights_pattern grand_masters_pattern": "Right-click to learn the shapes on it. From then on you can pick them at the [[minecraft:anvil|anvil]]. You keep the pattern, so give it to a friend.",
     "one_shouldered_pattern lamellar_pattern hardened_leather_pattern": "Craft it together with a leather piece to give the piece a new shape. You keep the pattern. Do it again to change it back.",
@@ -67,6 +107,12 @@
       "title": "Armour",
       "text": "Plate, chainmail or leather, the shapes, and capes.",
       "order": 35
+    },
+    {
+      "id": "archery",
+      "title": "Bows, arrows and quivers",
+      "text": "Which bow to use, what each arrow does, and how the quiver works.",
+      "order": 36
     }
   ]
 }

@@ -1,0 +1,43 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "rhys_survival"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "rhys_terrain"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PDS",
+    "G S",
+    "PDS"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "D": {
+      "item": "minecraft:leather"
+    },
+    "G": {
+      "item": "rhys_combat:bow_grip"
+    },
+    "S": {
+      "item": "rhys_combat:silk_string"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:recurve_bow",
+    "count": 1
+  }
+}

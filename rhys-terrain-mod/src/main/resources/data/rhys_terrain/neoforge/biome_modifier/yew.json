@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_terrain:has_yew",
+  "features": [
+    "rhys_terrain:yew_grove",
+    "rhys_terrain:yew"
+  ],
+  "step": "vegetal_decoration"
+}

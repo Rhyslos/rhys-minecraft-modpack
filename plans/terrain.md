@@ -34,7 +34,9 @@ Minecraft builds the land from the plan, with its own caves, ores, biomes and st
 | Really tall ranges | Rare. About 360 blocks above the land, with the highest peaks around 500. |
 | Rivers | Always run downhill, join up, and end in the sea or a lake |
 | Waterfalls | Where a river drops 12 blocks or more between two bends |
-| Trees | Get fewer from about 25 blocks up, and stop at 55. None on cliffs. |
+| Forests | Most wild trees are big: about as tall as a spruce or taller, and each kind keeps its own look. Near houses and roads they're ordinary, and so are trees from saplings. |
+| Yew | Single trees in hilly forests, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
+| Trees in the mountains | Get fewer from about 25 blocks up, and stop at 55. None on cliffs. |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
 
@@ -53,7 +55,8 @@ Other mods that change the shape of the land, like Terralith and Tectonic, don't
 
 ## Later
 
-- **Yew:** the wood for longbows and the warbow. Single yews in hilly forests, and a rare grove with a few ancient ones, but no biome of its own. Old yews could also stand beside some village churches. Needs a log, leaves, planks and textures.
+- **Yew by the church:** an old one in some villages. People could mind if you cut it down.
+- **More from yew:** stairs, slabs, doors and the rest of the wood set.
 - **Keeps:** ruins or a stronghold on a mountain shoulder, with a ledge road up to it. Needs at least one building.
 - **Villages in terraces:** built up a hillside on purpose, instead of on the gentlest ground.
 

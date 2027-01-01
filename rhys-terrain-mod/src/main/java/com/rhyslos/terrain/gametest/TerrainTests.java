@@ -5,6 +5,7 @@ import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
+import com.rhyslos.terrain.trees.TreeShape;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -219,6 +220,21 @@ public final class TerrainTests {
             generator.fillFromNoise(Blender.empty(), state, structures, chunk).join();
         }
         return (System.nanoTime() - start) / 1000 / count;
+    }
+
+    /** Every kind grows tall, keeps its leaves, and is small enough to be cut down with the survival mod. */
+    @GameTest(template = "empty")
+    public static void treesAreBig(GameTestHelper helper) {
+        for (TreeShape.Kind kind : TreeShape.Kind.values()) {
+            for (int seed = 0; seed < 300; seed++) {
+                TreeShape tree = TreeShape.grow(kind, seed);
+                int tall = tree.leaves().keySet().stream().mapToInt(TreeShape.Spot::y).max().orElse(0);
+                helper.assertTrue(tall >= (kind == TreeShape.Kind.YEW ? 7 : 10), kind + " is only " + tall + " tall");
+                helper.assertTrue(tree.logs().size() < 400, kind + " has " + tree.logs().size() + " logs");
+                helper.assertTrue(tree.leaves().values().stream().allMatch(far -> far >= 1 && far <= 6), kind + " would lose leaves");
+            }
+        }
+        helper.succeed();
     }
 
     /** Mountains stay under the sky limit, and trees stop on their way up. */

@@ -29,6 +29,10 @@ public final class TerrainConfig {
             .comment("How many blocks a river has to drop from one bend to the next before it becomes a waterfall.")
             .defineInRange("waterfall", Shape.DEFAULT.waterfall(), 4, 100);
 
+    public static final ModConfigSpec.DoubleValue BIG_TREES = BUILDER
+            .comment("How many of the wild trees are big. 0 is only Minecraft's own, and 1 is only big ones. Saplings always grow into ordinary trees.")
+            .defineInRange("bigTrees", 0.88, 0, 1);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private TerrainConfig() {

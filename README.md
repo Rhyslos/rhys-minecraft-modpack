@@ -69,7 +69,8 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 | Magic and Combat | 359 | 283 | 36 | 1 |
 | Villagers | 22 | 22 | 2 | 15 |
 | Atlas | 9 | 9 | 0 | 0 |
-| **Total** | **687** | **574** | **63** | **16** |
+| Terrain | 5 | 5 | 0 | 0 |
+| **Total** | **692** | **579** | **63** | **16** |
 
 ## Working with the plans
 
@@ -80,5 +81,5 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 
 ## Not planned yet
 
-- **New biomes:** maybe a couple. Yew trees are planned, but not as a biome. See [terrain.md](plans/terrain.md).
+- **New biomes:** maybe a couple.
 - **New dimensions:** none, since that seems too extreme.

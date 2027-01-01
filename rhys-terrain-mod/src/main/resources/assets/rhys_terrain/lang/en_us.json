@@ -3,5 +3,9 @@
   "commands.rhys_terrain.other_world": "This world doesn't use the world type Rhy's World.",
   "commands.rhys_terrain.nothing": "Nothing like that nearby.",
   "commands.rhys_terrain.peak": "The highest land nearby is at %s %s %s",
-  "commands.rhys_terrain.waterfall": "The nearest waterfall is at %s %s %s"
+  "commands.rhys_terrain.waterfall": "The nearest waterfall is at %s %s %s",
+  "block.rhys_terrain.yew_log": "Yew Log",
+  "block.rhys_terrain.yew_leaves": "Yew Leaves",
+  "block.rhys_terrain.yew_planks": "Yew Planks",
+  "block.rhys_terrain.yew_sapling": "Yew Sapling"
 }

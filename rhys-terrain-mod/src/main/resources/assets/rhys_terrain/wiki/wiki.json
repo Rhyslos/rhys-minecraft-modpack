@@ -1,5 +1,24 @@
 {
   "about": "A world type with real mountain ranges, rivers that run to the sea, waterfalls and lakes.",
+  "groups": [
+    {
+      "title": "Yew",
+      "items": [
+        "yew_log",
+        "yew_planks",
+        "yew_leaves",
+        "yew_sapling"
+      ]
+    }
+  ],
+  "find": {
+    "yew_log": "Yews stand alone in hilly forests, dark and wide, and reach almost down to the ground. Now and then there's a small grove of really old ones.",
+    "yew_sapling": "Break the leaves of a yew. Some of them drop one.",
+    "yew_leaves": "Cut them from a yew with shears."
+  },
+  "use": {
+    "yew_log": "A tough and springy wood, good for bows."
+  },
   "pages": [
     {
       "id": "terrain",

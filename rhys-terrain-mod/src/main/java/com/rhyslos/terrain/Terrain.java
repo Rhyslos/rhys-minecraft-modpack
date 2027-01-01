@@ -3,6 +3,9 @@ package com.rhyslos.terrain;
 import com.mojang.serialization.MapCodec;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.wiki.Wiki;
+import com.rhyslos.terrain.registry.ModBlocks;
+import com.rhyslos.terrain.registry.ModItems;
+import com.rhyslos.terrain.trees.YewFeature;
 import com.rhyslos.terrain.world.FoundationFeature;
 import com.rhyslos.terrain.world.PlanFunction;
 import com.rhyslos.terrain.world.RockFeature;
@@ -40,11 +43,16 @@ public class Terrain {
         FUNCTIONS.register("plan", () -> PlanFunction.MAP_CODEC);
         SURFACES.register("vanilla", () -> VanillaSurface.MAP_CODEC);
         FEATURES.register("water", WaterFeature::new);
+        FEATURES.register("yew", () -> new YewFeature(false));
+        FEATURES.register("yew_grove", () -> new YewFeature(true));
         FEATURES.register("rock", RockFeature::new);
         FEATURES.register("foundation", FoundationFeature::new);
     }
 
     public Terrain(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        modBus.addListener(ModItems::addToTabs);
         FUNCTIONS.register(modBus);
         SURFACES.register(modBus);
         FEATURES.register(modBus);

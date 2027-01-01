@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "rhys_terrain:yew_log"
+    }
+  ],
+  "result": {
+    "id": "rhys_terrain:yew_planks",
+    "count": 4
+  }
+}

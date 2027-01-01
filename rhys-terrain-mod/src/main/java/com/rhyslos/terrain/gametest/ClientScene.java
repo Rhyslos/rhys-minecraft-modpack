@@ -6,12 +6,18 @@ import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Tile;
+import com.rhyslos.terrain.trees.BigTrees;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,7 +29,7 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew"};
     private static int step = -1;
     private static int waited;
 
@@ -78,6 +84,10 @@ public final class ClientScene {
                 case 4 -> village(player.serverLevel());
                 case 5 -> onRoad(plan, false);
                 case 6 -> highest(plan, 0, 0, 7000);
+                case 7 -> biome(player.serverLevel(), Biomes.FOREST);
+                case 8 -> biome(player.serverLevel(), Biomes.BIRCH_FOREST);
+                case 9 -> biome(player.serverLevel(), Biomes.DARK_FOREST);
+                case 10 -> yew(player.serverLevel());
                 default -> new int[]{0, 100, 0};
             };
             if (at == null) {
@@ -85,7 +95,7 @@ public final class ClientScene {
                 return;
             }
             LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
-            int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : 130;
+            int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : now >= 7 ? now == 10 ? 22 : 40 : 130;
             // From the side with the lowest land, so nothing is in the way.
             double best = 1e9;
             double turn = 0;
@@ -101,8 +111,8 @@ public final class ClientScene {
             }
             double x = at[0] + Math.sin(turn) * far;
             double z = at[2] + Math.cos(turn) * far;
-            double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : at[1] - 10);
-            double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 ? at[1] : at[1] - 30);
+            double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : now >= 7 ? at[1] + (now == 10 ? 7 : 26) : at[1] - 10);
+            double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
             player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
         });
     }
@@ -174,6 +184,28 @@ public final class ClientScene {
         }
         LogUtils.getLogger().info("rhys_terrain: {} of {} roads end in a real village", real, all);
         return best;
+    }
+
+    private static int[] biome(ServerLevel level, ResourceKey<Biome> wanted) {
+        var found = level.findClosestBiome3d(biome -> biome.is(wanted), new BlockPos(0, 80, 0), 5000, 64, 64);
+        if (found == null) {
+            return null;
+        }
+        // A bit further in than the very edge.
+        BlockPos pos = found.getFirst();
+        int x = pos.getX() + Integer.signum(pos.getX()) * 50;
+        int z = pos.getZ() + Integer.signum(pos.getZ()) * 50;
+        return new int[]{x, WorldPlan.current().plan().top(x, z), z};
+    }
+
+    /** One grown by hand on a field, next to where the villages are. */
+    private static int[] yew(ServerLevel level) {
+        int[] at = biome(level, Biomes.PLAINS);
+        if (at != null) {
+            BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(at[0], 0, at[2]));
+            LogUtils.getLogger().info("rhys_terrain: a yew grew: {}, and an old one: {}", BigTrees.placeYew(level, pos, false, level.random), BigTrees.placeYew(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.offset(16, 0, 4)), true, level.random));
+        }
+        return at;
     }
 
     private static int[] waterfall(Plan plan) {

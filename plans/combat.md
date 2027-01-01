@@ -78,22 +78,22 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 | Dual swords | Fast hits and pressure | Little protection |
 | Spear | Keeping enemies at a distance, and good on horseback | Bad when they get close |
 | Battle axe | Breaking shields and armour | Slow to recover after a miss |
-| Daggers | Sneak attacks and hits from behind | Tiny reach |
+| Daggers | Very quick, and made for dodging in and out | Low damage, tiny reach |
 
 **Parrying and blocking:** you can parry and block with swords as well as shields. Blocking at the last moment throws the enemy off balance, open for a stronger hit. A shield makes it more forgiving.
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. He has signed off on those too. The normal sword, with a shield (slash, slash, and a punch with the rim of the shield that knocks them off balance) and alone, and throwing the spear are built and wait for his word.
+Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. He has signed off on those too. The normal sword, with a shield (slash, slash, and a punch with the rim of the shield that knocks them off balance) and alone, throwing the spear, and the daggers are built and wait for his word. Daggers are held one in each hand: two quick slashes and a cross with both, a leap with both points for the heavy hit, and a low dash right after a dodge. There is no sneak attack, because there will be no stealth.
 
-Built for the two-handed sword, the battle axe, the spear, and every normal sword with or without a shield: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
+Built for the two-handed sword, the battle axe, the spear, daggers, and every normal sword with or without a shield: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
 
 Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
 
 - **Swings have weight.** They start, hit and recover, like the smithing hammer.
 - **You step into your attacks.** The swing itself carries you a little forward, towards where you aim, and you can't walk around freely until it's done. That way nobody can swing while backing away or circling to avoid getting hit. Games that do this well: Epic Fight, The Witcher and Assassin's Creed. One cut is almost one block. It doesn't turn you towards enemies, you aim yourself. And it can carry you off a cliff, so look where you swing.
 - **Combos and heavy hits:** clicking in rhythm gives a combo, and holding the button gives a heavy hit.
-- **Each weapon reaches differently.** Daggers hit one enemy, and the spear hits in a line.
+- **Each weapon reaches differently.** Daggers hit one enemy, can dodge out of their own attacks and dash back in, and the spear hits in a line.
 - **Two-handed sword:** versatile, with wide cuts, thrusts, parries and quick changes between them. Think of Aragorn, and the Warden in For Honor.
 - **Up and down:** aiming high or low turns any attack into a stab with longer reach, so flying enemies and things below you can be hit.
 
@@ -128,13 +128,15 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 - **Zombies** are simpler. One is easy, and a swarm is dangerous.
 - **Everyone attacks at once.** They don't wait for their turn, so where you stand matters.
 
-#### Shield types (maybe)
+#### Shield types
 
 | Shield | What it's like |
 | --- | --- |
 | Round Viking shield | Light and quick, best for parrying |
 | Kite shield | A bit of everything, and works on horseback |
-| Big square shield | Extra protection that covers almost all of you, even from arrows, but you move slowly |
+| Tower shield (big and square) | Extra protection that covers almost all of you, even from arrows, but you move slowly |
+
+All three are built. The round one doesn't cover your sides, the kite shield costs half the stamina on a horse, and the tower shield lets only a quarter of a heavy hit through. Skeletons with a sword and shield carry one of the three. Minecraft's own shield still works, and is like the kite shield.
 
 ### Stamina
 
@@ -207,7 +209,7 @@ A crafted quiver holds your arrows.
 - Most arrows can be picked up again, including ones that hit a mob.
 - One feather fletches 4 arrows, and one iron nugget makes 2 arrowheads. With the Blacksmithing mod, one ingot makes 16 at the anvil.
 
-Built so far: all five bows, the flint, hunting, bodkin and fire arrows, both quivers and the fletching table. The flint arrow is Minecraft's own arrow with a new name, and the hunting bow takes the place of its bow. Crossbows and bolts come later.
+Built so far: all five bows, the flint, hunting, bodkin and fire arrows, both quivers and the fletching table. The flint arrow is Minecraft's own arrow with a new name, and the hunting bow takes the place of its bow. The crossbows and the flint, hunting, bodkin and fire bolts are built too. Bolts don't fit bows, and arrows don't fit crossbows, but a quiver holds both. Minecraft's own crossbow can't be made any more, but pillagers still carry it. The grappling hook is left.
 
 #### Crossbows
 
@@ -245,7 +247,7 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | --- | --- | --- | --- | --- |
 | Two-handed sword | 6 | 1 | 1 | 6 metals. 1 shared model |
 | Battle axe | 6 | 1 | 1 | 6 metals. 1 shared model |
-| Daggers | 6 | 1 | 0 | 6 metals |
+| Daggers | 6 | 1 | 1 | 6 metals. 1 shared model |
 | Spears | 6 | 1 | 1 | 6 metals. 1 shared model |
 | 3 shields | 3 | 3 | 3 | Models: round, kite, big square |
 | 5 bows | 20 | 20 | 0 | Each: resting and 3 draw stages |
@@ -255,7 +257,7 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | Bolts | 10 | 3 | 0 | Shaft, fletching, and 4 bolts as icon and in flight |
 | 2 quivers | 4 | 4 | 1 | Icons and worn textures. 1 shared model |
 | Stamina and ability icons | 4 | 4 | 0 | Stamina bar and the 3 abilities named so far |
-| **Total** | **99** | **66** | **7** |  |
+| **Total** | **99** | **66** | **8** |  |
 
 ### Stand-ins until the 3D models are ready
 
@@ -278,10 +280,10 @@ A proposal from Claude. Each step should be playable before the next one starts.
 3. ~~Quiver and switching arrows, with the bonus from medium armour~~ (done)
 4. ~~Stamina, dodging, blocking and parrying with normal swords~~ (built, waiting for playtesting)
 5. ~~Two-handed sword, battle axe and spear~~ (built, waiting for playtesting)
-6. Dual wielding and daggers
-7. The three shields
+6. ~~Daggers~~ (built, waiting for playtesting) and dual swords
+7. ~~The three shields~~ (built, waiting for playtesting)
 8. Weapon proficiency and the first abilities
-9. Crossbows, bolts and the shot grappling hook
+9. ~~Crossbows and bolts~~ (built, waiting for playtesting) and the shot grappling hook
 10. Smarter enemies
 
 ## Still to decide

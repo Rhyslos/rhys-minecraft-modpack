@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, Atlas, and Terrain are ready for playtesting. Combat has its armour, bows, arrows, quivers, two-handed swords, battle axes, spears, and sword and shield so far, on its own branch. Magic is planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, Atlas, and Terrain are ready for playtesting. Combat has its armour, bows, crossbows, quivers, two-handed swords, battle axes, spears, daggers and shields so far, on its own branch. Magic is planned, but not started.
 
 ## The mods
 

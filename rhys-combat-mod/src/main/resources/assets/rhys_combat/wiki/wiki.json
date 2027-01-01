@@ -1,12 +1,28 @@
 {
-  "about": "Two-handed swords, battle axes, spears, armour you put together yourself, chainmail, ranger armour, capes, bows, arrows and quivers.",
+  "about": "Two-handed swords, battle axes, spears, daggers, shields, armour you put together yourself, chainmail, ranger armour, capes, bows, crossbows, arrows and quivers.",
   "groups": [
     {
       "title": "Two-handed weapons",
       "items": [
         "*_two_handed_sword",
         "*_battle_axe",
-        "*_spear"
+        "*_spear",
+        "*_daggers"
+      ]
+    },
+    {
+      "title": "Shields",
+      "items": [
+        "*_shield"
+      ]
+    },
+    {
+      "title": "Crossbows and bolts",
+      "items": [
+        "*_crossbow",
+        "iron_trigger",
+        "*_bolt",
+        "bolt_*"
       ]
     },
     {
@@ -78,6 +94,9 @@
     }
   ],
   "find": {
+    "*_shield": "Some skeletons carry one, and now and then they drop it.",
+    "light_crossbow": "Archers and hunters sell it.",
+    "hand_crossbow": "Archers sell it.",
     "*_two_handed_sword *_battle_axe *_spear": "Some skeletons and wither skeletons carry one, and now and then they drop it.",
     "crude_bow": "Skeletons and bogged carry one, and now and then they drop it.",
     "hunting_bow": "Skeletons and strays carry one, and now and then they drop it. Archers and hunters sell it too.",
@@ -87,6 +106,16 @@
   },
   "use": {
     "*_spear": "Reaches the furthest, but hits only half as hard up close. Hold the button to spin, which pushes everyone around you away. Hits up to twice as hard from a galloping horse. Press <kbd>G</kbd> to throw it, and pick it up again afterwards. See [[guide:fighting]].",
+    "*_daggers": "One in each hand. They do little damage, but they are very quick. Dodge out of any attack, and attack right after a dodge to dash back in. See [[guide:fighting]].",
+    "round_shield": "The best one to parry with: you have twice as long as with the other shields. It doesn't cover your sides, and blocking with it costs the most stamina.",
+    "kite_shield": "A bit of everything. On a horse, blocking with it costs half the stamina.",
+    "tower_shield": "Covers almost all of you, and blocking with it costs little stamina. But you walk slower with it, and it is hard to parry with.",
+    "light_crossbow": "Stays loaded, easy to aim, and hits hard. Takes longer to load than a bow.",
+    "hand_crossbow": "Weaker, but you can hold a shield or a torch in the other hand. The only crossbow you can load on a horse.",
+    "heavy_crossbow": "Goes through a third of any armour, and through most of it with a [[bodkin_bolt]]. You have to stand still for about three seconds to load it.",
+    "iron_trigger": "Every crossbow needs one.",
+    "bolt_shaft bolt_fletching": "Craft them together with an arrowhead to make a bolt.",
+    "*_bolt": "For crossbows only. Bows can't shoot it. It does the same as the arrow with the same head.",
     "*_battle_axe": "The same moves as the two-handed sword, but slower and harder. A third of any armour doesn't help against it, and it breaks what it hits. Don't miss. See [[guide:fighting]].",
     "*_two_handed_sword": "Click for a cut, hold for a heavy hit, and right-click to block. See [[guide:fighting]].",
     "crude_bow": "Weak, short range and breaks quickly, but you can make it on the first day.",
@@ -125,14 +154,14 @@
     },
     {
       "id": "fighting",
-      "title": "Swords, shields, battle axes and spears",
+      "title": "Swords, shields, daggers, battle axes and spears",
       "text": "Cuts, heavy hits, parrying, dodging and stamina.",
       "order": 34
     },
     {
       "id": "archery",
-      "title": "Bows, arrows and quivers",
-      "text": "Which bow to use, what each arrow does, and how the quiver works.",
+      "title": "Bows, crossbows and quivers",
+      "text": "Which bow or crossbow to use, what each arrow does, and how the quiver works.",
       "order": 36
     }
   ]

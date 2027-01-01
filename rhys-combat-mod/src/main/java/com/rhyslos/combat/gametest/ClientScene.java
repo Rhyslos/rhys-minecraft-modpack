@@ -587,7 +587,7 @@ public final class ClientScene {
             case 1470 -> Scene.picture("119c");
             case 1480 -> {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-                Scene.run("kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0 0 6", "effect give @a minecraft:resistance 1000 4 true");
+                Scene.run("tp @e[type=!player] 300 -60 0", "clear @a", "tp @a 0.5 -60 0 0 6", "effect give @a minecraft:resistance 1000 4 true");
                 Scene.server(player -> {
                     dress(player, SETS[6]);
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.STEEL).get()));
@@ -641,7 +641,8 @@ public final class ClientScene {
             case 1615 -> {
                 Scene.picture("122b-in-the-inventory");
                 minecraft.setScreen(null);
-                Scene.run("kill @e[type=!player]");
+                minecraft.options.hideGui = false;
+                Scene.run("tp @e[type=!player] 300 -60 0");
                 Scene.server(player -> {
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
                     player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.TOWER).get()));

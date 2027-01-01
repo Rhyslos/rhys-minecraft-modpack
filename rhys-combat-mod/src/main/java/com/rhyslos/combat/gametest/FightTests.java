@@ -222,6 +222,7 @@ public class FightTests {
         look(player, 0);
         player.doTick();
         LivingEntity front = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 1, 3));
+        LivingEntity beside = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(5, 1, 2));
         Fighter fighter = Fighter.of(player);
         Fight.cut(player, false);
         player.setOnGround(true);
@@ -230,6 +231,7 @@ public class FightTests {
         helper.runAfterDelay(8, () -> {
             first[0] = lost(front);
             helper.assertTrue(first[0] > 2 && first[0] < 5, "the first slash did " + first[0]);
+            helper.assertTrue(lost(beside) == 0, "daggers only hit one");
             helper.assertTrue(!fighter.isBusy(), "after eight ticks it should be ready for the next");
             player.setOnGround(true);
             Fight.dodge(player, 180);

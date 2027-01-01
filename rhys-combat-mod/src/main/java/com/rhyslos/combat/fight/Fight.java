@@ -50,6 +50,10 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
 /** The rules for fighting with two-handed weapons. Skeletons follow the same ones as players. */
 public final class Fight {
     /** What a player's game asks for. */
@@ -325,8 +329,14 @@ public final class Fight {
         sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
         ItemStack sword = attacker.getMainHandItem();
         boolean hit = false;
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(fighter.style().reach(move) + 1))) {
-            if (reaches(attacker, target, move) && hit(level, attacker, target, sword, fighter)) {
+        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(fighter.style().reach(move) + 1), target -> reaches(attacker, target, move));
+        if (fighter.style() == Style.DAGGERS && targets.size() > 1) {
+            // Too short for more than one, so it's the one you look at the most.
+            Vec3 look = attacker.getViewVector(1);
+            targets = List.of(Collections.max(targets, Comparator.comparingDouble(target -> target.getBoundingBox().getCenter().subtract(attacker.getEyePosition()).multiply(1, 0, 1).normalize().dot(look))));
+        }
+        for (LivingEntity target : targets) {
+            if (hit(level, attacker, target, sword, fighter)) {
                 hit = true;
             }
         }

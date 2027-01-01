@@ -418,13 +418,13 @@ public final class VillageMap {
     /** Around half the forks have a few buildings, and so do most roads of some length. Long ones have smaller things on the way too. */
     private int[] stops(Spot from, Spot to, int[] x, int[] z, int fork, List<Road> older) {
         long luck = Math.floorMod(Mth.murmurHash3Mixer((int) (from.hash ^ to.hash >>> 9)), 100L);
-        int big = fork >= 0 && luck < 55 ? flattest(x, z, fork - 50, fork + 50, older) : -1;
-        if (big < 0 && x.length > 300 && luck < 75) {
+        int big = fork >= 0 && luck < 60 ? flattest(x, z, fork - 50, fork + 50, older) : -1;
+        if (big < 0 && x.length > 300 && luck < 88) {
             big = flattest(x, z, x.length / 3, x.length * 2 / 3, older);
         }
         List<Integer> stops = new ArrayList<>(List.of(big));
         for (int i = ALONE + 20; i < x.length - ALONE - 60; i += 190) {
-            if (Math.floorMod(Mth.getSeed(x[i], 23, z[i]) >> 18, 100L) < 55 && (big < 0 || Math.abs(big - i - 20) > 150)) {
+            if (Math.floorMod(Mth.getSeed(x[i], 23, z[i]) >> 18, 100L) < 75 && (big < 0 || Math.abs(big - i - 20) > 150)) {
                 int small = flattest(x, z, i, i + 50, older);
                 if (small >= 0) {
                     stops.add(small);
@@ -437,7 +437,7 @@ public final class VillageMap {
     /** The flattest dry place on this part of the road, if it's flat enough and there isn't anything close by already. Otherwise -1. */
     private int flattest(int[] x, int[] z, int first, int last, List<Road> older) {
         int best = -1;
-        int least = 18;
+        int least = 24;
         for (int i = Math.max(ALONE, first); i <= Math.min(x.length - ALONE, last); i += 8) {
             int uneven = uneven(x[i], z[i]);
             if (uneven < least) {
@@ -665,7 +665,7 @@ public final class VillageMap {
             List<BoundingBox> taken = new ArrayList<>(boxes(road, middle, 50));
             joined.getOrDefault(link, List.of()).forEach(other -> taken.addAll(boxes(other, middle, 50)));
             for (Kind kind : stop.kinds) {
-                int least = 10;
+                int least = 13;
                 BoundingBox found = null;
                 for (int i = 0; i < 200; i++) {
                     double turn = random.nextDouble() * Math.PI * 2;
@@ -711,7 +711,15 @@ public final class VillageMap {
     public boolean buildInns(WorldGenLevel level, ChunkPos chunk) {
         boolean placed = false;
         BoundingBox part = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight(), chunk.getMaxBlockZ());
-        for (Inn inn : inns(chunk)) {
+        List<Inn> near = inns(chunk);
+        for (Inn inn : near) {
+            inn.buildings.forEach((kind, origin) -> {
+                if (Buildings.box(kind, origin).intersects(part.minX() - Buildings.SLOPE, part.minZ() - Buildings.SLOPE, part.maxX() + Buildings.SLOPE, part.maxZ() + Buildings.SLOPE)) {
+                    Buildings.grade(level, part, kind, origin, Buildings.SLOPE);
+                }
+            });
+        }
+        for (Inn inn : near) {
             for (Map.Entry<Kind, BlockPos> building : inn.buildings.entrySet()) {
                 BoundingBox box = Buildings.box(building.getKey(), building.getValue());
                 if (box.intersects(part.minX(), part.minZ() - 1, part.maxX(), part.maxZ())) {

@@ -142,7 +142,7 @@ jobs:
           watch=$!
           timeout 1020 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; grep -E -A25 '^"(Server|Render) thread|^"Worker-Main' stacks.txt | head -n 400; head -n 40 $scene/crash-reports/*.txt; exit 1)
           kill $watch || true
-          grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
+          grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 90 || true
           ls $scene/pictures
           if [ "$mod" = rhys-music-mod ]; then python3 test_music.py listen; unset ALSOFT_CONF; fi
           ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_|rhylib|Crash'

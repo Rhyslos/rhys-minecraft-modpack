@@ -116,7 +116,10 @@ public final class ClientScene {
                     next();
                 }
             }
-            case 2 -> picture(200, "40-village", player -> look(player, Kind.CHURCH));
+            case 2 -> picture(200, "40-village", player -> {
+                checkDoors(player.serverLevel());
+                look(player, Kind.CHURCH);
+            });
             case 3 -> picture(60, "41-church", player -> look(player, Kind.TAVERN));
             case 4 -> picture(60, "42-tavern", player -> look(player, Kind.MARKET));
             case 5 -> picture(60, "43-market", player -> look(player, Kind.FORGE));
@@ -351,5 +354,21 @@ public final class ClientScene {
         int ahead = start ? here + 12 : here - 12;
         float yaw = (float) Math.toDegrees(Math.atan2(-(road.x()[ahead] - road.x()[here]), road.z()[ahead] - road.z()[here]));
         view(player, new BlockPos(road.x()[here], 64, road.z()[here]), up, yaw, pitch);
+    }
+
+    /** Nobody can use a door that's high up in the air or down in a hole. */
+    private static void checkDoors(net.minecraft.server.level.ServerLevel level) {
+        for (Kind kind : Kind.values()) {
+            if (village.building(kind) == null || kind == Kind.MARKET || kind == Kind.FIELD) {
+                continue;
+            }
+            var box = village.building(kind);
+            int floor = box.minY() + 1;
+            int outside = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, box.minX() + kind.width / 2, box.maxZ() + 2) - 1;
+            LogUtils.getLogger().info("rhys_villagers: the floor of the {} is at {}, and the ground outside at {}", kind, floor, outside);
+            if (Math.abs(floor - outside) > 1) {
+                throw new IllegalStateException("Nobody can get in through the door of the " + kind);
+            }
+        }
     }
 }

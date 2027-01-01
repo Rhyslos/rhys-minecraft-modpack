@@ -204,6 +204,7 @@ public final class Buildings {
 
     /** @param village decides the style, so every building in a village matches */
     public static BlockPos build(ServerLevel level, Kind kind, BlockPos origin, BlockPos village) {
+        grade(level, null, kind, origin, 3);
         new Buildings(level, null, origin, kind, Style.of(level.getBiome(village))).build();
         // Anyone who stood where the walls are now steps inside.
         BlockPos inside = kind.workplace(origin);
@@ -216,6 +217,40 @@ public final class Buildings {
     /** Puts up the part of a building that's in the piece of land being made. Called again for the other parts. */
     public static void buildPart(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, Style style) {
         new Buildings(level, part, origin, kind, style).build();
+    }
+
+    /** Blocks around a building where the ground is made to fit it. */
+    public static final int SLOPE = 5;
+
+    /**
+     * Banks the earth up or digs it away around a building, so it never stands on a pillar or in a hole.
+     * Right outside the walls it's level with the floor, and from there it goes at most one block up or down for every step.
+     */
+    public static void grade(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, int reach) {
+        for (int x = -reach; x < kind.width + reach; x++) {
+            for (int z = -reach; z < kind.depth + reach; z++) {
+                int out = Math.max(Math.max(-x, x - kind.width + 1), Math.max(-z, z - kind.depth + 1));
+                BlockPos column = origin.offset(x, 0, z);
+                if (out < 1 || part != null && !part.isInside(column)) {
+                    continue;
+                }
+                int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR, column.getX(), column.getZ()) - 1;
+                int wanted = Math.clamp(ground, origin.getY() - (out - 1), origin.getY() + (out - 1));
+                BlockState top = level.getBlockState(column.atY(ground));
+                BlockState above = level.getBlockState(column.atY(ground + 1));
+                // Roads, other buildings, trees and water stay the way they are.
+                if (wanted == ground || Math.abs(wanted - ground) > 9 || !isNatural(top) || !above.getFluidState().isEmpty() || !above.isAir() && !above.canBeReplaced()) {
+                    continue;
+                }
+                for (int y = ground; y < wanted; y++) {
+                    level.setBlock(column.atY(y), top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top, Block.UPDATE_CLIENTS);
+                }
+                for (int y = Math.max(ground, wanted) + 2; y > wanted; y--) {
+                    level.setBlock(column.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                level.setBlock(column.atY(wanted), top, Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     private void put(BlockPos pos, BlockState state, int flags) {

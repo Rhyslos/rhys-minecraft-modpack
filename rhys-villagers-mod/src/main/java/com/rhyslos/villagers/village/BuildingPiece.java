@@ -34,10 +34,10 @@ public class BuildingPiece extends StructurePiece {
         style = Style.valueOf(tag.getString("Style"));
     }
 
-    /** With the doorstep and the sign in front. */
+    /** With the doorstep and the sign in front. Minecraft levels the land around a piece so it ends right below it, and that has to be the floor. */
     private static BoundingBox room(Kind kind, BlockPos origin) {
         BoundingBox box = Buildings.box(kind, origin);
-        return new BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ() + 1);
+        return new BoundingBox(box.minX(), origin.getY() + 1, box.minZ(), box.maxX(), box.maxY(), box.maxZ() + 1);
     }
 
     public Kind kind() {

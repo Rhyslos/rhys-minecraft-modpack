@@ -123,18 +123,59 @@ public final class TerrainTests {
             helper.assertTrue(same > all * 0.93, "Only " + same + " of " + all + " places are as high as planned");
 
             Map<String, Integer> biomes = new TreeMap<>();
-            for (int x = -3000; x < 3000; x += 64) {
-                for (int z = -3000; z < 3000; z += 64) {
-                    Holder<Biome> biome = source.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(world.plan().ground(x, z)), QuartPos.fromBlock(z), state.sampler());
-                    biomes.merge(biome.unwrapKey().orElseThrow().location().getPath(), 1, Integer::sum);
-                }
+            String[] map = new String[SIDE * SIDE];
+            for (int i = 0; i < map.length; i++) {
+                int x = (i % SIDE - SIDE / 2) * 16;
+                int z = (i / SIDE - SIDE / 2) * 16;
+                Holder<Biome> biome = source.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(world.plan().ground(x, z)), QuartPos.fromBlock(z), state.sampler());
+                map[i] = biome.unwrapKey().orElseThrow().location().getPath();
+                biomes.merge(map[i], 1, Integer::sum);
             }
             LogUtils.getLogger().info("Biomes: {}", biomes);
+            int[] patches = patches(map);
+            LogUtils.getLogger().info("{} of {} patches of land are smaller than 64 by 64 blocks, and they cover {} of {} squares", patches[0], patches[1], patches[2], map.length);
             helper.assertTrue(biomes.size() > 15, "Only these biomes: " + biomes);
         } finally {
             WorldPlan.use(before);
         }
         helper.succeed();
+    }
+
+    private static final int SIDE = 260;
+
+    /** How many patches of the same biome are tiny, how many there are, and how many squares the tiny ones cover. Water and beaches are narrow on purpose. */
+    private static int[] patches(String[] map) {
+        boolean[] seen = new boolean[map.length];
+        int[] patch = new int[map.length];
+        int tiny = 0;
+        int all = 0;
+        int squares = 0;
+        for (int i = 0; i < map.length; i++) {
+            if (seen[i] || map[i].matches(".*(river|ocean|beach|shore).*")) {
+                continue;
+            }
+            int size = 0;
+            boolean atEdge = false;
+            patch[size++] = i;
+            seen[i] = true;
+            for (int p = 0; p < size; p++) {
+                for (int side : new int[]{1, -1, SIDE, -SIDE}) {
+                    int next = patch[p] + side;
+                    if (next < 0 || next >= map.length || Math.abs(next % SIDE - patch[p] % SIDE) > 1) {
+                        atEdge = true;
+                    } else if (!seen[next] && map[next].equals(map[i])) {
+                        seen[next] = true;
+                        patch[size++] = next;
+                    }
+                }
+            }
+            all++;
+            if (size < 16 && !atEdge) {
+                tiny++;
+                squares += size;
+            }
+        }
+        return new int[]{tiny, all, squares};
     }
 
     /** A taller world takes more work, but it shouldn't be much slower than Minecraft's own. */

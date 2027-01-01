@@ -99,6 +99,16 @@ public final class Plan {
         return (int) Math.round(land.height(land.place(x, z), x, z));
     }
 
+    /** How high this is above the lowlands, without rivers. */
+    double aboveQuick(int x, int z) {
+        Land.Place place = land.place(x, z);
+        return land.height(place, x, z) - place.floor;
+    }
+
+    double swampQuick(int x, int z) {
+        return land.place(x, z).swamp;
+    }
+
     /** A place in the same tile where water falls at least this far, as x, y and z of the top, or null. */
     public int[] waterfall(int x, int z, int drop) {
         int startX = Math.floorDiv(x, Tile.SIZE) * Tile.SIZE;

@@ -17,6 +17,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
+import java.util.HashSet;
 import java.util.Set;
 
 /** Flies to the best places in a world of our own type and takes pictures. */
@@ -151,11 +152,21 @@ public final class ClientScene {
         int real = 0;
         int all = 0;
         int[] best = null;
-        for (Landscape.Way way : Landscape.roads().near(-1500, -1500, 1500, 1500)) {
+        Set<Landscape.Way> ways = new HashSet<>();
+        for (int x = -2000; x <= 2000; x += 500) {
+            for (int z = -2000; z <= 2000; z += 500) {
+                ways.addAll(Landscape.roads().near(x, z, x + 100, z + 100));
+            }
+        }
+        for (Landscape.Way way : ways) {
             for (int i : new int[]{0, way.x().length - 1}) {
                 boolean there = level.getChunk(way.x()[i] >> 4, way.z()[i] >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream().anyMatch(start -> start.isValid() && start.getPieces().size() > 10);
                 all++;
                 real += there ? 1 : 0;
+                if (!there) {
+                    LogUtils.getLogger().info("rhys_terrain: no village at {} {} {} in {}", way.x()[i], way.y()[i], way.z()[i], level.getChunkSource().getGenerator().getBiomeSource()
+                            .getNoiseBiome(way.x()[i] >> 2, (int) way.y()[i] >> 2, way.z()[i] >> 2, level.getChunkSource().randomState().sampler()).unwrapKey().orElse(null));
+                }
                 if (there && (best == null || way.y()[i] > best[1])) {
                     best = new int[]{way.x()[i], (int) way.y()[i], way.z()[i]};
                 }

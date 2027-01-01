@@ -126,9 +126,9 @@ public class WorkpieceRenderer extends EntityRenderer<WorkpieceEntity> {
                     continue;
                 }
                 boolean edge = !shape.has(x - 1, y) || !shape.has(x + 1, y) || !shape.has(x, y - 1) || !shape.has(x, y + 1);
-                int color = heatColor(heat * (edge ? 0.7F : 1), own(kind));
+                int color = heatColor(heat * (edge ? Mth.lerp(heat, 0.7F, 0.9F) : 1), own(kind));
                 if (ownColours) {
-                    color = blend(Math.min(heat * 1.2F, 0.65F), shape.color(x, y), color);
+                    color = blend(Math.min(heat * 2, 0.8F), shape.color(x, y), color);
                 }
                 // A little rough, like real metal.
                 float rough = 0.93F + ((x * 73 ^ y * 151) & 7) / 7F * 0.1F;

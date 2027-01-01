@@ -125,7 +125,7 @@ public final class Quenching {
         } else {
             stack.set(ModComponents.HOT, new Hot(now + Math.max(Math.round(Hot.life(Metal.of(stack)) * dip.warmth * (1 - done)), 30)));
             // It steams less and less.
-            level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.1, at.z, 1 + Math.round(3 * (1 - done)), 0.12, 0.05, 0.12, 0.01);
+            level.sendParticles(ParticleTypes.WHITE_SMOKE, at.x, at.y + 0.1, at.z, 1 + Math.round(2 * (1 - done)), 0.15, 0.05, 0.15, 0.015);
             if (level.random.nextFloat() < 0.5F * (1 - done)) {
                 level.playSound(null, BlockPos.containing(at), SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.12F, 1.6F);
             }

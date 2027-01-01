@@ -109,11 +109,13 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Brick forge:** bricks around a crude furnace. With bellows next to it, it also makes iron, and steel from an iron ingot and 2 coal or charcoal.
 - **Bellows:** wood, leather and nails. One pump lasts 30 seconds, and a water wheel next to it keeps it going.
 - **Foundry:** steel, gears and deepslate bricks around a forge. Needs a crucible beside it, bellows run by a water wheel, and a mould. Mithril, sinanite and netherite also need rhycorium briquettes as fuel. Makes 4 at a time. It only makes ingots, including mithril and sinanite, and netherite from 4 scrap and 4 gold. Everything else is hammered by hand.
-- **Heating:** ingots by themselves come out hot. Hot metal cools after 90 seconds, and gets darker while it does.
+- **Heating in a hearth:** a hollow slab made of 5 bricks, on top of a brick forge or foundry. Right-click to lay ingots in the fire, up to 4, or one unfinished piece. The metal gets more and more orange, and glistens when it's ready. Take it out with tongs. It can't burn, and if you take it early it's only as hot as it got.
+- **Times:** in a brick forge, copper takes 10 seconds to heat, iron 12, steel 14, mithril 18 and netherite 20. It can be hammered for 18 to 25 seconds after that, longer for better metals. A crude furnace takes half as long again and gives a little less time. A foundry is a quarter faster and gives a little more.
+- **The crude furnace** heats ingots inside, like before.
 - **Tongs:** 4 sticks and a copper ingot. Hold them in one hand to carry hot metal. Without them it burns you after a few seconds.
 - **Laying metal on the anvil:** right-click with hot ingots and tongs, and pick what to make from the list. Sticks and leather straps are taken at the same time, so the piece is finished when it's cooled. Copper and bronze can be done on a flat stone with a stone mallet. Everything else needs an anvil and a smithing hammer.
 - **Hammering:** a spot on the metal glows and fades. Aim at it, hold left click to lift the hammer, and let go when it glows the most. If you hold it before the hammer is ready, it goes up as soon as it can. The spot moves after each hit, and each hit changes the shape. Nails take 4 hits, a sword 10 and a breastplate 16, because bigger pieces have more metal. A clear ring and lots of sparks mean a good hit.
-- **Armour is made in pieces**, and strapped together at a crafting table with leather straps. It takes the same amount of metal as before, and gets the average quality of its pieces.
+- **Armour is made in pieces**, and strapped together with leather straps: copper and bronze at a crafting table, and iron and better on an armour stand. Hang the pieces on the stand with right-click, use the straps on it, and take the armour off with an empty hand. It takes the same amount of metal as before, and gets the average quality of its pieces.
 
   | Armour | Pieces |
   | --- | --- |
@@ -122,10 +124,10 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
   | Leggings | Cuisses for the thighs (4 ingots, 12 hits) and greaves for the shins (2 ingots, 8 hits) |
   | Boots | A pair of sabatons (4 ingots, 12 hits) |
 
-- **Too cold:** if the metal goes dark, pick it up and heat it again in a furnace. It remembers the hits it already got.
+- **Cooling:** metal cools bit by bit. It gets darker and the glowing spot gets slower. When it's too cold, a hit gives a dull sound and no sparks. Two perfect hits are forgiven. After that each one costs quality, and so does any bad hit on cold metal. Heating it again gives two new free hits. Most things need to be heated once on the way.
 - **Camera:** first person, or over the shoulder. Change it under Mods, Rhylib, Config. It will count for cooking and woodworking as well.
 - **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger.
-- **Cooling:** use the tongs on water or a cauldron, or throw the piece in water. If it cools by itself, it gets one step worse.
+- **Quenching tub:** 4 planks and nails. Fill it with a bucket or let it rain. Hold right-click with the tongs for 5 seconds, and see the piece cool in the water. A river or a cauldron takes as long. If it cools by itself, it gets one step worse.
 - **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 6 hits. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
 - **No water-powered hammer:** all hammering is done by hand.
 - **Metals:** copper tools are between stone and iron, bronze is almost iron, steel mines obsidian and mithril and sinanite are the best. Mithril armour makes you a little faster, and netherite armour a little slower.

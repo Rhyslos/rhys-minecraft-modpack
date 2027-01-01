@@ -235,7 +235,7 @@ public final class ClientScene {
             }
             // One ingot for each click, like a player would.
             case 930, 936, 942 -> KeyMapping.click(minecraft.options.keyUse.getKey());
-            case 950, 1030, 1100, 1160 -> Scene.picture("5" + (Scene.time() / 50 - 19) + "-in-the-fire-" + (Scene.time() - 942) / 20);
+            case 955, 1030, 1100, 1160 -> Scene.picture("5" + (Scene.time() / 50 - 19) + "-in-the-fire-" + (Scene.time() - 942) / 20);
             case 1200 -> {
                 Scene.picture("60-ready");
                 KeyMapping.click(minecraft.options.keyUse.getKey());

@@ -30,6 +30,8 @@ public final class ArmourStands {
     private static final Map<EquipmentSlot, ArmorItem.Type> SLOTS = Map.of(EquipmentSlot.HEAD, ArmorItem.Type.HELMET, EquipmentSlot.CHEST, ArmorItem.Type.CHESTPLATE,
             EquipmentSlot.LEGS, ArmorItem.Type.LEGGINGS, EquipmentSlot.FEET, ArmorItem.Type.BOOTS);
 
+    private static final List<EquipmentSlot> ORDER = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+
     private ArmourStands() {
     }
 
@@ -101,37 +103,41 @@ public final class ArmourStands {
     }
 
     private static boolean strap(Player player, ArmorStand stand, ItemStack straps) {
-        EquipmentSlot waiting = null;
-        for (EquipmentSlot slot : SLOTS.keySet()) {
+        List<ItemStack> waiting = List.of();
+        ArmorItem.Type waitingFor = null;
+        int tooFew = 0;
+        for (EquipmentSlot slot : ORDER) {
             List<ItemStack> pieces = UnfinishedArmourItem.pieces(stand.getItemBySlot(slot));
             if (pieces.isEmpty()) {
                 continue;
             }
-            waiting = slot;
-            if (missing(SLOTS.get(slot), pieces) == null) {
-                if (player instanceof ServerPlayer smith) {
-                    finish(smith, stand, slot, pieces, straps);
-                }
-                return true;
+            waiting = pieces;
+            waitingFor = SLOTS.get(slot);
+            AssemblyRecipe recipe = missing(waitingFor, pieces) == null ? recipe(player.level(), waitingFor, Metal.of(pieces.getFirst())) : null;
+            if (recipe == null) {
+                continue;
+            }
+            int needed = (int) recipe.getIngredients().stream().filter(part -> part.test(straps)).count();
+            if (straps.getCount() < needed && !player.hasInfiniteMaterials()) {
+                tooFew = needed;
+                continue;
+            }
+            if (player instanceof ServerPlayer smith) {
+                finish(smith, stand, slot, AssemblyRecipe.join(recipe.getResultItem(player.registryAccess()).copy(), pieces), straps, needed);
+            }
+            return true;
+        }
+        if (waitingFor != null && !player.level().isClientSide) {
+            if (tooFew > 0) {
+                player.displayClientMessage(Component.translatable("message.rhys_blacksmithing.more_straps", tooFew), true);
+            } else {
+                sayWhatsMissing(player, waitingFor, waiting);
             }
         }
-        if (waiting != null && !player.level().isClientSide) {
-            sayWhatsMissing(player, SLOTS.get(waiting), UnfinishedArmourItem.pieces(stand.getItemBySlot(waiting)));
-        }
-        return waiting != null;
+        return waitingFor != null;
     }
 
-    private static void finish(ServerPlayer player, ArmorStand stand, EquipmentSlot slot, List<ItemStack> pieces, ItemStack straps) {
-        AssemblyRecipe recipe = recipe(player.level(), SLOTS.get(slot), Metal.of(pieces.getFirst()));
-        if (recipe == null) {
-            return;
-        }
-        int needed = (int) recipe.getIngredients().stream().filter(part -> part.test(straps)).count();
-        if (straps.getCount() < needed && !player.hasInfiniteMaterials()) {
-            player.displayClientMessage(Component.translatable("message.rhys_blacksmithing.more_straps", needed), true);
-            return;
-        }
-        ItemStack armour = AssemblyRecipe.join(recipe.getResultItem(player.registryAccess()).copy(), pieces);
+    private static void finish(ServerPlayer player, ArmorStand stand, EquipmentSlot slot, ItemStack armour, ItemStack straps, int needed) {
         straps.consume(needed, player);
         stand.setItemSlot(slot, armour);
         sound(stand, 0.7F);

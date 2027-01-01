@@ -61,9 +61,9 @@ public class HearthRenderer implements BlockEntityRenderer<HearthBlockEntity> {
             pose.pushPose();
             pose.translate((i * 37 % 10 / 9F - 0.5F) * 2 * width, 0.15F, (i * 53 % 10 / 9F - 0.5F) * 0.2F);
             // Always turned towards you, whatever way the block and the metal point.
-            pose.mulPose(pose.last().pose().getNormalizedRotation(new Quaternionf()).invert());
+            pose.mulPose(pose.last().pose().getUnnormalizedRotation(new Quaternionf()).invert());
             pose.mulPose(Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
-            pose.scale(0.06F + shine * 0.1F, 0.06F + shine * 0.1F, 1);
+            pose.scale(0.05F + shine * 0.09F, 0.05F + shine * 0.09F, 1);
             WorkpieceRenderer.star(pose, buffers, shine);
             pose.popPose();
         }

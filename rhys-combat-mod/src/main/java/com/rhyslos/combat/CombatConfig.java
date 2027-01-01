@@ -50,11 +50,11 @@ public final class CombatConfig {
     public static final ModConfigSpec.DoubleValue SKELETON_DAMAGE = BUILDER
             .comment("How hard skeletons with a two-handed sword hit, compared to you.")
             .defineInRange("skeletonSwordDamage", 0.75, 0.0, 10.0);
-    public static final ModConfigSpec.DoubleValue SKELETON_SWORDS = BUILDER
-            .comment("How many normal skeletons carry a two-handed sword instead of a bow.")
-            .defineInRange("skeletonsWithSwords", 0.3, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue SKELETON_MELEE = BUILDER
+            .comment("How many normal skeletons fight up close instead of with a bow. A third of those have a battle axe, and the rest a two-handed sword.")
+            .defineInRange("skeletonsUpClose", 0.6, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue WITHER_SWORDS = BUILDER
-            .comment("How many wither skeletons carry a two-handed sword.")
+            .comment("How many wither skeletons carry a two-handed sword or a battle axe.")
             .defineInRange("witherSkeletonsWithSwords", 0.5, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue SKELETON_DROPS = BUILDER
             .comment("The chance that a normal skeleton drops its weapon.")
@@ -68,6 +68,10 @@ public final class CombatConfig {
     public static final ModConfigSpec.DoubleValue WITHER_DROPS = BUILDER
             .comment("The chance that a wither skeleton drops its two-handed sword.")
             .defineInRange("witherSkeletonDropsWeapon", 0.04, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue AXE_THROUGH_ARMOUR = BUILDER
+            .comment("How much of someone's armour a battle axe goes straight through.")
+            .defineInRange("battleAxeThroughArmour", 0.35, 0.0, 1.0);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

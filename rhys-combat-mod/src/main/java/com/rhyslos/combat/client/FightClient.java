@@ -7,7 +7,7 @@ import com.rhyslos.combat.fight.Fight;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
-import com.rhyslos.combat.fight.TwoHandedSword;
+import com.rhyslos.combat.fight.TwoHanded;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerStats;
 import net.minecraft.client.KeyMapping;
@@ -63,7 +63,7 @@ public final class FightClient {
     @SubscribeEvent
     public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.isAttack() && player != null && TwoHandedSword.isHeldBy(player)) {
+        if (event.isAttack() && player != null && TwoHanded.isHeldBy(player)) {
             event.setCanceled(true);
             event.setSwingHand(false);
             clicked |= !wasDown;
@@ -79,7 +79,7 @@ public final class FightClient {
         }
         Fighter fighter = Fighter.of(player);
         boolean down = minecraft.options.keyAttack.isDown() && minecraft.screen == null;
-        if (!TwoHandedSword.isHeldBy(player) || player.isSpectator()) {
+        if (!TwoHanded.isHeldBy(player) || player.isSpectator()) {
             wanted = 0;
             held = false;
         } else {
@@ -145,7 +145,7 @@ public final class FightClient {
     public static void onHands(RenderHandEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || !TwoHandedSword.isHeldBy(player)) {
+        if (player == null || !TwoHanded.isHeldBy(player)) {
             return;
         }
         event.setCanceled(true);
@@ -160,7 +160,7 @@ public final class FightClient {
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || !minecraft.options.getCameraType().isFirstPerson() || !TwoHandedSword.isHeldBy(player) || !CombatClientConfig.CAMERA_MOVES.get()) {
+        if (player == null || !minecraft.options.getCameraType().isFirstPerson() || !TwoHanded.isHeldBy(player) || !CombatClientConfig.CAMERA_MOVES.get()) {
             return;
         }
         Fighter fighter = Fighter.of(player);
@@ -178,7 +178,7 @@ public final class FightClient {
         boolean experience = event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR);
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (!experience && !event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || player == null || !TwoHandedSword.isHeldBy(player) || player.hasInfiniteMaterials() || player.isSpectator()) {
+        if (!experience && !event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || player == null || !TwoHanded.isHeldBy(player) || player.hasInfiniteMaterials() || player.isSpectator()) {
             return;
         }
         event.setCanceled(true);

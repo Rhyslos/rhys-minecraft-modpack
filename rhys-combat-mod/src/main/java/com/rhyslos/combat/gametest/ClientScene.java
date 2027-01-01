@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -244,7 +245,7 @@ public final class ClientScene {
                     throw new IllegalStateException("The player's game should know all eight helmets");
                 }
                 // The line that's already picked. Clicking it again starts.
-                clickRow(minecraft, 6);
+                clickRow(minecraft, 7);
             }
             case 350 -> {
                 Scene.server(player -> {
@@ -413,8 +414,44 @@ public final class ClientScene {
             case 845 -> Scene.picture("105-fight-from-behind");
             case 855 -> {
                 Scene.picture("105b");
-                minecraft.stop();
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                Scene.run("kill @e[type=!player]", "tp @a 0.5 -60 0 0 6");
+                Scene.server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BATTLE_AXES.get(ArmourMetal.BLACK_STEEL).get())));
             }
+            case 875 -> {
+                Scene.picture("106-axe-ready");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 887 -> Scene.picture("106b-axe-hits");
+            case 920 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                minecraft.options.hideGui = true;
+            }
+            case 930 -> {
+                Scene.picture("107-axe-in-front");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 942 -> Scene.picture("107b-axe-hit");
+            case 970 -> {
+                // A pig behind tall grass, and a normal sword.
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.options.hideGui = false;
+                Scene.run("tp @a 0.5 -60 0.5 0 35", "setblock 0 -60 1 short_grass", "setblock 0 -60 2 short_grass", "summon pig 0.5 -60 2.4 {NoAI:1b}", "item replace entity @a weapon.mainhand with minecraft:iron_sword");
+            }
+            case 1000 -> {
+                Scene.picture("108-pig-in-the-grass");
+                if (!(minecraft.hitResult instanceof BlockHitResult hit) || minecraft.level.getBlockState(hit.getBlockPos()).isAir()) {
+                    throw new IllegalStateException("The grass should be in the way");
+                }
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1006 -> Scene.server(player -> {
+                var pigs = player.serverLevel().getEntities(EntityType.PIG, pig -> pig.getHealth() < pig.getMaxHealth());
+                if (pigs.size() != 1) {
+                    throw new IllegalStateException("The sword should go through the grass and hit the pig");
+                }
+            });
+            case 1012 -> minecraft.stop();
             default -> {
             }
         }

@@ -39,15 +39,15 @@ public final class SkeletonArms {
         boolean smithing = RhyMods.isInstalled(RhyMods.BLACKSMITHING);
         if (type == EntityType.WITHER_SKELETON) {
             if (random.nextFloat() < CombatConfig.WITHER_SWORDS.get()) {
-                give(skeleton, sword(smithing ? ArmourMetal.BLACK_STEEL : ArmourMetal.IRON), CombatConfig.WITHER_DROPS.get());
+                give(skeleton, melee(random, smithing ? ArmourMetal.BLACK_STEEL : ArmourMetal.IRON), CombatConfig.WITHER_DROPS.get());
             }
         } else if (type == EntityType.STRAY) {
             give(skeleton, random.nextFloat() < 0.35F ? bow(BowKind.LONGBOW) : bow(BowKind.HUNTING), CombatConfig.STRAY_DROPS.get());
         } else if (type == EntityType.BOGGED) {
             give(skeleton, bow(BowKind.CRUDE), CombatConfig.BOGGED_DROPS.get());
         } else if (type == EntityType.SKELETON) {
-            if (random.nextFloat() < CombatConfig.SKELETON_SWORDS.get()) {
-                give(skeleton, sword(random.nextFloat() < 0.6F ? ArmourMetal.COPPER : smithing && random.nextBoolean() ? ArmourMetal.BRONZE : ArmourMetal.IRON), CombatConfig.SKELETON_DROPS.get());
+            if (random.nextFloat() < CombatConfig.SKELETON_MELEE.get()) {
+                give(skeleton, melee(random, random.nextFloat() < 0.6F ? ArmourMetal.COPPER : smithing && random.nextBoolean() ? ArmourMetal.BRONZE : ArmourMetal.IRON), CombatConfig.SKELETON_DROPS.get());
             } else {
                 give(skeleton, random.nextFloat() < 0.7F ? bow(BowKind.CRUDE) : bow(BowKind.HUNTING), CombatConfig.SKELETON_DROPS.get());
             }
@@ -58,8 +58,8 @@ public final class SkeletonArms {
         return ModItems.BOWS.get(kind).get();
     }
 
-    private static Item sword(ArmourMetal metal) {
-        return ModItems.SWORDS.get(metal).get();
+    private static Item melee(RandomSource random, ArmourMetal metal) {
+        return random.nextInt(3) == 0 ? ModItems.BATTLE_AXES.get(metal).get() : ModItems.SWORDS.get(metal).get();
     }
 
     private static void give(AbstractSkeleton skeleton, Item weapon, double chance) {

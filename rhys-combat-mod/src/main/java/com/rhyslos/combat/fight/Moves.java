@@ -31,20 +31,27 @@ public final class Moves {
     private record Data(Timing timing, Map<String, Key[]> body, Map<String, Key[]> firstPerson) {
     }
 
-    private static final Map<Move, Data> MOVES = new EnumMap<>(Move.class);
+    private static final Map<Style, Map<Move, Data>> MOVES = new EnumMap<>(Style.class);
 
     static {
-        String path = "/assets/" + Combat.MOD_ID + "/fight/two_handed_sword.json";
+        for (Style style : Style.values()) {
+            MOVES.put(style, read("/assets/" + Combat.MOD_ID + "/fight/" + style.moves + ".json"));
+        }
+    }
+
+    private static Map<Move, Data> read(String path) {
+        Map<Move, Data> moves = new EnumMap<>(Move.class);
         try (Reader reader = new InputStreamReader(Objects.requireNonNull(Moves.class.getResourceAsStream(path), path), StandardCharsets.UTF_8)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             for (Move move : Move.values()) {
                 JsonObject one = json.getAsJsonObject(move.id());
                 Timing timing = new Timing(one.get("wind").getAsFloat(), one.get("hit").getAsFloat(), one.get("follow").getAsFloat(), one.get("end").getAsFloat(), one.has("tilt"));
-                MOVES.put(move, new Data(timing, channels(one), channels(one.getAsJsonObject("fp"))));
+                moves.put(move, new Data(timing, channels(one), channels(one.getAsJsonObject("fp"))));
             }
         } catch (IOException e) {
             throw new IllegalStateException("Couldn't read " + path, e);
         }
+        return moves;
     }
 
     private Moves() {
@@ -66,8 +73,8 @@ public final class Moves {
         return channels;
     }
 
-    public static Timing timing(Move move) {
-        return MOVES.get(move).timing;
+    public static Timing timing(Style style, Move move) {
+        return MOVES.get(style).get(move).timing;
     }
 
     private static float ease(String name, float u) {
@@ -123,8 +130,8 @@ public final class Moves {
     }
 
     /** How many blocks you've moved forward since the move started. */
-    public static float step(Move move, float time) {
-        return at(MOVES.get(move).body.get("step"), time)[0] / 16;
+    public static float step(Style style, Move move, float time) {
+        return at(MOVES.get(style).get(move).body.get("step"), time)[0] / 16;
     }
 
     /** What the whole body looks like at one moment. */
@@ -158,8 +165,8 @@ public final class Moves {
         }
     }
 
-    public static Pose pose(Move move, float time, boolean firstPerson) {
-        Data data = MOVES.get(move);
+    public static Pose pose(Style style, Move move, float time, boolean firstPerson) {
+        Data data = MOVES.get(style).get(move);
         Map<String, Key[]> hands = firstPerson ? data.firstPerson : data.body;
         float step = at(data.body.get("step"), time)[0];
         float forward = data.body.containsKey("go") ? at(data.body.get("go"), time)[0] - step : 0;

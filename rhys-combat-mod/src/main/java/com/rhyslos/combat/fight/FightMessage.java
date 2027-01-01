@@ -28,7 +28,8 @@ public record FightMessage(int entity, int what, float speed, int age) implement
             }
             Fighter fighter = Fighter.of(entity);
             if (message.what == HIT) {
-                fighter.freeze = 1;
+                fighter.landed = true;
+                fighter.freeze = fighter.style() == Style.AXE ? 2 : 1;
                 fighter.shake = 5;
             } else if (message.what >= 0 && message.what < Move.values().length) {
                 fighter.set(Move.values()[message.what], message.speed, message.age);

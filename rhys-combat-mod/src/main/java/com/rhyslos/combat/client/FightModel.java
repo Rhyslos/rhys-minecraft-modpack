@@ -2,11 +2,10 @@ package com.rhyslos.combat.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
-import com.rhyslos.combat.fight.TwoHandedSword;
+import com.rhyslos.combat.fight.TwoHanded;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -48,7 +47,7 @@ public final class FightModel {
     /** Null for everyone who doesn't stand with a two-handed sword. */
     public static Fighter posing(LivingEntity entity) {
         boolean stands = entity.getPose() == Pose.STANDING || entity.getPose() == Pose.CROUCHING;
-        return stands && !entity.isBaby() && entity.isAlive() && TwoHandedSword.isHeldBy(entity) && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand) ? Fighter.of(entity) : null;
+        return stands && !entity.isBaby() && entity.isAlive() && TwoHanded.isHeldBy(entity) && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand) ? Fighter.of(entity) : null;
     }
 
     private static Quaternionf flip(Quaternionf q) {
@@ -118,7 +117,7 @@ public final class FightModel {
         if (!firstPerson && fighter.move().isSwing()) {
             // Aim high or low and the sword goes there too.
             float time = fighter.time(partialTick);
-            Moves.Timing timing = fighter.move().timing();
+            Moves.Timing timing = fighter.timing();
             float how = Math.min(Math.min(time / timing.wind(), (timing.end() - time) / 0.4F), 1) * (timing.tilts() ? 1 : 0.45F);
             Quaternionf tilt = new Quaternionf().rotationX(pitch * RAD * Math.max(how, 0));
             tilt.transform(pose.grip.sub(0, 20, 0)).add(0, 20, 0);
@@ -221,23 +220,19 @@ public final class FightModel {
     }
 
     private static void sword(PoseStack stack, MultiBufferSource buffers, ItemStack stackHeld, Fighter fighter, Vector3f grip, Quaternionf turned, float partialTick, int light) {
-        ArmourShapes.Shape shape = ArmourShapes.get("sword", "two_handed");
-        if (shape == null || !(stackHeld.getItem() instanceof TwoHandedSword item)) {
+        ArmourShapes.Shape shape = ArmourShapes.get("sword", fighter.style().model);
+        if (shape == null || !(stackHeld.getItem() instanceof TwoHanded item)) {
             return;
         }
         // A heavy hit can't be parried, so the blade warns you.
-        boolean warns = fighter.move() == Move.HEAVY && fighter.time(partialTick) < fighter.move().timing().hit();
+        boolean warns = fighter.move() == Move.HEAVY && fighter.time(partialTick) < fighter.timing().hit();
         float flash = warns ? 0.5F + 0.5F * Mth.sin(fighter.time(partialTick) * 26) : 0;
-        int colour = warns ? mix(metal(item.metal), 0xFFFFD070, flash) : metal(item.metal);
+        int colour = warns ? mix(item.metal().colour, 0xFFFFD070, flash) : item.metal().colour;
         stack.pushPose();
         stack.translate(grip.x / 16, (24 - grip.y) / 16, -grip.z / 16);
         stack.mulPose(flip(turned));
         shape.draw(true, stack.last(), ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(shape.texture()), stackHeld.hasFoil() || warns), warns ? LightTexture.FULL_BRIGHT : light, new ArmourShapes.Colours(colour, -1, 0));
         stack.popPose();
-    }
-
-    private static int metal(ArmourMetal metal) {
-        return metal.colour;
     }
 
     private static int mix(int a, int b, float u) {
@@ -247,7 +242,7 @@ public final class FightModel {
     /** The white trail behind a blade that moves fast. */
     private static void swoosh(PoseStack stack, MultiBufferSource buffers, Fighter fighter, boolean firstPerson, float partialTick, float pitch, Vector3f moved) {
         float time = fighter.time(partialTick);
-        if (!fighter.move().isSwing() || time < fighter.move().timing().wind() || time > fighter.move().timing().follow() + 0.1F) {
+        if (!fighter.move().isSwing() || time < fighter.timing().wind() || time > fighter.timing().follow() + 0.1F) {
             return;
         }
         int steps = 14;
@@ -260,10 +255,10 @@ public final class FightModel {
             float back = partialTick - span * i / steps * 20 / fighter.speed();
             Moves.Pose pose = pose(fighter, firstPerson, back, pitch);
             Moves.Pose before = pose(fighter, firstPerson, back - 0.08F, pitch);
-            tips[i] = new Vector3f(pose.blade).mul(27).add(pose.grip).add(moved);
-            lows[i] = new Vector3f(pose.blade).mul(15).add(pose.grip).add(moved);
-            float fast = tips[i].distance(new Vector3f(before.blade).mul(27).add(before.grip).add(moved)) / (0.08F * fighter.speed() / 20);
-            strength[i] = Math.clamp((fast - 220) / 500, 0, 1) * (1 - (float) i / steps);
+            tips[i] = new Vector3f(pose.blade).mul(fighter.style().trailTo).add(pose.grip).add(moved);
+            lows[i] = new Vector3f(pose.blade).mul(fighter.style().trailFrom).add(pose.grip).add(moved);
+            float fast = tips[i].distance(new Vector3f(before.blade).mul(fighter.style().trailTo).add(before.grip).add(moved)) / (0.08F * fighter.speed() / 20);
+            strength[i] = Math.clamp((fast - 8 * fighter.style().trailTo) / (18 * fighter.style().trailTo), 0, 1) * (1 - (float) i / steps);
         }
         VertexConsumer buffer = buffers.getBuffer(RenderType.debugQuads());
         Matrix4f at = stack.last().pose();

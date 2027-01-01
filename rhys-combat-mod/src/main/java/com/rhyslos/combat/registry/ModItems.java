@@ -7,6 +7,8 @@ import com.rhyslos.combat.archery.CombatArrowItem;
 import com.rhyslos.combat.archery.CombatBow;
 import com.rhyslos.combat.archery.QuiverItem;
 import com.rhyslos.combat.armour.ArmourMetal;
+import com.rhyslos.combat.fight.BattleAxe;
+import com.rhyslos.combat.fight.TwoHanded;
 import com.rhyslos.combat.fight.TwoHandedSword;
 import com.rhyslos.combat.armour.Kind;
 import com.rhyslos.combat.armour.Pattern;
@@ -87,10 +89,12 @@ public final class ModItems {
     }
 
     public static final Map<ArmourMetal, DeferredItem<TwoHandedSword>> SWORDS = new EnumMap<>(ArmourMetal.class);
+    public static final Map<ArmourMetal, DeferredItem<BattleAxe>> BATTLE_AXES = new EnumMap<>(ArmourMetal.class);
 
     static {
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
             SWORDS.put(metal, ITEMS.register(metal.id() + "_two_handed_sword", () -> new TwoHandedSword(metal)));
+            BATTLE_AXES.put(metal, ITEMS.register(metal.id() + "_battle_axe", () -> new BattleAxe(metal)));
         }
     }
 
@@ -150,8 +154,8 @@ public final class ModItems {
         if (item == SINEW.get() || item == DRIED_SINEW.get() || item == SINEW_STRING.get()) {
             return RhyMods.isInstalled(RhyMods.SURVIVAL);
         }
-        if (item instanceof TwoHandedSword sword) {
-            return RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(sword.metal);
+        if (item instanceof TwoHanded weapon) {
+            return RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(weapon.metal());
         }
         Made made = made(item);
         return made == null || RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(made.metal);

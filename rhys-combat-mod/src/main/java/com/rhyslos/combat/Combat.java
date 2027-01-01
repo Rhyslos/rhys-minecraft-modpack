@@ -18,7 +18,10 @@ import com.rhyslos.combat.registry.ModRecipes;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.shared.ArmourPieces;
 import com.rhyslos.rhylib.skills.Skills;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -30,6 +33,8 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(Combat.MOD_ID)
 public class Combat {
     public static final String MOD_ID = RhyMods.COMBAT;
+    /** Weapons that go through leaves when there's an enemy behind them. */
+    public static final TagKey<Item> THROUGH_LEAVES = TagKey.create(Registries.ITEM, id("through_leaves"));
 
     public Combat(IEventBus modBus, ModContainer container) {
         ModComponents.COMPONENTS.register(modBus);

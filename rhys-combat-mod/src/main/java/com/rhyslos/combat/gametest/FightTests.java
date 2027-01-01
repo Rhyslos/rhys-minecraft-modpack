@@ -7,7 +7,7 @@ import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
 import com.rhyslos.combat.fight.SkeletonArms;
-import com.rhyslos.combat.fight.TwoHandedSword;
+import com.rhyslos.combat.fight.Style;
 import com.rhyslos.combat.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,16 +16,19 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -56,20 +59,78 @@ public class FightTests {
 
     @GameTest(template = "empty")
     public static void movesMakeSense(GameTestHelper helper) {
-        for (Move move : Move.values()) {
-            Moves.Timing timing = move.timing();
-            helper.assertTrue(timing.wind() <= timing.hit() && timing.hit() <= timing.follow() && timing.follow() <= timing.end(), move + " has its times mixed up");
-            for (float time = 0; time <= timing.end(); time += 0.02F) {
-                for (boolean firstPerson : new boolean[]{true, false}) {
-                    Moves.Pose pose = Moves.pose(move, time, firstPerson);
-                    helper.assertTrue(pose.blade.isFinite() && pose.grip.isFinite() && Math.abs(pose.blade.length() - 1) < 0.01, move + " is broken at " + time);
+        for (Style style : Style.values()) {
+            for (Move move : Move.values()) {
+                String name = style + " " + move;
+                Moves.Timing timing = Moves.timing(style, move);
+                helper.assertTrue(timing.wind() <= timing.hit() && timing.hit() <= timing.follow() && timing.follow() <= timing.end(), name + " has its times mixed up");
+                helper.assertTrue(!move.isSwing() || timing.follow() + style.missed <= timing.end(), name + " ends before you can do something else");
+                for (float time = 0; time <= timing.end(); time += 0.02F) {
+                    for (boolean firstPerson : new boolean[]{true, false}) {
+                        Moves.Pose pose = Moves.pose(style, move, time, firstPerson);
+                        helper.assertTrue(pose.blade.isFinite() && pose.grip.isFinite() && Math.abs(pose.blade.length() - 1) < 0.01, name + " is broken at " + time);
+                        // Otherwise the weapon would spin around in the hands.
+                        helper.assertTrue(new org.joml.Vector3f(pose.plane).normalize().cross(pose.blade).length() > 0.25F, name + " doesn't know where its edge is at " + time);
+                    }
                 }
+                float step = Moves.step(style, move, timing.end());
+                helper.assertTrue(move.isSwing() ? step > 0.7 && step < 1 : step == 0, name + " goes " + step + " blocks");
             }
-            float step = Moves.step(move, timing.end());
-            helper.assertTrue(move.isSwing() ? step > 0.7 && step < 1 : step == 0, move + " goes " + step + " blocks");
         }
         helper.assertTrue(Move.CUT1.next() == Move.CUT2 && Move.CUT2.next() == Move.CUT3 && Move.CUT3.next() == Move.CUT1, "the cuts should follow each other");
         helper.succeed();
+    }
+
+    /** Grass and leaves don't stop a blade, and stone does. */
+    @GameTest(template = "empty")
+    public static void cuttingThroughGrass(GameTestHelper helper) {
+        LivingEntity[] victims = new LivingEntity[3];
+        net.minecraft.world.level.block.Block[] between = {net.minecraft.world.level.block.Blocks.TALL_GRASS, net.minecraft.world.level.block.Blocks.OAK_LEAVES, net.minecraft.world.level.block.Blocks.STONE};
+        for (int i = 0; i < 3; i++) {
+            BlockPos pos = new BlockPos(1 + i * 2, 1, 2);
+            Mob attacker = swordsman(helper, pos);
+            victims[i] = helper.spawnWithNoFreeWill(EntityType.HUSK, pos.south(2));
+            attacker.setTarget(victims[i]);
+            helper.getLevel().setBlock(helper.absolutePos(pos.south()), between[i].defaultBlockState(), 2);
+            helper.getLevel().setBlock(helper.absolutePos(pos.south().above()), i == 0 ? between[i].defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) : between[i].defaultBlockState(), 2);
+            Fight.cut(attacker, false);
+        }
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(lost(victims[0]) > 0, "grass stopped the sword");
+            helper.assertTrue(lost(victims[1]) > 0, "leaves stopped the sword");
+            helper.assertTrue(lost(victims[2]) == 0, "the sword went through stone");
+            helper.succeed();
+        });
+    }
+
+    /** It goes through armour, breaks it, and leaves you open when you miss. */
+    @GameTest(template = "empty")
+    public static void battleAxe(GameTestHelper helper) {
+        Mob[] attackers = new Mob[3];
+        LivingEntity[] victims = new LivingEntity[2];
+        for (int i = 0; i < 3; i++) {
+            attackers[i] = swordsman(helper, new BlockPos(1 + i * 2, 1, 2));
+            attackers[i].setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(i == 0 ? ModItems.SWORDS.get(ArmourMetal.IRON).get() : ModItems.BATTLE_AXES.get(ArmourMetal.IRON).get()));
+            if (i < 2) {
+                victims[i] = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1 + i * 2, 1, 4));
+                victims[i].setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+                victims[i].setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+                attackers[i].setTarget(victims[i]);
+            }
+        }
+        helper.runAfterDelay(3, () -> {
+            for (Mob attacker : attackers) {
+                Fight.cut(attacker, false);
+            }
+            helper.assertTrue(Fighter.of(attackers[1]).style() == Style.AXE, "it should fight with an axe");
+        });
+        // The sword hits after 13 ticks at this speed, and the axe after 17. Then it has gone through after 24.
+        helper.runAfterDelay(3 + 27, () -> {
+            helper.assertTrue(lost(victims[1]) > lost(victims[0]) * 1.3F && lost(victims[0]) > 0, "the axe did " + lost(victims[1]) + " and the sword " + lost(victims[0]));
+            helper.assertTrue(victims[1].getItemBySlot(EquipmentSlot.CHEST).getDamageValue() > victims[0].getItemBySlot(EquipmentSlot.CHEST).getDamageValue() + 3, "the axe should break armour");
+            helper.assertTrue(!Fighter.of(attackers[1]).isBusy() && Fighter.of(attackers[2]).isBusy(), "only a miss should leave you stuck");
+            helper.succeed();
+        });
     }
 
     /** A wide cut hits what's in front and beside, and never what's behind or the dog. */
@@ -199,6 +260,11 @@ public class FightTests {
                 helper.assertTrue(shoots == held.getItem() instanceof BowItem, type + " doesn't know what to do with " + held);
             }
             helper.assertTrue(found.size() >= (type == EntityType.BOGGED ? 1 : 2) && !found.containsKey("bow"), type + " carries " + found);
+            if (type == EntityType.SKELETON) {
+                int bows = found.getOrDefault("crude_bow", 0) + found.getOrDefault("hunting_bow", 0);
+                helper.assertTrue(bows > 80 && bows < 160, "4 of 10 should have a bow, and " + bows + " of 300 have");
+                helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("battle_axe")), "some should have an axe: " + found);
+            }
         }
         helper.succeed();
     }
@@ -215,11 +281,12 @@ public class FightTests {
     }
 
     @GameTest(template = "empty")
-    public static void swordsCanBeMade(GameTestHelper helper) {
+    public static void weaponsCanBeMade(GameTestHelper helper) {
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
-            TwoHandedSword sword = ModItems.SWORDS.get(metal).get();
-            boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(sword));
-            helper.assertTrue(made == ModItems.canBeMade(sword), metal + " two-handed sword");
+            for (Item weapon : List.of(ModItems.SWORDS.get(metal).get(), ModItems.BATTLE_AXES.get(metal).get())) {
+                boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(weapon));
+                helper.assertTrue(made == ModItems.canBeMade(weapon), "a recipe for " + weapon);
+            }
         }
         helper.succeed();
     }

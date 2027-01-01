@@ -2,7 +2,7 @@ package com.rhyslos.combat.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.rhyslos.combat.client.FightModel;
-import com.rhyslos.combat.fight.TwoHandedSword;
+import com.rhyslos.combat.fight.TwoHanded;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -22,7 +22,7 @@ public class ItemInHandLayerMixin {
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void drawSword(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo info) {
         if (FightModel.posing(entity) != null && ((RenderLayer<?, ?>) (Object) this).getParentModel() instanceof HumanoidModel<?> model) {
-            if (stack.getItem() instanceof TwoHandedSword && stack == entity.getMainHandItem()) {
+            if (stack.getItem() instanceof TwoHanded && stack == entity.getMainHandItem()) {
                 FightModel.drawSword(pose, buffers, entity, model, light);
             }
             info.cancel();

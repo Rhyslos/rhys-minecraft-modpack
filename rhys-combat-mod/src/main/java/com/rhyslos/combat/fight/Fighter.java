@@ -6,10 +6,14 @@ import net.minecraft.world.phys.Vec3;
 /** What someone is doing right now. Both sides of the game keep their own, and nothing of it is saved. */
 public class Fighter {
     public static final float FULL = 100;
-    /** You can follow up this long after the sword has gone through. */
+    /** You can follow up this long after it has gone through. */
     private static final float CHAIN = 0.02F;
 
     private Move move = Move.GUARD;
+    /** What they hold, or held last. */
+    private Style style = Style.SWORD;
+    /** Whether this swing hit someone. Then you can go on sooner. */
+    public boolean landed;
     /** In ticks, since this move started. */
     private float age;
     private float speed = 1;
@@ -37,6 +41,18 @@ public class Fighter {
     public int shake;
     public Moves.Pose body;
     public Moves.Pose hands;
+
+    public Moves.Timing timing() {
+        return Moves.timing(style, move);
+    }
+
+    public Style style() {
+        return style;
+    }
+
+    public void hold(Style style) {
+        this.style = style;
+    }
 
     public Move move() {
         return move;
@@ -68,6 +84,7 @@ public class Fighter {
         this.age = age;
         since = 0;
         struck = false;
+        landed = false;
         weak = false;
         if (next != Move.BLOCK) {
             blockedFor = 0;
@@ -75,7 +92,7 @@ public class Fighter {
     }
 
     public Moves.Pose pose(boolean firstPerson, float partialTick) {
-        Moves.Pose pose = Moves.pose(move, time(partialTick), firstPerson);
+        Moves.Pose pose = Moves.pose(style, move, time(partialTick), firstPerson);
         Moves.Pose before = firstPerson ? hands : body;
         float u = Math.min((since + partialTick) / 2.5F, 1);
         return before == null || u >= 1 ? pose : before.towards(pose, u * u * (3 - 2 * u));
@@ -83,15 +100,15 @@ public class Fighter {
 
     /** Whether the sword is still on its way, and you can't do anything else. */
     public boolean isBusy() {
-        return move == Move.STAGGER || move == Move.DODGE && time() < 0.3F || move.isSwing() && time() < move.timing().follow() + CHAIN;
+        return move == Move.STAGGER || move == Move.DODGE && time() < 0.3F || move.isSwing() && time() < timing().follow() + (landed ? CHAIN : style.missed);
     }
 
     public boolean isSwinging() {
-        return move.isSwing() && time() < move.timing().end();
+        return move.isSwing() && time() < timing().end();
     }
 
     public boolean isWindingUp() {
-        return move.isSwing() && time() < move.timing().hit();
+        return move.isSwing() && time() < timing().hit();
     }
 
     public boolean isStaggered() {
@@ -104,7 +121,7 @@ public class Fighter {
     }
 
     public void stagger(int ticks) {
-        set(Move.STAGGER, Move.STAGGER.timing().end() * 20 / ticks);
+        set(Move.STAGGER, Moves.timing(style, Move.STAGGER).end() * 20 / ticks);
     }
 
     /** Goes on to the next moment. Returns how many blocks the move carries you forward. */
@@ -124,11 +141,11 @@ public class Fighter {
         }
         float before = time();
         age++;
-        if (move != Move.GUARD && time() >= move.timing().end()) {
+        if (move != Move.GUARD && time() >= timing().end()) {
             set(Move.GUARD, 1);
             return 0;
         }
-        return Moves.step(move, time()) - Moves.step(move, before);
+        return Moves.step(style, move, time()) - Moves.step(style, move, before);
     }
 
     public int age() {

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
 
-/** How a skeleton fights with a two-handed sword. It does one to three cuts, or a heavy hit, and then it has to get ready again. */
+/** How a skeleton fights with a two-handed sword or a battle axe. It does one to three cuts, or a heavy hit, and then it has to get ready again. */
 public class SwordFightGoal extends Goal {
     private static final double REACH = 2.9;
 
@@ -24,7 +24,7 @@ public class SwordFightGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = mob.getTarget();
-        return target != null && target.isAlive() && TwoHandedSword.isHeldBy(mob);
+        return target != null && target.isAlive() && TwoHanded.isHeldBy(mob);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class SwordFightGoal extends Goal {
         }
         double distance = mob.distanceTo(target);
         // Once the sword comes, it can't turn after you any more. That's when to dodge.
-        boolean committed = fighter.move().isSwing() && fighter.time() > fighter.move().timing().wind() && fighter.isBusy();
+        boolean committed = fighter.move().isSwing() && fighter.time() > fighter.timing().wind() && fighter.isBusy();
         if (!committed && !fighter.isStaggered()) {
             mob.getLookControl().setLookAt(target, 30, 30);
         }
@@ -79,7 +79,7 @@ public class SwordFightGoal extends Goal {
                 return;
             }
         }
-        if (distance > REACH || !mob.hasLineOfSight(target)) {
+        if (distance > REACH || !Fight.canCutThrough(mob, target)) {
             mob.getNavigation().moveTo(target, 1.1);
         } else if (wait <= 0) {
             mob.getNavigation().stop();

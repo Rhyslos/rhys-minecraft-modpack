@@ -5,22 +5,16 @@
       "title": "Items",
       "items": [
         "quest_book",
-        "gold_coin",
-        "letter",
-        "road_map"
+        "gold_coin"
       ]
     }
   ],
   "find": {
-    "gold_coin": "Sell things to villagers, or do quests. A banker also gives one for 5 gold nuggets, up to 30 a day.",
-    "letter": "You get it from a villager who wants it delivered to another village.",
-    "road_map": "Buy it from a cartographer for 8 coins."
+    "gold_coin": "Sell things to villagers, or do quests. A banker also gives one for 5 gold nuggets, up to 30 a day."
   },
   "use": {
     "gold_coin": "Pays for everything in the villages.",
-    "quest_book": "Right-click to see the quests you've taken.",
-    "letter": "Bring it to the one it's for.",
-    "road_map": "Shows the way to another village."
+    "quest_book": "Right-click to see the quests you've taken."
   },
   "pages": [
     {

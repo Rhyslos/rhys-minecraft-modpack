@@ -3,8 +3,10 @@
   "package": "com.rhyslos.rhylib.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractContainerMenuMixin",
     "AbstractFurnaceBlockEntityMixin",
-    "CraftingMenuMixin"
+    "CraftingMenuMixin",
+    "ResultSlotAccessor"
   ],
   "client": [
     "CameraMixin",

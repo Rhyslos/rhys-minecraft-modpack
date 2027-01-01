@@ -5,6 +5,9 @@
     },
     "rhys_survival:woodcutting_log": {
       "burn_time": 300
+    },
+    "rhys_survival:failed_woodwork": {
+      "burn_time": 300
     }
   }
 }

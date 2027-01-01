@@ -11,6 +11,7 @@ import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
+import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.rhylib.shared.Fuel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -29,6 +30,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -73,8 +75,15 @@ public final class BlacksmithingClient {
             case STEEL -> 0xFF93A3B8;
             case MITHRIL -> 0xFFA9DAFC;
             case SINANITE -> 0xFF6CC096;
+            case NETHERITE -> 0xFF7A6A6C;
             default -> 0xFFFFFFFF;
         };
+    }
+
+    /** The picture is in iron colours. */
+    @SubscribeEvent
+    public static void tintFailedWork(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> tint(FailedWorkItem.metal(stack)), ModItems.FAILED_METALWORK.get());
     }
 
     @SubscribeEvent

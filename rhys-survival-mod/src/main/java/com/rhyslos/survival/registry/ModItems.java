@@ -30,6 +30,8 @@ public final class ModItems {
     public static final DeferredItem<FlintAxeItem> FLINT_AXE = ITEMS.register("flint_axe", FlintAxeItem::new);
     public static final DeferredItem<StoneMalletItem> STONE_MALLET = ITEMS.register("stone_mallet", StoneMalletItem::new);
     public static final DeferredItem<BlockItem> LOOSE_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.LOOSE_STONE);
+    /** What a failed attempt leaves behind. Good for firewood, or a crude plank. */
+    public static final DeferredItem<Item> FAILED_WOODWORK = ITEMS.registerSimpleItem("failed_woodwork");
     public static final DeferredItem<BlockItem> CRUDE_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.CRUDE_PLANKS);
     public static final DeferredItem<BlockItem> WOODCUTTING_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.WOODCUTTING_LOG);
 

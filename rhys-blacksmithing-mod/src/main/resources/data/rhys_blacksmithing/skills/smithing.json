@@ -155,7 +155,7 @@
       "row": 1,
       "after": ["e7"],
       "things": ["?minecraft:netherite_ingot", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:netherite_shovel", "minecraft:netherite_hoe", "minecraft:netherite_sword", "rhys_blacksmithing:netherite_skull_cap", "rhys_blacksmithing:netherite_breastplate", "rhys_blacksmithing:netherite_sabatons", "rhys_blacksmithing:netherite_greaves", "rhys_blacksmithing:netherite_cuisses", "rhys_blacksmithing:netherite_gauntlets", "rhys_blacksmithing:netherite_pauldrons", "rhys_blacksmithing:netherite_visor"],
-      "key": ["minecraft:netherite_pickaxe"]
+      "key": ["minecraft:netherite_shovel"]
     },
     "a3": {
       "title": "Bellows",
@@ -177,13 +177,14 @@
     },
     "j7": {
       "title": "Iron anvil",
-      "text": "",
+      "text": "An anvil takes so much iron that it works the first time.",
       "rank": 2,
       "column": 3,
       "row": 2,
       "after": ["a7"],
       "things": ["minecraft:anvil", "rhys_survival:iron_saw_blade"],
-      "key": ["minecraft:anvil"]
+      "key": ["minecraft:anvil"],
+      "sure": true
     },
     "j0": {
       "title": "Rhycorium",
@@ -203,7 +204,7 @@
       "row": 2,
       "after": ["j0"],
       "things": ["rhys_blacksmithing:crucible", "rhys_blacksmithing:foundry", "rhys_blacksmithing:ingot_mould"],
-      "key": ["rhys_blacksmithing:foundry"],
+      "key": ["rhys_blacksmithing:crucible"],
       "needs": {
         "thing": "rhys_survival:water_wheel",
         "mod": "rhys_survival",

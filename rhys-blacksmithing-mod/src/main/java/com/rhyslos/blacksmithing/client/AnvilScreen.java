@@ -5,6 +5,8 @@ import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.Forging.Choice;
 import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.skills.SkillBox;
+import com.rhyslos.rhylib.skills.Skills;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -141,6 +143,11 @@ public class AnvilScreen extends Screen {
             y = need(graphics, x, y, extra.ingredient().getItems()[0], Forging.count(minecraft.player, extra.ingredient()), extra.count());
         }
         graphics.drawString(font, Component.translatable("gui.rhys_blacksmithing.hits", picked.hits()), x, y + 2, 0x404040, false);
+        SkillBox trying = picked.repair() ? null : Skills.trying(minecraft.player, picked.made());
+        if (trying != null) {
+            y += 10;
+            graphics.drawString(font, Component.translatable("gui.rhys_blacksmithing.chance", Skills.received().percent(trying)), x, y + 2, 0xA05A00, false);
+        }
         Shape shape = Shape.of(picked.made());
         if (shape != null && shape.armour() != null) {
             y += 14;

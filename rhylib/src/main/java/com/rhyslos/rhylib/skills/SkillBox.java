@@ -19,11 +19,12 @@ import java.util.List;
  * @param id      the page and the box, like "smithing/iron_tools"
  * @param rank    0 for novice, up to 4 for master
  * @param after   the boxes that have to be done before this one
- * @param key     make one of these to finish the box. Empty when learning it is enough.
+ * @param key     what you attempt to make, or just have to make or get when there are no attempts
  * @param gotten  whether it's enough to have the key, for things that aren't made by hand
+ * @param sure    whether it works the first time, because one of them costs so much
  * @param needs   something from elsewhere that you have to get hold of first, or null
  */
-public record SkillBox(String id, String title, String text, int rank, int column, int row, List<String> after, List<Thing> things, List<Thing> key, boolean gotten, Need needs) {
+public record SkillBox(String id, String title, String text, int rank, int column, int row, List<String> after, List<Thing> things, List<Thing> key, boolean gotten, boolean sure, Need needs) {
     /**
      * An item or a whole group of them.
      *
@@ -88,7 +89,12 @@ public record SkillBox(String id, String title, String text, int rank, int colum
         List<String> after = new ArrayList<>();
         box.getAsJsonArray("after").forEach(other -> after.add(page + "/" + other.getAsString()));
         return new SkillBox(page + "/" + id, box.get("title").getAsString(), box.get("text").getAsString(), rank, box.get("column").getAsInt(), box.get("row").getAsInt(), after, things, key,
-                rank == 0 || box.has("gotten") && box.get("gotten").getAsBoolean(), needs);
+                rank == 0 || box.has("gotten") && box.get("gotten").getAsBoolean(), box.has("sure") && box.get("sure").getAsBoolean(), needs);
+    }
+
+    /** Whether you have to try the key until it works. Otherwise everything in it can be made as soon as the box is open. */
+    public boolean hasAttempts() {
+        return rank > 0 && !gotten && !sure;
     }
 
     public boolean locks(ItemStack stack) {

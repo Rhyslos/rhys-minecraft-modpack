@@ -2,6 +2,7 @@ package com.rhyslos.blacksmithing.registry;
 
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
+import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
 import com.rhyslos.blacksmithing.smithing.Work;
 import net.minecraft.core.component.DataComponentType;
@@ -21,6 +22,9 @@ public final class ModComponents {
     /** What an unfinished piece is going to be. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Work>> WORK = COMPONENTS.registerComponentType("work",
             builder -> builder.persistent(Work.CODEC).networkSynchronized(Work.STREAM_CODEC));
+    /** What failed metalwork is made of. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Metal>> METAL = COMPONENTS.registerComponentType("metal",
+            builder -> builder.persistent(Metal.CODEC).networkSynchronized(ByteBufCodecs.idMapper(number -> Metal.values()[Math.clamp(number, 0, Metal.values().length - 1)], Metal::ordinal)));
     /** On tongs that carry something hot, so they look like it. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> CARRYING = COMPONENTS.registerComponentType("carrying",
             builder -> builder.networkSynchronized(ByteBufCodecs.BOOL));

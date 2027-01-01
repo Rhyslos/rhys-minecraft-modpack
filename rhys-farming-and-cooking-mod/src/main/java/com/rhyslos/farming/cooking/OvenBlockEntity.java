@@ -96,6 +96,11 @@ public class OvenBlockEntity extends BaseContainerBlockEntity {
             Skills.tell(player, missing);
             return false;
         }
+        SkillBox trying = player == null || dish.isEmpty() ? null : Skills.trying(player, dish.get().value().result());
+        if (trying != null && !Skills.attempt(player, trying)) {
+            // Not what it should have been, but you can eat it.
+            dish = Optional.empty();
+        }
         cooking = dish.map(found -> found.value().result().copy()).orElseGet(() -> new ItemStack(ModItems.dish("plain_mash")));
         for (int i = 0; i < INGREDIENTS; i++) {
             ItemStack remainder = items.get(i).getCraftingRemainingItem();

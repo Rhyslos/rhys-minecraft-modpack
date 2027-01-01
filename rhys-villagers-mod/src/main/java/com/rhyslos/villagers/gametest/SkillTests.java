@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,7 +67,7 @@ public class SkillTests {
                 }
             }
             for (Item item : BuiltInRegistries.ITEM) {
-                if (!made.contains(item) && isLearned(item, boxes, learned)
+                if (!made.contains(item) && canMake(item, boxes, learned, done)
                         && (!recipes.containsKey(item) || recipes.get(item).stream().anyMatch(parts -> parts.stream().allMatch(part -> Arrays.stream(part.getItems()).anyMatch(stack -> made.contains(stack.getItem())))))) {
                     news |= made.add(item);
                 }
@@ -86,9 +87,11 @@ public class SkillTests {
         return made.stream().anyMatch(item -> thing.is(new ItemStack(item)));
     }
 
-    private static boolean isLearned(Item item, List<SkillBox> boxes, Set<SkillBox> learned) {
-        List<SkillBox> locking = boxes.stream().filter(box -> box.locks(new ItemStack(item))).toList();
-        return locking.isEmpty() || locking.stream().anyMatch(learned::contains);
+    /** Until the box is done, you can only try its key. */
+    private static boolean canMake(Item item, List<SkillBox> boxes, Set<SkillBox> open, Set<String> done) {
+        ItemStack stack = new ItemStack(item);
+        List<SkillBox> locking = boxes.stream().filter(box -> box.locks(stack)).toList();
+        return locking.isEmpty() || locking.stream().anyMatch(box -> open.contains(box) && (!box.hasAttempts() || done.contains(box.id()) || box.isKey(stack)));
     }
 
     @GameTest(template = "empty")
@@ -105,9 +108,9 @@ public class SkillTests {
         helper.succeed();
     }
 
-    /** One player, from a new world to the first slabs. */
+    /** One player, from a new world to the first stairs. */
     @GameTest(template = "empty")
-    public static void learningTakesTime(GameTestHelper helper) {
+    public static void attemptsGetBetter(GameTestHelper helper) {
         if (Skills.pages().size() < 3) {
             helper.succeed();
             return;
@@ -116,27 +119,64 @@ public class SkillTests {
         SkillBox ladder = Skills.box("woodworking/w1");
         SkillBox slabs = Skills.box("woodworking/b1");
         ItemStack stairs = new ItemStack(Items.BIRCH_STAIRS);
+        ItemStack slab = new ItemStack(Items.BIRCH_SLAB);
         helper.assertTrue(Skills.canMake(player, stairs), "without the trees you can make everything");
         Skills.testing = false;
         try {
-            helper.assertTrue(Skills.missing(player, stairs) == slabs, "stairs should need slabs and stairs, not " + Skills.missing(player, stairs));
+            helper.assertTrue(Skills.missing(player, stairs) == slabs && Skills.trying(player, stairs) == null, "stairs should need slabs and stairs, not " + Skills.missing(player, stairs));
             helper.assertTrue(Skills.canMake(player, new ItemStack(Items.LADDER)) && Skills.canMake(player, new ItemStack(Items.TORCH)), "ladders and torches are open from the start");
-            helper.assertFalse(Skills.learn(player, slabs), "the ladder comes first");
             Skills.made(player, new ItemStack(Items.LADDER));
             helper.assertTrue(Skills.state(player).isDone(ladder), "making a ladder should finish the first box");
-            helper.assertFalse(Skills.learn(player, slabs), "it still needs planks");
+            helper.assertTrue(Skills.trying(player, stairs) == null, "it still needs planks");
             Skills.made(player, new ItemStack(Items.OAK_PLANKS));
-            helper.assertTrue(Skills.learn(player, slabs), "now it can be learned");
-            Skills.study(player, 23000);
-            helper.assertFalse(Skills.canMake(player, stairs), "a day isn't over yet");
-            Skills.study(player, 1000);
-            helper.assertTrue(Skills.canMake(player, stairs) && !Skills.state(player).isDone(slabs), "after a day it's learned, but not finished");
-            Skills.made(player, new ItemStack(Items.BIRCH_SLAB));
-            helper.assertFalse(Skills.state(player).isDone(slabs), "slabs aren't the key");
-            Skills.made(player, stairs);
-            helper.assertTrue(Skills.state(player).isDone(slabs), "stairs are");
+            helper.assertTrue(Skills.trying(player, stairs) == slabs && Skills.trying(player, slab) == null && !Skills.canMake(player, slab), "now you can try stairs, but not slabs");
+            int tries = 0;
+            do {
+                int percent = Skills.state(player).percent(slabs);
+                int wanted = tries == 9 ? 100 : 10 + 5 * tries;
+                helper.assertTrue(percent == wanted, "attempt " + (tries + 1) + " should have a chance of " + wanted + "%, not " + percent);
+                tries++;
+            } while (!Skills.attempt(player, slabs));
+            helper.assertTrue(tries <= 10, "the tenth attempt should always work, but it took " + tries);
+            helper.assertTrue(Skills.state(player).isDone(slabs) && Skills.canMake(player, slab) && Skills.trying(player, stairs) == null, "now both are easy");
             Item steel = BuiltInRegistries.ITEM.get(ResourceLocation.parse("rhys_blacksmithing:steel_pickaxe"));
             helper.assertFalse(Skills.canMake(player, new ItemStack(steel)), "steel is for experts");
+        } finally {
+            Skills.testing = true;
+        }
+        helper.succeed();
+    }
+
+    /** The real crafting grid, with real clicks. Nothing may be copied or disappear. */
+    @GameTest(template = "empty")
+    public static void attemptsInTheGrid(GameTestHelper helper) {
+        if (Skills.pages().size() < 3) {
+            helper.succeed();
+            return;
+        }
+        ServerPlayer player = player(helper, Items.AIR);
+        Item flour = BuiltInRegistries.ITEM.get(ResourceLocation.parse("rhys_farming:flour"));
+        Skills.testing = false;
+        try {
+            Skills.made(player, new ItemStack(Items.STONE_HOE));
+            int tries = 0;
+            while (!Skills.state(player).isDone(Skills.box("cooking/a1"))) {
+                player.getInventory().clearContent();
+                player.inventoryMenu.getSlot(1).set(new ItemStack(Items.WHEAT, 1));
+                helper.assertTrue(player.inventoryMenu.getSlot(0).getItem().is(flour), "wheat should make flour, not " + player.inventoryMenu.getSlot(0).getItem());
+                player.inventoryMenu.clicked(0, 0, tries % 2 == 0 ? ClickType.PICKUP : ClickType.QUICK_MOVE, player);
+                tries++;
+                boolean worked = Skills.state(player).isDone(Skills.box("cooking/a1"));
+                int got = player.getInventory().countItem(flour);
+                helper.assertTrue(worked ? got > 0 : got == 0, "attempt " + tries + (worked ? " worked" : " failed") + ", but it gave " + got + " flour");
+                helper.assertTrue(player.inventoryMenu.getCarried().isEmpty() && !player.inventoryMenu.getSlot(1).hasItem() && player.getInventory().countItem(Items.WHEAT) <= (worked ? 0 : 1), "the wheat should be used up, or come back sometimes");
+                helper.assertTrue(tries <= 10, "it should have worked by now");
+            }
+            // And after that it's normal crafting.
+            player.getInventory().clearContent();
+            player.inventoryMenu.getSlot(1).set(new ItemStack(Items.WHEAT, 5));
+            player.inventoryMenu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+            helper.assertTrue(player.getInventory().countItem(flour) >= 5 && !player.inventoryMenu.getSlot(1).hasItem(), "five wheat should all become flour now");
         } finally {
             Skills.testing = true;
         }

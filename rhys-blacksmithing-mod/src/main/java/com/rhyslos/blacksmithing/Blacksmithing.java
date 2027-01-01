@@ -11,6 +11,7 @@ import com.rhyslos.blacksmithing.registry.ModMenus;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
 import com.rhyslos.blacksmithing.smithing.Forging;
+import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.SmithingEvents;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +43,7 @@ public class Blacksmithing {
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
         Forging.init();
         Skills.addPage(MOD_ID, "smithing");
+        Skills.addLeftovers(FailedWorkItem::collect);
         NeoForge.EVENT_BUS.register(MetalEvents.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);
     }

@@ -26,7 +26,6 @@ public class Rhylib {
         modBus.addListener(PlayerLooks::register);
         modBus.addListener(Discoveries::register);
         modBus.addListener(Skills::register);
-        Skills.init();
         Discoveries.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, RhylibConfig.SPEC);
         NeoForge.EVENT_BUS.register(PlayerLooks.class);

@@ -35,9 +35,6 @@ public class SkillScreen extends Screen {
     private static float scrollX;
     private static float scrollY;
 
-    private SkillBox pressed;
-    private double moved;
-
     public SkillScreen() {
         super(Component.translatable("screen.rhylib.skills"));
     }
@@ -177,14 +174,15 @@ public class SkillScreen extends Screen {
         int y = y(box);
         boolean done = state.isDone(box);
         boolean learned = state.isLearned(box);
-        boolean learning = state.isLearning(box);
+        boolean trying = state.canTry(box);
         boolean waiting = !learned && state.isOpen(box) && !state.hasNeeds(box);
-        int edge = done ? GREEN : learning || state.canLearn(box) ? GOLD : learned ? RED : waiting ? box.needs().colour() : 0xFFAA9264;
-        int fill = done ? 0xFFD3D69A : learning ? 0xFFF6E3A0 : learned || state.canLearn(box) ? 0xFFF5E8C4 : waiting ? 0xFFDCD3C0 : 0xFFD2BC8C;
+        int edge = done ? GREEN : trying ? GOLD : learned ? RED : waiting ? box.needs().colour() : 0xFFAA9264;
+        int fill = done ? 0xFFD3D69A : trying ? 0xFFF6E3A0 : learned ? 0xFFF5E8C4 : waiting ? 0xFFDCD3C0 : 0xFFD2BC8C;
         graphics.fill(x - 1, y - 1, x + BOX_WIDTH + 1, y + BOX_HEIGHT + 1, edge);
         graphics.fill(x, y, x + BOX_WIDTH, y + BOX_HEIGHT, fill);
-        if (learning) {
-            int full = Math.round(BOX_WIDTH * (1 - state.ticksLeft(box) / (float) Skills.ticks(box)));
+        if (trying) {
+            // How close you are to the attempt that always works.
+            int full = Math.round(BOX_WIDTH * state.tries(box) / (float) Math.max(state.odds().most() - 1, 1));
             graphics.fill(x, y + BOX_HEIGHT - 2, x + full, y + BOX_HEIGHT, GOLD);
         }
         boolean reachable = learned || state.isOpen(box);
@@ -207,7 +205,7 @@ public class SkillScreen extends Screen {
             graphics.pose().popPose();
         }
         Component status = status(box, state);
-        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), BOX_WIDTH - 8), x + 4, y + 32, done ? GREEN : learning ? 0xFF8A5A08 : learned ? RED : waiting ? box.needs().colour() : reachable ? 0xFF8A5A08 : FAINT, false);
+        graphics.drawString(font, font.plainSubstrByWidth(status.getString(), BOX_WIDTH - 8), x + 4, y + 32, done ? GREEN : trying ? 0xFF8A5A08 : learned ? RED : waiting ? box.needs().colour() : reachable ? 0xFF8A5A08 : FAINT, false);
     }
 
     private Component status(SkillBox box, Skills.State state) {
@@ -217,13 +215,10 @@ public class SkillScreen extends Screen {
         if (state.isLearned(box)) {
             return Component.translatable(box.gotten() && box.rank() > 0 ? "skill.rhylib.get" : "skill.rhylib.make", keyName(box));
         }
-        if (state.isLearning(box)) {
-            return Component.translatable("skill.rhylib.learning", time(state, box));
+        if (state.canTry(box)) {
+            return Component.translatable("skill.rhylib.try", state.percent(box), keyName(box));
         }
-        if (!state.isOpen(box)) {
-            return box.needs() != null && !state.hasNeeds(box) ? needs(box) : Component.translatable("skill.rhylib.locked");
-        }
-        return state.hasNeeds(box) ? Component.translatable("skill.rhylib.learn", time(state, box)) : needs(box);
+        return box.needs() != null && !state.hasNeeds(box) ? needs(box) : Component.translatable("skill.rhylib.locked");
     }
 
     private static Component needs(SkillBox box) {
@@ -236,11 +231,6 @@ public class SkillScreen extends Screen {
 
     private static Component name(Thing thing) {
         return new ItemStack(thing.icon()).getHoverName();
-    }
-
-    private static String time(Skills.State state, SkillBox box) {
-        int minutes = Math.max(Math.round(state.ticksLeft(box) / state.speed() / 1200), 1);
-        return minutes + " min";
     }
 
     private void tooltip(GuiGraphics graphics, SkillBox box, Skills.State state, int mouseX, int mouseY) {
@@ -277,10 +267,9 @@ public class SkillScreen extends Screen {
             if (!state.isDone(box)) {
                 add(lines, Component.translatable("skill.rhylib.key_is", keyName(box)), 0xFFD860);
             }
-            if (state.isLearning(box)) {
-                add(lines, Component.translatable("skill.rhylib.click_pause"), 0x80D0FF);
-            } else if (state.canLearn(box)) {
-                add(lines, Component.translatable("skill.rhylib.click_learn"), 0x80D0FF);
+            if (state.canTry(box)) {
+                add(lines, Component.translatable("skill.rhylib.chance", state.tries(box) + 1, state.percent(box)), 0x80D0FF);
+                add(lines, Component.translatable("skill.rhylib.always", state.odds().most()), 0xAAAAAA);
             }
         }
         graphics.renderTooltip(font, lines, mouseX, mouseY);
@@ -291,33 +280,11 @@ public class SkillScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
-            return true;
-        }
-        pressed = at(mouseX, mouseY);
-        moved = 0;
-        return true;
-    }
-
-    @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         scrollX -= (float) dragX;
         scrollY -= (float) dragY;
-        moved += Math.abs(dragX) + Math.abs(dragY);
         clampScroll();
         return true;
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        SkillBox box = at(mouseX, mouseY);
-        if (box != null && box == pressed && moved < 4 && Skills.received().canLearn(box)) {
-            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1));
-            Skills.askToLearn(box);
-        }
-        pressed = null;
-        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

@@ -4,7 +4,7 @@ import net.minecraft.util.Mth;
 
 /** One player's hammer going up and down. */
 public class Swing {
-    private static final int RAISE_TICKS = 4;
+    private static final int RAISE_TICKS = 7;
     private static final int FALL_TICKS = 2;
     private static final int RECOVER_TICKS = 7;
 
@@ -83,7 +83,7 @@ public class Swing {
     public float weight(float partialTick) {
         return switch (phase) {
             case REST -> 0;
-            case UP -> Mth.clamp((time + partialTick) / 2, 0, 1);
+            case UP -> Mth.clamp((time + partialTick) / 3, 0, 1);
             case DOWN -> 1;
             case RECOVER -> 1 - Mth.clamp((time + partialTick - 3) / (RECOVER_TICKS - 3), 0, 1);
         };

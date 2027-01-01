@@ -20,7 +20,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -58,6 +60,11 @@ public final class Hammering {
         return Minecraft.getInstance().hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof WorkpieceEntity found ? found : null;
     }
 
+    /** Whether you're looking at an anvil with metal on it, just beside the metal. */
+    private static boolean isOnAnvil(Player player) {
+        return Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && WorkpieceEntity.at(player.level(), hit.getBlockPos()) != null;
+    }
+
     private static boolean holdsHammer(Player player) {
         return player.getMainHandItem().is(Forging.CRUDE_HAMMERS);
     }
@@ -69,15 +76,10 @@ public final class Hammering {
             return;
         }
         WorkpieceEntity aimed = aimedAt();
-        // Never dig up the anvil in the middle of a swing.
-        if (!SWING.isResting() || aimed != null && holdsHammer(player)) {
+        // Never dig up the anvil while there's metal on it. The hammer itself goes by whether the button is held, see onTick.
+        if (!SWING.isResting() || holdsHammer(player) && (aimed != null || isOnAnvil(player))) {
             event.setCanceled(true);
             event.setSwingHand(false);
-        }
-        if (aimed != null && holdsHammer(player) && SWING.canRaise()) {
-            piece = aimed;
-            SWING.raise();
-            PlayerActions.send(Forging.RAISE, 1);
         }
     }
 
@@ -89,6 +91,13 @@ public final class Hammering {
             return;
         }
         shake *= 0.6F;
+        // Goes up as soon as it can for as long as the button is held, so no click gets lost between two hits.
+        WorkpieceEntity aimed = minecraft.screen == null && minecraft.options.keyAttack.isDown() && holdsHammer(player) && SWING.canRaise() ? aimedAt() : null;
+        if (aimed != null) {
+            piece = aimed;
+            SWING.raise();
+            PlayerActions.send(Forging.RAISE, 1);
+        }
         if (SWING.isUp() && !minecraft.options.keyAttack.isDown()) {
             SWING.drop();
         }

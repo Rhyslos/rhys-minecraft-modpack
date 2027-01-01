@@ -19,9 +19,9 @@ import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 
 /** What you can shape hot metal into. The first five are only the shape a tool has on the anvil, and the rest of the parts get a quality and are put together afterwards. */
 public enum Shape {
-    PICKAXE_HEAD(3, 5), AXE_HEAD(3, 5), SHOVEL_HEAD(1, 3), HOE_HEAD(2, 4), BLADE(2, 5),
-    SKULL_CAP(3, 5), VISOR(1, 3), PAULDRONS(2, 4), BREASTPLATE(4, 8), GAUNTLETS(2, 4), CUISSES(4, 6), GREAVES(2, 4), SABATONS(4, 6),
-    SMITHING_HAMMER(3, 4), NAILS(1, 2), SAW_BLADE(2, 4), GEAR(2, 4);
+    PICKAXE_HEAD(3, 10), AXE_HEAD(3, 10), SHOVEL_HEAD(1, 6), HOE_HEAD(2, 8), BLADE(2, 10),
+    SKULL_CAP(3, 10), VISOR(1, 6), PAULDRONS(2, 8), BREASTPLATE(4, 16), GAUNTLETS(2, 8), CUISSES(4, 12), GREAVES(2, 8), SABATONS(4, 12),
+    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8);
 
     public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE,
             SKULL_CAP, VISOR, PAULDRONS, BREASTPLATE, GAUNTLETS, CUISSES, GREAVES, SABATONS);

@@ -17,39 +17,34 @@ public final class SkillProgress {
             NAMES.optionalFieldOf("learned", Set.of()).forGetter(progress -> progress.learned),
             NAMES.optionalFieldOf("done", Set.of()).forGetter(progress -> progress.done),
             NAMES.optionalFieldOf("found", Set.of()).forGetter(progress -> progress.found),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("left", Map.of()).forGetter(progress -> progress.left),
-            Codec.STRING.optionalFieldOf("learning", "").forGetter(progress -> progress.learning)).apply(instance, SkillProgress::new));
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("tries", Map.of()).forGetter(progress -> progress.tries)).apply(instance, SkillProgress::new));
 
-    /** Boxes you can make things from. */
+    /** Boxes where an attempt worked out. */
     final Set<String> learned;
-    /** Boxes where you've also made the key. */
+    /** Boxes without attempts, where you've made or found the key. */
     final Set<String> done;
     /** Boxes where you've had what they need from somewhere else. */
     final Set<String> found;
-    /** Ticks left of the boxes you've started on. */
-    final Map<String, Integer> left;
-    /** The one you're learning right now, or empty. */
-    String learning;
+    /** How many attempts have failed. */
+    final Map<String, Integer> tries;
 
     public SkillProgress() {
-        this(Set.of(), Set.of(), Set.of(), Map.of(), "");
+        this(Set.of(), Set.of(), Set.of(), Map.of());
     }
 
-    SkillProgress(Set<String> learned, Set<String> done, Set<String> found, Map<String, Integer> left, String learning) {
+    SkillProgress(Set<String> learned, Set<String> done, Set<String> found, Map<String, Integer> tries) {
         this.learned = new HashSet<>(learned);
         this.done = new HashSet<>(done);
         this.found = new HashSet<>(found);
-        this.left = new HashMap<>(left);
-        this.learning = learning;
+        this.tries = new HashMap<>(tries);
     }
 
     SkillProgress copy() {
-        return new SkillProgress(learned, done, found, left, learning);
+        return new SkillProgress(learned, done, found, tries);
     }
 
     void clear() {
         List.of(learned, done, found).forEach(Set::clear);
-        left.clear();
-        learning = "";
+        tries.clear();
     }
 }

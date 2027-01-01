@@ -48,12 +48,6 @@ public final class SkillClient {
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        // Counts down by itself between the messages from the server.
-        Skills.State state = Skills.received();
-        SkillBox learning = Skills.box(state.progress().learning);
-        if (learning != null && minecraft.level != null && !minecraft.isPaused() && minecraft.level.getGameTime() % 20 == 0) {
-            state.progress().left.put(learning.id(), Math.max(state.ticksLeft(learning) - Math.round(20 * state.speed()), 1));
-        }
         while (OPEN.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 open();
@@ -85,9 +79,9 @@ public final class SkillClient {
         }
         for (SkillPage page : Skills.pages()) {
             for (SkillBox box : page.boxes()) {
-                if (now.isLearned(box) && !before.isLearned(box)) {
-                    say("learned", box, Component.translatable("message.rhylib.now_make", new ItemStack(box.key().getFirst().icon()).getHoverName()));
-                } else if (now.isDone(box) && !before.isDone(box) && page.boxes().stream().anyMatch(next -> next.after().contains(box.id()))) {
+                if (box.hasAttempts() && now.isLearned(box) && !before.isLearned(box)) {
+                    say("learned", box, Component.translatable("message.rhylib.now_make"));
+                } else if (!box.hasAttempts() && now.isDone(box) && !before.isDone(box) && page.boxes().stream().anyMatch(next -> next.after().contains(box.id()))) {
                     say("done", box, Component.translatable("message.rhylib.next", OPEN.getTranslatedKeyMessage()));
                 }
             }
@@ -142,13 +136,18 @@ public final class SkillClient {
         }
     }
 
+    private static Component hint(SkillBox box) {
+        Skills.State state = Skills.received();
+        return state.canTry(box) ? Component.translatable("message.rhylib.attempt", state.tries(box) + 1, state.percent(box)) : Component.translatable("message.rhylib.needs_skill", box.title());
+    }
+
     /** Says what to learn when a recipe is right but you can't make it yet. */
     @SubscribeEvent
     public static void drawHint(ScreenEvent.Render.Post event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen && (screen.getMenu() instanceof CraftingMenu || screen.getMenu() instanceof InventoryMenu)) {
             SkillBox box = Skills.hinted();
             if (box != null) {
-                event.getGuiGraphics().drawCenteredString(Minecraft.getInstance().font, Component.translatable("message.rhylib.needs_skill", box.title()), screen.getGuiLeft() + screen.getXSize() / 2, screen.getGuiTop() - 12, 0xFFD060);
+                event.getGuiGraphics().drawCenteredString(Minecraft.getInstance().font, hint(box), screen.getGuiLeft() + screen.getXSize() / 2, screen.getGuiTop() - 12, 0xFFD060);
             }
         }
     }

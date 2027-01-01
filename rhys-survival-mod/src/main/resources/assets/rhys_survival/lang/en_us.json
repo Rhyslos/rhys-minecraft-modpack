@@ -119,5 +119,6 @@
   "item.rhys_survival.iron_saw_blade": "Iron Saw Blade",
   "item.rhys_survival.gear": "Gear",
   "block.rhys_survival.copper_pot": "Copper Pot",
-  "tooltip.rhys_survival.cooled": "Cooling inlay"
+  "tooltip.rhys_survival.cooled": "Cooling inlay",
+  "item.rhys_survival.failed_woodwork": "Failed Woodwork"
 }

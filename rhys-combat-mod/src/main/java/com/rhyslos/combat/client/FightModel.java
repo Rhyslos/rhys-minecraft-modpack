@@ -337,7 +337,7 @@ public final class FightModel {
     /** The white trail behind a blade that moves fast. */
     private static void swoosh(PoseStack stack, MultiBufferSource buffers, Fighter fighter, boolean firstPerson, float partialTick, float pitch, Vector3f moved) {
         float time = fighter.time(partialTick);
-        if (!fighter.move().isSwing() || time < fighter.timing().wind() || time > fighter.timing().follow() + 0.1F) {
+        if (!fighter.move().isSwing() || fighter.style().isPunch(fighter.move()) || time < fighter.timing().wind() || time > fighter.timing().follow() + 0.1F) {
             return;
         }
         int steps = 14;

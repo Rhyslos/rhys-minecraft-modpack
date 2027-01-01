@@ -13,7 +13,7 @@ public enum Style {
      * the shaft does little to someone who's already close. Only the turn pushes them away. Made for riding.
      */
     SPEAR("spear", "spear", 1.35F, 0.85F, 1, 0.05F, 24, 33, 3),
-    /** A normal sword with a shield. Quick, and made for staying alive. The shield stops everything, and it's easier to parry with. */
+    /** A normal sword with a shield. Quick, and made for staying alive. The shield stops everything, and it's easier to parry with. The third hit is a punch with it. */
     SHIELD("sword_and_shield", "", 0.9F, 0.75F, 0.8F, 0.02F, 11, 20, 1.5F),
     /** A normal sword and nothing else. You can block with the blade, as long as the other hand is empty. */
     ONE_HANDED("sword", "", 0.9F, 0.65F, 0.8F, 0.02F, 11, 20, 3);
@@ -53,13 +53,21 @@ public enum Style {
         return this == SPEAR && move == Move.HEAVY;
     }
 
+    /** A punch with the shield. It hurts little, but knocks them off balance. */
+    public boolean isPunch(Move move) {
+        return this == SHIELD && move == Move.CUT3;
+    }
+
     public float reach(Move move) {
+        if (isPunch(move)) {
+            return 2.7F;
+        }
         return this == SPEAR && thrusts(move) ? 5.2F : move.reach * reach;
     }
 
     public float damage(Move move) {
         if (this != SPEAR) {
-            return move.damage;
+            return isPunch(move) ? 0.4F : move.damage;
         }
         return switch (move) {
             case CUT1, CUT2 -> 0.85F;
@@ -70,7 +78,7 @@ public enum Style {
     }
 
     public float knockback(Move move) {
-        return goesAround(move) ? 1.1F : move.knockback * knockback;
+        return goesAround(move) ? 1.1F : isPunch(move) ? 0.8F : move.knockback * knockback;
     }
 
     Style(String moves, String model, float reach, float stamina, float knockback, float missed, int trailFrom, int trailTo, float blocking) {

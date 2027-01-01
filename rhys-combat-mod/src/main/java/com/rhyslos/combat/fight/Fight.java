@@ -324,11 +324,15 @@ public final class Fight {
                 hit = true;
             }
         }
-        if (hit) {
+        if (hit && fighter.style().isPunch(move)) {
+            sound(attacker, SoundEvents.SHIELD_BLOCK, 0.7F);
+        } else if (hit) {
             sound(attacker, move == Move.HEAVY ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, move == Move.HEAVY ? 0.7F : 0.9F);
             if (attacker instanceof Player) {
                 sword.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
             }
+        }
+        if (hit) {
             fighter.landed = true;
             send(attacker, new FightMessage(attacker.getId(), FightMessage.HIT, 1, 0), true);
         }
@@ -415,8 +419,8 @@ public final class Fight {
         attacker.setLastHurtMob(target);
         Fighter other = Fighter.known(target);
         boolean blocked = other != null && (other.move() == Move.BLOCK || other.isStaggered());
-        if (move == Move.HEAVY && !blocked && target.isAlive()) {
-            stagger(target, 14);
+        if ((move == Move.HEAVY || fighter.style().isPunch(move)) && !blocked && target.isAlive()) {
+            stagger(target, move == Move.HEAVY ? 14 : 18);
         }
         return true;
     }

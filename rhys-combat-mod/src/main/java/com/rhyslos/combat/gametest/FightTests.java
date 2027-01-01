@@ -213,6 +213,32 @@ public class FightTests {
         });
     }
 
+    /** Slash, slash and a punch with the shield, which leaves them open for the next slash. */
+    @GameTest(template = "empty")
+    public static void shieldPunch(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.IRON_SWORD);
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        look(player, 0);
+        player.doTick();
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 1, 3));
+        Fight.cut(player, false);
+        Fight.cut(player, false);
+        Fight.cut(player, false);
+        helper.assertTrue(Fighter.of(player).move() == Move.CUT3, "it should be the third one");
+        float[] punch = new float[1];
+        helper.runAfterDelay(11, () -> {
+            punch[0] = lost(front);
+            helper.assertTrue(punch[0] > 0 && punch[0] < 4, "a punch hurts little, and it did " + punch[0]);
+            helper.assertTrue(Fighter.of(front).isStaggered(), "it should knock them off balance");
+            Fight.cut(player, false);
+        });
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(lost(front) - punch[0] > 7, "the next slash should hit harder, and it did " + (lost(front) - punch[0]));
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty")
     public static void normalSwords(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.IRON_SWORD);

@@ -516,21 +516,27 @@ public final class ClientScene {
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
             case 1226 -> Scene.picture("114b-cut");
-            case 1229 -> Scene.picture("114c-after");
-            case 1250 -> minecraft.options.keyUse.setDown(true);
-            case 1262 -> {
+            case 1229 -> {
+                Scene.picture("114c-after");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1235 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1242 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1250 -> Scene.picture("114e-punch");
+            case 1264 -> minecraft.options.keyUse.setDown(true);
+            case 1272 -> {
                 Scene.picture("114d-block");
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
             }
-            case 1266 -> {
+            case 1276 -> {
                 Scene.picture("115-block-first-person");
                 minecraft.options.keyUse.setDown(false);
             }
-            case 1280 -> {
+            case 1288 -> {
                 Scene.picture("115b-first-person");
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
-            case 1287 -> Scene.picture("115c-cut");
+            case 1295 -> Scene.picture("115c-cut");
             case 1310 -> Scene.server(player -> player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH)));
             case 1325 -> {
                 Scene.picture("116-sword-and-torch");

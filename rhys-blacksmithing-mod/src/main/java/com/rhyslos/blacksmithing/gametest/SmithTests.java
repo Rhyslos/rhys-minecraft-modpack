@@ -14,6 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
+import com.rhyslos.blacksmithing.metal.MetalPowers;
 import com.rhyslos.blacksmithing.metal.Quality;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;

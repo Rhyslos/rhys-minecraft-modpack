@@ -47,6 +47,13 @@
       ]
     },
     {
+      "title": "Silver",
+      "items": [
+        "silver_*",
+        "dark_silver_*"
+      ]
+    },
+    {
       "title": "Small parts",
       "items": [
         "nails",
@@ -84,6 +91,12 @@
       ]
     },
     {
+      "title": "Black steel",
+      "items": [
+        "black_steel_*"
+      ]
+    },
+    {
       "title": "Mithril",
       "items": [
         "mithril_*"
@@ -118,6 +131,8 @@
     "raw_mithril_nugget": "Mine [[deepslate_mithril_ore]] with a steel pickaxe.",
     "deepslate_sinanite_ore": "Deep underground, below height -40. It's a little rarer than mithril, and you need a steel pickaxe.",
     "raw_sinanite_nugget": "Mine [[deepslate_sinanite_ore]] with a steel pickaxe.",
+    "silver_ore deepslate_silver_ore": "Between height -45 and 20. You need a bronze or iron pickaxe.",
+    "raw_silver_nugget": "Mine [[silver_ore]] with a bronze or iron pickaxe, which gives about 3.",
     "rhycorium_ore deepslate_rhycorium_ore": "Between height -40 and 25. It glows a little. You need a bronze or iron pickaxe.",
     "rhycorium": "Mine [[rhycorium_ore]] with a bronze or iron pickaxe.",
     "failed_metalwork": "You get it when an attempt at the anvil fails."
@@ -156,6 +171,14 @@
     "cooling_inlay": "Craft it onto a piece of armour to stay cool in the desert. It replaces a warm lining.",
     "copper_pickaxe": "Between stone and iron.",
     "bronze_pickaxe": "Almost as good as iron. It can mine rhycorium.",
+    "silver_pickaxe": "A little faster than iron, but it doesn't last as long.",
+    "silver_sword": "Hurts the undead 50% more than iron does.",
+    "silver_arrowhead": "Put it on an arrow at a crafting table.",
+    "silver_arrow": "Hurts the undead 50% more.",
+    "silver_ingot": "Makes tools, armour and arrowheads. Mix it with rhycorium to get [[dark_silver_ingot|dark silver]].",
+    "dark_silver_ingot": "The best metal for medium armour. Hammer it into [[rhys_combat:dark_silver_plates|small plates]].",
+    "black_steel_ingot": "For swords and armour. It's a bit better than steel.",
+    "black_steel_helmet black_steel_chestplate black_steel_leggings black_steel_boots": "Explosions hurt 60% less with a full set.",
     "steel_pickaxe": "Mines obsidian, mithril and sinanite.",
     "mithril_helmet mithril_chestplate mithril_leggings mithril_boots": "Makes you a little faster.",
     "sinanite_helmet sinanite_chestplate sinanite_leggings sinanite_boots": "Protects like mithril. It works as if it has both a warm lining and a cooling inlay, except in the Nether. It's heavy in deep snow."

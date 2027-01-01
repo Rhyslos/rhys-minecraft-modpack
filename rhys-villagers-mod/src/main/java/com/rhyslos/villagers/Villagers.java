@@ -40,6 +40,7 @@ public class Villagers {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModFeatures.FEATURES.register(modBus);
+        ModFeatures.PIECES.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, VillagersConfig.SPEC);
 
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(ModEntities.VILLAGER.get(), RhyVillager.attributes().build()));

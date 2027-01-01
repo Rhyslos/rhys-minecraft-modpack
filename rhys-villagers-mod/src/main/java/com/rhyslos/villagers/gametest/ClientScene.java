@@ -16,6 +16,7 @@ import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Village;
+import com.rhyslos.villagers.village.VillageBuildings;
 import com.rhyslos.villagers.village.VillageEvents;
 import com.rhyslos.villagers.village.Villages;
 import net.minecraft.client.Minecraft;
@@ -89,6 +90,14 @@ public final class ClientScene {
                     });
                 }
                 if (ready) {
+                    Scene.server(player -> {
+                        // The buildings have to be a part of the village from the start, and not appear when someone comes.
+                        int together = player.serverLevel().structureManager().startsForStructure(spot.chunk(), structure -> true).stream().mapToInt(start -> VillageBuildings.of(start).size()).sum();
+                        LogUtils.getLogger().info("rhys_villagers: {} buildings came with the village", together);
+                        if (together < 3) {
+                            throw new IllegalStateException("Only " + together + " buildings came with the village");
+                        }
+                    });
                     next();
                 }
             }

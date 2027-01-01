@@ -4,6 +4,8 @@ import net.minecraft.Util;
 import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.people.Job;
+import com.rhyslos.villagers.village.Buildings;
+import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.Villages;
 import net.minecraft.core.BlockPos;
@@ -19,10 +21,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -31,6 +35,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -142,6 +147,7 @@ public final class VillageMap {
     private final Map<Long, List<Road>> roads = new ConcurrentHashMap<>();
     private final Set<Long> prepared = ConcurrentHashMap.newKeySet();
     private final Map<Long, Road> drawn = new ConcurrentHashMap<>();
+    private final Map<Long, Inn> inns = new ConcurrentHashMap<>();
     private final Route.Land land;
 
     public VillageMap(long seed, RegistryAccess registries, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, boolean structures) {
@@ -509,8 +515,94 @@ public final class VillageMap {
         }
     }
 
-    public List<BlockPos> crossroadsNear(BlockPos pos, int radius) {
-        return !VillagersConfig.ROADS.get() ? List.of() : roadsNear(new ChunkPos(pos)).stream().map(Road::crossroads).filter(spot -> spot != null && Villages.flatDistance(spot, pos) < radius).toList();
+    /** A stop along a road, and where its buildings are. */
+    public record Inn(BlockPos middle, Map<Kind, BlockPos> buildings) {
+    }
+
+    private Inn inn(Road road) {
+        return inns.computeIfAbsent(link(road.from, road.to), key -> {
+            BlockPos middle = road.crossroads();
+            RandomSource random = RandomSource.create(key);
+            Map<Kind, BlockPos> places = new EnumMap<>(Kind.class);
+            List<BoundingBox> taken = new ArrayList<>(boxes(road, middle, 50));
+            for (Kind kind : new Kind[]{Kind.TAVERN, Kind.WATCHTOWER, Kind.FIELD, Kind.HOUSE}) {
+                int least = 7;
+                BoundingBox found = null;
+                for (int i = 0; i < 200; i++) {
+                    double turn = random.nextDouble() * Math.PI * 2;
+                    double distance = 8 + 24 * Math.min(i / 150.0 + random.nextDouble() * 0.2, 1);
+                    int x = middle.getX() + (int) (Math.cos(turn) * distance) - kind.width / 2;
+                    int z = middle.getZ() + (int) (Math.sin(turn) * distance) - kind.depth / 2;
+                    int low = Integer.MAX_VALUE;
+                    int high = Integer.MIN_VALUE;
+                    int sum = 0;
+                    boolean wet = false;
+                    for (int[] corner : new int[][]{{0, 0}, {kind.width, 0}, {0, kind.depth}, {kind.width, kind.depth}}) {
+                        int y = land.ground(x + corner[0], z + corner[1]);
+                        low = Math.min(low, y);
+                        high = Math.max(high, y);
+                        sum += y;
+                        wet |= land.water(x + corner[0], z + corner[1]) != Route.DRY;
+                    }
+                    BlockPos origin = new BlockPos(x, Math.round(sum / 4f), z);
+                    BoundingBox box = Buildings.box(kind, origin);
+                    if (!wet && high - low < least && taken.stream().noneMatch(other -> other.maxX() + 2 >= box.minX() && other.minX() - 2 <= box.maxX() && other.maxZ() + 2 >= box.minZ() && other.minZ() - 3 <= box.maxZ())) {
+                        least = high - low;
+                        found = box;
+                        places.put(kind, origin);
+                    }
+                }
+                if (found != null) {
+                    taken.add(found);
+                }
+            }
+            return new Inn(middle, places);
+        });
+    }
+
+    private List<Inn> inns(ChunkPos chunk) {
+        // Without a tavern it isn't an inn.
+        return !VillagersConfig.ROADS.get() ? List.of() : roadsNear(chunk).stream().filter(road -> road.stop >= 0).map(this::inn).filter(inn -> inn.buildings.containsKey(Kind.TAVERN)).toList();
+    }
+
+    public List<Inn> innsNear(BlockPos pos, int radius) {
+        return inns(new ChunkPos(pos)).stream().filter(inn -> Villages.flatDistance(inn.middle, pos) < radius).toList();
+    }
+
+    /** Puts up the parts of inns that are in this chunk. */
+    public boolean buildInns(WorldGenLevel level, ChunkPos chunk) {
+        boolean placed = false;
+        BoundingBox part = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight(), chunk.getMaxBlockZ());
+        for (Inn inn : inns(chunk)) {
+            for (Map.Entry<Kind, BlockPos> building : inn.buildings.entrySet()) {
+                BoundingBox box = Buildings.box(building.getKey(), building.getValue());
+                if (box.intersects(part.minX(), part.minZ() - 1, part.maxX(), part.maxZ())) {
+                    Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(inn.middle.getX()), QuartPos.fromBlock(land.ground(inn.middle.getX(), inn.middle.getZ())), QuartPos.fromBlock(inn.middle.getZ()), state.sampler());
+                    Buildings.buildPart(level, part, building.getKey(), building.getValue(), Buildings.Style.of(biome));
+                    placed = true;
+                }
+            }
+        }
+        return placed;
+    }
+
+    private static List<BoundingBox> boxes(Road road, BlockPos middle, int radius) {
+        List<BoundingBox> boxes = new ArrayList<>();
+        for (int i = 0; i < road.x.length; i += 3) {
+            if (Math.abs(road.x[i] - middle.getX()) < radius && Math.abs(road.z[i] - middle.getZ()) < radius) {
+                boxes.add(new BoundingBox(road.x[i] - 2, 0, road.z[i] - 2, road.x[i] + 2, 0, road.z[i] + 2));
+            }
+        }
+        return boxes;
+    }
+
+    /** Small boxes along the roads here, so nothing is built on top of them. */
+    public static List<BoundingBox> roadsThrough(ChunkGenerator generator, BlockPos middle, int radius) {
+        ServerLevel level = ForTerrain.overworld();
+        if (level == null || level.getChunkSource().getGenerator() != generator || !VillagersConfig.ROADS.get()) {
+            return List.of();
+        }
+        return of(level).roadsNear(new ChunkPos(middle)).stream().filter(Road::isBuilt).flatMap(road -> boxes(road, middle, radius).stream()).toList();
     }
 
     public static boolean isOverworld(Level level) {

@@ -55,6 +55,7 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         for (VillageMap.Road road : near) {
             placed |= build(level, chunk, road, done);
         }
+        placed |= VillageMap.of(level.getLevel()).buildInns(level, chunk);
         for (VillageMap.Road road : near) {
             int end = road.length() - 1 - SIGN;
             if (road.length() > SIGN * 3) {

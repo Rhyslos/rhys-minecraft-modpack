@@ -8,7 +8,6 @@ import com.rhyslos.villagers.people.RhyVillager;
 import com.rhyslos.villagers.quests.Quests;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.roads.Names;
-import com.rhyslos.villagers.roads.RoadFeature;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import net.minecraft.core.BlockPos;
@@ -34,6 +33,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -116,7 +116,7 @@ public final class VillageEvents {
             return known;
         }
         StructureStart start = level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE);
-        BlockPos middle = start.isValid() ? start.getBoundingBox().getCenter() : pos;
+        BlockPos middle = start.isValid() ? VillageBuildings.middle(start) : pos;
         BlockPos center = level.isLoaded(middle) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle) : middle.atY(pos.getY());
         VillageMap.Spot spot = start.isValid() ? VillageMap.of(level).at(start.getChunkPos()) : null;
         RandomSource random = RandomSource.create(level.getSeed() ^ center.asLong());
@@ -126,6 +126,8 @@ public final class VillageEvents {
             // Someone else's village, so nothing is built without being asked.
             return village;
         }
+        List<BuildingPiece> ready = VillageBuildings.of(start);
+        ready.forEach(piece -> village.adopt(piece.kind(), piece.origin()));
         // Some villages have had a hard time. Not the ones where players have already settled down.
         boolean isNew = !level.isLoaded(center) || level.getChunkAt(center).getInhabitedTime() < 20 * 60 * 10;
         if (isNew && spot != null && spot.isAbandoned()) {
@@ -138,7 +140,18 @@ public final class VillageEvents {
             village.vacancies().put(random.nextBoolean() ? Job.BLACKSMITH : Job.PRIEST, Village.today(level));
             burn(level, center, random);
         }
-        village.plan(Village.START);
+        if (ready.isEmpty()) {
+            // A village from before the buildings came with the land.
+            village.plan(Village.START);
+        } else {
+            // Where there wasn't room, the villagers find a place for the rest themselves in a few days.
+            long day = Village.today(level) + 2;
+            for (Kind kind : Village.START) {
+                if (!village.hasBuilding(kind)) {
+                    village.startProject(kind, day++);
+                }
+            }
+        }
         village.setSettling();
         return village;
     }
@@ -204,22 +217,36 @@ public final class VillageEvents {
 
     private static void findCrossroads(ServerLevel level, ServerPlayer player) {
         VillageMap.of(level).prepare(player.chunkPosition());
-        for (BlockPos spot : VillageMap.of(level).crossroadsNear(player.blockPosition(), 110)) {
+        for (VillageMap.Inn inn : VillageMap.of(level).innsNear(player.blockPosition(), 110)) {
+            BlockPos spot = inn.middle();
             if (!level.isLoaded(spot) || !level.isPositionEntityTicking(spot)) {
                 continue;
             }
-            BlockPos center = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
-            if (Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(center, 140) == null && hasRoad(level, center)) {
-                buildHamlet(level, center);
+            // Only where the land was made with the inn in it.
+            BlockPos tavern = inn.buildings().get(Kind.TAVERN);
+            if (Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(spot, 140) == null && level.isLoaded(tavern) && hasFloor(level, Kind.TAVERN.workplace(tavern).below())) {
+                openInn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot), inn.buildings());
             }
         }
     }
 
-    /** Only where the land was made with roads in it. */
-    private static boolean hasRoad(ServerLevel level, BlockPos center) {
-        return BlockPos.betweenClosedStream(center.offset(-10, -6, -10), center.offset(10, 6, 10)).anyMatch(pos -> level.getBlockState(pos).is(RoadFeature.ROADS));
+    private static boolean hasFloor(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return !state.isAir() && !Buildings.isNatural(state);
     }
 
+    /** People move into the buildings at a stop along the road. */
+    private static void openInn(ServerLevel level, BlockPos center, Map<Kind, BlockPos> buildings) {
+        Village hamlet = new Village(UUID.randomUUID(), Names.village(RandomSource.create(level.getSeed() ^ center.asLong())), center, Village.today(level));
+        hamlet.setHamlet();
+        Villages.of(level).add(hamlet);
+        buildings.forEach(hamlet::adopt);
+        for (int i = 0; i < 4; i++) {
+            hamlet.spawn(level, hamlet.placeFor(Kind.TAVERN), false);
+        }
+    }
+
+    /** The same in land that's already there, for tests. */
     public static Village buildHamlet(ServerLevel level, BlockPos center) {
         Village hamlet = new Village(UUID.randomUUID(), Names.village(RandomSource.create(level.getSeed() ^ center.asLong())), center, Village.today(level));
         hamlet.setHamlet();

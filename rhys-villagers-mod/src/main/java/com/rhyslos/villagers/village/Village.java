@@ -229,6 +229,12 @@ public class Village {
         buildings.put(kind, Buildings.box(kind, spot));
     }
 
+    /** Takes over a building that was put up together with the land. */
+    public void adopt(Kind kind, BlockPos origin) {
+        workplaces.put(kind, kind.workplace(origin));
+        buildings.put(kind, Buildings.box(kind, origin));
+    }
+
     public void startProject(Kind kind, long ready) {
         projects.add(new Project(kind, ready));
     }

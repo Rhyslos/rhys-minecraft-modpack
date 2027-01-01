@@ -1,7 +1,15 @@
 {
   "sells": [
     {"item": "minecraft:arrow", "price": 1, "count": 2, "limit": 8},
-    {"item": "minecraft:bow", "price": 14, "limit": 1}
+    {"item": "minecraft:bow", "price": 14, "limit": 1, "without_mod": "rhys_combat"},
+    {"item": "rhys_combat:hunting_bow", "price": 18, "limit": 2},
+    {"item": "rhys_combat:small_quiver", "price": 20, "limit": 1},
+    {"item": "rhys_combat:hunting_arrow", "price": 1, "count": 1, "limit": 12},
+    {"item": "rhys_combat:bodkin_arrow", "price": 2, "count": 1, "limit": 12, "tier": 2},
+    {"item": "rhys_combat:longbow", "price": 48, "limit": 1, "tier": 2},
+    {"item": "rhys_combat:large_quiver", "price": 45, "limit": 1, "tier": 2},
+    {"item": "rhys_combat:recurve_bow", "price": 140, "limit": 1, "tier": 3},
+    {"item": "rhys_combat:warbow", "price": 260, "limit": 1, "tier": 4}
   ],
   "buys": [
     {"item": "minecraft:arrow", "price": 1, "count": 8, "limit": 6},
@@ -9,6 +17,8 @@
     {"item": "minecraft:feather", "price": 1, "count": 6, "limit": 6},
     {"item": "minecraft:flint", "price": 1, "count": 6, "limit": 6},
     {"item": "minecraft:bow", "price": 3, "limit": 2},
+    {"item": "rhys_combat:crude_bow", "price": 1, "limit": 2},
+    {"item": "rhys_combat:hunting_bow", "price": 4, "limit": 2},
     {"item": "minecraft:cooked_chicken", "price": 1, "limit": 5}
   ],
   "orders": []

@@ -4,12 +4,17 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractArrowMixin",
+    "AbstractSkeletonMixin",
     "CraftingMenuMixin",
     "InventoryMenuMixin"
   ],
   "client": [
     "HumanoidArmorLayerMixin",
-    "PlayerRendererMixin"
+    "HumanoidModelMixin",
+    "ItemInHandLayerMixin",
+    "ModelPartMixin",
+    "PlayerRendererMixin",
+    "SkeletonModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

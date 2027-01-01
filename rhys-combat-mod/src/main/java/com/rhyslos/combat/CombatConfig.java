@@ -29,6 +29,46 @@ public final class CombatConfig {
             .comment("The chance that an arrow which hit someone can be picked up again. Arrows that hit the ground always can.")
             .defineInRange("arrowsBackFromCreatures", 0.75, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue CUT_STAMINA = BUILDER
+            .comment("How much of your 100 stamina a cut with a two-handed sword costs.")
+            .defineInRange("cutCostsStamina", 12.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue HEAVY_STAMINA = BUILDER
+            .comment("How much stamina a heavy hit costs.")
+            .defineInRange("heavyHitCostsStamina", 26.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue DODGE_STAMINA = BUILDER
+            .comment("How much stamina a dodge costs when you do too many in a row.")
+            .defineInRange("dodgeSpamCostsStamina", 22.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue STAMINA_BACK = BUILDER
+            .comment("How much stamina you get back each second.")
+            .defineInRange("staminaPerSecond", 32.0, 1.0, 1000.0);
+    public static final ModConfigSpec.DoubleValue BLOCK_LETS_THROUGH = BUILDER
+            .comment("How much of a hit still gets through when you block it. 0.2 is a fifth.")
+            .defineInRange("blockLetsThrough", 0.2, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue STAGGER_BONUS = BUILDER
+            .comment("How much harder you hit someone who is off balance.")
+            .defineInRange("hitsOnStaggered", 1.5, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue SKELETON_DAMAGE = BUILDER
+            .comment("How hard skeletons with a two-handed sword hit, compared to you.")
+            .defineInRange("skeletonSwordDamage", 0.75, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue SKELETON_SWORDS = BUILDER
+            .comment("How many normal skeletons carry a two-handed sword instead of a bow.")
+            .defineInRange("skeletonsWithSwords", 0.3, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue WITHER_SWORDS = BUILDER
+            .comment("How many wither skeletons carry a two-handed sword.")
+            .defineInRange("witherSkeletonsWithSwords", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue SKELETON_DROPS = BUILDER
+            .comment("The chance that a normal skeleton drops its weapon.")
+            .defineInRange("skeletonDropsWeapon", 0.08, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue STRAY_DROPS = BUILDER
+            .comment("The chance that a stray drops its weapon.")
+            .defineInRange("strayDropsWeapon", 0.06, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue BOGGED_DROPS = BUILDER
+            .comment("The chance that a bogged drops its weapon.")
+            .defineInRange("boggedDropsWeapon", 0.12, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue WITHER_DROPS = BUILDER
+            .comment("The chance that a wither skeleton drops its two-handed sword.")
+            .defineInRange("witherSkeletonDropsWeapon", 0.04, 0.0, 1.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private CombatConfig() {

@@ -1,0 +1,220 @@
+package com.rhyslos.combat.gametest;
+
+import com.rhyslos.combat.Combat;
+import com.rhyslos.combat.armour.ArmourMetal;
+import com.rhyslos.combat.fight.Fight;
+import com.rhyslos.combat.fight.Fighter;
+import com.rhyslos.combat.fight.Move;
+import com.rhyslos.combat.fight.Moves;
+import com.rhyslos.combat.fight.SkeletonArms;
+import com.rhyslos.combat.fight.TwoHandedSword;
+import com.rhyslos.combat.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.Map;
+import java.util.TreeMap;
+
+import static com.rhyslos.combat.gametest.TestHelp.BASE;
+import static com.rhyslos.combat.gametest.TestHelp.player;
+
+@GameTestHolder(Combat.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class FightTests {
+    /** Someone who stands still with a sword, and faces +z. */
+    private static Mob swordsman(GameTestHelper helper, BlockPos pos) {
+        Mob mob = helper.spawnWithNoFreeWill(EntityType.HUSK, pos);
+        mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SWORDS.get(ArmourMetal.IRON).get()));
+        look(mob, 0);
+        return mob;
+    }
+
+    private static void look(LivingEntity entity, float yaw) {
+        entity.setYRot(yaw);
+        entity.setYHeadRot(yaw);
+        entity.setYBodyRot(yaw);
+        entity.setXRot(0);
+    }
+
+    private static float lost(LivingEntity entity) {
+        return entity.getMaxHealth() - entity.getHealth();
+    }
+
+    @GameTest(template = "empty")
+    public static void movesMakeSense(GameTestHelper helper) {
+        for (Move move : Move.values()) {
+            Moves.Timing timing = move.timing();
+            helper.assertTrue(timing.wind() <= timing.hit() && timing.hit() <= timing.follow() && timing.follow() <= timing.end(), move + " has its times mixed up");
+            for (float time = 0; time <= timing.end(); time += 0.02F) {
+                for (boolean firstPerson : new boolean[]{true, false}) {
+                    Moves.Pose pose = Moves.pose(move, time, firstPerson);
+                    helper.assertTrue(pose.blade.isFinite() && pose.grip.isFinite() && Math.abs(pose.blade.length() - 1) < 0.01, move + " is broken at " + time);
+                }
+            }
+            float step = Moves.step(move, timing.end());
+            helper.assertTrue(move.isSwing() ? step > 0.7 && step < 1 : step == 0, move + " goes " + step + " blocks");
+        }
+        helper.assertTrue(Move.CUT1.next() == Move.CUT2 && Move.CUT2.next() == Move.CUT3 && Move.CUT3.next() == Move.CUT1, "the cuts should follow each other");
+        helper.succeed();
+    }
+
+    /** A wide cut hits what's in front and beside, and never what's behind or the dog. */
+    @GameTest(template = "empty")
+    public static void cutsHitInFront(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.SWORDS.get(ArmourMetal.IRON).get());
+        player.setPos(helper.absoluteVec(BASE.getCenter().add(0, -0.5, -1)));
+        look(player, 0);
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.south());
+        LivingEntity beside = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.east(2).south(0));
+        LivingEntity behind = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.north(3));
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.PIG, BASE.west(2));
+        Fight.cut(player, false);
+        helper.assertTrue(lost(front) == 0, "it shouldn't hit before the sword is there");
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(lost(front) > 4 && lost(beside) > 4, "front lost " + lost(front) + " and beside lost " + lost(beside));
+            helper.assertTrue(lost(behind) == 0 && lost(cow) == 0, "it hit something behind, or an animal you didn't aim at");
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 1, "the sword should wear down once");
+            helper.assertTrue(Fighter.of(player).stamina < Fighter.FULL, "it should cost stamina");
+            helper.succeed();
+        });
+    }
+
+    /** Blocking at the last moment throws the attacker off balance. */
+    @GameTest(template = "empty")
+    public static void parrying(GameTestHelper helper) {
+        Mob victim = swordsman(helper, BASE);
+        Mob attacker = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.south(1));
+        victim.startUsingItem(InteractionHand.MAIN_HAND);
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(Fighter.of(victim).move() == Move.BLOCK, "it should be blocking, not " + Fighter.of(victim).move());
+            attacker.doHurtTarget(victim);
+            helper.assertTrue(lost(victim) == 0 && Fighter.of(victim).move() == Move.PARRY, "a parry should stop everything");
+            helper.assertTrue(Fighter.of(attacker).isStaggered(), "the attacker should be off balance");
+            attacker.doHurtTarget(victim);
+            helper.assertTrue(lost(victim) == 0, "nobody hits while they're off balance");
+            float normal = hurt(victim, victim, 4);
+            helper.assertTrue(hurt(attacker, victim, 4) > normal * 1.3F, "off balance, they should take more");
+        });
+        helper.runAfterDelay(50, () -> {
+            helper.assertFalse(Fighter.of(attacker).isStaggered(), "it should be over by now");
+            helper.succeed();
+        });
+    }
+
+    private static float hurt(LivingEntity target, LivingEntity by, float amount) {
+        target.setHealth(target.getMaxHealth());
+        target.invulnerableTime = 0;
+        Mob other = EntityType.HUSK.create(target.level());
+        other.setPos(by.position());
+        target.hurt(target.damageSources().mobAttack(other), amount);
+        float lost = lost(target);
+        target.setHealth(target.getMaxHealth());
+        target.invulnerableTime = 0;
+        return lost;
+    }
+
+    /** A late block takes most of it, but never from behind and never a heavy hit. */
+    @GameTest(template = "empty")
+    public static void blocking(GameTestHelper helper) {
+        Mob victim = swordsman(helper, BASE);
+        Mob attacker = swordsman(helper, BASE.south(2));
+        look(attacker, 180);
+        attacker.setTarget(victim);
+        victim.startUsingItem(InteractionHand.MAIN_HAND);
+        helper.runAfterDelay(12, () -> {
+            attacker.doHurtTarget(victim);
+            float blocked = lost(victim);
+            helper.assertTrue(blocked > 0 && blocked < 3, "a block let through " + blocked);
+            look(victim, 180);
+            victim.invulnerableTime = 0;
+            victim.setHealth(victim.getMaxHealth());
+            attacker.doHurtTarget(victim);
+            helper.assertTrue(lost(victim) > blocked * 2, "a block doesn't help from behind: " + lost(victim));
+            victim.setHealth(victim.getMaxHealth());
+            look(victim, 0);
+            Fight.cut(attacker, false);
+            Fight.heavy(attacker);
+        });
+        helper.runAfterDelay(42, () -> {
+            helper.assertTrue(lost(victim) > 6, "a heavy hit should go through a block, and it did " + lost(victim));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void gettingTired(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.SWORDS.get(ArmourMetal.STEEL).get());
+        Fighter fighter = Fighter.of(player);
+        int cuts = 0;
+        while (!Fight.isExhausted(player) && cuts < 50) {
+            Fight.cut(player, false);
+            cuts++;
+        }
+        helper.assertTrue(cuts >= 6 && cuts <= 12, "you get tired after " + cuts + " cuts in a row");
+        Fight.cut(player, false);
+        helper.assertTrue(fighter.weak && fighter.speed() < 1 && !Fight.canDodge(player, fighter), "then there should only be slow and weak cuts");
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(!Fight.isExhausted(player) && fighter.stamina == Fighter.FULL, "it should be back, and it's " + fighter.stamina);
+            player.setOnGround(true);
+            Fight.dodge(player, 180);
+            helper.assertTrue(fighter.stamina == Fighter.FULL, "one dodge is free");
+            Fight.dodge(player, 90);
+            helper.assertTrue(fighter.stamina < Fighter.FULL, "many dodges aren't");
+            helper.succeed();
+        });
+    }
+
+    /** Skeletons come with our bows or a sword, and know how to use both. */
+    @GameTest(template = "empty")
+    public static void skeletonWeapons(GameTestHelper helper) {
+        for (EntityType<? extends AbstractSkeleton> type : java.util.List.of(EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED, EntityType.WITHER_SKELETON)) {
+            Map<String, Integer> found = new TreeMap<>();
+            AbstractSkeleton skeleton = type.create(helper.getLevel());
+            for (int i = 0; i < 300; i++) {
+                skeleton.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(type == EntityType.WITHER_SKELETON ? Items.STONE_SWORD : Items.BOW));
+                SkeletonArms.arm(skeleton, skeleton.getRandom());
+                ItemStack held = skeleton.getMainHandItem();
+                found.merge(BuiltInRegistries.ITEM.getKey(held.getItem()).getPath(), 1, Integer::sum);
+                boolean shoots = skeleton.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof RangedBowAttackGoal);
+                helper.assertTrue(shoots == held.getItem() instanceof BowItem, type + " doesn't know what to do with " + held);
+            }
+            helper.assertTrue(found.size() >= (type == EntityType.BOGGED ? 1 : 2) && !found.containsKey("bow"), type + " carries " + found);
+        }
+        helper.succeed();
+    }
+
+    /** A real one, on its own. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void skeletonsFight(GameTestHelper helper) {
+        AbstractSkeleton skeleton = helper.spawn(EntityType.SKELETON, BASE.south(3));
+        skeleton.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SWORDS.get(ArmourMetal.IRON).get()));
+        skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        LivingEntity victim = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, BASE);
+        helper.onEachTick(() -> skeleton.setTarget(victim));
+        helper.succeedWhen(() -> helper.assertTrue(lost(victim) > 12, "the skeleton should have hit it a few times, and it lost " + lost(victim) + " while " + Fighter.of(skeleton).move()));
+    }
+
+    @GameTest(template = "empty")
+    public static void swordsCanBeMade(GameTestHelper helper) {
+        for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
+            TwoHandedSword sword = ModItems.SWORDS.get(metal).get();
+            boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(sword));
+            helper.assertTrue(made == ModItems.canBeMade(sword), metal + " two-handed sword");
+        }
+        helper.succeed();
+    }
+}

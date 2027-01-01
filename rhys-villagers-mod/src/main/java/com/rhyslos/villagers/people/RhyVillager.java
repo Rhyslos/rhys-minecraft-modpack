@@ -136,7 +136,7 @@ public class RhyVillager extends AbstractVillager implements RangedAttackMob {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             setDropChance(slot, 0);
         }
-        setItemSlot(EquipmentSlot.MAINHAND, tool(job));
+        setItemSlot(EquipmentSlot.MAINHAND, tool(job, tier));
         setItemSlot(EquipmentSlot.OFFHAND, job == Job.GUARD ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
         setItemSlot(EquipmentSlot.HEAD, job == Job.GUARD ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(job.fights() ? 25 + tier * 5 : 20);
@@ -149,10 +149,14 @@ public class RhyVillager extends AbstractVillager implements RangedAttackMob {
         setJob(Job.NONE, 1);
     }
 
-    private static ItemStack tool(Job job) {
+    private static ItemStack tool(Job job, int tier) {
         return switch (job) {
             case GUARD -> new ItemStack(Items.IRON_SWORD);
-            case ARCHER -> new ItemStack(Items.BOW);
+            case ARCHER -> {
+                // The bows from the Combat mod, and a better one for each tier.
+                Item bow = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(RhyMods.COMBAT, tier >= 4 ? "warbow" : tier == 3 ? "longbow" : "hunting_bow"));
+                yield new ItemStack(bow == Items.AIR ? Items.BOW : bow);
+            }
             case FARMER -> new ItemStack(Items.IRON_HOE);
             case HUNTER -> new ItemStack(Items.IRON_AXE);
             case CARTOGRAPHER -> new ItemStack(Items.MAP);
@@ -190,6 +194,7 @@ public class RhyVillager extends AbstractVillager implements RangedAttackMob {
         int reached = experience >= VillagersConfig.TIER_3_EXPERIENCE.get() ? 3 : experience >= VillagersConfig.TIER_2_EXPERIENCE.get() ? 2 : 1;
         if (job() != Job.NONE && reached > tier()) {
             entityData.set(TIER, reached);
+            betterBow();
             Goods.restock(this);
             return true;
         }
@@ -202,7 +207,15 @@ public class RhyVillager extends AbstractVillager implements RangedAttackMob {
 
     public void becomeGrandMaster() {
         entityData.set(TIER, 4);
+        betterBow();
         Goods.restock(this);
+    }
+
+    /** Also for archers who got their bow before the Combat mod was there. */
+    private void betterBow() {
+        if (job() == Job.ARCHER) {
+            setItemSlot(EquipmentSlot.MAINHAND, tool(Job.ARCHER, tier()));
+        }
     }
 
     public int supplies() {
@@ -450,6 +463,7 @@ public class RhyVillager extends AbstractVillager implements RangedAttackMob {
         super.readAdditionalSaveData(tag);
         entityData.set(JOB, read(Job.values(), tag.getString("Job")).ordinal());
         entityData.set(TIER, Math.clamp(tag.getInt("Tier"), 1, 4));
+        betterBow();
         mood = read(Mood.values(), tag.getString("Mood"));
         experience = tag.getInt("Experience");
         supplies = tag.getInt("Supplies");

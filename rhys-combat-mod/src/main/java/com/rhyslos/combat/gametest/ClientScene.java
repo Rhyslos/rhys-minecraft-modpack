@@ -11,6 +11,7 @@ import com.rhyslos.combat.armour.Part;
 import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.armour.Piece;
 import com.rhyslos.combat.client.ArcheryClient;
+import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.registry.ModComponents;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.scene.Scene;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
@@ -336,6 +338,79 @@ public final class ClientScene {
             }
             case 548 -> {
                 Scene.picture("98-all-bows-and-arrows");
+                minecraft.options.hideGui = false;
+                Scene.run("kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0 0 6", "effect give @a minecraft:resistance 1000 4");
+                Scene.server(player -> {
+                    dress(player, SETS[1]);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SWORDS.get(ArmourMetal.STEEL).get()));
+                });
+            }
+            case 575 -> {
+                Scene.picture("99-sword-ready");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 583 -> Scene.picture("99b-cut-winding-up");
+            case 586 -> {
+                Scene.picture("99c-cut-hits");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 600 -> Scene.picture("99d-second-cut");
+            case 640 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                minecraft.options.hideGui = true;
+            }
+            case 650 -> {
+                Scene.picture("100-guard-in-front");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 657 -> Scene.picture("101-front-winding-up");
+            case 661 -> Scene.picture("101b-front-hit");
+            case 664 -> Scene.picture("101c-front-follow");
+            case 700 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                minecraft.options.keyAttack.setDown(true);
+            }
+            case 715 -> Scene.picture("102-heavy-from-behind");
+            case 720 -> {
+                Scene.picture("102b-heavy-hit");
+                minecraft.options.keyAttack.setDown(false);
+            }
+            case 750 -> minecraft.options.keyUse.setDown(true);
+            case 760 -> {
+                Scene.picture("103-block-from-behind");
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.options.hideGui = false;
+            }
+            case 765 -> {
+                Scene.picture("103b-block");
+                minecraft.options.keyUse.setDown(false);
+                Scene.run("gamemode survival @a", "time set midnight", "difficulty normal");
+                Scene.server(player -> {
+                    for (int i = 0; i < 2; i++) {
+                        Skeleton skeleton = EntityType.SKELETON.create(player.serverLevel());
+                        skeleton.moveTo(-1.5 + i * 4, -60, 7, 180, 0);
+                        skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i == 0 ? ModItems.SWORDS.get(ArmourMetal.BRONZE).get() : ModItems.BOWS.get(BowKind.CRUDE).get()));
+                        player.level().addFreshEntity(skeleton);
+                        skeleton.setTarget(player);
+                    }
+                });
+            }
+            case 790 -> Scene.picture("104-skeletons-come");
+            case 805 -> Scene.picture("104b");
+            case 815 -> Scene.picture("104c");
+            case 825 -> Scene.picture("104d");
+            case 835 -> {
+                Scene.picture("104e");
+                Scene.server(player -> {
+                    if (Fighter.of(player).stamina < Fighter.FULL / 2) {
+                        throw new IllegalStateException("The stamina should be back, and it's " + Fighter.of(player).stamina);
+                    }
+                });
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }
+            case 845 -> Scene.picture("105-fight-from-behind");
+            case 855 -> {
+                Scene.picture("105b");
                 minecraft.stop();
             }
             default -> {

@@ -1,0 +1,102 @@
+package com.rhyslos.combat.fight;
+
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.Goal;
+
+import java.util.EnumSet;
+
+/** How a skeleton fights with a two-handed sword. It does one to three cuts, or a heavy hit, and then it has to get ready again. */
+public class SwordFightGoal extends Goal {
+    private static final double REACH = 2.9;
+
+    private final PathfinderMob mob;
+    private int wait = 10;
+    private int cutsLeft;
+    private int side = 1;
+
+    public SwordFightGoal(PathfinderMob mob) {
+        this.mob = mob;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        LivingEntity target = mob.getTarget();
+        return target != null && target.isAlive() && TwoHandedSword.isHeldBy(mob);
+    }
+
+    @Override
+    public void start() {
+        mob.setAggressive(true);
+        wait = 5;
+    }
+
+    @Override
+    public void stop() {
+        mob.setAggressive(false);
+        mob.getNavigation().stop();
+        cutsLeft = 0;
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity target = mob.getTarget();
+        Fighter fighter = Fighter.of(mob);
+        if (target == null) {
+            return;
+        }
+        double distance = mob.distanceTo(target);
+        // Once the sword comes, it can't turn after you any more. That's when to dodge.
+        boolean committed = fighter.move().isSwing() && fighter.time() > fighter.move().timing().wind() && fighter.isBusy();
+        if (!committed && !fighter.isStaggered()) {
+            mob.getLookControl().setLookAt(target, 30, 30);
+        }
+        if (fighter.isBusy()) {
+            mob.getNavigation().stop();
+            return;
+        }
+        if (cutsLeft > 0) {
+            cutsLeft--;
+            if (distance < REACH + 1.2) {
+                swing(fighter, false);
+                return;
+            }
+            cutsLeft = 0;
+        }
+        if (wait > 0) {
+            wait--;
+            if (distance < 3.6) {
+                // Backs off a little and goes around you while it gets ready.
+                mob.getNavigation().stop();
+                mob.getMoveControl().strafe(-0.35F, side * 0.35F);
+                return;
+            }
+        }
+        if (distance > REACH || !mob.hasLineOfSight(target)) {
+            mob.getNavigation().moveTo(target, 1.1);
+        } else if (wait <= 0) {
+            mob.getNavigation().stop();
+            boolean heavy = mob.getRandom().nextFloat() < 0.25F;
+            cutsLeft = heavy ? 0 : mob.getRandom().nextInt(3);
+            side = mob.getRandom().nextBoolean() ? 1 : -1;
+            wait = 22 + mob.getRandom().nextInt(20);
+            swing(fighter, heavy);
+        }
+    }
+
+    private void swing(Fighter fighter, boolean heavy) {
+        Fight.cut(mob, false);
+        if (heavy) {
+            Fight.heavy(mob);
+            mob.playSound(SoundEvents.TRIDENT_RETURN, 1, 0.8F);
+        }
+        Fight.tell(mob, fighter, false);
+    }
+}

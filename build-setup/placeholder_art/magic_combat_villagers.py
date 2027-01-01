@@ -78,12 +78,15 @@ def archery():
     for n, c, wide in (('small_quiver', 'b08a5e', 0), ('large_quiver', '8a4f2a', 1)):
         q = C().line([(5, 5), (4, 1)], 'b99a66').line([(8, 5), (9, 1)], 'b99a66').line([(11, 5), (12, 2)], 'b99a66').dots([(4, 1), (9, 1), (12, 2), (5, 2), (8, 2)], 'f2efe6')
         save(COMBAT, f'item/{n}', q.poly([(4 - wide, 5), (11 + wide, 5), (10, 14), (5, 14)], c).line([(4, 7), (11, 7)], mul(c, .65)).image())
+    save(COMBAT, 'item/two_handed_sword', C().line([(6, 9), (14, 1)], 'e2e2e2', 3).line([(7, 8), (13, 2)], 'ffffff').image())
+    save(COMBAT, 'item/two_handed_sword_hilt', C().line([(1, 14), (6, 9)], DARK_WOOD, 2).line([(3, 6), (9, 12)], 'd9b84a', 1).dots([(1, 14)], 'd9b84a').image())
+    bar(COMBAT, 'stamina', 'e0b030')
     save(COMBAT, 'item/empty_slot_quiver', C().line([(5, 5), (4, 2)], '555555').line([(10, 5), (11, 2)], '555555').line([(4, 5), (11, 5), (10, 13), (5, 13), (4, 5)], '555555').image())
 
 
 def combat():
     for m in SIX:
-        for n, f in dict(two_handed_sword=two_handed_sword, battle_axe=battle_axe, dagger=dagger, spear=spear).items():
+        for n, f in dict(battle_axe=battle_axe, dagger=dagger, spear=spear).items():
             save(M, f'item/{m}_{n}', f(METALS[m]).image())
     shield(M, 'round_shield', 'a8402f', '9aa0a6', lambda x, y: mul('d9c48a', 1) if abs(x - 5.5) < 1.6 and abs(y - 10.5) < 2 else (mul('e6dcc2', 1) if (x < 6) == (y < 11) else None), 'round')
     shield(M, 'kite_shield', '2f5aa8', 'd9b84a', lambda x, y: mul('e8e4d8', 1) if x in (5, 6) or y in (7, 8) else None, 'kite')
@@ -96,7 +99,6 @@ def combat():
     for n, f in HEADS.items():
         save(M, f'item/{n}_bolt', arrow(HEAD_COLOURS[n], 'a5683a', short=True).image())
         flying(M, f'entity/projectiles/{n}_bolt', HEAD_COLOURS[n], 'a5683a', short=True)
-    bar(M, 'stamina', 'e0b030')
     for n in ('shield_bash', 'shield_charge', 'heavy_strike'):
         save(M, f'gui/sprites/ability/{n}', badge('8a6a3a', GLYPHS[n]))
 

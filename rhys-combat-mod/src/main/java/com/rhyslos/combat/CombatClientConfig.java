@@ -10,6 +10,10 @@ public final class CombatClientConfig {
             .comment("Whether armour has its new shapes. Turn it off for the look armour has in normal Minecraft.")
             .define("newArmourShapes", true);
 
+    public static final ModConfigSpec.BooleanValue CAMERA_MOVES = BUILDER
+            .comment("Whether the camera moves a little with each cut of a two-handed sword. Turn it off if it makes you dizzy.")
+            .define("cameraMovesWithSword", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private CombatClientConfig() {

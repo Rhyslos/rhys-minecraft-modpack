@@ -7,6 +7,7 @@ import com.rhyslos.combat.archery.CombatArrowItem;
 import com.rhyslos.combat.archery.CombatBow;
 import com.rhyslos.combat.archery.QuiverItem;
 import com.rhyslos.combat.armour.ArmourMetal;
+import com.rhyslos.combat.fight.TwoHandedSword;
 import com.rhyslos.combat.armour.Kind;
 import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.armour.PatternItem;
@@ -15,6 +16,7 @@ import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -84,6 +86,14 @@ public final class ModItems {
         }
     }
 
+    public static final Map<ArmourMetal, DeferredItem<TwoHandedSword>> SWORDS = new EnumMap<>(ArmourMetal.class);
+
+    static {
+        for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
+            SWORDS.put(metal, ITEMS.register(metal.id() + "_two_handed_sword", () -> new TwoHandedSword(metal)));
+        }
+    }
+
     public static final DeferredItem<QuiverItem> SMALL_QUIVER = ITEMS.register("small_quiver", () -> new QuiverItem(false, 32));
     public static final DeferredItem<QuiverItem> LARGE_QUIVER = ITEMS.register("large_quiver", () -> new QuiverItem(true, 64));
     public static final DeferredItem<Item> ARROW_SHAFT = ITEMS.registerSimpleItem("arrow_shaft");
@@ -118,6 +128,13 @@ public final class ModItems {
     private ModItems() {
     }
 
+    /** The metals Minecraft has itself. */
+    private static final Set<ArmourMetal> WITHOUT_SMITHING = Set.of(ArmourMetal.COPPER, ArmourMetal.IRON, ArmourMetal.NETHERITE);
+
+    public static Item ingot(ArmourMetal metal) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(WITHOUT_SMITHING.contains(metal) ? "minecraft" : RhyMods.BLACKSMITHING, metal.id() + "_ingot"));
+    }
+
     public static Item item(String name) {
         return BuiltInRegistries.ITEM.get(Combat.id(name));
     }
@@ -133,8 +150,11 @@ public final class ModItems {
         if (item == SINEW.get() || item == DRIED_SINEW.get() || item == SINEW_STRING.get()) {
             return RhyMods.isInstalled(RhyMods.SURVIVAL);
         }
+        if (item instanceof TwoHandedSword sword) {
+            return RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(sword.metal);
+        }
         Made made = made(item);
-        return made == null || RhyMods.isInstalled(RhyMods.BLACKSMITHING) || Set.copyOf(List.of(ArmourMetal.COPPER, ArmourMetal.IRON, ArmourMetal.NETHERITE)).contains(made.metal);
+        return made == null || RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(made.metal);
     }
 
     private static Item.Properties properties(ArmourMetal metal) {

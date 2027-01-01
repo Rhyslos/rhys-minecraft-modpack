@@ -55,6 +55,11 @@ public final class ArmourShapes {
     /** @param left and right are different for arms and legs. On the head and the body they're the same. */
     public record Shape(ResourceLocation texture, List<Face> left, List<Face> right) {
         public void draw(boolean leftSide, PoseStack.Pose pose, VertexConsumer buffer, int light, Colours colours) {
+            draw(leftSide, pose, buffer, light, colours, null, 0, 0);
+        }
+
+        /** @param bend the elbow or the knee, or null. Then how far the middle of this is from the shoulder or the hip. */
+        public void draw(boolean leftSide, PoseStack.Pose pose, VertexConsumer buffer, int light, Colours colours, Bend bend, float middleX, float middleY) {
             Vector3f point = new Vector3f();
             Vector3f normal = new Vector3f();
             for (Face face : leftSide ? left : right) {
@@ -64,6 +69,10 @@ public final class ArmourShapes {
                     case LINING -> colours.lining;
                     default -> -1;
                 };
+                if (bend != null) {
+                    bend.face(face.corners, face.normal, middleX, middleY, pose, buffer, light, OverlayTexture.NO_OVERLAY, 0xFF000000 | colour);
+                    continue;
+                }
                 pose.transformNormal(face.normal.x, face.normal.y, face.normal.z, normal);
                 for (int i = 0; i < 20; i += 5) {
                     pose.pose().transformPosition(face.corners[i], face.corners[i + 1], face.corners[i + 2], point);

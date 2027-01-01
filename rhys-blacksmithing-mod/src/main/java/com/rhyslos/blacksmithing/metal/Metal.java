@@ -92,9 +92,9 @@ public enum Metal {
         return Arrays.stream(values()).filter(metal -> id.startsWith(metal.id() + "_")).findFirst().orElse(IRON);
     }
 
-    /** Chainmail from the Combat mod is mended like any other metal. */
-    private static boolean isMail(ResourceLocation id) {
-        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif"));
+    /** Chainmail and two-handed swords from the Combat mod are mended like any other metal. */
+    private static boolean isFromCombat(ResourceLocation id) {
+        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif") || id.getPath().endsWith("_two_handed_sword"));
     }
 
     /** What finished gear is made of, so it can be repaired with the same metal. Null for anything else. */
@@ -113,7 +113,7 @@ public enum Metal {
             return BRONZE;
         }
         for (Metal metal : values()) {
-            if (id.getPath().startsWith(metal.id() + "_") && (id.getNamespace().equals("minecraft") || id.getNamespace().equals(Blacksmithing.MOD_ID) || isMail(id))) {
+            if (id.getPath().startsWith(metal.id() + "_") && (id.getNamespace().equals("minecraft") || id.getNamespace().equals(Blacksmithing.MOD_ID) || isFromCombat(id))) {
                 return metal;
             }
         }

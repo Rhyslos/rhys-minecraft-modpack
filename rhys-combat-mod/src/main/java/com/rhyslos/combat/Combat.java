@@ -9,6 +9,9 @@ import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.registry.ModArmor;
 import com.rhyslos.combat.registry.ModAttachments;
 import com.rhyslos.combat.registry.ModComponents;
+import com.rhyslos.combat.fight.Fight;
+import com.rhyslos.combat.fight.FightMessage;
+import com.rhyslos.combat.fight.SkeletonArms;
 import com.rhyslos.combat.registry.ModEntities;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.combat.registry.ModRecipes;
@@ -42,12 +45,16 @@ public class Combat {
         Skills.addPage(MOD_ID, "armour");
         CombatWiki.init();
         Quiver.init();
+        Fight.init();
+        modBus.addListener(FightMessage::register);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> ModItems.ARROWS.values().forEach(arrow -> DispenserBlock.registerProjectileBehavior(arrow.get()))));
         NeoForge.EVENT_BUS.register(ArmourEvents.class);
         NeoForge.EVENT_BUS.register(Pattern.class);
         NeoForge.EVENT_BUS.register(ArcheryEvents.class);
         NeoForge.EVENT_BUS.register(Fletching.class);
         NeoForge.EVENT_BUS.register(Quiver.class);
+        NeoForge.EVENT_BUS.register(Fight.class);
+        NeoForge.EVENT_BUS.register(SkeletonArms.class);
     }
 
     public static ResourceLocation id(String path) {

@@ -129,22 +129,25 @@ public final class WornArmour {
     private static void on(PoseStack pose, MultiBufferSource buffers, ModelPart limb, float middleX, float middleY, boolean left, Part part, ItemStack armour, LivingEntity wearer, int light) {
         pose.pushPose();
         limb.translateAndRotate(pose);
-        pose.translate(middleX / 16, middleY / 16, 0);
+        Bend bend = Bend.of(limb);
+        if (bend == null) {
+            pose.translate(middleX / 16, middleY / 16, 0);
+        }
         if (!left) {
             // A hair bigger, so the two legs don't flicker where they touch.
             pose.scale(1.004F, 1.004F, 1.004F);
         }
         Colours colours = colours(part, armour, wearer);
-        shape(shape(part), left, pose, buffers, armour, light, colours);
+        shape(shape(part), left, pose, buffers, armour, light, colours, bend, middleX / 16, middleY / 16);
         if (colours.lining() != 0 && part.kind() != Kind.LEATHER) {
-            shape(ArmourShapes.get("lining", part.piece().getSerializedName()), left, pose, buffers, armour, light, colours);
+            shape(ArmourShapes.get("lining", part.piece().getSerializedName()), left, pose, buffers, armour, light, colours, bend, middleX / 16, middleY / 16);
         }
         pose.popPose();
     }
 
-    private static void shape(Shape shape, boolean left, PoseStack pose, MultiBufferSource buffers, ItemStack armour, int light, Colours colours) {
+    private static void shape(Shape shape, boolean left, PoseStack pose, MultiBufferSource buffers, ItemStack armour, int light, Colours colours, Bend bend, float middleX, float middleY) {
         if (shape != null) {
-            shape.draw(left, pose.last(), ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(shape.texture()), armour.hasFoil()), light, colours);
+            shape.draw(left, pose.last(), ItemRenderer.getArmorFoilBuffer(buffers, RenderType.armorCutoutNoCull(shape.texture()), armour.hasFoil()), light, colours, bend, middleX, middleY);
         }
     }
 

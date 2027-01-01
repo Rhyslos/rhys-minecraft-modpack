@@ -1,0 +1,410 @@
+package com.rhyslos.combat.fight;
+
+import com.rhyslos.combat.Combat;
+import com.rhyslos.combat.CombatConfig;
+import com.rhyslos.combat.armour.Armour;
+import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.network.PlayerStats;
+import com.rhyslos.rhylib.network.Send;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+/** The rules for fighting with a two-handed sword. Skeletons follow the same ones as players. */
+public final class Fight {
+    /** What a player's game asks for. */
+    public static final ResourceLocation CUT = Combat.id("cut");
+    public static final ResourceLocation HEAVY = Combat.id("heavy");
+    public static final ResourceLocation DODGE = Combat.id("dodge");
+    /** Your stamina, from 0 to 100. Below zero means you're exhausted, and have that much back. */
+    public static final ResourceLocation STAMINA = Combat.id("stamina");
+
+    /** Before this, a cut can still become a heavy hit. */
+    public static final float HEAVY_FROM = 0.25F;
+    /** The distance of a dodge, tick by tick. */
+    private static final double[] DODGE_STEPS = {0.5, 0.5, 0.42, 0.33, 0.22, 0.13};
+    private static final int PARRY_TICKS = 5;
+    private static final int STAGGERED_BY_PARRY = 30;
+    private static final float WEAK_SPEED = 0.65F;
+    /** Skeletons are slower than you, so you can see what's coming. */
+    public static final float SKELETON_SPEED = 0.72F;
+
+    private Fight() {
+    }
+
+    public static void init() {
+        PlayerActions.handle(CUT, (player, stab) -> {
+            Fighter fighter = Fighter.of(player);
+            // It may still look a little busy here because of the way the message takes.
+            boolean almost = fighter.move().isSwing() && fighter.time() > fighter.move().timing().follow() - 0.15F;
+            if (canFight(player) && (!fighter.isBusy() || almost)) {
+                player.stopUsingItem();
+                cut(player, stab == 1);
+                tell(player, fighter, false);
+            } else {
+                tell(player, fighter, true);
+            }
+        });
+        PlayerActions.handle(HEAVY, (player, nothing) -> {
+            Fighter fighter = Fighter.of(player);
+            if (canFight(player) && fighter.isWindingUp() && fighter.move() != Move.HEAVY && !fighter.weak) {
+                heavy(player);
+                tell(player, fighter, false);
+            }
+        });
+        PlayerActions.handle(DODGE, (player, direction) -> {
+            if (player.isAlive() && !player.isSpectator() && canDodge(player, Fighter.of(player))) {
+                player.stopUsingItem();
+                dodge(player, direction);
+                tell(player, Fighter.of(player), false);
+            }
+        });
+    }
+
+    private static boolean canFight(LivingEntity fighter) {
+        return fighter.isAlive() && !fighter.isSpectator() && TwoHandedSword.isHeldBy(fighter);
+    }
+
+    // Starting on something. These run on both sides, so your own game doesn't have to wait for an answer.
+
+    /** A cut that follows the one before it, or a stab. */
+    public static void cut(LivingEntity attacker, boolean stab) {
+        Fighter fighter = Fighter.of(attacker);
+        boolean follows = fighter.move().isSwing();
+        boolean weak = isExhausted(attacker);
+        float speed = weak ? WEAK_SPEED : attacker instanceof Player ? 1 : SKELETON_SPEED;
+        fighter.set(stab ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
+        fighter.weak = weak;
+        spend(attacker, weak ? 0 : CombatConfig.CUT_STAMINA.get().floatValue());
+    }
+
+    /** Turns a cut that has barely started into a heavy hit. */
+    public static void heavy(LivingEntity attacker) {
+        Fighter fighter = Fighter.of(attacker);
+        fighter.set(Move.HEAVY, fighter.speed(), fighter.age());
+        spend(attacker, CombatConfig.HEAVY_STAMINA.get().floatValue() - CombatConfig.CUT_STAMINA.get().floatValue());
+    }
+
+    public static boolean canDodge(Player player, Fighter fighter) {
+        return !fighter.isBusy() && !isExhausted(player) && player.onGround() && !player.isPassenger();
+    }
+
+    /** @param direction in degrees from where you look: 180 is straight back */
+    public static void dodge(Player player, int direction) {
+        Fighter fighter = Fighter.of(player);
+        fighter.dodges = fighter.sinceDodge < 40 ? fighter.dodges + 1 : 1;
+        int free = java.util.stream.StreamSupport.stream(player.getArmorSlots().spliterator(), false).filter(Armour::isMedium).count() >= 3 ? 3 : 1;
+        fighter.set(Move.DODGE, 1);
+        fighter.sinceDodge = 0;
+        // Never forwards.
+        int turn = Mth.clamp(Math.abs(Mth.wrapDegrees(direction)), 90, 180) * (Mth.wrapDegrees(direction) < 0 ? -1 : 1);
+        fighter.dodge = Vec3.directionFromRotation(0, player.getYRot() + turn);
+        if (fighter.dodges > free) {
+            spend(player, CombatConfig.DODGE_STAMINA.get().floatValue());
+        }
+        if (!player.level().isClientSide) {
+            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, player.getSoundSource(), 0.6F, 1.5F);
+        }
+    }
+
+    // Stamina
+
+    /** Until half of it is back, you only have slow and weak swings. */
+    public static boolean isExhausted(LivingEntity entity) {
+        return entity instanceof Player player && !player.hasInfiniteMaterials() && (player.level().isClientSide ? PlayerStats.received(STAMINA, Fighter.FULL) < 0 : Fighter.of(player).exhausted);
+    }
+
+    private static void spend(LivingEntity entity, float amount) {
+        if (!(entity instanceof ServerPlayer player) || player.hasInfiniteMaterials() || amount <= 0) {
+            return;
+        }
+        Fighter fighter = Fighter.of(player);
+        fighter.stamina = Math.max(fighter.stamina - amount, 0);
+        fighter.rest = 0;
+        fighter.exhausted |= fighter.stamina <= 0;
+    }
+
+    private static void recover(ServerPlayer player, Fighter fighter) {
+        if (++fighter.rest > 16) {
+            fighter.stamina = Math.min(fighter.stamina + CombatConfig.STAMINA_BACK.get().floatValue() / 20 * (fighter.move() == Move.BLOCK ? 0.4F : 1), Fighter.FULL);
+            fighter.exhausted &= fighter.stamina < Fighter.FULL / 2;
+        }
+        int shown = fighter.exhausted ? -1 - Math.round(fighter.stamina) : Math.round(fighter.stamina);
+        if (shown != fighter.sent && (player.tickCount % 2 == 0 || shown == 100 || shown < 0 != fighter.sent < 0)) {
+            fighter.sent = shown;
+            PlayerStats.send(player, STAMINA, shown);
+        }
+    }
+
+    // Every tick
+
+    @SubscribeEvent
+    public static void onTick(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) {
+            return;
+        }
+        Fighter fighter = Fighter.known(entity);
+        if (fighter == null && !TwoHandedSword.isHeldBy(entity)) {
+            return;
+        }
+        fighter = Fighter.of(entity);
+        // A player's own game decides where they go.
+        boolean here = entity.isControlledByLocalInstance() && !(entity instanceof ServerPlayer);
+        if (fighter.move().isSwing() && !TwoHandedSword.isHeldBy(entity)) {
+            fighter.set(Move.GUARD, 1);
+        }
+        boolean blocking = entity.isUsingItem() && entity.getUseItem().getItem() instanceof TwoHandedSword;
+        if (blocking && !fighter.isBusy() && fighter.move() != Move.BLOCK && fighter.move() != Move.PARRY) {
+            int waited = fighter.sinceBlock;
+            fighter.set(Move.BLOCK, 1);
+            // Tapping it again and again only blocks.
+            fighter.blockedFor = waited < 10 ? PARRY_TICKS + 1 : 0;
+        } else if (!blocking && fighter.move() == Move.BLOCK) {
+            fighter.set(Move.GUARD, 1);
+        }
+        boolean winding = fighter.isWindingUp();
+        Move move = fighter.move();
+        int age = fighter.age();
+        float forward = fighter.tick();
+        if (here) {
+            carry(entity, fighter, move, forward, age);
+        }
+        if (TwoHandedSword.isHeldBy(entity) && move != Move.GUARD) {
+            // The whole body faces where you look.
+            entity.yBodyRot = Mth.approachDegrees(entity.yBodyRot, entity.getYHeadRot(), 25);
+        }
+        if (entity.level() instanceof ServerLevel level) {
+            if (winding && move == fighter.move() && !fighter.isWindingUp() && !fighter.struck) {
+                fighter.struck = true;
+                strike(level, entity, fighter);
+            }
+            if (fighter.isStaggered() && entity.tickCount % 5 == 0) {
+                level.sendParticles(ParticleTypes.CRIT, entity.getX(), entity.getY(1.05), entity.getZ(), 3, 0.25, 0.1, 0.25, 0.05);
+            }
+            if (entity instanceof ServerPlayer player) {
+                recover(player, fighter);
+            }
+        }
+    }
+
+    /** The move itself decides where you go, and not your feet. */
+    private static void carry(LivingEntity entity, Fighter fighter, Move move, float forward, int age) {
+        Vec3 speed = entity.getDeltaMovement();
+        if (move == Move.DODGE && fighter.move() == Move.DODGE && age < DODGE_STEPS.length) {
+            entity.setDeltaMovement(fighter.dodge.x * DODGE_STEPS[age], speed.y, fighter.dodge.z * DODGE_STEPS[age]);
+        } else if (entity.isPassenger()) {
+            return;
+        } else if (move.isSwing() && fighter.isBusy() && (entity.onGround() || forward > 0)) {
+            Vec3 ahead = Vec3.directionFromRotation(0, entity.getYHeadRot());
+            entity.setDeltaMovement(ahead.x * forward, speed.y, ahead.z * forward);
+        } else if (fighter.isStaggered() && entity.onGround()) {
+            entity.setDeltaMovement(speed.x * 0.7, speed.y, speed.z * 0.7);
+            if (entity instanceof Mob mob) {
+                mob.getNavigation().stop();
+                mob.stopUsingItem();
+            }
+        }
+    }
+
+    // Hitting
+
+    private static void strike(ServerLevel level, LivingEntity attacker, Fighter fighter) {
+        Move move = fighter.move();
+        sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
+        ItemStack sword = attacker.getMainHandItem();
+        boolean hit = false;
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(move.reach + 1))) {
+            if (reaches(attacker, target, move) && hit(level, attacker, target, sword, fighter)) {
+                hit = true;
+            }
+        }
+        if (hit) {
+            sound(attacker, move == Move.HEAVY ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, move == Move.HEAVY ? 0.7F : 0.9F);
+            if (attacker instanceof Player) {
+                sword.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+            }
+            send(attacker, new FightMessage(attacker.getId(), FightMessage.HIT, 1, 0), true);
+        }
+    }
+
+    static boolean reaches(LivingEntity attacker, LivingEntity target, Move move) {
+        if (target == attacker || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand || attacker.isPassengerOfSameVehicle(target) || attacker.isAlliedTo(target)) {
+            return false;
+        }
+        // Monsters don't hit each other by accident.
+        if (attacker instanceof Mob mob && target != mob.getTarget() && !(target instanceof Player)) {
+            return false;
+        }
+        Vec3 eye = attacker.getEyePosition();
+        Vec3 look = attacker.getViewVector(1);
+        AABB box = target.getBoundingBox();
+        boolean aimed = box.inflate(0.3).clip(eye, eye.add(look.scale(move.reach))).isPresent() || box.contains(eye);
+        // A wide cut shouldn't hurt your dog, or a villager in the crowd.
+        boolean careful = attacker instanceof Player && (target instanceof AbstractVillager || target instanceof Animal || target instanceof TamableAnimal || target.getType().getCategory().isFriendly());
+        if (!aimed && (move == Move.STAB || careful)) {
+            return false;
+        }
+        if (!aimed) {
+            Vec3 near = new Vec3(Mth.clamp(eye.x, box.minX, box.maxX), Mth.clamp(eye.y - 0.4, box.minY, box.maxY), Mth.clamp(eye.z, box.minZ, box.maxZ));
+            double high = Math.abs(near.y - (eye.y - 0.4));
+            if (near.distanceTo(eye.add(0, -0.4, 0)) > move.reach || high > 1.3) {
+                return false;
+            }
+            double away = Math.toDegrees(Math.atan2(target.getZ() - attacker.getZ(), target.getX() - attacker.getX())) - 90;
+            double width = Math.toDegrees(Math.atan2(target.getBbWidth() / 2, Math.max(attacker.distanceTo(target), 0.5)));
+            // The cuts from side to side are wide, and the ones from above are narrow.
+            double arc = move == Move.CUT1 || move == Move.CUT2 ? 65 : 28;
+            if (Math.abs(Mth.wrapDegrees(away - attacker.getYHeadRot())) > arc + width) {
+                return false;
+            }
+        }
+        return attacker.hasLineOfSight(target);
+    }
+
+    private static boolean hit(ServerLevel level, LivingEntity attacker, LivingEntity target, ItemStack sword, Fighter fighter) {
+        Move move = fighter.move();
+        DamageSource source = attacker instanceof Player player ? attacker.damageSources().playerAttack(player) : attacker.damageSources().mobAttack(attacker);
+        float damage = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * move.damage * (fighter.weak ? 0.5F : 1) * (attacker instanceof Player ? 1 : CombatConfig.SKELETON_DAMAGE.get().floatValue());
+        damage = EnchantmentHelper.modifyDamage(level, sword, target, source, damage);
+        // The swings are far enough apart already.
+        target.invulnerableTime = 0;
+        Vec3 before = target.getDeltaMovement();
+        if (!target.hurt(source, damage)) {
+            return false;
+        }
+        target.setDeltaMovement(before);
+        float knockback = move.knockback + (float) attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK) * 0.4F;
+        Vec3 away = Vec3.directionFromRotation(0, attacker.getYHeadRot());
+        target.knockback(knockback, -away.x, -away.z);
+        target.hurtMarked = true;
+        EnchantmentHelper.doPostAttackEffects(level, target, source);
+        attacker.setLastHurtMob(target);
+        Fighter other = Fighter.known(target);
+        boolean blocked = other != null && (other.move() == Move.BLOCK || other.isStaggered());
+        if (move == Move.HEAVY && !blocked && target.isAlive()) {
+            stagger(target, 14);
+        }
+        return true;
+    }
+
+    public static void stagger(LivingEntity target, int ticks) {
+        Fighter.of(target).stagger(ticks);
+        target.stopUsingItem();
+        tell(target, Fighter.of(target), true);
+    }
+
+    // Being hit
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        DamageSource source = event.getSource();
+        LivingEntity victim = event.getEntity();
+        if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || victim.level().isClientSide) {
+            return;
+        }
+        boolean close = source.getDirectEntity() == attacker && !source.is(DamageTypeTags.IS_EXPLOSION);
+        Fighter theirs = Fighter.known(attacker);
+        if (close && theirs != null && theirs.isStaggered()) {
+            event.setCanceled(true);
+            return;
+        }
+        Fighter fighter = Fighter.known(victim);
+        if (fighter == null) {
+            return;
+        }
+        if (fighter.isDodging() && !source.is(DamageTypeTags.IS_EXPLOSION)) {
+            event.setCanceled(true);
+            return;
+        }
+        boolean heavy = theirs != null && theirs.move() == Move.HEAVY;
+        if (close && fighter.move() == Move.BLOCK && !heavy && isInFront(victim, attacker)) {
+            if (fighter.blockedFor <= PARRY_TICKS) {
+                event.setCanceled(true);
+                parry(victim, fighter, attacker);
+                return;
+            }
+            spend(victim, Mth.clamp(event.getAmount() * 2.5F, 8, 40));
+            sound(victim, SoundEvents.ANVIL_LAND, 1.7F, 0.35F);
+            event.setAmount(event.getAmount() * (fighter.exhausted ? 0.5F : CombatConfig.BLOCK_LETS_THROUGH.get().floatValue()));
+            if (fighter.exhausted) {
+                stagger(victim, 20);
+            }
+        } else if (fighter.isStaggered()) {
+            event.setAmount(event.getAmount() * CombatConfig.STAGGER_BONUS.get().floatValue());
+        }
+    }
+
+    private static boolean isInFront(LivingEntity victim, LivingEntity attacker) {
+        Vec3 look = Vec3.directionFromRotation(0, victim.getYHeadRot());
+        Vec3 to = attacker.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
+        return look.dot(to) > 0.2;
+    }
+
+    private static void parry(LivingEntity victim, Fighter fighter, LivingEntity attacker) {
+        fighter.set(Move.PARRY, 1);
+        tell(victim, fighter, true);
+        sound(victim, SoundEvents.ANVIL_LAND, 2, 0.6F);
+        sound(victim, SoundEvents.PLAYER_ATTACK_CRIT, 1.5F);
+        Vec3 look = Vec3.directionFromRotation(0, victim.getYHeadRot());
+        ((ServerLevel) victim.level()).sendParticles(ParticleTypes.CRIT, victim.getX() + look.x, victim.getEyeY() - 0.2, victim.getZ() + look.z, 14, 0.15, 0.2, 0.15, 0.4);
+        attacker.knockback(0.45, -look.x, -look.z);
+        attacker.hurtMarked = true;
+        stagger(attacker, STAGGERED_BY_PARRY);
+    }
+
+    /** With this sword it's the swing that hits, and not the click. */
+    @SubscribeEvent
+    public static void onClick(AttackEntityEvent event) {
+        if (TwoHandedSword.isHeldBy(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    // Telling everyone
+
+    private static void sound(LivingEntity at, SoundEvent sound, float pitch) {
+        sound(at, sound, pitch, 1);
+    }
+
+    private static void sound(LivingEntity at, SoundEvent sound, float pitch, float volume) {
+        at.level().playSound(null, at.getX(), at.getY(), at.getZ(), sound, at.getSoundSource(), volume, pitch + at.getRandom().nextFloat() * 0.1F);
+    }
+
+    /** @param self whether the one doing it needs to hear it too, because they didn't ask for it */
+    public static void tell(LivingEntity entity, Fighter fighter, boolean self) {
+        send(entity, new FightMessage(entity.getId(), fighter.move().ordinal(), fighter.speed(), fighter.age()), self);
+    }
+
+    private static void send(LivingEntity entity, FightMessage message, boolean self) {
+        if (entity.level() instanceof ServerLevel level) {
+            level.getChunkSource().chunkMap.getPlayers(entity.chunkPosition(), false).stream().filter(player -> player != entity).forEach(player -> Send.to(player, message));
+            if (self && entity instanceof ServerPlayer player) {
+                Send.to(player, message);
+            }
+        }
+    }
+}

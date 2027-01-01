@@ -2,6 +2,7 @@ package com.rhyslos.combat.registry;
 
 import com.mojang.serialization.Codec;
 import com.rhyslos.combat.Combat;
+import com.rhyslos.combat.fight.Fighter;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -18,6 +19,9 @@ public final class ModAttachments {
     /** The quiver a player wears. Emptied when it drops on death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ItemStackHandler>> QUIVER = ATTACHMENTS.register("quiver",
             () -> AttachmentType.serializable(() -> new ItemStackHandler(1)).copyOnDeath().build());
+
+    /** What someone is doing in a fight. Never saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Fighter>> FIGHTER = ATTACHMENTS.register("fighter", () -> AttachmentType.builder(Fighter::new).build());
 
     private ModAttachments() {
     }

@@ -97,8 +97,10 @@ public class ArmourTests {
             Item item = entry.get();
             String name = entry.getId().getPath();
             boolean strapped = ModItems.made(item) != null && ModItems.made(item).piece() == null && item instanceof ArmorItem;
-            boolean hammered = SMITHING && (name.endsWith("_rivets") || name.endsWith("_plates"));
-            if (ModItems.canBeMade(item) && !strapped && !hammered && !name.equals("grand_masters_pattern") && !made.contains(item)) {
+            boolean hammered = SMITHING && (name.endsWith("_rivets") || name.endsWith("_plates") || name.equals("hunting_arrowhead") || name.equals("bodkin_arrowhead"));
+            // From animals, and from the rack in the Survival mod.
+            boolean found = name.equals("sinew") || name.equals("dried_sinew");
+            if (ModItems.canBeMade(item) && !strapped && !hammered && !found && !name.equals("grand_masters_pattern") && !made.contains(item)) {
                 missing.add(name);
             }
         }

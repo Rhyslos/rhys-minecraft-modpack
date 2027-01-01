@@ -304,8 +304,8 @@ public final class FightModel {
         stack.translate(hand.x / 16, (24 - hand.y) / 16, -hand.z / 16);
         stack.mulPose(flip(turned));
         stack.mulPose(new Quaternionf().rotationX(Mth.PI));
-        // Minecraft draws it from the corner of a block, and this is the handle.
-        stack.translate(0.5F, 0.5F, 0.5F);
+        // Minecraft draws it from the corner of a block, and this is the handle. A bit further out, so the fist doesn't go through it.
+        stack.translate(0.5F, 0.5F, 0.5F + 2.2F / 16);
         item(stack, buffers, entity, entity.getOffhandItem(), light);
         stack.popPose();
     }

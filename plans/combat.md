@@ -58,6 +58,8 @@ Armour is the first thing to be built. Rhy has signed off on the shapes in a moc
 
 ### How fighting feels
 
+Animations are made one move at a time, and Rhy signs off on each before the next. The first is one cut with the two-handed sword.
+
 Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
 
 - **Swings have weight.** They start, hit and recover, like the smithing hammer.
@@ -74,15 +76,18 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 | Parrying | Free |
 | Dodging | Free, but costs stamina if you spam it |
 
-- **Dodging** is a quick step back or to the side, the same for everyone. Medium armour can chain three of them for free.
-- **Out of stamina:** you lose the moves until it's back. You don't get slower.
+- **Dodging** is a quick step back or to the side, the same for everyone. With three of the four armour pieces medium, you can chain three of them for free. Plate and chainmail both count as heavy.
+- **Out of stamina:** you lose the moves until it's back. You can still do a weak, slow swing. You don't walk slower.
+- **Parrying** is only about timing, not about which side the attack comes from. A perfect parry throws the enemy off balance, open for a stronger hit.
+- **Heavy hits can't be parried,** only dodged. They give a clear warning, like a glint on the weapon.
 
 **Two kinds of fighter:** knights in heavy armour stand their ground, and medium armour is for agile fighters. The spear and the two-handed sword suit both, so medium armour isn't only for archers.
 
 ### Enemies
 
-- **Skeletons** spawn with weapons, either melee weapons or bows. They use the same attacks and animations as players, so you can read them, parry them and dodge them.
+- **Skeletons** spawn with weapons, either melee weapons or bows. They use the same attacks and animations as players, so you can read them, parry them and dodge them. There are types, like sword and shield, spear, two-handed sword and bow, so you learn to recognise them.
 - **Zombies** are simpler. One is easy, and a swarm is dangerous.
+- **Everyone attacks at once.** They don't wait for their turn, so where you stand matters.
 
 #### Shield types (maybe)
 

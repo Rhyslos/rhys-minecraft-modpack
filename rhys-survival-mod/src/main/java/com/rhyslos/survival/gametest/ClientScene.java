@@ -11,6 +11,7 @@ import com.rhyslos.survival.registry.ModItems;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -33,9 +34,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.util.function.Consumer;
 
 /**
@@ -260,10 +261,18 @@ public final class ClientScene {
         }
     }
 
-    /** Moves the real mouse. */
+    /** There's no real mouse to move in the build, so this tells the game where it is. */
     private static void point(Minecraft minecraft, int x, int y) {
         double scale = minecraft.getWindow().getGuiScale();
-        GLFW.glfwSetCursorPos(minecraft.getWindow().getWindow(), x * scale, y * scale);
+        try {
+            for (String axis : new String[]{"xpos", "ypos"}) {
+                Field field = MouseHandler.class.getDeclaredField(axis);
+                field.setAccessible(true);
+                field.setDouble(minecraft.mouseHandler, (axis.equals("xpos") ? x : y) * scale);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void server(Consumer<ServerPlayer> action) {

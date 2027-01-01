@@ -14,6 +14,8 @@ import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.Work;
 import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.skills.SkillScreen;
+import com.rhyslos.rhylib.skills.Skills;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -170,6 +172,30 @@ public final class ClientScene {
             case 676 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
             case 685 -> {
                 Scene.picture("38-all-the-gear");
+                minecraft.setScreen(null);
+                Skills.testing = false;
+                Scene.run("skills reset", "clear @a", "give @a rhys_survival:crude_planks 12", "give @a rhys_survival:copper_saw_blade", "give @a ladder", "give @a oak_planks 6", "give @a stick 9", "give @a" + m + "tongs", "give @a" + m + "nails");
+            }
+            case 730 -> {
+                // Two pages with something going on: one box being learned, and some finished.
+                Skills.askToLearn(Skills.box("woodworking/a2"));
+                minecraft.setScreen(new SkillScreen());
+            }
+            case 790 -> Scene.picture("39-woodworking-skills");
+            case 791 -> {
+                SkillScreen.show(Skills.box("smithing/n1"));
+                minecraft.setScreen(new SkillScreen());
+            }
+            case 800 -> Scene.picture("40-smithing-skills");
+            case 801 -> {
+                Scene.run("skills finish");
+                minecraft.setScreen(new InventoryScreen(minecraft.player));
+            }
+            case 815 -> {
+                Scene.picture("41-learned");
+                if (!Skills.received().isLearned(Skills.box("woodworking/a2"))) {
+                    throw new IllegalStateException("It should have learned the woodworking bench by now");
+                }
                 minecraft.stop();
             }
             default -> {

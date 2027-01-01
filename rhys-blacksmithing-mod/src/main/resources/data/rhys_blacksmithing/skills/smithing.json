@@ -96,7 +96,7 @@
       "column": 1,
       "row": 1,
       "after": ["n1"],
-      "things": ["rhys_blacksmithing:bronze_skull_cap", "rhys_blacksmithing:copper_skull_cap", "rhys_blacksmithing:iron_skull_cap", "rhys_blacksmithing:bronze_breastplate", "rhys_blacksmithing:copper_breastplate", "rhys_blacksmithing:iron_breastplate"],
+      "things": ["rhys_blacksmithing:bronze_skull_cap", "rhys_blacksmithing:bronze_breastplate", "rhys_blacksmithing:copper_skull_cap", "rhys_blacksmithing:copper_breastplate", "rhys_blacksmithing:iron_skull_cap", "rhys_blacksmithing:iron_breastplate"],
       "key": ["rhys_blacksmithing:bronze_breastplate", "rhys_blacksmithing:copper_breastplate", "rhys_blacksmithing:iron_breastplate"]
     },
     "a6": {
@@ -106,7 +106,7 @@
       "column": 2,
       "row": 1,
       "after": ["a2"],
-      "things": ["rhys_blacksmithing:bronze_sabatons", "rhys_blacksmithing:copper_sabatons", "rhys_blacksmithing:iron_sabatons", "rhys_blacksmithing:bronze_greaves", "rhys_blacksmithing:copper_greaves", "rhys_blacksmithing:iron_greaves"],
+      "things": ["rhys_blacksmithing:bronze_sabatons", "rhys_blacksmithing:bronze_greaves", "rhys_blacksmithing:copper_sabatons", "rhys_blacksmithing:copper_greaves", "rhys_blacksmithing:iron_sabatons", "rhys_blacksmithing:iron_greaves"],
       "key": ["rhys_blacksmithing:bronze_sabatons", "rhys_blacksmithing:copper_sabatons", "rhys_blacksmithing:iron_sabatons"]
     },
     "j2": {
@@ -116,7 +116,7 @@
       "column": 3,
       "row": 1,
       "after": ["a6"],
-      "things": ["rhys_blacksmithing:bronze_cuisses", "rhys_blacksmithing:copper_cuisses", "rhys_blacksmithing:iron_cuisses", "rhys_blacksmithing:bronze_gauntlets", "rhys_blacksmithing:copper_gauntlets", "rhys_blacksmithing:iron_gauntlets"],
+      "things": ["rhys_blacksmithing:bronze_cuisses", "rhys_blacksmithing:bronze_gauntlets", "rhys_blacksmithing:copper_cuisses", "rhys_blacksmithing:copper_gauntlets", "rhys_blacksmithing:iron_cuisses", "rhys_blacksmithing:iron_gauntlets"],
       "key": ["rhys_blacksmithing:bronze_gauntlets", "rhys_blacksmithing:copper_gauntlets", "rhys_blacksmithing:iron_gauntlets"]
     },
     "j6": {
@@ -126,7 +126,7 @@
       "column": 4,
       "row": 1,
       "after": ["j2"],
-      "things": ["rhys_blacksmithing:bronze_pauldrons", "rhys_blacksmithing:copper_pauldrons", "rhys_blacksmithing:iron_pauldrons", "rhys_blacksmithing:bronze_visor", "rhys_blacksmithing:copper_visor", "rhys_blacksmithing:iron_visor"],
+      "things": ["rhys_blacksmithing:bronze_pauldrons", "rhys_blacksmithing:bronze_visor", "rhys_blacksmithing:copper_pauldrons", "rhys_blacksmithing:copper_visor", "rhys_blacksmithing:iron_pauldrons", "rhys_blacksmithing:iron_visor"],
       "key": ["rhys_blacksmithing:bronze_pauldrons", "rhys_blacksmithing:copper_pauldrons", "rhys_blacksmithing:iron_pauldrons"]
     },
     "e2": {

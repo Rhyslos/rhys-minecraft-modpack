@@ -1,5 +1,7 @@
 package com.rhyslos.blacksmithing.gametest;
 
+import com.rhyslos.blacksmithing.smithing.ArmourStands;
+import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.rhylib.RhylibClientConfig;
@@ -41,6 +43,8 @@ import java.util.List;
 @EventBusSubscriber(modid = Blacksmithing.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
     private static boolean hammering;
+    private static int sinceHit;
+    private static int lastHits;
 
     private ClientScene() {
     }
@@ -55,14 +59,14 @@ public final class ClientScene {
                 // The scene only has time for half of the hits.
                 BlacksmithingConfig.HITS_MULTIPLIER.set(0.5);
                 Scene.run("setblock 3 -60 4" + m + "crude_furnace[facing=north,lit=true]", "setblock 2 -60 4" + m + "flat_stone_anvil", "setblock 0 -60 4" + m + "brick_forge[facing=north]", "setblock 1 -60 4" + m + "bellows",
-                        "setblock -2 -60 4" + m + "foundry[facing=north,lit=true]", "setblock -1 -60 4" + m + "crucible[lit=true]", "setblock -3 -60 4" + m + "bellows",
+                        "setblock -2 -60 4" + m + "foundry[facing=north,lit=true]", "setblock -2 -59 4" + m + "hearth", "setblock 0 -59 4" + m + "hearth", "setblock -1 -60 4" + m + "crucible[lit=true]", "setblock -3 -60 4" + m + "bellows",
                         "setblock 3 -60 6" + m + "tin_ore", "setblock 2 -60 6" + m + "deepslate_mithril_ore", "setblock 1 -60 6" + m + "bronze_block", "setblock 0 -60 6" + m + "steel_block", "setblock -1 -60 6" + m + "mithril_block",
                         "item replace entity @a armor.head with" + m + "bronze_helmet", "item replace entity @a armor.chest with" + m + "mithril_chestplate", "give @a" + m + "steel_pickaxe", "give @a" + m + "bronze_axe", "give @a" + m + "mithril_sword",
                         "give @a" + m + "copper_pickaxe_head");
             }
             case 90 -> Scene.picture("20-smithy");
             case 91 -> {
-                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2 water_cauldron[level=3]", "tp @a 0.5 -60 1.5 0 32", "summon armor_stand 2.9 -60 0.4 {Invisible:1b,NoGravity:1b,Rotation:[62f,14f]}");
+                Scene.run("clear @a", "setblock 0 -60 2 anvil[facing=east]", "setblock 1 -60 2" + m + "quenching_tub[water=true]", "tp @a 0.5 -60 1.5 0 32", "summon armor_stand 2.9 -60 0.4 {Invisible:1b,NoGravity:1b,Rotation:[62f,14f]}");
                 Scene.server(player -> {
                     player.getInventory().setItem(0, new ItemStack(ModItems.SMITHING_HAMMER.get()));
                     player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
@@ -104,60 +108,61 @@ public final class ClientScene {
                 Scene.picture("28-in-the-tongs");
                 Scene.run("tp @a 1.5 -60 1.3 0 45");
             }
-            case 460 -> KeyMapping.click(minecraft.options.keyUse.getKey());
-            case 463 -> Scene.picture("29-cooling");
-            case 475 -> {
+            case 460 -> minecraft.options.keyUse.setDown(true);
+            case 475, 510, 550 -> Scene.picture("29-cooling-" + (Scene.time() - 460) / 20);
+            case 570 -> minecraft.options.keyUse.setDown(false);
+            case 575 -> {
                 ItemStack made = minecraft.player.getInventory().items.stream().filter(stack -> stack.is(BuiltInRegistries.ITEM.get(Blacksmithing.id("steel_pickaxe")))).findFirst().orElse(ItemStack.EMPTY);
                 if (made.isEmpty() || Hot.isHot(made) || Quality.of(made).ordinal() < Quality.FINE.ordinal()) {
                     throw new IllegalStateException("Expected a cold and good steel pickaxe, not " + made + " " + Quality.of(made));
                 }
             }
-            case 480 -> {
+            case 580 -> {
                 // Every shape and temperature next to each other, from the side.
                 Scene.run("clear @a", "setblock 1 -60 2 air", "tp @a 2.5 -58.6 0.6 0 38", "fill 0 -60 2 4 -60 2 anvil[facing=east]", "fill 0 -60 3 4 -60 3 anvil[facing=east]", "gamemode spectator @a", "kill @e[type=rhys_blacksmithing:workpiece]");
             }
-            case 485 -> Scene.server(player -> {
+            case 585 -> Scene.server(player -> {
                 String[] made = {"sword", "axe", "breastplate", "pauldrons", "gauntlets"};
                 for (int i = 0; i < 10; i++) {
                     Metal metal = i < 5 ? Metal.BRONZE : Metal.MITHRIL;
                     String name = metal.id() + "_" + made[i % 5];
                     Forging.Choice choice = Forging.choices(player, metal).stream().filter(found -> found.made().is(BuiltInRegistries.ITEM.get(Blacksmithing.id(name)))).findFirst().orElseThrow();
-                    ItemStack piece = Work.start(choice.made(), choice.look(), metal, 5, false, new Hot(player.level().getGameTime() + 1800 - 360L * (i % 5)));
+                    ItemStack piece = Work.start(choice.made(), choice.look(), metal, 5, false, new Hot(player.level().getGameTime() + Hot.life(metal) * (5 - i % 5) / 5 + 10));
                     for (int hit = 0; hit < (i < 5 ? 5 - i : 5); hit++) {
                         piece.set(ModComponents.WORK, piece.get(ModComponents.WORK).hit(1));
                     }
                     WorkpieceEntity.place(player, new BlockPos(4 - i % 5, -60, i < 5 ? 2 : 3), piece);
                 }
             });
-            case 500 -> {
+            case 600 -> {
                 minecraft.options.hideGui = true;
                 Scene.picture("30-shapes");
             }
-            case 510 -> {
+            case 610 -> {
                 minecraft.options.hideGui = false;
                 Scene.run("gamemode survival @a", "kill @e[type=rhys_blacksmithing:workpiece]", "fill 0 -60 2 4 -60 3 air", "kill @e[type=item]", "tp @a 0.5 -60 2.0 0 25", "data merge block 0 -60 4 {Items:[{Slot:0b,id:\"rhys_blacksmithing:raw_iron_nugget\",count:9},{Slot:4b,id:\"coal\",count:5}]}");
             }
-            case 525 -> KeyMapping.click(minecraft.options.keyUse.getKey());
-            case 535 -> Scene.picture("31-forge-needs-bellows");
-            case 570 -> {
+            case 625 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 635 -> Scene.picture("31-forge-needs-bellows");
+            case 670 -> {
                 minecraft.player.closeContainer();
                 Scene.run("clear @a", "tp @a 0.5 -60 0.5 0 18", "fill -5 -60 2 5 -58 7 air", "setblock 3 -60 5" + m + "rhycorium_ore", "setblock 2 -60 5" + m + "deepslate_rhycorium_ore", "setblock 1 -60 5" + m + "rhycorium_block",
                         "setblock -1 -60 5" + m + "deepslate_sinanite_ore", "setblock -2 -60 5" + m + "sinanite_block", "summon armor_stand -3.5 -60 4.5 {Rotation:[180f,0f],ArmorItems:[{id:\"rhys_blacksmithing:sinanite_boots\"},{id:\"rhys_blacksmithing:sinanite_leggings\"},{id:\"rhys_blacksmithing:sinanite_chestplate\"},{id:\"rhys_blacksmithing:sinanite_helmet\"}]}",
                         "give @a" + m + "sinanite_pickaxe", "give @a" + m + "sinanite_sword", "give @a" + m + "sinanite_ingot", "give @a" + m + "raw_sinanite_nugget", "give @a" + m + "rhycorium 12", "give @a" + m + "explosive_arrowhead 4", "give @a" + m + "explosive_arrow 16", "give @a" + m + "rhycorium_briquette 3", "give @a" + m + "blazing_rhycorium 2");
             }
-            case 600 -> {
+            case 700 -> {
                 Scene.picture("33-new-ores");
                 Scene.run("fill -5 -60 2 5 -58 7 air", "kill @e[type=armor_stand]", "kill @e[type=item]", "summon husk 0.5 -60 6.5 {NoAI:1b,Rotation:[180f,0f]}", "summon husk 2.5 -60 6.5 {NoAI:1b,Rotation:[180f,0f]}");
             }
-            case 620 -> {
+            case 720 -> {
                 Scene.run("summon rhys_blacksmithing:explosive_arrow 1.2 -58.8 3 {NoGravity:1b,Motion:[0.0,0.0,0.02],Rotation:[0f,0f]}");
             }
-            case 624 -> {
+            case 724 -> {
                 Scene.picture("34-arrow-in-flight");
                 Scene.run("kill @e[type=rhys_blacksmithing:explosive_arrow]", "summon rhys_blacksmithing:explosive_arrow 0.5 -58.8 3 {Motion:[0.0,0.0,1.5]}");
             }
-            case 632 -> Scene.picture("35-explosion");
-            case 650 -> {
+            case 732 -> Scene.picture("35-explosion");
+            case 750 -> {
                 Scene.picture("36-burning");
                 Scene.run("clear @a", "kill @e[type=!player]", "fill -5 -60 2 5 -58 7 air", "tp @a 0.5 -60 0.5 0 12");
                 String[] metals = {"copper", "bronze", "steel", "mithril", "sinanite"};
@@ -174,15 +179,15 @@ public final class ClientScene {
                     }
                 });
             }
-            case 675 -> Scene.picture("37-armour");
-            case 676 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
-            case 685 -> {
+            case 775 -> Scene.picture("37-armour");
+            case 776 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 785 -> {
                 Scene.picture("38-all-the-gear");
                 minecraft.setScreen(null);
                 Skills.testing = false;
                 Scene.run("execute as @a run skills reset", "clear @a", "give @a rhys_survival:crude_planks 12", "give @a rhys_survival:copper_saw_blade", "give @a ladder", "give @a oak_planks 6", "give @a stick 9", "give @a" + m + "tongs", "give @a" + m + "nails");
             }
-            case 730 -> {
+            case 830 -> {
                 // Two pages with something going on: one box being learned, and some finished.
                 Scene.server(player -> {
                     Skills.attempt(player, Skills.box("smithing/a1"));
@@ -191,12 +196,12 @@ public final class ClientScene {
                 });
                 minecraft.setScreen(new SkillScreen());
             }
-            case 790 -> Scene.picture("39-woodworking-skills");
-            case 791 -> {
+            case 890 -> Scene.picture("39-woodworking-skills");
+            case 891 -> {
                 SkillScreen.show(Skills.box("smithing/n1"));
                 minecraft.setScreen(new SkillScreen());
             }
-            case 800 -> {
+            case 900 -> {
                 Scene.picture("40-smithing-skills");
                 // Somewhere on the screen is a thing, and right-clicking it has to open its page.
                 java.util.Set<String> opened = new java.util.HashSet<>();
@@ -211,14 +216,58 @@ public final class ClientScene {
                     throw new IllegalStateException("Right-clicking in the skill tree only opened " + opened);
                 }
             }
-            case 801 -> {
+            case 901 -> {
                 minecraft.setScreen(new InventoryScreen(minecraft.player));
             }
-            case 815 -> {
+            case 915 -> {
                 Scene.picture("41-failed-work");
                 if (!Skills.received().canTry(Skills.box("woodworking/a2")) || Skills.received().percent(Skills.box("woodworking/a2")) != 10) {
                     throw new IllegalStateException("The woodworking bench should be open, with a chance of 10%");
                 }
+                minecraft.setScreen(null);
+                Skills.testing = true;
+                Scene.run("clear @a", "kill @e[type=!player]", "fill -5 -60 2 5 -57 7 air", "setblock 0 -60 2" + m + "brick_forge[facing=north]{Items:[{Slot:4b,id:\"coal\",count:20}]}", "setblock 1 -60 2" + m + "bellows[blowing=true]", "setblock 0 -59 2" + m + "hearth[facing=north]",
+                        "setblock -1 -60 2" + m + "foundry[facing=north]", "setblock -1 -59 2" + m + "hearth[facing=north,foundry=true]", "tp @a 0.5 -60 0.6 0 20", "summon armor_stand 3.5 -60 3.5 {Rotation:[160f,0f]}", "summon armor_stand 5 -60 3 {Rotation:[150f,0f]}");
+                Scene.server(player -> {
+                    player.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 3));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
+                });
+            }
+            // One ingot for each click, like a player would.
+            case 930, 936, 942 -> KeyMapping.click(minecraft.options.keyUse.getKey());
+            case 955, 1030, 1100, 1160 -> Scene.picture("5" + (Scene.time() / 50 - 19) + "-in-the-fire-" + (Scene.time() - 942) / 20);
+            case 1200 -> {
+                Scene.picture("60-ready");
+                KeyMapping.click(minecraft.options.keyUse.getKey());
+            }
+            case 1215 -> {
+                Scene.picture("61-taken-out");
+                ItemStack taken = minecraft.player.getInventory().items.stream().filter(Hot::isHot).findFirst().orElse(ItemStack.EMPTY);
+                if (taken.getCount() != 3) {
+                    throw new IllegalStateException("3 hot ingots should come out of the fire, not " + taken);
+                }
+                Scene.server(player -> {
+                    int number = 0;
+                    for (ArmorStand stand : player.level().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(9))) {
+                        for (Shape shape : Shape.PARTS) {
+                            if (shape.armour() != null) {
+                                player.setItemInHand(InteractionHand.MAIN_HAND, shape.made(number == 0 ? Metal.STEEL : Metal.MITHRIL));
+                                ArmourStands.use(player, stand, 1);
+                            }
+                        }
+                        // The second one is finished, apart from the boots.
+                        for (int i = 0; number == 1 && i < 3; i++) {
+                            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.LEATHER_STRAPS.get()));
+                            ArmourStands.use(player, stand, 1);
+                        }
+                        number++;
+                    }
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                });
+                Scene.run("tp @a 3.8 -60 0.2 5 12");
+            }
+            case 1235 -> {
+                Scene.picture("62-armour-stands");
                 minecraft.stop();
             }
             default -> {
@@ -243,17 +292,27 @@ public final class ClientScene {
         }
         minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.add(0, 0.08, 0));
         int hits = piece.work().hits();
-        switch ((piece.tickCount - piece.spotSince) % 34) {
+        sinceHit = hits == lastHits ? sinceHit + 1 : 0;
+        lastHits = hits;
+        // It falls for four ticks, and should land when the spot glows the most.
+        if (sinceHit >= 3 && piece.pulse(0) < 0.5F) {
+            boolean hold = piece.pulse(4) < 0.5F;
+            if (!hold && minecraft.options.keyAttack.isDown()) {
+                Scene.picture("2" + (2 + hits) + "-hammer-up");
+            }
+            KeyMapping.set(minecraft.options.keyAttack.getKey(), hold);
+        }
+        switch (sinceHit) {
             case 2 -> {
+                if (hits > 0) {
+                    Scene.picture("2" + (1 + hits) + "-hammer-landed");
+                    minecraft.setCameraEntity(minecraft.player);
+                }
                 // The third hit from the side, and the fourth over the shoulder.
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 RhylibClientConfig.OVER_THE_SHOULDER.set(hits == 3);
             }
             case 5 -> {
-                KeyMapping.set(minecraft.options.keyAttack.getKey(), true);
-                KeyMapping.click(minecraft.options.keyAttack.getKey());
-            }
-            case 7 -> {
                 if (hits == 2) {
                     minecraft.level.entitiesForRendering().forEach(entity -> {
                         if (entity instanceof ArmorStand stand) {
@@ -262,17 +321,6 @@ public final class ClientScene {
                     });
                 }
             }
-            case 13 -> {
-                Scene.picture("2" + (2 + hits) + "-hammer-up");
-                KeyMapping.set(minecraft.options.keyAttack.getKey(), false);
-            }
-            case 3 -> {
-                if (hits > 0) {
-                    Scene.picture("2" + (1 + hits) + "-hammer-landed");
-                    minecraft.setCameraEntity(minecraft.player);
-                }
-            }
-            case 15 -> Scene.picture("2" + (2 + hits) + "-hammer-falling");
             default -> {
             }
         }

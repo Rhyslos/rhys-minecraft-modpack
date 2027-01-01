@@ -207,6 +207,7 @@ Everything below is built. The numbers are first guesses, and most can be change
 
 ## Still to do
 
+- **Bug:** our structures suddenly pop into the world when you get close to them, which looks bad. They should be there from a distance. Found by Rhy, not fixed yet.
 - **Mages** come with the Magic and Combat mod.
 - **Signposts** are a normal sign on a fence until there's a model.
 - **Better buildings:** Rhy can design them in the game, and they can replace the stand-ins.

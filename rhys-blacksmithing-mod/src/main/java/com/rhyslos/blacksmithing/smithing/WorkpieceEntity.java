@@ -1,6 +1,5 @@
 package com.rhyslos.blacksmithing.smithing;
 
-import com.rhyslos.blacksmithing.BlacksmithingConfig;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModEntities;
@@ -11,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -30,8 +30,12 @@ public class WorkpieceEntity extends Entity {
 
     private static final int TICKS_PER_HIT = 6;
 
-    /** When the glowing spot last moved. Every player's game keeps its own time, so a slow connection doesn't matter. */
-    public int spotSince;
+    /** How long the spot takes to light up and fade again, when the metal is hot and when it's cold. */
+    private static final float FAST_PULSE = 30;
+    private static final float SLOW_PULSE = 80;
+
+    /** How far the glowing spot has come, and it goes up by one each time it lights up. Every player's game keeps its own time, so a slow connection doesn't matter. */
+    private float pulse;
     /** When the next hit is expected at the earliest. */
     private long nextHit;
 
@@ -75,12 +79,30 @@ public class WorkpieceEntity extends Entity {
 
     /** From 1 when it's fresh from the fire to 0 when it's cold. */
     public float heat() {
-        Hot hot = piece().get(ModComponents.HOT);
-        return hot == null ? 0 : Math.clamp((hot.until() - level().getGameTime()) / (BlacksmithingConfig.HOT_SECONDS.get() * 20F), 0, 1);
+        return Hot.warmth(piece(), level());
+    }
+
+    /** You can still hit it, but it isn't good for it. */
+    public boolean isTooCold() {
+        return heat() <= Hot.TOO_COLD;
+    }
+
+    private float pulseSpeed() {
+        return 1 / Mth.lerp(heat(), SLOW_PULSE, FAST_PULSE);
+    }
+
+    /** How bright the spot is, from 0 to 1. The colder the metal, the slower it goes. */
+    public float glow(float partialTick) {
+        return (1 - Mth.cos(pulse(partialTick) * Mth.TWO_PI)) / 2;
+    }
+
+    /** How far the spot has come this many ticks from now. It glows the most halfway between whole numbers. */
+    public float pulse(float ticks) {
+        return pulse + ticks * pulseSpeed();
     }
 
     public boolean canBeHit() {
-        return work() != null && !work().isDone() && heat() > 0;
+        return work() != null && !work().isDone();
     }
 
     /** Nobody can hammer faster than a hammer goes. Hits that were held up on the way may still arrive together. */
@@ -99,7 +121,11 @@ public class WorkpieceEntity extends Entity {
 
     void hit(float score) {
         ItemStack piece = piece().copy();
-        piece.set(ModComponents.WORK, work().hit(score));
+        Work work = isTooCold() ? work().coldHit(score) : work().hit(score);
+        piece.set(ModComponents.WORK, work);
+        if (work.isDone()) {
+            Hot.keepForWater(piece, level());
+        }
         entityData.set(PIECE, piece);
     }
 
@@ -117,7 +143,7 @@ public class WorkpieceEntity extends Entity {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (PIECE.equals(key)) {
-            spotSince = tickCount;
+            pulse = 0;
         }
     }
 
@@ -125,6 +151,7 @@ public class WorkpieceEntity extends Entity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            pulse += pulseSpeed();
             if (heat() > 0.2F && random.nextInt(25) == 0) {
                 level().addParticle(ParticleTypes.WHITE_SMOKE, getRandomX(0.4), getY() + 0.12, getRandomZ(0.4), 0, 0.02, 0);
             }

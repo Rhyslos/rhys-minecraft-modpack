@@ -275,6 +275,11 @@ def blacksmithing():
     save(B, 'block/brick_forge_side', fb)
     save(B, 'block/brick_forge_top', over(fb, C().rect(3, 3, 12, 12, '2a1c16').dots([(5, 5), (8, 7), (10, 5), (6, 10), (10, 10)], 'f06a1a')))
     save(B, 'block/bellows', over(noise('8a4f2a', .08), C().rect(0, 0, 15, 2, WOOD).rect(0, 13, 15, 15, WOOD).line([(0, 6), (15, 6)], '5e3218').line([(0, 9), (15, 9)], '5e3218')))
+    embers = [(1, 2), (4, 1), (9, 3), (13, 1), (6, 5), (2, 7), (11, 7), (14, 9), (5, 10), (8, 12), (1, 13), (12, 14), (10, 10), (3, 4), (7, 8), (14, 5)]
+    save(B, 'block/hearth_coals', over(noise('2c2422', .2), C().dots(embers, '4a3a34')))
+    save(B, 'block/hearth_coals_lit', over(noise('5a2414', .25), C().dots(embers, 'ff8a24').dots([(x + 1 & 15, y) for x, y in embers], 'e8581a').dots([(x, y + 1 & 15) for x, y in embers[::2]], 'ffc050')))
+    save(B, 'block/quenching_tub', over(noise('7a5230', .07), C().line([(3, 0), (3, 15)], '553820').line([(7, 0), (7, 15)], '553820').line([(11, 0), (11, 15)], '553820').line([(15, 0), (15, 15)], '553820')))
+    save(B, 'item/unfinished_armour', C().poly([(3, 3), (6, 3), (8, 5), (10, 3), (13, 3), (13, 7), (11, 7), (11, 13), (5, 13), (5, 7), (3, 7)], 'a0a4aa').line([(5, 9), (11, 9)], '8a4f2a').line([(8, 6), (8, 12)], '6b7076').image())
     dark = bricks('55565e', '35363b', 3)
     save(B, 'block/foundry_front', over(dark, C().rect(3, 4, 12, 12, '1a1614').rect(3, 9, 12, 12, 'ff9a24').rect(3, 8, 12, 8, 'ffe070')))
     save(B, 'block/foundry_side', dark)

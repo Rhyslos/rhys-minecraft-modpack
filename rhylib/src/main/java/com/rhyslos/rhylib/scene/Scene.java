@@ -46,6 +46,10 @@ public final class Scene {
         return minecraft.player == null || minecraft.getSingleplayerServer() == null ? -1 : ++time;
     }
 
+    public static int time() {
+        return time;
+    }
+
     public static void server(Consumer<ServerPlayer> action) {
         var server = Minecraft.getInstance().getSingleplayerServer();
         server.execute(() -> server.getPlayerList().getPlayers().forEach(action));

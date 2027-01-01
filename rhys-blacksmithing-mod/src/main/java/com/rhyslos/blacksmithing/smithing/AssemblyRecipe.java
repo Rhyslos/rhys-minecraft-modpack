@@ -14,6 +14,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+
 /** Puts parts together. The result is as good as the parts were on average. */
 public class AssemblyRecipe extends ShapedRecipe {
     public AssemblyRecipe(ShapedRecipe recipe) {
@@ -22,14 +24,18 @@ public class AssemblyRecipe extends ShapedRecipe {
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
-        // Not with bare hands.
-        return input.items().stream().noneMatch(Hot::isHot) && super.matches(input, level);
+        // Not with bare hands. And the best armour needs a stand to put it on.
+        return !ArmourStands.isNeededFor(getResultItem(null)) && input.items().stream().noneMatch(Hot::isHot) && super.matches(input, level);
     }
 
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        ItemStack gear = super.assemble(input, registries);
-        double average = input.items().stream().filter(stack -> stack.has(ModComponents.QUALITY)).mapToInt(stack -> Quality.of(stack).ordinal()).average().orElse(Quality.PLAIN.ordinal());
+        return join(super.assemble(input, registries), input.items());
+    }
+
+    /** Gives the gear its quality from the parts. */
+    static ItemStack join(ItemStack gear, List<ItemStack> parts) {
+        double average = parts.stream().filter(stack -> stack.has(ModComponents.QUALITY)).mapToInt(stack -> Quality.of(stack).ordinal()).average().orElse(Quality.PLAIN.ordinal());
         Quality.values()[(int) Math.round(average)].applyTo(gear);
         return gear;
     }

@@ -58,11 +58,12 @@ Armour is the first thing to be built. Rhy has signed off on the shapes in a moc
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. The first is one cut with the two-handed sword.
+Animations are made one move at a time, and Rhy signs off on each before the next. The first is one cut with the two-handed sword, and he likes it.
 
 Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
 
 - **Swings have weight.** They start, hit and recover, like the smithing hammer.
+- **You step into your attacks.** The swing itself carries you a little forward, towards where you aim, and you can't walk around freely until it's done. That way nobody can swing while backing away or circling to avoid getting hit. Games that do this well: Epic Fight, The Witcher and Assassin's Creed.
 - **Combos and heavy hits:** clicking in rhythm gives a combo, and holding the button gives a heavy hit.
 - **Each weapon reaches differently.** Daggers hit one enemy, and the spear hits in a line.
 - **Two-handed sword:** versatile, with wide cuts, thrusts, parries and quick changes between them. Think of Aragorn, and the Warden in For Honor.

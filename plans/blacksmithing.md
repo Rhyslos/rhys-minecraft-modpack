@@ -112,21 +112,21 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Heating:** ingots by themselves come out hot. Hot metal cools after 90 seconds, and gets darker while it does.
 - **Tongs:** 4 sticks and a copper ingot. Hold them in one hand to carry hot metal. Without them it burns you after a few seconds.
 - **Laying metal on the anvil:** right-click with hot ingots and tongs, and pick what to make from the list. Sticks and leather straps are taken at the same time, so the piece is finished when it's cooled. Copper and bronze can be done on a flat stone with a stone mallet. Everything else needs an anvil and a smithing hammer.
-- **Hammering:** a spot on the metal glows and fades. Aim at it, hold left click to lift the hammer, and let go when it glows the most. The spot moves after each hit, and each hit changes the shape. Nails take 2 hits, a sword 5 and a breastplate 8, because bigger pieces have more metal. A clear ring and lots of sparks mean a good hit.
+- **Hammering:** a spot on the metal glows and fades. Aim at it, hold left click to lift the hammer, and let go when it glows the most. If you hold it before the hammer is ready, it goes up as soon as it can. The spot moves after each hit, and each hit changes the shape. Nails take 4 hits, a sword 10 and a breastplate 16, because bigger pieces have more metal. A clear ring and lots of sparks mean a good hit.
 - **Armour is made in pieces**, and strapped together at a crafting table with leather straps. It takes the same amount of metal as before, and gets the average quality of its pieces.
 
   | Armour | Pieces |
   | --- | --- |
-  | Helmet | Skull cap (3 ingots, 5 hits) and visor (1 ingot, 3 hits) |
-  | Chestplate | Pauldrons (2 ingots, 4 hits), breastplate (4 ingots, 8 hits) and gauntlets (2 ingots, 4 hits) |
-  | Leggings | Cuisses for the thighs (4 ingots, 6 hits) and greaves for the shins (2 ingots, 4 hits) |
-  | Boots | A pair of sabatons (4 ingots, 6 hits) |
+  | Helmet | Skull cap (3 ingots, 10 hits) and visor (1 ingot, 6 hits) |
+  | Chestplate | Pauldrons (2 ingots, 8 hits), breastplate (4 ingots, 16 hits) and gauntlets (2 ingots, 8 hits) |
+  | Leggings | Cuisses for the thighs (4 ingots, 12 hits) and greaves for the shins (2 ingots, 8 hits) |
+  | Boots | A pair of sabatons (4 ingots, 12 hits) |
 
 - **Too cold:** if the metal goes dark, pick it up and heat it again in a furnace. It remembers the hits it already got.
 - **Camera:** first person, or over the shoulder. Change it under Mods, Rhylib, Config. It will count for cooking and woodworking as well.
 - **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger.
 - **Cooling:** use the tongs on water or a cauldron, or throw the piece in water. If it cools by itself, it gets one step worse.
-- **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 3 hits. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
+- **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 6 hits. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
 - **No water-powered hammer:** all hammering is done by hand.
 - **Metals:** copper tools are between stone and iron, bronze is almost iron, steel mines obsidian and mithril and sinanite are the best. Mithril armour makes you a little faster, and netherite armour a little slower.
 - **Diamond tools and armour** can't be crafted, and netherite gear is smithed like the rest.

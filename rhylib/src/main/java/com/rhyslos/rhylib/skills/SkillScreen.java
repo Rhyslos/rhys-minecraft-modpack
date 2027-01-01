@@ -216,7 +216,7 @@ public class SkillScreen extends Screen {
             return Component.translatable(box.gotten() && box.rank() > 0 ? "skill.rhylib.get" : "skill.rhylib.make", keyName(box));
         }
         if (state.canTry(box)) {
-            return Component.translatable("skill.rhylib.try", state.percent(box), keyName(box));
+            return Component.translatable("skill.rhylib.try", state.percent(box));
         }
         return box.needs() != null && !state.hasNeeds(box) ? needs(box) : Component.translatable("skill.rhylib.locked");
     }

@@ -18,7 +18,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-blacksmithing-mod
 
-**0 of 58** placeholder textures replaced.
+**0 of 59** placeholder textures replaced.
 
 - [ ] `block/bellows.png`
 - [ ] `block/brick_forge_front.png`
@@ -53,6 +53,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/cuisses.png`
 - [ ] `item/explosive_arrow.png`
 - [ ] `item/explosive_arrowhead.png`
+- [ ] `item/failed_metalwork.png`
 - [ ] `item/gauntlets.png`
 - [ ] `item/greaves.png`
 - [ ] `item/ingot_mould.png`
@@ -623,7 +624,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-survival-mod
 
-**0 of 76** placeholder textures replaced.
+**0 of 77** placeholder textures replaced.
 
 - [ ] `block/bedroll.png`
 - [ ] `block/clay_pot.png`
@@ -666,6 +667,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/cured_rabbit_pelt.png`
 - [ ] `item/empty_slot_backpack.png`
 - [ ] `item/empty_slot_pouch.png`
+- [ ] `item/failed_woodwork.png`
 - [ ] `item/fur.png`
 - [ ] `item/gear.png`
 - [ ] `item/goat_leather.png`

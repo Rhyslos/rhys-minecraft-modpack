@@ -35,17 +35,24 @@ A proposal from Claude, based on what the plans share.
 
 ## Skill trees
 
-You have to learn how to make things. Press `K`, or the book in the inventory.
+You have to learn how to make things, by trying. Press `K`, or the book in the inventory.
 
 - **Pages:** Woodworking, Smithing, and Farming and cooking. Each one belongs to its mod, and is a file in `data/<mod>/skills/`. Without the mod, the page isn't there.
-- **Ranks:** novice is open from the start. An apprentice box takes 1 Minecraft day to learn, a journeyman box 2, an expert box 3 and a master box 4. Only time in the game counts.
-- **One box at a time,** across all pages. You can switch, and keep what you've learned on the first one.
-- **The key:** each box has one item with a gold frame. Make it once, and the next box opens. No grinding.
+- **Ranks:** novice, apprentice, journeyman, expert and master. Novice is open from the start.
+- **Attempts:** each box has one item with a gold frame. When the box is open, you can attempt to make it. The first attempt has a 10% chance, and each failure adds 5%. The tenth attempt always works. On average it takes 4 to 5.
+- **When it works,** you get the item, can make everything in the box from then on, and the next box opens.
+- **When it fails,** about half of the materials can be used again:
+  - **Wood:** failed woodwork. Burn it, or turn it into a crude plank.
+  - **Metal:** failed metalwork, worth half an ingot each. Melt two of them into a new ingot.
+  - **Food:** plain mash. You can eat it, but it isn't good.
+  - **Plants:** the seed or sapling doesn't take root. Every second time you can use it again.
+  - **Everything else:** half of it comes back.
+- **Without attempts:** the anvil, because it takes so much iron, and things that aren't made by hand, like beer, cider and a baked potato.
 - **Other crafts:** some boxes need something from another craft. Having it once is enough, so a friend can make it for you.
 - **Locked things** can't be crafted, smithed, cooked or planted yet. The screen says what to learn first. You can still find, buy and get them from friends.
 - **Not in the trees yet:** boxes for things that aren't in the game yet are written in the files, but don't show. They appear by themselves when the items are made.
-- **Settings:** `serverconfig/rhylib-server.toml` has the learning speed, and can turn the trees off.
-- **Commands** for operators: `/skills finish` finishes what you're learning, `/skills all` learns everything, and `/skills reset` starts over.
+- **Settings:** `serverconfig/rhylib-server.toml` has the chances and the number of attempts, and can turn the trees off.
+- **Commands** for operators: `/skills all` learns everything, and `/skills reset` starts over.
 
 ## What's in it right now
 

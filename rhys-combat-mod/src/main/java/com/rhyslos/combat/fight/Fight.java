@@ -236,6 +236,11 @@ public final class Fight {
             return;
         } else if (move.isSwing() && fighter.isBusy() && (entity.onGround() || forward > 0)) {
             Vec3 ahead = Vec3.directionFromRotation(0, entity.getYHeadRot());
+            // You stop at whoever is in front of you, instead of walking through them.
+            AABB next = entity.getBoundingBox().move(ahead.scale(0.25 + forward)).deflate(0.1, 0, 0.1);
+            if (forward > 0 && !entity.level().getEntitiesOfClass(LivingEntity.class, next, other -> other != entity && other.isAlive() && other.isPushable()).isEmpty()) {
+                forward = 0;
+            }
             entity.setDeltaMovement(ahead.x * forward, speed.y, ahead.z * forward);
         } else if (fighter.isStaggered() && entity.onGround()) {
             entity.setDeltaMovement(speed.x * 0.7, speed.y, speed.z * 0.7);

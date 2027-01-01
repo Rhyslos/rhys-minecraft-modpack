@@ -116,7 +116,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | Survival | The tavern serves food and beds, but there's no thirst. |
 | Farming and cooking | Farmers grow normal crops. Prices don't change with the months. |
 | Blacksmithing | The blacksmith sells iron and diamond gear. A Grand Master sells netherite instead of mithril. |
-| Magic and Combat | Guards use normal swords and shields, and archers use normal bows. There are no mage villagers. |
+| Magic or Combat | Guards use normal swords and shields, and archers use normal bows. There are no mage villagers. |
 
 ## Assets
 
@@ -208,7 +208,7 @@ Everything below is built. The numbers are first guesses, and most can be change
 ## Still to do
 
 - **Bug:** our structures suddenly pop into the world when you get close to them, which looks bad. They should be there from a distance. Found by Rhy, not fixed yet.
-- **Mages** come with the Magic and Combat mod.
+- **Mages** come with the Magic mod.
 - **Signposts** are a normal sign on a fence until there's a model.
 - **Better buildings:** Rhy can design them in the game, and they can replace the stand-ins.
 

@@ -148,7 +148,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | --- | --- |
 | Blacksmithing | The woodworking bench and sawmill take plain iron parts instead of a saw blade and gears. The mallet drops raw ore instead of ore nuggets. |
 | Farming and cooking | Rotting, water values and preserving still work on all normal Minecraft food. |
-| Magic and Combat | The grappling hook can only be thrown by hand. Hides, sinew and string have fewer uses. The Nether check uses normal Fire Protection. Sea water gives salt when boiled, but never drinking water. |
+| Magic or Combat | The grappling hook can only be thrown by hand. Hides, sinew and string have fewer uses. The Nether check uses normal Fire Protection. Sea water gives salt when boiled, but never drinking water. |
 | Villagers | Nothing changes. |
 
 ## Assets
@@ -265,4 +265,4 @@ Each step ends with something you can play.
 
 - **Arrow shafts come too late.** The crude bow is an early weapon, but shafts are made at a woodworking station that needs a metal saw blade. Until then you'd only have sharpened sticks. Should the woodcutting log also make a few shafts?
 - **Number of stations.** The goal is five or six survival stations. Counting the woodcutting log, crafting table, woodworking bench, fletching table, forge, oven, racks, pantry and brewery, it's already more. Either raise the goal or count some as furniture.
-- **Weapons on the woodworking bench:** bows and shields are listed there, but they belong to the Magic and Combat mod, which has to add them to this bench.
+- **Weapons on the woodworking bench:** bows and shields are listed there, but they belong to the Combat mod, which has to add them to this bench.

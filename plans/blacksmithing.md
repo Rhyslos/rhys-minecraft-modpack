@@ -50,7 +50,7 @@ Mithril and netherite are equally good top materials, but their different proper
 
 - **Foundry:** mithril, sinanite and netherite need the advanced foundry. Netherite is cast from scrap and gold.
 - **Rhycorium:** a glowing ore that burns far longer than coal, in forges, ovens and furnaces. Mixed with gunpowder it makes explosive arrowheads, which explode and set creatures on fire.
-- **Diamond tools:** removed. Diamonds are for gemcrafting in Magic and Combat and do nothing for tools. Steel can mine obsidian.
+- **Diamond tools:** removed. Diamonds are for gemcrafting in the Magic mod and do nothing for tools. Steel can mine obsidian.
 - **Armour lining:** pelts and similar materials can line any armour. Mithril is light, so lined mithril is especially good for players who prefer colder environments. There is also a cooling inlay, which makes armour cool you down in the desert.
 - **Gems:** armour trims get small effects instead of being only for looks. Effects are to be planned.
 
@@ -62,7 +62,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | --- | --- |
 | Survival | There's no mallet, so ore nuggets come from normal pickaxes. Fur lining and the cooling inlay have no effect, so they're hidden. |
 | Farming and cooking | No copper watering can or cooking pots. |
-| Magic and Combat | Makes tools, normal swords and armour. No two-handed swords, battle axes, daggers, spears or crossbow parts. Gold is only used for its normal things, and trim effects tied to mana are hidden. |
+| Combat | Makes tools, normal swords and armour. No two-handed swords, battle axes, daggers, spears or crossbow parts. Gold is only used for its normal things, and trim effects tied to mana are hidden. |
 | Villagers | No blacksmith villagers. Players do all the smithing. |
 
 ## Assets
@@ -146,7 +146,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 6. ~~Foundry, moulds and water power~~ (done)
 7. ~~Mithril and the netherite changes~~ (done)
 8. ~~Cooling inlay~~ (done). The fur lining is in the Survival mod.
-9. Crossbow triggers and arrowheads, together with Magic and Combat
+9. Crossbow triggers and arrowheads, together with the Combat mod
 10. Armour trim effects
 
 ## Still to decide

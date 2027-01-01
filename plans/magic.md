@@ -1,8 +1,8 @@
-# Magic
+# Rhy's Magic Mod
 
 Add magic you research and discover instead of simply crafting: six types with their own way of playing, shrines, a workshop at home, spells you choose for your tome, alchemy, gems and a new kind of enchanting.
 
-Part of [Rhy's Magic and Combat Mod](README.md), together with [Combat](combat.md). Runs on [Rhylib](../rhylib.md).
+It used to be one half of the Magic and Combat mod, and is now a mod of its own. Runs on [Rhylib](rhylib.md), and works with or without [Rhy's Combat Mod](combat.md). With both, armour lowers your mana but plate resists magic, and fighters can use gems made by mages.
 
 ## Design
 

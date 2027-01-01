@@ -1,14 +1,47 @@
-# Combat
+# Rhy's Combat Mod
 
 Make fighting without magic as deep as fighting with it: more weapon types, parrying and dodging, stamina, abilities you unlock through practice, better archery and smarter enemies.
 
-Part of [Rhy's Magic and Combat Mod](README.md), together with [Magic](magic.md). Runs on [Rhylib](../rhylib.md).
+It used to be one half of the Magic and Combat mod, and is now a mod of its own. Runs on [Rhylib](rhylib.md), and works with or without [Rhy's Magic Mod](magic.md).
 
 ## Design
 
 - **Combat:** gets a slight rework.
 - **Sword and shield, bows and arrows:** both are enhanced so they hold up next to magic.
 - **Enemies:** get improved AI.
+
+### Armour
+
+Armour is the first thing to be built. Rhy has signed off on the shapes in a mockup.
+
+- **Pieces:** pauldrons, breastplate and gauntlets, and cuisses and greaves, are strapped together on the armour stand and worn as one item. Metals and shapes can be mixed, and some pieces can be left out. You wear one helmet and one pair of boots.
+- **Sizes:** helmet, gauntlets and leg pieces are close to the size of the body. Breastplate, pauldrons and boots stick out a little. The outer layer of the skin is hidden where there's armour.
+- **Shapes are only looks.** You pick one at the anvil. The basic one can always be made, and the others are learned in the skill tree or from others.
+- **Settings:** the armour we have today stays as a setting, and it's what you get without this mod.
+- **Metal armour first.** Leather and fur clothes come later. Armour trims don't fit the new shapes.
+
+| Kind | Good against | Made from |
+| --- | --- | --- |
+| Plate | Arrows and magic | Hammered at the anvil |
+| Chainmail | Close combat | Rivets forged at the anvil, and then crafted into mail |
+| Medium | Less than the others, but you move freely | Leather with any metal. Rhycorium is the best. |
+
+- **Lining:** plate and chainmail can be lined with sheepskin or fur, and then it shows as leather and fur. The stats are the same as now. Medium armour is leather, so it's already warm. Chainmail under plate is left out, because it's too strong.
+- **Medium armour and arrows:** each piece gives your quiver room for 4 more arrows, so 16 with a full set.
+- **Ranger:** one-shouldered, lamellar or hardened leather. Only ranger armour has the hood, which lies down behind the neck and follows the colour of the cape. The brigandine is medium armour too, but isn't the ranger's.
+- **Cape:** goes on any armour and can be dyed. The backpack lies on top of it.
+- **Grand Master set:** a calm look with a few gold edges. From a really hard quest, which is designed later, or 2000 coins for the whole set.
+- **Best for knights:** mithril, sinanite and netherite.
+
+| Piece | Shapes |
+| --- | --- |
+| Helmet | Nasal helm, kettle hat, barbute, great helm, sallet, bascinet, mail coif, spectacle helm, ranger's hood, Grand Master |
+| Breastplate | Plain, ridged, round belly, mail shirt, brigandine, scale, one-shouldered, lamellar, hardened leather, Grand Master |
+| Pauldrons | Round, layered, great, spiked, mail sleeves, archer's caps, scale, one shoulder, lamellar, hardened leather, Grand Master |
+| Gauntlets | Plain, hourglass, layered, mail gloves, bracers, clawed, hardened leather, Grand Master |
+| Cuisses | Plain, winged knees, mail leggings, leather and plates, scale, hardened leather, Grand Master |
+| Greaves | Plain, ridged, splinted, mail stockings, leather wraps, scale, hardened leather, Grand Master |
+| Boots | Round, pointed, layered, soft boots, spurred, Grand Master |
 
 ### Melee weapons and shields
 
@@ -33,6 +66,8 @@ Part of [Rhy's Magic and Combat Mod](README.md), together with [Magic](magic.md)
 
 ### Stamina
 
+XP orbs are removed, so mobs and ores no longer drop them. Normal enchanting costs only lapis, unless the Magic mod replaces it.
+
 XP is no longer a useful mechanic, since crafting works so differently. The XP bar becomes a stamina bar instead. Enchanting no longer uses XP, and gear is repaired by blacksmiths.
 
 ### Weapon proficiency
@@ -52,6 +87,8 @@ Practising with a weapon type gives you proficiency in it and unlocks abilities.
 | Master | One signature move per weapon |
 
 ### Bow making and fletching
+
+Bows, arrows and quivers belong to this mod, but are made at the woodworking bench and fletching table, and learned in the woodworking tree.
 
 The best bow depends on how you fight. The recurve bow is for shorter range and mounts, and the warbow is the sniper bow.
 
@@ -121,6 +158,7 @@ Every mod has to work on its own. This is what changes when another mod is missi
 | Survival | Bow strings and grips are made from normal string and leather. Quivers use normal leather and rabbit hide. |
 | Farming and cooking | Nothing changes. |
 | Blacksmithing | Weapons are made from normal Minecraft metals at normal stations. Bronze, steel and mithril versions are hidden. Anvils repair gear with materials only, without XP. |
+| Magic | Normal enchanting stays, for lapis only. Armour doesn't touch your mana, because there is none. |
 | Villagers | No guards or archers. Smarter enemies still work. |
 
 ## Assets
@@ -159,18 +197,20 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 
 A proposal from Claude. Each step should be playable before the next one starts.
 
-1. Stamina, dodging, blocking and parrying with normal swords
-2. Two-handed sword, battle axe and spear
-3. Dual wielding and daggers
-4. The three shields
-5. Weapon proficiency and the first abilities
-6. New bows and the three-part arrows
-7. Quiver and switching arrows
-8. Crossbows, bolts and the shot grappling hook
-9. Smarter enemies
+1. Armour: shapes, chainmail, medium armour, lining and capes
+2. New bows and the three-part arrows
+3. Quiver and switching arrows, with the bonus from medium armour
+4. Stamina, dodging, blocking and parrying with normal swords
+5. Two-handed sword, battle axe and spear
+6. Dual wielding and daggers
+7. The three shields
+8. Weapon proficiency and the first abilities
+9. Crossbows, bolts and the shot grappling hook
+10. Smarter enemies
 
 ## Still to decide
 
+- **How melee feels:** the weapon types are there, but not how fighting with them works.
 - **Smarter enemies** haven't been planned at all yet.
 - **Abilities:** only shield bash, shield charge and heavy strike are named. Each weapon needs a few, plus a signature move.
 - **Ability slots:** how many does a fighter get at each tier?

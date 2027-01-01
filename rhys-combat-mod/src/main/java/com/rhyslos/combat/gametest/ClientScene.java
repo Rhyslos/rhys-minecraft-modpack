@@ -448,7 +448,7 @@ public final class ClientScene {
                 }
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
-            case 1006 -> Scene.server(player -> {
+            case 1011 -> Scene.server(player -> {
                 var pigs = player.serverLevel().getEntities(EntityType.PIG, pig -> pig.getHealth() < pig.getMaxHealth());
                 if (pigs.size() != 1) {
                     throw new IllegalStateException("The sword should go through the grass and hit the pig");

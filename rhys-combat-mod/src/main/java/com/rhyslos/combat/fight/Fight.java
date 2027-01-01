@@ -255,6 +255,10 @@ public final class Fight {
 
     private static void strike(ServerLevel level, LivingEntity attacker, Fighter fighter) {
         Move move = fighter.move();
+        if (fighter.style() == Style.SPEAR) {
+            LivingEntity t = attacker instanceof Mob m ? m.getTarget() : null;
+            System.out.println("DBG strike " + attacker.getId() + " " + attacker.getType() + " " + move + " at " + attacker.position() + " head " + attacker.getYHeadRot() + " tick " + attacker.tickCount + " target " + (t == null ? null : t.getId() + " " + t.position() + " hp " + t.getHealth() + " reaches " + reaches(attacker, t, move)));
+        }
         sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
         ItemStack sword = attacker.getMainHandItem();
         boolean hit = false;
@@ -339,6 +343,7 @@ public final class Fight {
         // The swings are far enough apart already.
         target.invulnerableTime = 0;
         Vec3 before = target.getDeltaMovement();
+        if (fighter.style() == Style.SPEAR) System.out.println("DBG hurt " + target.getId() + " by " + attacker.getId() + " " + damage);
         if (!target.hurt(source, damage)) {
             return false;
         }

@@ -250,7 +250,7 @@ public class SkillScreen extends Screen {
             if (!box.text().isEmpty()) {
                 add(lines, Component.literal(box.text()), 0xAAAAAA);
             }
-            add(lines, Component.literal(String.join(", ", box.things().stream().limit(MOST_NAMES).map(thing -> name(thing).getString()).toList())), 0xAAAAAA);
+            add(lines, Component.literal(String.join(", ", box.things().stream().limit(MOST_NAMES).map(one -> name(one).getString()).toList())), 0xAAAAAA);
             if (box.things().size() > MOST_NAMES) {
                 add(lines, Component.translatable("skill.rhylib.more", box.things().size() - MOST_NAMES), 0xAAAAAA);
             }

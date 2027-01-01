@@ -86,7 +86,7 @@
     "grand_masters_pattern": "The Grand Master blacksmith sells it for 2000 coins. Later there will also be a really hard quest for it."
   },
   "use": {
-    "*_spear": "Reaches the furthest, but hits only half as hard up close. Hold the button to spin, which pushes everyone around you away. Hits up to twice as hard from a galloping horse. See [[guide:fighting]].",
+    "*_spear": "Reaches the furthest, but hits only half as hard up close. Hold the button to spin, which pushes everyone around you away. Hits up to twice as hard from a galloping horse. Press <kbd>G</kbd> to throw it, and pick it up again afterwards. See [[guide:fighting]].",
     "*_battle_axe": "The same moves as the two-handed sword, but slower and harder. A third of any armour doesn't help against it, and it breaks what it hits. Don't miss. See [[guide:fighting]].",
     "*_two_handed_sword": "Click for a cut, hold for a heavy hit, and right-click to block. See [[guide:fighting]].",
     "crude_bow": "Weak, short range and breaks quickly, but you can make it on the first day.",
@@ -125,7 +125,7 @@
     },
     {
       "id": "fighting",
-      "title": "Two-handed swords, battle axes and spears",
+      "title": "Swords, shields, battle axes and spears",
       "text": "Cuts, heavy hits, parrying, dodging and stamina.",
       "order": 34
     },

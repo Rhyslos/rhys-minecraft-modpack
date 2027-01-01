@@ -84,9 +84,9 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. Those moves are built and wait for his word.
+Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. He has signed off on those too. The normal sword, with a shield and alone, and throwing the spear are built and wait for his word.
 
-Built for the two-handed sword, the battle axe and the spear: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
+Built for the two-handed sword, the battle axe, the spear, and every normal sword with or without a shield: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
 
 Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
 
@@ -119,7 +119,7 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 
 | Type | Carries | Chance to drop it |
 | --- | --- | --- |
-| Skeleton | Crude or hunting bow. 6 of 10 fight up close with copper, bronze or iron: 3 with a two-handed sword, and the rest with a battle axe or a spear | 8% |
+| Skeleton | Crude or hunting bow. 6 of 10 fight up close with copper, bronze or iron: as many with a two-handed sword, a battle axe, a spear, and a sword and shield | 8% |
 | Stray | Hunting bow or longbow | 6% |
 | Bogged | Crude bow | 12% |
 | Wither skeleton | Half have a two-handed sword, a battle axe or a spear of black steel | 4% |
@@ -276,7 +276,7 @@ A proposal from Claude. Each step should be playable before the next one starts.
 1. ~~Armour: shapes, chainmail, medium armour, lining and capes~~ Done, except the Grand Master quest
 2. ~~New bows and the three-part arrows~~ (done)
 3. ~~Quiver and switching arrows, with the bonus from medium armour~~ (done)
-4. Stamina, dodging, blocking and parrying with normal swords
+4. ~~Stamina, dodging, blocking and parrying with normal swords~~ (built, waiting for playtesting)
 5. ~~Two-handed sword, battle axe and spear~~ (built, waiting for playtesting)
 6. Dual wielding and daggers
 7. The three shields

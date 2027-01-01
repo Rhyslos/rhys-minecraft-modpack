@@ -21,6 +21,10 @@ public class ThrownSpearRenderer extends EntityRenderer<ThrownSpear> {
 
     @Override
     public void render(ThrownSpear thrown, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (thrown.tickCount < 6 && entityRenderDispatcher.distanceToSqr(thrown) < 4.5 * 4.5) {
+            // You'd look right into the end of it when you've just thrown it.
+            return;
+        }
         ArmourShapes.Shape shape = ArmourShapes.get("sword", "spear");
         if (shape == null || !(thrown.spear().getItem() instanceof TwoHanded spear)) {
             return;

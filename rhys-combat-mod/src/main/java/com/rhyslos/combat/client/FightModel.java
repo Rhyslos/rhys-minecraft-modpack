@@ -285,6 +285,7 @@ public final class FightModel {
         stack.mulPose(flip(turned));
         stack.mulPose(new Quaternionf().rotationX(Mth.PI));
         // The picture lies on its side, with the handle in the corner.
+        stack.scale(0.9F, 0.9F, 0.9F);
         stack.translate(0, 6.2F / 16, 0);
         stack.mulPose(new Quaternionf().rotationY(-Mth.HALF_PI).rotateZ(Mth.PI / 4));
         item(stack, buffers, entity, sword, light);

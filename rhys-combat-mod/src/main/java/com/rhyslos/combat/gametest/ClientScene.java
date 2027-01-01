@@ -145,10 +145,12 @@ public final class ClientScene {
             case 180 -> {
                 Scene.picture("85-player-ranger");
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.options.hideGui = false;
                 Scene.server(player -> dress(player, SETS[1]));
             }
             case 200 -> {
                 Scene.picture("86-own-hand");
+                minecraft.options.hideGui = true;
                 Scene.run("tp @a 0.5 -60 0 0 8");
                 Scene.server(player -> {
                     EntityType<?>[] types = {EntityType.ZOMBIE, EntityType.SKELETON, EntityType.PIGLIN, EntityType.WITHER_SKELETON};
@@ -217,6 +219,8 @@ public final class ClientScene {
             case 300 -> KeyMapping.click(minecraft.options.keyUse.getKey());
             case 310 -> {
                 if (minecraft.screen == null) {
+                    Scene.picture("91-no-list");
+                    minecraft.player.getInventory().items.forEach(stack -> com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {}", stack, stack.getComponentsPatch()));
                     throw new IllegalStateException("The anvil should open");
                 }
                 clickRow(minecraft, 5);

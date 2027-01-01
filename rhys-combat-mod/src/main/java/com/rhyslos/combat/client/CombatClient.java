@@ -63,6 +63,7 @@ public final class CombatClient {
             int metalLayer = made.kind() == Kind.LEATHER && !name.endsWith("_plates") ? 1 : 0;
             event.register((stack, layer) -> layer == metalLayer ? made.metal().colour : -1, ModItems.item(name));
         });
+        ModItems.SPEARS.forEach((metal, spear) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, spear.get()));
         ModItems.BATTLE_AXES.forEach((metal, axe) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, axe.get()));
         ModItems.SWORDS.forEach((metal, sword) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, sword.get()));
         event.register((stack, layer) -> layer == 0 ? 0xFF000000 | DyedItemColor.getOrDefault(stack, ArmourRecipe.PLAIN_CAPE) : -1, ModItems.CAPE.get());

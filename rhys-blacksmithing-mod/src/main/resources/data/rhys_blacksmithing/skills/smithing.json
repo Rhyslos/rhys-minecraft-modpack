@@ -10,7 +10,7 @@
       "column": 0,
       "row": 0,
       "after": [],
-      "things": ["rhys_blacksmithing:crude_furnace", "rhys_blacksmithing:flat_stone_anvil", "rhys_blacksmithing:tongs", "rhys_blacksmithing:quenching_tub", "rhys_blacksmithing:copper_pickaxe", "rhys_blacksmithing:copper_axe", "rhys_blacksmithing:copper_shovel", "rhys_blacksmithing:copper_hoe", "rhys_blacksmithing:copper_sword", "rhys_combat:copper_two_handed_sword", "rhys_combat:copper_battle_axe"],
+      "things": ["rhys_blacksmithing:crude_furnace", "rhys_blacksmithing:flat_stone_anvil", "rhys_blacksmithing:tongs", "rhys_blacksmithing:quenching_tub", "rhys_blacksmithing:copper_pickaxe", "rhys_blacksmithing:copper_axe", "rhys_blacksmithing:copper_shovel", "rhys_blacksmithing:copper_hoe", "rhys_blacksmithing:copper_sword", "rhys_combat:copper_two_handed_sword", "rhys_combat:copper_battle_axe", "rhys_combat:copper_spear"],
       "key": ["rhys_blacksmithing:tongs"]
     },
     "a1": {
@@ -30,7 +30,7 @@
       "column": 2,
       "row": 0,
       "after": ["a1"],
-      "things": ["rhys_blacksmithing:bronze_sword", "rhys_combat:bronze_two_handed_sword", "rhys_combat:bronze_battle_axe", "rhys_blacksmithing:bronze_dagger"],
+      "things": ["rhys_blacksmithing:bronze_sword", "rhys_combat:bronze_two_handed_sword", "rhys_combat:bronze_battle_axe", "rhys_combat:bronze_spear", "rhys_blacksmithing:bronze_dagger"],
       "key": ["rhys_blacksmithing:bronze_sword"]
     },
     "j1": {
@@ -56,7 +56,7 @@
       "column": 4,
       "row": 0,
       "after": ["j1"],
-      "things": ["minecraft:iron_sword", "rhys_combat:iron_two_handed_sword", "rhys_combat:iron_battle_axe", "rhys_combat:bodkin_arrowhead", "rhys_blacksmithing:iron_trigger"],
+      "things": ["minecraft:iron_sword", "rhys_combat:iron_two_handed_sword", "rhys_combat:iron_battle_axe", "rhys_combat:iron_spear", "rhys_combat:bodkin_arrowhead", "rhys_blacksmithing:iron_trigger"],
       "key": ["minecraft:iron_sword"]
     },
     "e1": {
@@ -76,7 +76,7 @@
       "column": 6,
       "row": 0,
       "after": ["e1"],
-      "things": ["rhys_blacksmithing:steel_sword", "rhys_combat:steel_two_handed_sword", "rhys_combat:steel_battle_axe", "rhys_blacksmithing:steel_skull_cap", "rhys_blacksmithing:steel_breastplate", "rhys_blacksmithing:steel_sabatons", "rhys_blacksmithing:steel_greaves", "rhys_blacksmithing:steel_cuisses", "rhys_blacksmithing:steel_gauntlets", "rhys_blacksmithing:steel_pauldrons", "rhys_blacksmithing:steel_visor"],
+      "things": ["rhys_blacksmithing:steel_sword", "rhys_combat:steel_two_handed_sword", "rhys_combat:steel_battle_axe", "rhys_combat:steel_spear", "rhys_blacksmithing:steel_skull_cap", "rhys_blacksmithing:steel_breastplate", "rhys_blacksmithing:steel_sabatons", "rhys_blacksmithing:steel_greaves", "rhys_blacksmithing:steel_cuisses", "rhys_blacksmithing:steel_gauntlets", "rhys_blacksmithing:steel_pauldrons", "rhys_blacksmithing:steel_visor"],
       "key": ["rhys_blacksmithing:steel_sword"]
     },
     "m1": {
@@ -86,7 +86,7 @@
       "column": 7,
       "row": 0,
       "after": ["e5", "e7"],
-      "things": ["?rhys_blacksmithing:mithril_ingot", "rhys_blacksmithing:mithril_pickaxe", "rhys_blacksmithing:mithril_axe", "rhys_blacksmithing:mithril_shovel", "rhys_blacksmithing:mithril_hoe", "rhys_blacksmithing:mithril_sword", "rhys_combat:mithril_two_handed_sword", "rhys_combat:mithril_battle_axe", "rhys_blacksmithing:mithril_skull_cap", "rhys_blacksmithing:mithril_breastplate", "rhys_blacksmithing:mithril_sabatons", "rhys_blacksmithing:mithril_greaves", "rhys_blacksmithing:mithril_cuisses", "rhys_blacksmithing:mithril_gauntlets", "rhys_blacksmithing:mithril_pauldrons", "rhys_blacksmithing:mithril_visor"],
+      "things": ["?rhys_blacksmithing:mithril_ingot", "rhys_blacksmithing:mithril_pickaxe", "rhys_blacksmithing:mithril_axe", "rhys_blacksmithing:mithril_shovel", "rhys_blacksmithing:mithril_hoe", "rhys_blacksmithing:mithril_sword", "rhys_combat:mithril_two_handed_sword", "rhys_combat:mithril_battle_axe", "rhys_combat:mithril_spear", "rhys_blacksmithing:mithril_skull_cap", "rhys_blacksmithing:mithril_breastplate", "rhys_blacksmithing:mithril_sabatons", "rhys_blacksmithing:mithril_greaves", "rhys_blacksmithing:mithril_cuisses", "rhys_blacksmithing:mithril_gauntlets", "rhys_blacksmithing:mithril_pauldrons", "rhys_blacksmithing:mithril_visor"],
       "key": ["rhys_blacksmithing:mithril_pickaxe"]
     },
     "a2": {
@@ -154,7 +154,7 @@
       "column": 7,
       "row": 1,
       "after": ["e7"],
-      "things": ["?minecraft:netherite_ingot", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:netherite_shovel", "minecraft:netherite_hoe", "minecraft:netherite_sword", "rhys_combat:netherite_two_handed_sword", "rhys_combat:netherite_battle_axe", "rhys_blacksmithing:netherite_skull_cap", "rhys_blacksmithing:netherite_breastplate", "rhys_blacksmithing:netherite_sabatons", "rhys_blacksmithing:netherite_greaves", "rhys_blacksmithing:netherite_cuisses", "rhys_blacksmithing:netherite_gauntlets", "rhys_blacksmithing:netherite_pauldrons", "rhys_blacksmithing:netherite_visor"],
+      "things": ["?minecraft:netherite_ingot", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:netherite_shovel", "minecraft:netherite_hoe", "minecraft:netherite_sword", "rhys_combat:netherite_two_handed_sword", "rhys_combat:netherite_battle_axe", "rhys_combat:netherite_spear", "rhys_blacksmithing:netherite_skull_cap", "rhys_blacksmithing:netherite_breastplate", "rhys_blacksmithing:netherite_sabatons", "rhys_blacksmithing:netherite_greaves", "rhys_blacksmithing:netherite_cuisses", "rhys_blacksmithing:netherite_gauntlets", "rhys_blacksmithing:netherite_pauldrons", "rhys_blacksmithing:netherite_visor"],
       "key": ["minecraft:netherite_shovel"]
     },
     "a3": {
@@ -228,7 +228,7 @@
       "column": 7,
       "row": 2,
       "after": ["e7"],
-      "things": ["?rhys_blacksmithing:sinanite_ingot", "rhys_blacksmithing:sinanite_pickaxe", "rhys_blacksmithing:sinanite_axe", "rhys_blacksmithing:sinanite_shovel", "rhys_blacksmithing:sinanite_hoe", "rhys_blacksmithing:sinanite_sword", "rhys_combat:sinanite_two_handed_sword", "rhys_combat:sinanite_battle_axe", "rhys_blacksmithing:sinanite_skull_cap", "rhys_blacksmithing:sinanite_breastplate", "rhys_blacksmithing:sinanite_sabatons", "rhys_blacksmithing:sinanite_greaves", "rhys_blacksmithing:sinanite_cuisses", "rhys_blacksmithing:sinanite_gauntlets", "rhys_blacksmithing:sinanite_pauldrons", "rhys_blacksmithing:sinanite_visor"],
+      "things": ["?rhys_blacksmithing:sinanite_ingot", "rhys_blacksmithing:sinanite_pickaxe", "rhys_blacksmithing:sinanite_axe", "rhys_blacksmithing:sinanite_shovel", "rhys_blacksmithing:sinanite_hoe", "rhys_blacksmithing:sinanite_sword", "rhys_combat:sinanite_two_handed_sword", "rhys_combat:sinanite_battle_axe", "rhys_combat:sinanite_spear", "rhys_blacksmithing:sinanite_skull_cap", "rhys_blacksmithing:sinanite_breastplate", "rhys_blacksmithing:sinanite_sabatons", "rhys_blacksmithing:sinanite_greaves", "rhys_blacksmithing:sinanite_cuisses", "rhys_blacksmithing:sinanite_gauntlets", "rhys_blacksmithing:sinanite_pauldrons", "rhys_blacksmithing:sinanite_visor"],
       "key": ["rhys_blacksmithing:sinanite_pickaxe"]
     },
     "n3": {
@@ -352,7 +352,7 @@
       "column": 4,
       "row": 5,
       "after": ["j1"],
-      "things": ["?rhys_blacksmithing:silver_ingot", "rhys_blacksmithing:silver_pickaxe", "rhys_blacksmithing:silver_axe", "rhys_blacksmithing:silver_shovel", "rhys_blacksmithing:silver_hoe", "rhys_blacksmithing:silver_sword", "rhys_combat:silver_two_handed_sword", "rhys_combat:silver_battle_axe", "rhys_blacksmithing:silver_arrowhead", "rhys_blacksmithing:silver_skull_cap", "rhys_blacksmithing:silver_breastplate", "rhys_blacksmithing:silver_sabatons", "rhys_blacksmithing:silver_greaves", "rhys_blacksmithing:silver_cuisses", "rhys_blacksmithing:silver_gauntlets", "rhys_blacksmithing:silver_pauldrons", "rhys_blacksmithing:silver_visor"],
+      "things": ["?rhys_blacksmithing:silver_ingot", "rhys_blacksmithing:silver_pickaxe", "rhys_blacksmithing:silver_axe", "rhys_blacksmithing:silver_shovel", "rhys_blacksmithing:silver_hoe", "rhys_blacksmithing:silver_sword", "rhys_combat:silver_two_handed_sword", "rhys_combat:silver_battle_axe", "rhys_combat:silver_spear", "rhys_blacksmithing:silver_arrowhead", "rhys_blacksmithing:silver_skull_cap", "rhys_blacksmithing:silver_breastplate", "rhys_blacksmithing:silver_sabatons", "rhys_blacksmithing:silver_greaves", "rhys_blacksmithing:silver_cuisses", "rhys_blacksmithing:silver_gauntlets", "rhys_blacksmithing:silver_pauldrons", "rhys_blacksmithing:silver_visor"],
       "key": ["rhys_blacksmithing:silver_sword"]
     },
     "e10": {
@@ -362,7 +362,7 @@
       "column": 6,
       "row": 5,
       "after": ["e1"],
-      "things": ["?rhys_blacksmithing:black_steel_ingot", "rhys_blacksmithing:black_steel_sword", "rhys_combat:black_steel_two_handed_sword", "rhys_combat:black_steel_battle_axe", "rhys_blacksmithing:black_steel_skull_cap", "rhys_blacksmithing:black_steel_breastplate", "rhys_blacksmithing:black_steel_sabatons", "rhys_blacksmithing:black_steel_greaves", "rhys_blacksmithing:black_steel_cuisses", "rhys_blacksmithing:black_steel_gauntlets", "rhys_blacksmithing:black_steel_pauldrons", "rhys_blacksmithing:black_steel_visor"],
+      "things": ["?rhys_blacksmithing:black_steel_ingot", "rhys_blacksmithing:black_steel_sword", "rhys_combat:black_steel_two_handed_sword", "rhys_combat:black_steel_battle_axe", "rhys_combat:black_steel_spear", "rhys_blacksmithing:black_steel_skull_cap", "rhys_blacksmithing:black_steel_breastplate", "rhys_blacksmithing:black_steel_sabatons", "rhys_blacksmithing:black_steel_greaves", "rhys_blacksmithing:black_steel_cuisses", "rhys_blacksmithing:black_steel_gauntlets", "rhys_blacksmithing:black_steel_pauldrons", "rhys_blacksmithing:black_steel_visor"],
       "key": ["rhys_blacksmithing:black_steel_sword"]
     }
   }

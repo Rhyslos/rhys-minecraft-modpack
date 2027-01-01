@@ -146,6 +146,8 @@ public final class Moves {
         public Vector3f plane;
         public Vector3f footL;
         public Vector3f footR;
+        /** How far behind the right hand the left one is, along the shaft. Below zero is in front. */
+        public float left = 4.6F;
         /** How the head moves along in first person. */
         public Vector3f look = new Vector3f();
 
@@ -160,6 +162,7 @@ public final class Moves {
             pose.plane = new Vector3f(plane).lerp(other.plane, u);
             pose.footL = new Vector3f(footL).lerp(other.footL, u);
             pose.footR = new Vector3f(footR).lerp(other.footR, u);
+            pose.left = left + (other.left - left) * u;
             pose.look = new Vector3f(look).lerp(other.look, u);
             return pose;
         }
@@ -177,6 +180,9 @@ public final class Moves {
         pose.grip = vector(hands.get("grip"), time).add(0, 0, firstPerson ? 0 : forward);
         pose.blade = direction(hands.get("blade"), time);
         pose.plane = vector(hands.get("plane"), time);
+        if (hands.containsKey("left")) {
+            pose.left = at(hands.get("left"), time)[0];
+        }
         // The feet stand still on the ground while the body moves on.
         pose.footL = vector(data.body.get("footL"), time).sub(0, 0, step);
         pose.footR = vector(data.body.get("footR"), time).sub(0, 0, step);

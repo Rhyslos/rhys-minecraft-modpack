@@ -94,7 +94,7 @@ public enum Metal {
 
     /** Chainmail and two-handed weapons from the Combat mod are mended like any other metal. */
     private static boolean isFromCombat(ResourceLocation id) {
-        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif") || id.getPath().endsWith("_two_handed_sword") || id.getPath().endsWith("_battle_axe"));
+        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif") || id.getPath().endsWith("_two_handed_sword") || id.getPath().endsWith("_battle_axe") || id.getPath().endsWith("_spear"));
     }
 
     /** What finished gear is made of, so it can be repaired with the same metal. Null for anything else. */

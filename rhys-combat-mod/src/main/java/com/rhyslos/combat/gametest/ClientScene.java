@@ -62,6 +62,7 @@ public final class ClientScene {
             {"spectacle_helm iron", "brigandine iron", "scale iron", "plain iron", "scale iron", "splinted iron", "round iron", "lined"},
             {"barbute silver", "plain silver", "layered silver", "hourglass silver", "plain silver", "ridged silver", "round silver", ""},
             {"mail_coif sinanite", "scale sinanite", "archers_caps sinanite", "clawed sinanite", "scale sinanite", "scale sinanite", "spurred sinanite", ""}};
+    private static final int ROW_OF_HELMETS = 8;
     private static final Piece[] ORDER = {Piece.HELMET, Piece.BREASTPLATE, Piece.PAULDRONS, Piece.GAUNTLETS, Piece.CUISSES, Piece.GREAVES, Piece.BOOTS};
 
     private ClientScene() {
@@ -245,7 +246,7 @@ public final class ClientScene {
                     throw new IllegalStateException("The player's game should know all eight helmets");
                 }
                 // The line that's already picked. Clicking it again starts.
-                clickRow(minecraft, 7);
+                clickRow(minecraft, ROW_OF_HELMETS);
             }
             case 350 -> {
                 Scene.server(player -> {
@@ -451,7 +452,39 @@ public final class ClientScene {
                     throw new IllegalStateException("The sword should go through the grass and hit the pig");
                 }
             });
-            case 1012 -> minecraft.stop();
+            case 1012 -> {
+                Scene.run("kill @e[type=!player]", "setblock 0 -60 1 air", "setblock 0 -60 2 air", "tp @a 0.5 -60 0 0 6");
+                Scene.server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPEARS.get(ArmourMetal.STEEL).get())));
+            }
+            case 1030 -> {
+                Scene.picture("109-spear-ready");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1038 -> Scene.picture("109b-thrust");
+            case 1060 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                minecraft.options.hideGui = true;
+            }
+            case 1070 -> {
+                Scene.picture("110-spear-in-front");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1078 -> Scene.picture("110b-thrust-in-front");
+            case 1100 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                Scene.run("summon horse 0.5 -60 1 {Tame:1b,SaddleItem:{id:\"minecraft:saddle\",count:1}}");
+                Scene.server(player -> player.serverLevel().getEntities(EntityType.HORSE, horse -> true).forEach(horse -> player.startRiding(horse, true)));
+            }
+            case 1115 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1119 -> Scene.picture("111-riding-with-a-spear");
+            case 1123 -> Scene.picture("111b-thrust-from-a-horse");
+            case 1135 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.options.keyUp.setDown(true);
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1143 -> Scene.picture("112-through-your-eyes");
+            case 1150 -> minecraft.stop();
             default -> {
             }
         }

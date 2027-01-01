@@ -6,13 +6,22 @@
     "rhys_combat:recurve_bow",
     "rhys_combat:warbow",
     "rhys_combat:copper_battle_axe",
+    "rhys_combat:copper_spear",
     "rhys_combat:bronze_battle_axe",
+    "rhys_combat:bronze_spear",
     "rhys_combat:iron_battle_axe",
+    "rhys_combat:iron_spear",
     "rhys_combat:silver_battle_axe",
+    "rhys_combat:silver_spear",
     "rhys_combat:steel_battle_axe",
+    "rhys_combat:steel_spear",
     "rhys_combat:black_steel_battle_axe",
+    "rhys_combat:black_steel_spear",
     "rhys_combat:mithril_battle_axe",
+    "rhys_combat:mithril_spear",
     "rhys_combat:sinanite_battle_axe",
-    "rhys_combat:netherite_battle_axe"
+    "rhys_combat:sinanite_spear",
+    "rhys_combat:netherite_battle_axe",
+    "rhys_combat:netherite_spear"
   ]
 }

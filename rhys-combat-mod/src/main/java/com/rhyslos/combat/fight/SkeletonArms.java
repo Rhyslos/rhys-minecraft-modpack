@@ -59,7 +59,11 @@ public final class SkeletonArms {
     }
 
     private static Item melee(RandomSource random, ArmourMetal metal) {
-        return random.nextInt(3) == 0 ? ModItems.BATTLE_AXES.get(metal).get() : ModItems.SWORDS.get(metal).get();
+        return switch (random.nextInt(4)) {
+            case 0 -> ModItems.BATTLE_AXES.get(metal).get();
+            case 1 -> ModItems.SPEARS.get(metal).get();
+            default -> ModItems.SWORDS.get(metal).get();
+        };
     }
 
     private static void give(AbstractSkeleton skeleton, Item weapon, double chance) {

@@ -7,7 +7,12 @@ public enum Style {
      * Slower, and hits harder. It goes through armour and breaks it, and wears down whoever blocks it.
      * If you miss, it takes a while before you can do anything else.
      */
-    AXE("battle_axe", "battle_axe", 0.92F, 1.35F, 1.3F, 0.35F, 13, 20, 3.5F);
+    AXE("battle_axe", "battle_axe", 0.92F, 1.35F, 1.3F, 0.35F, 13, 20, 3.5F),
+    /**
+     * Keeps them away. It reaches the furthest and goes through everyone in a line, but the point does little to someone
+     * who's already close. The third attack is a wide sweep with the shaft, which pushes everyone back. Made for riding.
+     */
+    SPEAR("spear", "spear", 1.47F, 0.85F, 1, 0.05F, 24, 33, 3);
 
     /** The file in assets/rhys_combat/fight. */
     public final String moves;
@@ -23,6 +28,27 @@ public enum Style {
     public final int trailTo;
     /** How much stamina blocking with it costs, for each half heart. */
     public final float blocking;
+
+    /** Whether this goes straight ahead, and hits everyone in a line. */
+    public boolean thrusts(Move move) {
+        return move == Move.STAB || this == SPEAR && move != Move.CUT3;
+    }
+
+    private boolean isSweep(Move move) {
+        return this == SPEAR && move == Move.CUT3;
+    }
+
+    public float reach(Move move) {
+        return isSweep(move) ? 3.7F : this == SPEAR && move == Move.STAB ? Move.CUT1.reach * reach : move.reach * reach;
+    }
+
+    public float damage(Move move) {
+        return isSweep(move) ? 0.6F : this == SPEAR && move == Move.STAB ? 1 : move.damage;
+    }
+
+    public float knockback(Move move) {
+        return isSweep(move) ? 1 : move.knockback * knockback;
+    }
 
     Style(String moves, String model, float reach, float stamina, float knockback, float missed, int trailFrom, int trailTo, float blocking) {
         this.moves = moves;

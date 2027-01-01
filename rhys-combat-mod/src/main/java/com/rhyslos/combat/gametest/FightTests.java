@@ -103,6 +103,37 @@ public class FightTests {
         });
     }
 
+    private static void hold(Mob mob, Item weapon) {
+        mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon));
+    }
+
+    /** Everyone in a line, far away. Little up close, and the sweep pushes them back. */
+    @GameTest(template = "empty")
+    public static void spears(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
+        player.setPos(helper.absoluteVec(new BlockPos(1, 1, 1).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        LivingEntity near = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 1, 4));
+        LivingEntity far = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 1, 5));
+        LivingEntity beside = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 3));
+        Fight.cut(player, false);
+        helper.assertTrue(Fighter.of(player).style() == Style.SPEAR, "it should fight with a spear");
+
+        ServerPlayer other = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
+        other.setPos(helper.absoluteVec(new BlockPos(5, 1, 1).getCenter().add(0, -0.5, 0)));
+        look(other, 0);
+        other.doTick();
+        LivingEntity close = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(5, 1, 2));
+        Fight.cut(other, false);
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(lost(near) > 4 && lost(far) > 4, "it should go through both, and they lost " + lost(near) + " and " + lost(far));
+            helper.assertTrue(lost(beside) == 0, "a thrust isn't wide");
+            helper.assertTrue(lost(close) > 0 && lost(close) < lost(near) * 0.7F, "up close it did " + lost(close) + ", and " + lost(near) + " at a distance");
+            helper.succeed();
+        });
+    }
+
     /** It goes through armour, breaks it, and leaves you open when you miss. */
     @GameTest(template = "empty")
     public static void battleAxe(GameTestHelper helper) {
@@ -245,6 +276,16 @@ public class FightTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void skeletonsWithSpears(GameTestHelper helper) {
+        AbstractSkeleton skeleton = helper.spawn(EntityType.SKELETON, BASE.south(3));
+        hold(skeleton, ModItems.SPEARS.get(ArmourMetal.IRON).get());
+        skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        LivingEntity victim = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, BASE);
+        helper.onEachTick(() -> skeleton.setTarget(victim));
+        helper.succeedWhen(() -> helper.assertTrue(lost(victim) > 10, "the skeleton should have hit it, and it lost " + lost(victim)));
+    }
+
     /** Skeletons come with our bows or a sword, and know how to use both. */
     @GameTest(template = "empty")
     public static void skeletonWeapons(GameTestHelper helper) {
@@ -264,6 +305,7 @@ public class FightTests {
                 int bows = found.getOrDefault("crude_bow", 0) + found.getOrDefault("hunting_bow", 0);
                 helper.assertTrue(bows > 80 && bows < 160, "4 of 10 should have a bow, and " + bows + " of 300 have");
                 helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("battle_axe")), "some should have an axe: " + found);
+                helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("spear")), "some should have a spear: " + found);
             }
         }
         helper.succeed();
@@ -283,7 +325,7 @@ public class FightTests {
     @GameTest(template = "empty")
     public static void weaponsCanBeMade(GameTestHelper helper) {
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
-            for (Item weapon : List.of(ModItems.SWORDS.get(metal).get(), ModItems.BATTLE_AXES.get(metal).get())) {
+            for (Item weapon : List.of(ModItems.SWORDS.get(metal).get(), ModItems.BATTLE_AXES.get(metal).get(), ModItems.SPEARS.get(metal).get())) {
                 boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(weapon));
                 helper.assertTrue(made == ModItems.canBeMade(weapon), "a recipe for " + weapon);
             }

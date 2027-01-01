@@ -8,6 +8,7 @@ import com.rhyslos.combat.archery.CombatBow;
 import com.rhyslos.combat.archery.QuiverItem;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.fight.BattleAxe;
+import com.rhyslos.combat.fight.Spear;
 import com.rhyslos.combat.fight.TwoHanded;
 import com.rhyslos.combat.fight.TwoHandedSword;
 import com.rhyslos.combat.armour.Kind;
@@ -89,11 +90,13 @@ public final class ModItems {
     }
 
     public static final Map<ArmourMetal, DeferredItem<TwoHandedSword>> SWORDS = new EnumMap<>(ArmourMetal.class);
+    public static final Map<ArmourMetal, DeferredItem<Spear>> SPEARS = new EnumMap<>(ArmourMetal.class);
     public static final Map<ArmourMetal, DeferredItem<BattleAxe>> BATTLE_AXES = new EnumMap<>(ArmourMetal.class);
 
     static {
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
             SWORDS.put(metal, ITEMS.register(metal.id() + "_two_handed_sword", () -> new TwoHandedSword(metal)));
+            SPEARS.put(metal, ITEMS.register(metal.id() + "_spear", () -> new Spear(metal)));
             BATTLE_AXES.put(metal, ITEMS.register(metal.id() + "_battle_axe", () -> new BattleAxe(metal)));
         }
     }

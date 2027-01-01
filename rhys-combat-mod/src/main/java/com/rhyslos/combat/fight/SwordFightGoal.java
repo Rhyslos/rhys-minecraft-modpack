@@ -7,10 +7,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
 
-/** How a skeleton fights with a two-handed sword or a battle axe. It does one to three cuts, or a heavy hit, and then it has to get ready again. */
+/** How a skeleton fights with a two-handed sword, a battle axe or a spear. It does one to three cuts, or a heavy hit, and then it has to get ready again. */
 public class SwordFightGoal extends Goal {
-    private static final double REACH = 2.9;
-
     private final PathfinderMob mob;
     private int wait = 10;
     private int cutsLeft;
@@ -53,6 +51,9 @@ public class SwordFightGoal extends Goal {
             return;
         }
         double distance = mob.distanceTo(target);
+        boolean spear = mob.getMainHandItem().getItem() instanceof Spear;
+        // With a spear it stays further away.
+        double reach = spear ? 4.3 : 2.9;
         // Once the sword comes, it can't turn after you any more. That's when to dodge.
         boolean committed = fighter.move().isSwing() && fighter.time() > fighter.timing().wind() && fighter.isBusy();
         if (!committed && !fighter.isStaggered()) {
@@ -64,7 +65,7 @@ public class SwordFightGoal extends Goal {
         }
         if (cutsLeft > 0) {
             cutsLeft--;
-            if (distance < REACH + 1.2) {
+            if (distance < reach + 1.2) {
                 swing(fighter, false);
                 return;
             }
@@ -72,14 +73,14 @@ public class SwordFightGoal extends Goal {
         }
         if (wait > 0) {
             wait--;
-            if (distance < 3.6) {
+            if (distance < reach + 0.7) {
                 // Backs off a little and goes around you while it gets ready.
                 mob.getNavigation().stop();
                 mob.getMoveControl().strafe(-0.35F, side * 0.35F);
                 return;
             }
         }
-        if (distance > REACH || !Fight.canCutThrough(mob, target)) {
+        if (distance > reach || !Fight.canCutThrough(mob, target)) {
             mob.getNavigation().moveTo(target, 1.1);
         } else if (wait <= 0) {
             mob.getNavigation().stop();

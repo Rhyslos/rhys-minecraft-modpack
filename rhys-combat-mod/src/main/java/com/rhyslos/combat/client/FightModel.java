@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
+import com.rhyslos.combat.fight.Style;
 import com.rhyslos.combat.fight.TwoHanded;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -163,12 +164,13 @@ public final class FightModel {
         float beside = off.dot(front);
         float inside = beside * beside + 6.2F * 6.2F - off.lengthSquared();
         float push = inside > 0 ? -beside + Mth.sqrt(inside) : 0;
-        if (push > 0) {
+        // A spear is held back at the hip.
+        if (push > 0 && fighter.style() != Style.SPEAR) {
             pose.grip.add(front.mul(Mth.sqrt(push * push + 0.16F) - 0.4F));
         }
         for (int side : new int[]{-1, 1}) {
             Vector3f shoulder = chest.transform(new Vector3f(side * 5.2F, 10.2F, 0)).add(waist);
-            Vector3f hand = new Vector3f(pose.grip).sub(new Vector3f(pose.blade).mul(side < 0 ? 0.3F : 4.6F));
+            Vector3f hand = new Vector3f(pose.grip).sub(new Vector3f(pose.blade).mul(side < 0 ? 0.3F : pose.left));
             reach(side < 0 ? model.rightArm : model.leftArm, shoulder, hand, UPPER_ARM, LOWER_ARM, elbow(side, shoulder, hand, chest), -1, 2.6F, LONGER_ARM);
             ModelPart leg = side < 0 ? model.rightLeg : model.leftLeg;
             if (walking < 1) {
@@ -296,7 +298,7 @@ public final class FightModel {
             ModelPart sleeve = side < 0 ? model.rightSleeve : model.leftSleeve;
             arm.resetPose();
             Vector3f shoulder = new Vector3f(side * 8.5F, 9.5F, 5);
-            Vector3f hand = new Vector3f(pose.grip).sub(new Vector3f(pose.blade).mul(side < 0 ? 0.3F : 4.6F));
+            Vector3f hand = new Vector3f(pose.grip).sub(new Vector3f(pose.blade).mul(side < 0 ? 0.3F : pose.left));
             reach(arm, shoulder, hand, UPPER_ARM, LOWER_ARM, elbow(side, shoulder, hand, new Quaternionf()), -1, 14, LONGER_ARM);
             arm.xScale = 0.82F;
             arm.zScale = 0.82F;

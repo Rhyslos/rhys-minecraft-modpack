@@ -51,10 +51,10 @@ public final class CombatConfig {
             .comment("How hard skeletons with a two-handed sword hit, compared to you.")
             .defineInRange("skeletonSwordDamage", 0.75, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue SKELETON_MELEE = BUILDER
-            .comment("How many normal skeletons fight up close instead of with a bow. A third of those have a battle axe, and the rest a two-handed sword.")
+            .comment("How many normal skeletons fight up close instead of with a bow. Half of those have a two-handed sword, and the rest a battle axe or a spear.")
             .defineInRange("skeletonsUpClose", 0.6, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue WITHER_SWORDS = BUILDER
-            .comment("How many wither skeletons carry a two-handed sword or a battle axe.")
+            .comment("How many wither skeletons carry one of our weapons.")
             .defineInRange("witherSkeletonsWithSwords", 0.5, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue SKELETON_DROPS = BUILDER
             .comment("The chance that a normal skeleton drops its weapon.")
@@ -72,6 +72,13 @@ public final class CombatConfig {
     public static final ModConfigSpec.DoubleValue AXE_THROUGH_ARMOUR = BUILDER
             .comment("How much of someone's armour a battle axe goes straight through.")
             .defineInRange("battleAxeThroughArmour", 0.35, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SPEAR_TOO_CLOSE = BUILDER
+            .comment("How hard a spear hits someone who's too close for the point. 0.5 is half.")
+            .defineInRange("spearUpClose", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue SPEAR_CHARGE = BUILDER
+            .comment("How much harder a spear hits from a galloping horse. 1 is twice as hard.")
+            .defineInRange("spearCharge", 1.0, 0.0, 10.0);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

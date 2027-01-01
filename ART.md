@@ -95,7 +95,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-combat-mod
 
-**0 of 160** placeholder textures replaced.
+**0 of 163** placeholder textures replaced.
 
 - [ ] `armour/boots/grand_master.png`
 - [ ] `armour/boots/layered.png`
@@ -172,6 +172,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `armour/quiver/small.png`
 - [ ] `armour/quiver/small_arrows.png`
 - [ ] `armour/sword/battle_axe.png`
+- [ ] `armour/sword/spear.png`
 - [ ] `armour/sword/two_handed.png`
 - [ ] `entity/projectiles/bodkin_arrow.png`
 - [ ] `entity/projectiles/fire_arrow.png`
@@ -251,6 +252,8 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/soft_boots.png`
 - [ ] `item/soft_boots_metal.png`
 - [ ] `item/soldiers_pattern.png`
+- [ ] `item/spear.png`
+- [ ] `item/spear_shaft.png`
 - [ ] `item/two_handed_sword.png`
 - [ ] `item/two_handed_sword_hilt.png`
 - [ ] `item/warbow.png`
@@ -435,7 +438,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-magic-and-combat-mod
 
-**0 of 305** placeholder textures replaced.
+**0 of 299** placeholder textures replaced.
 
 - [ ] `block/alchemy_station_bottom.png`
 - [ ] `block/alchemy_station_side.png`
@@ -624,9 +627,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/bolt_fletching.png`
 - [ ] `item/bolt_shaft.png`
 - [ ] `item/bronze_dagger.png`
-- [ ] `item/bronze_spear.png`
 - [ ] `item/copper_dagger.png`
-- [ ] `item/copper_spear.png`
 - [ ] `item/curses_boots.png`
 - [ ] `item/curses_hood.png`
 - [ ] `item/curses_leggings.png`
@@ -659,7 +660,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/heavy_crossbow_pulling_2.png`
 - [ ] `item/hunting_bolt.png`
 - [ ] `item/iron_dagger.png`
-- [ ] `item/iron_spear.png`
 - [ ] `item/light_crossbow.png`
 - [ ] `item/light_crossbow_loaded.png`
 - [ ] `item/light_crossbow_pulling_0.png`
@@ -672,7 +672,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/magical_note_tier_3.png`
 - [ ] `item/mana_shard.png`
 - [ ] `item/mithril_dagger.png`
-- [ ] `item/mithril_spear.png`
 - [ ] `item/murky_brew.png`
 - [ ] `item/nature_boots.png`
 - [ ] `item/nature_hood.png`
@@ -682,7 +681,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/nature_tome.png`
 - [ ] `item/negate_gem.png`
 - [ ] `item/netherite_dagger.png`
-- [ ] `item/netherite_spear.png`
 - [ ] `item/research_book.png`
 - [ ] `item/ritual_knife.png`
 - [ ] `item/ritual_knife_charged.png`
@@ -692,7 +690,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/snare_gem.png`
 - [ ] `item/spell_page.png`
 - [ ] `item/steel_dagger.png`
-- [ ] `item/steel_spear.png`
 - [ ] `item/temperature_gem.png`
 - [ ] `item/water_boots.png`
 - [ ] `item/water_hood.png`

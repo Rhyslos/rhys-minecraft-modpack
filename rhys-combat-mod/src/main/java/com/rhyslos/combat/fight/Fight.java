@@ -109,7 +109,8 @@ public final class Fight {
         hold(attacker, fighter);
         boolean weak = isExhausted(attacker);
         float speed = weak ? WEAK_SPEED : attacker instanceof Player ? 1 : SKELETON_SPEED;
-        fighter.set(stab ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
+        // A spear always thrusts, so it only has to follow where you look.
+        fighter.set(stab && fighter.style() != Style.SPEAR ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
         fighter.weak = weak;
         spend(attacker, weak ? 0 : CombatConfig.CUT_STAMINA.get().floatValue() * fighter.style().stamina);
     }
@@ -252,7 +253,7 @@ public final class Fight {
         sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
         ItemStack sword = attacker.getMainHandItem();
         boolean hit = false;
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(move.reach + 1))) {
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(fighter.style().reach(move) + 1))) {
             if (reaches(attacker, target, move) && hit(level, attacker, target, sword, fighter)) {
                 hit = true;
             }
@@ -268,7 +269,8 @@ public final class Fight {
     }
 
     static boolean reaches(LivingEntity attacker, LivingEntity target, Move move) {
-        float reach = move.reach * Fighter.of(attacker).style().reach;
+        Style style = Fighter.of(attacker).style();
+        float reach = style.reach(move);
         if (target == attacker || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand || attacker.isPassengerOfSameVehicle(target) || attacker.isAlliedTo(target)) {
             return false;
         }
@@ -282,7 +284,7 @@ public final class Fight {
         boolean aimed = box.inflate(0.3).clip(eye, eye.add(look.scale(reach))).isPresent() || box.contains(eye);
         // A wide cut shouldn't hurt your dog, or a villager in the crowd.
         boolean careful = attacker instanceof Player && (target instanceof AbstractVillager || target instanceof Animal || target instanceof TamableAnimal || target.getType().getCategory().isFriendly());
-        if (!aimed && (move == Move.STAB || careful)) {
+        if (!aimed && (style.thrusts(move) || careful)) {
             return false;
         }
         if (!aimed) {
@@ -294,7 +296,7 @@ public final class Fight {
             double away = Math.toDegrees(Math.atan2(target.getZ() - attacker.getZ(), target.getX() - attacker.getX())) - 90;
             double width = Math.toDegrees(Math.atan2(target.getBbWidth() / 2, Math.max(attacker.distanceTo(target), 0.5)));
             // The cuts from side to side are wide, and the ones from above are narrow.
-            double arc = move == Move.CUT1 || move == Move.CUT2 ? 65 : 28;
+            double arc = move == Move.CUT1 || move == Move.CUT2 || style == Style.SPEAR ? 65 : 28;
             if (Math.abs(Mth.wrapDegrees(away - attacker.getYHeadRot())) > arc + width) {
                 return false;
             }
@@ -321,7 +323,11 @@ public final class Fight {
     private static boolean hit(ServerLevel level, LivingEntity attacker, LivingEntity target, ItemStack sword, Fighter fighter) {
         Move move = fighter.move();
         DamageSource source = attacker instanceof Player player ? attacker.damageSources().playerAttack(player) : attacker.damageSources().mobAttack(attacker);
-        float damage = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * move.damage * (fighter.weak ? 0.5F : 1) * (attacker instanceof Player ? 1 : CombatConfig.SKELETON_DAMAGE.get().floatValue());
+        float damage = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * fighter.style().damage(move) * (fighter.weak ? 0.5F : 1) * (attacker instanceof Player ? 1 : CombatConfig.SKELETON_DAMAGE.get().floatValue());
+        if (fighter.style() == Style.SPEAR && fighter.style().thrusts(move)) {
+            damage *= isTooClose(attacker, target) ? CombatConfig.SPEAR_TOO_CLOSE.get().floatValue() : 1;
+            damage *= 1 + charge(attacker) * CombatConfig.SPEAR_CHARGE.get().floatValue();
+        }
         damage = EnchantmentHelper.modifyDamage(level, sword, target, source, damage);
         // The swings are far enough apart already.
         target.invulnerableTime = 0;
@@ -330,7 +336,7 @@ public final class Fight {
             return false;
         }
         target.setDeltaMovement(before);
-        float knockback = move.knockback * fighter.style().knockback + (float) attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK) * 0.4F;
+        float knockback = fighter.style().knockback(move) + (float) attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK) * 0.4F;
         Vec3 away = Vec3.directionFromRotation(0, attacker.getYHeadRot());
         target.knockback(knockback, -away.x, -away.z);
         target.hurtMarked = true;
@@ -345,6 +351,16 @@ public final class Fight {
             stagger(target, 14);
         }
         return true;
+    }
+
+    /** Past the point of the spear. */
+    private static boolean isTooClose(LivingEntity attacker, LivingEntity target) {
+        return target.getBoundingBox().distanceToSqr(attacker.getEyePosition().add(0, -0.4, 0)) < 1.3 * 1.3;
+    }
+
+    /** From 0 to 1, how fast you're riding. A galloping horse is 1. */
+    private static float charge(LivingEntity attacker) {
+        return attacker.getVehicle() instanceof LivingEntity mount ? (float) Math.clamp((mount.getKnownMovement().horizontalDistance() - 0.1) / 0.25, 0, 1) : 0;
     }
 
     private static void breakArmour(LivingEntity target, int wear) {

@@ -51,7 +51,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Yew | Single trees in forests, mostly where it's hilly, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
 | Forests in the mountains | Mixed forest from the foot of the mountain and up, and in the valleys between mountains all the way to the river. Only spruces where it's cold. Dry mountains stay open. |
 | Mixed Forest | A biome of its own. Mostly oak and birch at the bottom with now and then a yew, and more and more spruce further up. A few spruces also stand in the ordinary forests right below. |
-| Treeline | Most trees get fewer from about 20 blocks up and stop at 45. Spruces go on to about 80. None on cliffs. |
+| Treeline | Most trees get fewer from about 20 blocks up and stop at 45. Spruces go on to about 90. None on cliffs. |
 | Inland cliffs | Here and there the lowlands drop straight down about 19 blocks |
 | River banks | Level with the water in most places, so you can walk right out |
 | Springs | None out in the open, since they'd run down the hillside and end in the grass. Down in the caves they're as always. |

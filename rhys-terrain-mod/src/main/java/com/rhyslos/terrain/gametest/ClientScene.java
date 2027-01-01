@@ -8,6 +8,7 @@ import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.registry.ModBlocks;
+import com.rhyslos.terrain.world.MountainBiomes;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -41,6 +42,8 @@ import java.util.Set;
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
     private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home"};
+    /** Places that other pictures show well enough. Every one takes half a minute. */
+    private static final Set<Integer> SKIPPED = Set.of(5, 11, 13, 19, 21, 22);
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -88,7 +91,9 @@ public final class ClientScene {
     }
 
     private static void next() {
-        step++;
+        do {
+            step++;
+        } while (SKIPPED.contains(step));
         waited = 0;
         int now = step;
         moving = true;
@@ -121,7 +126,7 @@ public final class ClientScene {
             case 17 -> underwater(player, StructureTags.ON_OCEAN_EXPLORER_MAPS);
             case 18 -> underwater(player, StructureTags.SHIPWRECK);
             case 19 -> cliffs(plan);
-            case 20 -> biome(player.serverLevel(), ResourceKey.create(Registries.BIOME, Terrain.id("mixed_forest")));
+            case 20 -> mixed(player.serverLevel(), plan);
             case 21 -> mouth(plan);
             case 22 -> spruces(player.serverLevel(), plan);
             case 23 -> hills(plan);
@@ -138,7 +143,7 @@ public final class ClientScene {
         int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now == 19 || now == 21 || now == 22 ? 80 : now >= 16 ? 42 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
         // These are seen the way a player on foot sees them.
         boolean onFoot = now >= 23 && now <= 25;
-        far = now == 17 ? 70 : now == 18 ? 34 : now == 23 ? 20 : now == 24 ? 60 : now == 25 ? 34 : far;
+        far = now == 17 ? 70 : now == 18 ? 34 : now == 23 ? 20 : now == 24 ? 85 : now == 25 ? 34 : far;
         // From the side with the lowest land, so nothing is in the way.
         double best = 1e9;
         double turn = 0;
@@ -365,6 +370,20 @@ public final class ClientScene {
         return null;
     }
 
+    /** Halfway up, where all the kinds of trees are. */
+    private static int[] mixed(ServerLevel level, Plan plan) {
+        for (int x = -3000; x < 3000; x += 64) {
+            for (int z = -3000; z < 3000; z += 64) {
+                int y = plan.ground(x, z);
+                if (plan.above(x, z) > 12 && plan.above(x, z) < 24 && plan.aboveQuick(x + 70, z) > 35 && plan.inland(x, z) > 0.15
+                        && level.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, level.getChunkSource().randomState().sampler()).is(MountainBiomes.MIXED)) {
+                    return new int[]{x, y, z};
+                }
+            }
+        }
+        return null;
+    }
+
     /** High up, where the forest is still growing. */
     private static int[] spruces(ServerLevel level, Plan plan) {
         for (int x = -3000; x < 3000; x += 64) {
@@ -474,8 +493,11 @@ public final class ClientScene {
     }
 
     private static int[] lake(Plan plan) {
-        for (int x = -1500; x < 1500; x += 32) {
-            for (int z = -1500; z < 1500; z += 32) {
+        for (int x = -4000; x < 4000; x += 50) {
+            for (int z = -4000; z < 4000; z += 50) {
+                if (plan.lake(x, z) > -45) {
+                    continue;
+                }
                 int water = plan.water(x, z);
                 if (water == Shape.SEA && plan.lake(x, z) < -45 && plan.water(x + 30, z) == water && plan.water(x - 30, z) == water && plan.water(x, z + 30) == water) {
                     return new int[]{x, water, z};

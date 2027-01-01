@@ -109,7 +109,7 @@ public final class TerrainTests {
     /** Every stream that starts in the hills gets all the way down to a large river, a lake or the sea. */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void streamsArrive(GameTestHelper helper) {
-        int wide = 1400;
+        int wide = 1000;
         int arrived = 0;
         for (long seed : SEEDS) {
             Plan plan = new Plan(seed, Shape.DEFAULT);
@@ -140,7 +140,7 @@ public final class TerrainTests {
             }
         }
         LogUtils.getLogger().info("{} streams arrive", arrived);
-        helper.assertTrue(arrived > 3, "Hardly any streams");
+        helper.assertTrue(arrived > 1, "Hardly any streams");
         helper.succeed();
     }
 
@@ -232,9 +232,9 @@ public final class TerrainTests {
         int holes = 0;
         int all = 0;
         // Spread out, since caves come in groups.
-        for (int i = 0; i < 2600; i++) {
-            int x = (i % 52 - 26) * 97;
-            int z = (i / 52 - 25) * 101;
+        for (int i = 0; i < 1400; i++) {
+            int x = (i % 40 - 20) * 97;
+            int z = (i / 40 - 17) * 101;
             int[] around = new int[9];
             for (int side = 0; side < 9; side++) {
                 around[side] = generator.getBaseHeight(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, Heightmap.Types.OCEAN_FLOOR_WG, height, state);

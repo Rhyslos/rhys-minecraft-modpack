@@ -101,7 +101,7 @@ public final class Plan {
     }
 
     /** Spruces grow this much higher up than other trees. */
-    private static final double HARDY = 1.75;
+    private static final double HARDY = 2;
 
     public double trees(int x, int z) {
         return trees(x, z, false);

@@ -89,7 +89,7 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
             case CAVES -> {
                 double under = height(plan, x, z) + 0.5 - at.blockY();
                 // A mountainside cuts right through the caves, so there are enough openings there already.
-                yield under < 0 ? under / 12 : Math.min(under / (plan.above(x, z) < 14 ? 6.5 : 12), 4);
+                yield under < 0 ? under / 12 : Math.min(under / (plan.above(x, z) < 14 ? 5.5 : 12), 4);
             }
             // A road can be cut a little further down.
             case LOWEST -> Mth.clamp((plan.lowest(x, z) - 8 - at.blockY()) / 12, -4, 4);

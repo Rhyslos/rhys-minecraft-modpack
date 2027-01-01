@@ -14,6 +14,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
@@ -23,12 +24,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 
 /** Checks the plan, and that Minecraft builds what was planned. */
 @GameTestHolder(Terrain.MOD_ID)
@@ -154,6 +160,13 @@ public final class TerrainTests {
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
         var generator = new NoiseBasedChunkGenerator(source, settings);
         LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        // Without any structures. Looking for them would need the server, which is busy waiting for this.
+        var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
+            @Override
+            public List<StructureStart> startsForStructure(ChunkPos chunk, Predicate<Structure> wanted) {
+                return List.of();
+            }
+        };
         long start = 0;
         int warm = 60;
         int count = 120;
@@ -162,7 +175,7 @@ public final class TerrainTests {
                 start = System.nanoTime();
             }
             var chunk = new ProtoChunk(new ChunkPos(-80 + i % 15, -60 + i / 15), UpgradeData.EMPTY, height, registries.registryOrThrow(Registries.BIOME), null);
-            generator.fillFromNoise(Blender.empty(), state, helper.getLevel().structureManager(), chunk).join();
+            generator.fillFromNoise(Blender.empty(), state, structures, chunk).join();
         }
         return (System.nanoTime() - start) / 1000 / count;
     }

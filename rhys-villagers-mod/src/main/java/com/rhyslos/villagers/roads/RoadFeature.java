@@ -147,6 +147,14 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         return (luck < 72 ? Blocks.DIRT_PATH : luck < 88 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
     }
 
+    /** The half steps, in a colour that goes with the rest. */
+    private static BlockState step(BlockState ground) {
+        if (ground.is(BlockTags.SAND)) {
+            return Blocks.SANDSTONE_SLAB.defaultBlockState();
+        }
+        return (ground.is(BlockTags.DIRT) ? Blocks.MUD_BRICK_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState();
+    }
+
     /** Cuts through bumps and fills dips, so it's never steeper than you can walk. */
     private static void ground(WorldGenLevel level, int x, int y, int z, int floor, long luck, boolean half) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, Math.min(y, floor), z);
@@ -166,7 +174,7 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         BlockState paving = paving(natural, luck);
         level.setBlock(pos.setY(y), half && paving.is(Blocks.DIRT_PATH) ? Blocks.COARSE_DIRT.defaultBlockState() : paving, Block.UPDATE_CLIENTS);
         if (half) {
-            level.setBlock(pos.setY(y + 1), (paving.is(BlockTags.SAND) || natural.is(BlockTags.SAND) ? Blocks.SANDSTONE_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(pos.setY(y + 1), step(natural), Block.UPDATE_CLIENTS);
         }
     }
 

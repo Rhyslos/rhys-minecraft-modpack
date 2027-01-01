@@ -82,6 +82,8 @@ public class FightTests {
         LivingEntity beside = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.east(2).south(0));
         LivingEntity behind = helper.spawnWithNoFreeWill(EntityType.HUSK, BASE.north(3));
         LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.PIG, BASE.west(2));
+        // Counts what it holds. The pretend player in tests doesn't do that by itself.
+        player.doTick();
         Fight.cut(player, false);
         helper.assertTrue(lost(front) == 0, "it shouldn't hit before the sword is there");
         helper.runAfterDelay(14, () -> {
@@ -146,6 +148,10 @@ public class FightTests {
             helper.assertTrue(lost(victim) > blocked * 2, "a block doesn't help from behind: " + lost(victim));
             victim.setHealth(victim.getMaxHealth());
             look(victim, 0);
+            // The hits pushed it away.
+            victim.setPos(helper.absoluteVec(BASE.getCenter().add(0, -0.5, 0)));
+            victim.setDeltaMovement(0, 0, 0);
+            look(attacker, 180);
             Fight.cut(attacker, false);
             Fight.heavy(attacker);
         });

@@ -294,6 +294,10 @@ public final class Route {
             }
             from += way * TURN;
             straight(result, both, join.x[from], join.z[from]);
+        } else if (join.x[from] != points.getFirst()[0] || join.z[from] != points.getFirst()[1]) {
+            // The other road only passes by this village, so there's a short bit from the middle and out to it.
+            add(result, both, points.getFirst(), shared[0]);
+            straight(result, both, join.x[from], join.z[from]);
         }
         if (after < length) {
             to -= way * TURN;
@@ -306,6 +310,9 @@ public final class Route {
             for (int i = after; i < length; i++) {
                 add(result, both, points.get(i), shared[i]);
             }
+        } else if (join.x[to] != points.getLast()[0] || join.z[to] != points.getLast()[1]) {
+            straight(result, both, points.getLast()[0], points.getLast()[1]);
+            add(result, both, points.getLast(), shared[length - 1]);
         }
         boolean[] flags = new boolean[both.size()];
         for (int i = 0; i < flags.length; i++) {

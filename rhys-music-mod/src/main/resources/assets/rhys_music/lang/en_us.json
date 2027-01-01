@@ -1,6 +1,6 @@
 {
   "key.rhys_music.open": "Music Player",
-  "message.rhys_music.unlocked": "New song unlocked",
+  "message.rhys_music.discovered": "New song discovered: %s",
   "screen.rhys_music.title": "Music",
   "screen.rhys_music.count": "%s of %s unlocked",
   "screen.rhys_music.search": "Search",

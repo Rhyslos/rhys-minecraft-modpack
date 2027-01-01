@@ -65,7 +65,7 @@ public final class ClientScene {
                     next("downloaded " + SongFiles.songs().size() + " songs, with problems " + SongFiles.problems());
                 }
             }
-            case 2 -> when(isPlaying("Beep Plains") && SongPlayer.secondsPlayed() >= 6, "plays in plains", () -> minecraft.setScreen(new MusicScreen()));
+            case 2 -> when(isPlaying("Beep Plains") && SongPlayer.secondsPlayed() >= 2, "plays in plains", () -> minecraft.setScreen(new MusicScreen()));
             case 3 -> {
                 if (waited == 10) {
                     Scene.picture("60-music-player-locked");
@@ -78,8 +78,14 @@ public final class ClientScene {
                 }
                 when(waited == 100 && isPlaying("Beep Plains"), "paused for five seconds", SongPlayer::togglePause);
             }
-            case 5 -> when(waited == 80, "went on", () -> Scene.run("time set 18000"));
-            case 6 -> when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 12 && song("Beep Night").unlocked(), "changed at night", () -> SongPlayer.pick(song("Beep Plains").id()));
+            case 5 -> when(waited == 80, "went on", () -> {
+                minecraft.setScreen(null);
+                Scene.run("time set 18000");
+            });
+            case 6 -> when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 12 && song("Beep Night").unlocked(), "changed at night", () -> {
+                Scene.picture("68-discovered");
+                SongPlayer.pick(song("Beep Plains").id());
+            });
             case 7 -> when(isPlaying("Beep Plains") && SongPlayer.isPicked() && SongPlayer.secondsPlayed() >= 10, "plays my own pick at night", () -> minecraft.setScreen(new SetUpScreen()));
             case 8 -> {
                 // Listen starts another song, from the button next to it.

@@ -26,7 +26,7 @@
   "message.rhylib.needs_skill": "You have to learn this first: %s",
   "message.rhylib.skills_off": "Skill trees are turned off in this world.",
   "message.rhylib.learned": "Learned: %s.",
-  "message.rhylib.now_make": "You can make everything in it now",
+  "message.rhylib.now_make": "Now you can make all of it",
   "message.rhylib.done": "Finished: %s.",
   "message.rhylib.next": "You can try something new (%s)",
   "message.rhylib.welcome": "Your first attempts at new things often fail. Press %s to see what you can try.",

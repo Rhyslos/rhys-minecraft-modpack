@@ -120,16 +120,20 @@ public class FightTests {
         Fight.cut(player, false);
         helper.assertTrue(Fighter.of(player).style() == Style.SPEAR, "it should fight with a spear");
 
-        ServerPlayer other = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
-        other.setPos(helper.absoluteVec(new BlockPos(5, 1, 1).getCenter().add(0, -0.5, 0)));
-        look(other, 0);
-        other.doTick();
-        LivingEntity close = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(5, 1, 2));
-        Fight.cut(other, false);
-        helper.runAfterDelay(10, () -> {
+        // Two others with spears: one close to who it hits, and one further away.
+        Mob[] others = new Mob[2];
+        LivingEntity[] victims = new LivingEntity[2];
+        for (int i = 0; i < 2; i++) {
+            others[i] = swordsman(helper, new BlockPos(4 + i * 2, 1, 1));
+            hold(others[i], ModItems.SPEARS.get(ArmourMetal.IRON).get());
+            victims[i] = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(4 + i * 2, 1, 2 + i * 2));
+            others[i].setTarget(victims[i]);
+            Fight.cut(others[i], false);
+        }
+        helper.runAfterDelay(14, () -> {
             helper.assertTrue(lost(near) > 4 && lost(far) > 4, "it should go through both, and they lost " + lost(near) + " and " + lost(far));
             helper.assertTrue(lost(beside) == 0, "a thrust isn't wide");
-            helper.assertTrue(lost(close) > 0 && lost(close) < lost(near) * 0.7F, "up close it did " + lost(close) + ", and " + lost(near) + " at a distance");
+            helper.assertTrue(lost(victims[0]) > 0 && lost(victims[0]) < lost(victims[1]) * 0.7F, "up close it did " + lost(victims[0]) + ", and " + lost(victims[1]) + " at a distance");
             helper.succeed();
         });
     }

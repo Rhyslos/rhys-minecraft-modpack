@@ -48,8 +48,8 @@ public final class InventoryExtras {
     @SubscribeEvent
     public static void explainEmptySlot(ScreenEvent.Render.Post event) {
         if (event.getScreen() instanceof InventoryScreen screen && screen.getSlotUnderMouse() instanceof BagSlot slot && !slot.hasItem() && screen.getMenu().getCarried().isEmpty()) {
-            String kind = slot.kind == Bags.Kind.BACKPACK ? "backpack" : "pouch";
-            event.getGuiGraphics().renderTooltip(Minecraft.getInstance().font, lines(Component.translatable("tooltip.rhys_survival.empty_" + kind)), Optional.empty(), event.getMouseX(), event.getMouseY());
+            String text = slot.kind == Bags.Kind.BACKPACK ? "tooltip.rhys_survival.empty_backpack" : "tooltip.rhys_survival.empty_pouch";
+            event.getGuiGraphics().renderTooltip(Minecraft.getInstance().font, lines(Component.translatable(text)), Optional.empty(), event.getMouseX(), event.getMouseY());
         }
     }
 

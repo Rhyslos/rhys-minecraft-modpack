@@ -133,7 +133,7 @@ public class ArmourTests {
             }
         }
         helper.assertTrue(missing.isEmpty(), "Missing shapes: " + missing);
-        helper.assertTrue(count == 58, "there should be 58 shapes, not " + count);
+        helper.assertTrue(count == 60, "there should be 60 shapes, not " + count);
         helper.succeed();
     }
 

@@ -339,7 +339,7 @@ public final class ClientScene {
             case 548 -> {
                 Scene.picture("98-all-bows-and-arrows");
                 minecraft.options.hideGui = false;
-                Scene.run("kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0 0 6", "effect give @a minecraft:resistance 1000 4");
+                Scene.run("kill @e[type=!player]", "clear @a", "tp @a 0.5 -60 0 0 6", "effect give @a minecraft:resistance 1000 4 true");
                 Scene.server(player -> {
                     dress(player, SETS[1]);
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SWORDS.get(ArmourMetal.STEEL).get()));
@@ -384,12 +384,14 @@ public final class ClientScene {
             case 765 -> {
                 Scene.picture("103b-block");
                 minecraft.options.keyUse.setDown(false);
-                Scene.run("gamemode survival @a", "time set midnight", "difficulty normal");
+                Scene.run("gamemode survival @a", "difficulty normal");
                 Scene.server(player -> {
                     for (int i = 0; i < 2; i++) {
                         Skeleton skeleton = EntityType.SKELETON.create(player.serverLevel());
                         skeleton.moveTo(-1.5 + i * 4, -60, 7, 180, 0);
                         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i == 0 ? ModItems.SWORDS.get(ArmourMetal.BRONZE).get() : ModItems.BOWS.get(BowKind.CRUDE).get()));
+                        // So the sun doesn't burn it.
+                        skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
                         player.level().addFreshEntity(skeleton);
                         skeleton.setTarget(player);
                     }

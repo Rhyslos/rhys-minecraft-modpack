@@ -57,8 +57,11 @@ public final class FightModel {
 
     private static void place(ModelPart part, Vector3f at, Quaternionf turned) {
         part.setPos(at.x, 24 - at.y, -at.z);
-        Vector3f angles = flip(turned).getEulerAnglesZYX(new Vector3f());
-        part.setRotation(angles.x, angles.y, angles.z);
+        Quaternionf q = flip(turned);
+        // JOML has this too, but it's wrong for arms that turn further than 90 degrees.
+        part.setRotation((float) Mth.atan2(q.y * q.z + q.w * q.x, 0.5F - q.x * q.x - q.y * q.y),
+                (float) Math.asin(Math.clamp(-2 * (q.x * q.z - q.w * q.y), -1, 1)),
+                (float) Mth.atan2(q.y * q.x + q.w * q.z, 0.5F - q.y * q.y - q.z * q.z));
     }
 
     /** Turned so that down points along the limb, with its front as close to the front as it goes. */

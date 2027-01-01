@@ -59,13 +59,13 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 
 | Mod | Textures | Drawn from scratch | 3D models | Buildings |
 | --- | --- | --- | --- | --- |
-| Survival | 75 | 65 | 15 | 0 |
+| Survival | 77 | 67 | 15 | 0 |
 | Farming and cooking | 170 | 153 | 4 | 0 |
 | Blacksmithing | 210 | 67 | 6 | 0 |
 | Magic and Combat | 359 | 283 | 36 | 1 |
 | Villagers | 22 | 22 | 2 | 15 |
 | Atlas | 9 | 9 | 0 | 0 |
-| **Total** | **845** | **599** | **63** | **16** |
+| **Total** | **847** | **601** | **63** | **16** |
 
 ## Working with the plans
 

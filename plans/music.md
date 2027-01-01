@@ -49,7 +49,7 @@ A song can have as many places as you like. When several places fit, the most sp
 - If music is turned off in Minecraft's sound settings, both pages say so. **Set up songs** has a button that turns it on.
 - Opens with `M`. It has search, pause, skip, repeat and its own volume.
 - **Biome mode** follows where you are. **Picking a song** plays it to the end wherever you go, and then biome mode takes over again.
-- A song is discovered after 5 seconds of listening out in the world, and the chat says which one it was. Locked songs are shown as `???` with a hint about where they play, and come up more often than the ones you have.
+- A song is discovered after 5 seconds of listening out in the world, and both the chat and a notification in the corner say which one it was. Locked songs are shown as `???` with a hint about where they play, and come up more often than the ones you have.
 - The server remembers what each player has unlocked.
 
 **Sending songs**

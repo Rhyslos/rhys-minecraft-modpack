@@ -3,6 +3,7 @@ package com.rhyslos.survival.gametest;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.registry.ModAttachments;
 import com.rhyslos.survival.registry.ModBlocks;
+import com.rhyslos.survival.registry.ModEffects;
 import com.rhyslos.survival.temperature.BodyTemperature;
 import com.rhyslos.survival.temperature.Climate;
 import com.rhyslos.survival.temperature.Climate.Surroundings;
@@ -12,9 +13,13 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
 
 import static com.rhyslos.survival.gametest.TestHelp.BASE;
 import static com.rhyslos.survival.gametest.TestHelp.player;
@@ -81,6 +86,26 @@ public class TemperatureTests {
         helper.assertTrue(TemperatureEvents.warmthFromFire(helper.getLevel(), pos) == 0, "a torch shouldn't warm you");
         helper.setBlock(BASE.south(2), Blocks.CAMPFIRE);
         helper.assertTrue(TemperatureEvents.warmthFromFire(helper.getLevel(), pos) == 60, "a campfire two blocks away should warm you fully");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void showsHowYouFeel(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        BodyTemperature body = player.getData(ModAttachments.BODY_TEMPERATURE);
+        float[] temperatures = {-90, -35, 0, 35, 90};
+        for (float temperature : temperatures) {
+            body.temperature = temperature;
+            TemperatureEvents.update(player);
+            var wanted = ModEffects.of(body.temperature);
+            List<?> has = ModEffects.TEMPERATURE.stream().filter(player::hasEffect).toList();
+            helper.assertTrue(has.equals(wanted == null ? List.of() : List.of(wanted)), "at " + temperature + " it should show " + wanted + ", not " + has);
+        }
+        player.removeEffectsCuredBy(EffectCures.MILK);
+        helper.assertTrue(player.hasEffect(ModEffects.BURNING), "milk shouldn't cool you down");
+        player.setGameMode(GameType.CREATIVE);
+        TemperatureEvents.update(player);
+        helper.assertTrue(ModEffects.TEMPERATURE.stream().noneMatch(player::hasEffect), "it should go away in creative");
         helper.succeed();
     }
 

@@ -88,8 +88,8 @@ public class BagsMenu extends AbstractContainerMenu {
         for (int column = 0; column < 9; column++) {
             addSlot(new Slot(inventory, column, 8 + column * 18, 142));
         }
-        addSlot(new WornSlot(worn, 0, 98, 18, Bags.Kind.BACKPACK));
-        addSlot(new WornSlot(worn, 1, 98, 44, Bags.Kind.POUCH));
+        addSlot(new BagSlot(worn, Bags.Kind.BACKPACK, 98, 18, player));
+        addSlot(new BagSlot(worn, Bags.Kind.POUCH, 98, 44, player));
         addBag(backpack, 18, 0);
         addBag(pouch, POUCH_TOP + 18, 1);
     }
@@ -143,25 +143,6 @@ public class BagsMenu extends AbstractContainerMenu {
             if (!loading && !bag.isEmpty()) {
                 bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(getItems()));
             }
-        }
-    }
-
-    private static class WornSlot extends Slot {
-        private final Bags.Kind kind;
-
-        WornSlot(Container container, int index, int x, int y, Bags.Kind kind) {
-            super(container, index, x, y);
-            this.kind = kind;
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return stack.getItem() instanceof BagItem bag && bag.kind == kind;
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return 1;
         }
     }
 

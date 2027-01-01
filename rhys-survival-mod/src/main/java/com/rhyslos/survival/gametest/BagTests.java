@@ -21,6 +21,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
+
 import static com.rhyslos.survival.gametest.TestHelp.hasRecipe;
 import static com.rhyslos.survival.gametest.TestHelp.player;
 
@@ -53,6 +55,31 @@ public class BagTests {
         helper.assertTrue(menu.getSlot(FIRST_IN_BACKPACK).getItem().getCount() == 30, "and come back when it's put on again");
         menu.clicked(FIRST_IN_BACKPACK, 0, ClickType.QUICK_MOVE, player);
         helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 30 && inside(bags.get(Bags.Kind.BACKPACK)) == 0, "it should move back to the inventory");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void bagsHaveSlotsInTheInventory(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        Bags bags = player.getData(ModAttachments.BAGS);
+        ItemStack full = new ItemStack(ModItems.BACKPACK.get());
+        full.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_INGOT, 30))));
+        player.getInventory().setItem(9, full);
+        player.getInventory().setItem(10, new ItemStack(ModItems.SMALL_POUCH.get()));
+        player.getInventory().setItem(11, new ItemStack(ModItems.BACKPACK.get()));
+        var menu = player.inventoryMenu;
+        int backpack = menu.slots.size() - 2;
+        menu.clicked(9, 0, ClickType.QUICK_MOVE, player);
+        helper.assertTrue(inside(bags.get(Bags.Kind.BACKPACK)) == 30 && player.getInventory().getItem(9).isEmpty(), "shift-click should put the backpack on, with everything in it");
+        menu.clicked(11, 0, ClickType.QUICK_MOVE, player);
+        helper.assertTrue(inside(bags.get(Bags.Kind.BACKPACK)) == 30 && player.getInventory().countItem(ModItems.BACKPACK.get()) == 1, "a second backpack should stay in the inventory");
+        menu.clicked(10, 0, ClickType.PICKUP, player);
+        menu.clicked(backpack, 0, ClickType.PICKUP, player);
+        helper.assertTrue(menu.getCarried().is(ModItems.SMALL_POUCH), "a pouch doesn't go in the backpack slot");
+        menu.clicked(backpack + 1, 0, ClickType.PICKUP, player);
+        helper.assertTrue(menu.getCarried().isEmpty() && bags.get(Bags.Kind.POUCH).is(ModItems.SMALL_POUCH), "but it does go in its own");
+        menu.clicked(backpack, 0, ClickType.QUICK_MOVE, player);
+        helper.assertTrue(bags.get(Bags.Kind.BACKPACK).isEmpty() && player.getInventory().countItem(ModItems.BACKPACK.get()) == 2, "shift-click should take it off again");
         helper.succeed();
     }
 

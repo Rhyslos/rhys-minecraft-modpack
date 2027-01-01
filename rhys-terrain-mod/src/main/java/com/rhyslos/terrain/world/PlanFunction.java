@@ -2,6 +2,7 @@ package com.rhyslos.terrain.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Tile;
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -55,6 +56,9 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
     private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
 
     private static double height(Plan plan, int x, int z) {
+        if (Landscape.isBeforeRoads()) {
+            return plan.height(x, z);
+        }
         Last last = LAST.get();
         if (last.plan != plan || last.x != x >> 6 || last.z != z >> 6 || last.tile == null) {
             last.tile = plan.finished(x, z);

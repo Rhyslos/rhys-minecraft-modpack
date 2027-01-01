@@ -61,139 +61,130 @@ public final class TreeShape {
         return tree;
     }
 
-    // The kinds
+    // The kinds. All about as tall as the spruces in a taiga, on a trunk that's one log thick.
 
-    /** Broad, with heavy branches and a round, uneven crown. */
+    /** Broad, with a few heavy branches and a round, uneven crown. */
     private void oak() {
-        int tall = between(14, 20);
-        boolean thick = tall > 16;
-        trunk(tall - 3, thick, true);
-        int branches = between(6, 9);
+        int tall = between(9, 13);
+        trunk(tall - 2);
+        int branches = between(4, 6);
         double turn = random.nextDouble() * 6.28;
         for (int i = 0; i < branches; i++) {
-            double up = 0.42 + 0.46 * i / branches;
-            double length = (1.15 - up) * between(7, 10);
-            Spot end = branch(0, (int) (tall * up), 0, turn, length, length * 0.5 + 1);
-            crown(end, 2.9 + random.nextDouble() * 0.9, 2.1);
+            double up = 0.48 + 0.36 * i / branches;
+            double length = (1.2 - up) * between(4, 6);
+            Spot end = branch(0, (int) (tall * up), 0, turn, length, length * 0.5 + 0.5);
+            crown(end, 2 + random.nextDouble() * 0.7, 1.6);
             turn += 2.4 + random.nextDouble() * 0.5;
         }
-        crown(new Spot(0, tall - 1, 0), 3.6, 2.9);
+        crown(new Spot(0, tall - 1, 0), 2.6, 2.1);
     }
 
     /** Tall and slim, with the leaves in a long oval near the top. */
     private void birch() {
-        int tall = between(15, 22);
-        trunk(tall - 1, false, false);
+        int tall = between(10, 14);
+        trunk(tall - 1);
         int low = (int) (tall * (0.38 + random.nextDouble() * 0.1));
         for (int y = low; y <= tall + 1; y++) {
             double t = (y - low) / (double) (tall + 1 - low);
-            double wide = 0.9 + 2.1 * Math.sin(Math.PI * Math.pow(t, 0.75)) + (random.nextDouble() - 0.5) * 0.7;
-            disc(0, y, 0, wide, 0.25);
-        }
-        for (int i = 0; i < 3; i++) {
-            crown(branch(0, low + 1 + i * 3, 0, random.nextDouble() * 6.28, 2, 1.5), 1.7, 1.4);
+            disc(0, y, 0, 0.8 + 1.6 * Math.sin(Math.PI * Math.pow(t, 0.75)) + (random.nextDouble() - 0.5) * 0.6, 0.25);
         }
     }
 
     /** A tall cone in layers. */
     private void spruce() {
-        int tall = between(17, 28);
-        trunk(tall, false, false);
-        if (tall > 24) {
-            trunk(tall / 2, true, true);
-        }
-        int low = between(2, 5);
-        double widest = Math.min(5.2, 2.2 + tall * 0.11);
+        int tall = between(10, 16);
+        trunk(tall);
+        int low = between(2, 4);
+        double widest = Math.min(3.6, 1.8 + tall * 0.11);
         for (int y = low; y <= tall + 1; y++) {
             double t = (tall + 1 - y) / (double) (tall + 1 - low);
-            boolean skirt = (tall - y) % 3 == 0;
-            disc(0, y, 0, (skirt ? 1 : 0.58) * widest * Math.pow(t, 0.8) + (y > tall - 3 ? 1.1 : 0.3), skirt ? 0.2 : 0.05);
+            boolean skirt = (tall - y) % 2 == 0;
+            disc(0, y, 0, (skirt ? 1 : 0.55) * widest * Math.pow(t, 0.8) + (y > tall - 2 ? 1.1 : 0.3), skirt ? 0.2 : 0.05);
         }
         leaves.put(new Spot(0, tall + 2, 0), 0);
     }
 
-    /** A bare trunk with a wide umbrella on top, and a few tufts on the way up. */
+    /** A bare trunk with a wide umbrella on top, and a tuft or two on the way up. */
     private void jungle() {
-        int tall = between(18, 27);
-        trunk(tall - 1, tall > 22, true);
-        for (int i = 0; i < between(1, 3); i++) {
-            crown(branch(0, between(tall / 3, tall * 2 / 3), 0, random.nextDouble() * 6.28, 3, 1), 2.1, 1.2);
+        int tall = between(11, 16);
+        trunk(tall - 1);
+        for (int i = 0; i < between(0, 2); i++) {
+            crown(branch(0, between(tall / 3, tall * 2 / 3), 0, random.nextDouble() * 6.28, 2, 1), 1.7, 1);
         }
         double turn = random.nextDouble() * 6.28;
-        for (int i = 0; i < 5; i++) {
-            crown(branch(0, tall - 4, 0, turn + i * 1.257, 5 + random.nextDouble() * 1.5, 3), 3.1, 1.4);
+        for (int i = 0; i < 4; i++) {
+            crown(branch(0, tall - 3, 0, turn + i * 1.571, 3 + random.nextDouble(), 2), 2.3, 1.2);
         }
-        crown(new Spot(0, tall, 0), 4.2, 1.8);
+        crown(new Spot(0, tall, 0), 3, 1.4);
     }
 
     /** Leaning, split in two or three, and flat on top. */
     private void acacia() {
-        int fork = between(5, 8);
+        int fork = between(4, 6);
         double lean = random.nextDouble() * 6.28;
-        Spot split = branch(0, 0, 0, lean, 2 + random.nextDouble() * 2, fork);
+        Spot split = branch(0, 0, 0, lean, 1 + random.nextDouble() * 1.5, fork);
         int arms = between(2, 3);
         for (int i = 0; i < arms; i++) {
-            double length = between(4, 6);
-            Spot end = branch(split.x, split.y, split.z, lean + i * 6.28 / arms + random.nextDouble() * 0.7, length, between(5, 8));
-            double wide = 4.1 + random.nextDouble() * 1.1;
+            Spot end = branch(split.x, split.y, split.z, lean + i * 6.28 / arms + random.nextDouble() * 0.7, between(3, 4), between(3, 6));
+            double wide = 3.1 + random.nextDouble() * 0.8;
             disc(end.x, end.y, end.z, wide, 0.3);
-            disc(end.x, end.y + 1, end.z, wide * 0.62, 0.2);
+            disc(end.x, end.y + 1, end.z, wide * 0.6, 0.2);
         }
     }
 
-    /** Short for its width, with a thick trunk and a dark roof of leaves. */
+    /** Wide for its height, with a dark roof of leaves. */
     private void darkOak() {
-        int tall = between(12, 17);
-        trunk(tall - 2, true, true);
+        int tall = between(9, 12);
+        trunk(tall - 1);
         double turn = random.nextDouble() * 6.28;
-        for (int i = 0; i < 7; i++) {
-            crown(branch(i % 2, tall - 6 + i % 3, i / 2 % 2, turn + i * 0.9, 5 + random.nextDouble() * 2, 3), 3.3, 1.9);
+        for (int i = 0; i < 5; i++) {
+            crown(branch(0, tall - 5 + i % 3, 0, turn + i * 1.257, 3 + random.nextDouble() * 1.5, 2), 2.5, 1.5);
         }
-        crown(new Spot(0, tall, 0), 5, 2.3);
+        crown(new Spot(0, tall, 0), 3.4, 1.7);
     }
 
     /** Wide arms that reach out and hang a little. */
     private void cherry() {
-        int fork = between(4, 6);
-        trunk(fork, false, true);
-        int arms = between(3, 5);
+        int fork = between(3, 5);
+        trunk(fork);
+        int arms = between(3, 4);
         double turn = random.nextDouble() * 6.28;
         for (int i = 0; i < arms; i++) {
-            Spot end = branch(0, fork - 1, 0, turn + i * 6.28 / arms + random.nextDouble() * 0.5, between(5, 7), between(5, 8));
-            crown(end, 3.9, 2.4);
+            Spot end = branch(0, fork - 1, 0, turn + i * 6.28 / arms + random.nextDouble() * 0.5, between(3, 5), between(4, 6));
+            crown(end, 2.9, 1.9);
             // Petals hanging down along the edge.
-            for (int k = 0; k < 14; k++) {
+            for (int k = 0; k < 9; k++) {
                 double a = random.nextDouble() * 6.28;
-                int x = end.x + (int) Math.round(Math.cos(a) * 3);
-                int z = end.z + (int) Math.round(Math.sin(a) * 3);
-                for (int down = 0; down < between(1, 3); down++) {
-                    leaves.put(new Spot(x, end.y - 2 - down, z), 0);
+                int x = end.x + (int) Math.round(Math.cos(a) * 2.3);
+                int z = end.z + (int) Math.round(Math.sin(a) * 2.3);
+                for (int down = 0; down < between(1, 2); down++) {
+                    leaves.put(new Spot(x, end.y - 1 - down, z), 0);
                 }
             }
         }
-        crown(new Spot(0, fork + 7, 0), 4, 2.5);
+        crown(new Spot(0, fork + 5, 0), 2.9, 1.9);
     }
 
-    /** Low, wide and dark, almost down to the ground. An old one has a huge trunk. */
+    /** Low, wide and dark, almost down to the ground. Only the really old ones have a thick trunk. */
     private void yew(boolean old) {
-        int tall = old ? between(12, 15) : between(8, 11);
-        trunk(tall - 3, true, true);
+        int tall = old ? between(10, 13) : between(8, 10);
+        trunk(tall - 2);
         if (old) {
-            for (int[] side : new int[][]{{-1, 0}, {-1, 1}, {2, 0}, {2, 1}, {0, -1}, {1, -1}, {0, 2}, {1, 2}}) {
-                for (int y = 0; y < between(3, 6); y++) {
-                    logs.put(new Spot(side[0], y, side[1]), 1);
-                }
+            for (int y = 0; y < tall - 5; y++) {
+                logs.put(new Spot(1, y, 0), 1);
+                logs.put(new Spot(0, y, 1), 1);
+                logs.put(new Spot(1, y, 1), 1);
             }
         }
-        int arms = old ? 11 : 7;
+        int arms = old ? 9 : 6;
         double turn = random.nextDouble() * 6.28;
         for (int i = 0; i < arms; i++) {
             double t = i / (double) arms;
-            double length = (old ? 7.5 : 5) * (1 - t * 0.6) + random.nextDouble();
-            crown(branch(i % 2, 3 + (int) (t * (tall - 5)), i / 2 % 2, turn, length, 1 + t * 2), old ? 3.1 : 2.6, 1.7);
+            double length = (old ? 5.5 : 3.6) * (1 - t * 0.6) + random.nextDouble() * 0.8;
+            crown(branch(0, 2 + (int) (t * (tall - 4)), 0, turn, length, 1 + t * 1.5), old ? 2.7 : 2.1, 1.5);
             turn += 2.4;
         }
-        crown(new Spot(0, tall - 1, 0), old ? 3.6 : 2.8, 2.4);
+        crown(new Spot(0, tall - 1, 0), old ? 2.9 : 2.2, 2);
     }
 
     // Parts of a tree
@@ -202,23 +193,9 @@ public final class TreeShape {
         return least + random.nextInt(most - least + 1);
     }
 
-    private void trunk(int tall, boolean thick, boolean roots) {
+    private void trunk(int tall) {
         for (int y = 0; y < tall; y++) {
             logs.put(new Spot(0, y, 0), 1);
-            if (thick) {
-                logs.put(new Spot(1, y, 0), 1);
-                logs.put(new Spot(0, y, 1), 1);
-                logs.put(new Spot(1, y, 1), 1);
-            }
-        }
-        if (roots) {
-            int far = thick ? 2 : 1;
-            int[][] sides = {{-1, 0}, {far, thick ? 1 : 0}, {thick ? 1 : 0, -1}, {0, far}};
-            for (int[] side : sides) {
-                for (int y = 0; y < random.nextInt(3); y++) {
-                    logs.put(new Spot(side[0], y, side[1]), 1);
-                }
-            }
         }
     }
 

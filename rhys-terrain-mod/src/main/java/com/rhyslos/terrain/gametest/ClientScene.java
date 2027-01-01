@@ -13,7 +13,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -35,6 +38,8 @@ public final class ClientScene {
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
+    /** Finding the next place can take the server a while. */
+    private static volatile boolean moving;
 
     private ClientScene() {
     }
@@ -46,6 +51,9 @@ public final class ClientScene {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        if (moving) {
+            return;
+        }
         waited++;
         if (step < 0) {
             Scene.run("gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "time set 3000");
@@ -77,47 +85,53 @@ public final class ClientScene {
         step++;
         waited = 0;
         int now = step;
+        moving = true;
         Scene.server(player -> {
-            Plan plan = WorldPlan.current().plan();
-            int[] at = switch (now) {
-                case 0 -> highest(plan, -1100, -500, 700);
-                case 1 -> waterfall(plan);
-                case 2 -> lake(plan);
-                case 3 -> onRoad(plan, true);
-                case 4 -> village(player.serverLevel());
-                case 5 -> onRoad(plan, false);
-                case 6 -> highest(plan, 0, 0, 7000);
-                case 7 -> biome(player.serverLevel(), Biomes.FOREST);
-                case 8 -> biome(player.serverLevel(), Biomes.BIRCH_FOREST);
-                case 9 -> biome(player.serverLevel(), Biomes.DARK_FOREST);
-                case 10 -> yew(player.serverLevel());
-                default -> new int[]{0, 100, 0};
-            };
-            if (at == null) {
-                LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
-                return;
-            }
-            LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
-            int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : now >= 7 ? now == 10 ? 22 : 40 : 130;
-            // From the side with the lowest land, so nothing is in the way.
-            double best = 1e9;
-            double turn = 0;
-            for (double t = 0; t < Math.PI * 2; t += Math.PI / 8) {
-                double height = 0;
-                for (int d = 10; d <= far; d += 10) {
-                    height = Math.max(height, plan.ground((int) (at[0] + Math.sin(t) * d), (int) (at[2] + Math.cos(t) * d)) - (now == 1 || now == 3 ? 0 : at[1] * 0.2));
-                }
-                if (height < best) {
-                    best = height;
-                    turn = t;
-                }
-            }
-            double x = at[0] + Math.sin(turn) * far;
-            double z = at[2] + Math.cos(turn) * far;
-            double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : now >= 7 ? at[1] + (now == 10 ? 7 : 26) : at[1] - 10);
-            double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
-            player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
+            goTo(player, now);
+            moving = false;
         });
+    }
+
+    private static void goTo(ServerPlayer player, int now) {
+        Plan plan = WorldPlan.current().plan();
+        int[] at = switch (now) {
+            case 0 -> highest(plan, -1100, -500, 700);
+            case 1 -> waterfall(plan);
+            case 2 -> lake(plan);
+            case 3 -> onRoad(plan, true);
+            case 4 -> village(player.serverLevel());
+            case 5 -> onRoad(plan, false);
+            case 6 -> highest(plan, 0, 0, 7000);
+            case 7 -> biome(player.serverLevel(), Biomes.FOREST);
+            case 8 -> biome(player.serverLevel(), Biomes.BIRCH_FOREST);
+            case 9 -> biome(player.serverLevel(), Biomes.DARK_FOREST);
+            case 10 -> yew(player.serverLevel());
+            default -> new int[]{0, 100, 0};
+        };
+        if (at == null) {
+            LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
+            return;
+        }
+        LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
+        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : now >= 7 ? now == 10 ? 22 : 40 : 130;
+        // From the side with the lowest land, so nothing is in the way.
+        double best = 1e9;
+        double turn = 0;
+        for (double t = 0; t < Math.PI * 2; t += Math.PI / 8) {
+            double height = 0;
+            for (int d = 10; d <= far; d += 10) {
+                height = Math.max(height, plan.ground((int) (at[0] + Math.sin(t) * d), (int) (at[2] + Math.cos(t) * d)) - (now == 1 || now == 3 ? 0 : at[1] * 0.2));
+            }
+            if (height < best) {
+                best = height;
+                turn = t;
+            }
+        }
+        double x = at[0] + Math.sin(turn) * far;
+        double z = at[2] + Math.cos(turn) * far;
+        double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : now >= 7 ? at[1] + (now == 10 ? 7 : 26) : at[1] - 10);
+        double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
+        player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
     }
 
     private static int[] highest(Plan plan, int centerX, int centerZ, int around) {
@@ -161,19 +175,21 @@ public final class ClientScene {
         if (Landscape.roads() == null) {
             return null;
         }
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         // A road always goes from the middle of one village to another.
         int real = 0;
         int all = 0;
         int[] best = null;
         Set<Landscape.Way> ways = new HashSet<>();
-        for (int x = -2000; x <= 2000; x += 500) {
-            for (int z = -2000; z <= 2000; z += 500) {
+        for (int x = -4000; x <= 4000; x += 500) {
+            for (int z = -4000; z <= 4000; z += 500) {
                 ways.addAll(Landscape.roads().near(x, z, x + 100, z + 100));
             }
         }
         for (Landscape.Way way : ways) {
             for (int i : new int[]{0, way.x().length - 1}) {
-                boolean there = level.getChunk(way.x()[i] >> 4, way.z()[i] >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream().anyMatch(start -> start.isValid() && start.getPieces().size() > 10);
+                boolean there = level.getChunk(way.x()[i] >> 4, way.z()[i] >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet().stream()
+                        .anyMatch(start -> start.getValue().isValid() && structures.wrapAsHolder(start.getKey()).is(StructureTags.VILLAGE));
                 all++;
                 real += there ? 1 : 0;
                 if (!there) {
@@ -185,7 +201,10 @@ public final class ClientScene {
                 }
             }
         }
-        LogUtils.getLogger().info("rhys_terrain: {} of {} roads end in a real village", real, all);
+        LogUtils.getLogger().info("rhys_terrain: {} of {} road ends are in a real village", real, all);
+        if (real < all) {
+            throw new IllegalStateException(all - real + " of " + all + " road ends are where there's no village");
+        }
         return best;
     }
 

@@ -27,13 +27,13 @@ public final class BigTrees {
     }
 
     private static final Map<Block, Wood> WOODS = Map.of(
-            Blocks.OAK_LOG, new Wood(Blocks.OAK_LEAVES, Kind.OAK, 0.5F),
-            Blocks.BIRCH_LOG, new Wood(Blocks.BIRCH_LEAVES, Kind.BIRCH, 0.75F),
-            Blocks.SPRUCE_LOG, new Wood(Blocks.SPRUCE_LEAVES, Kind.SPRUCE, 0.7F),
-            Blocks.JUNGLE_LOG, new Wood(Blocks.JUNGLE_LEAVES, Kind.JUNGLE, 0.4F),
-            Blocks.ACACIA_LOG, new Wood(Blocks.ACACIA_LEAVES, Kind.ACACIA, 0.8F),
-            Blocks.DARK_OAK_LOG, new Wood(Blocks.DARK_OAK_LEAVES, Kind.DARK_OAK, 0.4F),
-            Blocks.CHERRY_LOG, new Wood(Blocks.CHERRY_LEAVES, Kind.CHERRY, 0.7F));
+            Blocks.OAK_LOG, new Wood(Blocks.OAK_LEAVES, Kind.OAK, 0.7F),
+            Blocks.BIRCH_LOG, new Wood(Blocks.BIRCH_LEAVES, Kind.BIRCH, 0.9F),
+            Blocks.SPRUCE_LOG, new Wood(Blocks.SPRUCE_LEAVES, Kind.SPRUCE, 0.9F),
+            Blocks.JUNGLE_LOG, new Wood(Blocks.JUNGLE_LEAVES, Kind.JUNGLE, 0.6F),
+            Blocks.ACACIA_LOG, new Wood(Blocks.ACACIA_LEAVES, Kind.ACACIA, 0.9F),
+            Blocks.DARK_OAK_LOG, new Wood(Blocks.DARK_OAK_LEAVES, Kind.DARK_OAK, 0.6F),
+            Blocks.CHERRY_LOG, new Wood(Blocks.CHERRY_LEAVES, Kind.CHERRY, 0.85F));
 
     public enum Result {
         /** Minecraft can go on and grow its own. */
@@ -49,7 +49,7 @@ public final class BigTrees {
     public static Result grow(WorldGenLevel level, Plan plan, BlockPos pos, TreeConfiguration tree, RandomSource random) {
         BlockState log = tree.trunkProvider.getState(random, pos);
         Wood wood = WOODS.get(log.getBlock());
-        // The giant spruces and jungle trees are big enough already.
+        // The giant spruces and jungle trees stay the way Minecraft makes them.
         if (wood == null || tree.trunkPlacer instanceof GiantTrunkPlacer || !tree.foliageProvider.getState(random, pos).is(wood.leaves)) {
             return Result.ORDINARY;
         }

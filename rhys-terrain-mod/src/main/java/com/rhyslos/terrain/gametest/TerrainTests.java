@@ -251,7 +251,8 @@ public final class TerrainTests {
             for (int seed = 0; seed < 300; seed++) {
                 TreeShape tree = TreeShape.grow(kind, seed);
                 int tall = tree.leaves().keySet().stream().mapToInt(TreeShape.Spot::y).max().orElse(0);
-                helper.assertTrue(tall >= (kind == TreeShape.Kind.YEW ? 7 : 10), kind + " is only " + tall + " tall");
+                helper.assertTrue(tall >= 7 && tall <= 20, kind + " is " + tall + " tall");
+                helper.assertTrue(kind == TreeShape.Kind.OLD_YEW || tree.logs().keySet().stream().filter(log -> log.y() == 1).count() == 1, kind + " has a thick trunk");
                 helper.assertTrue(tree.logs().size() < 400, kind + " has " + tree.logs().size() + " logs");
                 helper.assertTrue(tree.leaves().values().stream().allMatch(far -> far >= 1 && far <= 6), kind + " would lose leaves");
             }

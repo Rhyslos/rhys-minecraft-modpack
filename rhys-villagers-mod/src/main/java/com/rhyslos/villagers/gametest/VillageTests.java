@@ -652,7 +652,7 @@ public class VillageTests {
         var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
         var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
-        VillageMap map = new VillageMap(1, registries, new NoiseBasedChunkGenerator(source, settings), state, level, true);
+        VillageMap map = new VillageMap(1, registries, new NoiseBasedChunkGenerator(source, settings), state, level, level.getServer().getStructureManager(), true);
         VillageMap.Spot spot = map.nearest(BlockPos.ZERO);
         helper.assertTrue(spot != null, "No villages");
         helper.assertTrue(map.at(spot.center().offset(20, 0, -20), 100).equals(spot), "Can't find it again");

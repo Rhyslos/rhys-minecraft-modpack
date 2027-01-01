@@ -1,6 +1,7 @@
 package com.rhyslos.rhylib.shared;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Lets the terrain mod and the mods that build roads plan together, before any land is made.
@@ -44,7 +45,24 @@ public final class Landscape {
     private static volatile Land land;
     private static volatile Roads roads;
 
+    private static final ThreadLocal<Boolean> BEFORE_ROADS = ThreadLocal.withInitial(() -> false);
+
     private Landscape() {
+    }
+
+    /** Asks about the land without any roads in it. Roads have to do this while they're being planned, or they'd wait for themselves. */
+    public static <T> T beforeRoads(Supplier<T> question) {
+        boolean already = BEFORE_ROADS.get();
+        BEFORE_ROADS.set(true);
+        try {
+            return question.get();
+        } finally {
+            BEFORE_ROADS.set(already);
+        }
+    }
+
+    public static boolean isBeforeRoads() {
+        return BEFORE_ROADS.get();
     }
 
     /** Null is for a world that isn't planned. */

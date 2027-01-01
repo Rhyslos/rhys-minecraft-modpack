@@ -21,13 +21,16 @@ import com.rhyslos.villagers.village.VillageEvents;
 import com.rhyslos.villagers.village.Villages;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.api.distmarker.Dist;
@@ -96,6 +99,17 @@ public final class ClientScene {
                         LogUtils.getLogger().info("rhys_villagers: {} buildings came with the village", together);
                         if (together < 3) {
                             throw new IllegalStateException("Only " + together + " buildings came with the village");
+                        }
+                        // Every road has to lead to a village that's really there.
+                        for (VillageMap.Road road : VillageMap.of(player.serverLevel()).roadsNear(spot.chunk())) {
+                            for (VillageMap.Spot end : List.of(road.from(), road.to())) {
+                                var villages = player.serverLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+                                boolean there = player.serverLevel().getChunk(end.chunk().x, end.chunk().z, ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet().stream()
+                                        .anyMatch(start -> start.getValue().isValid() && villages.wrapAsHolder(start.getKey()).is(StructureTags.VILLAGE));
+                                if (!there) {
+                                    throw new IllegalStateException("A road leads to " + end.center() + ", where there's no village");
+                                }
+                            }
                         }
                     });
                     next();

@@ -29,7 +29,9 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
@@ -138,7 +140,9 @@ public final class VillageMap {
 
     private final long seed;
     private final RandomSpreadStructurePlacement placement;
-    private final Set<Holder<Biome>> biomes = new LinkedHashSet<>();
+    private final List<Structure> villages = new ArrayList<>();
+    private final RegistryAccess registries;
+    private final StructureTemplateManager templates;
     private final ChunkGenerator generator;
     private final RandomState state;
     private final LevelHeightAccessor height;
@@ -150,7 +154,9 @@ public final class VillageMap {
     private final Map<Long, Inn> inns = new ConcurrentHashMap<>();
     private final Route.Land land;
 
-    public VillageMap(long seed, RegistryAccess registries, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, boolean structures) {
+    public VillageMap(long seed, RegistryAccess registries, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, StructureTemplateManager templates, boolean structures) {
+        this.registries = registries;
+        this.templates = templates;
         this.seed = seed;
         this.generator = generator;
         this.state = state;
@@ -159,7 +165,7 @@ public final class VillageMap {
         StructureSet set = registries.registryOrThrow(Registries.STRUCTURE_SET).get(BuiltinStructureSets.VILLAGES);
         this.placement = structures && set != null && set.placement() instanceof RandomSpreadStructurePlacement spread ? spread : null;
         if (placement != null) {
-            set.structures().forEach(entry -> entry.structure().value().biomes().forEach(biomes::add));
+            set.structures().forEach(entry -> villages.add(entry.structure().value()));
         }
     }
 
@@ -167,7 +173,7 @@ public final class VillageMap {
         VillageMap map = current;
         if (map == null) {
             ServerLevel overworld = level.getServer().overworld();
-            map = new VillageMap(overworld.getSeed(), overworld.registryAccess(), overworld.getChunkSource().getGenerator(), overworld.getChunkSource().randomState(), overworld,
+            map = new VillageMap(overworld.getSeed(), overworld.registryAccess(), overworld.getChunkSource().getGenerator(), overworld.getChunkSource().randomState(), overworld, level.getServer().getStructureManager(),
                     level.getServer().getWorldData().worldGenOptions().generateStructures());
             current = map;
         }
@@ -192,18 +198,24 @@ public final class VillageMap {
         return Mth.getSeed(regionX, 7, regionZ) * 31 ^ Long.rotateLeft(Mth.getSeed(regionZ, 13, regionX) + seed * 0x9E3779B97F4A7C15L, 17);
     }
 
+    /** The same question Minecraft asks when it makes the land. It looks at the biome where the first house would be, so guessing goes wrong near borders. */
+    private boolean isVillage(ChunkPos chunk) {
+        for (Structure village : villages) {
+            var context = new Structure.GenerationContext(registries, generator, generator.getBiomeSource(), state, templates, seed, chunk, height, village.biomes()::contains);
+            if (village.findValidGenerationPoint(context).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private Optional<Spot> spot(int regionX, int regionZ) {
         return spots.computeIfAbsent(ChunkPos.asLong(regionX, regionZ), key -> {
             ChunkPos chunk = candidate(regionX, regionZ);
-            int x = chunk.getMinBlockX();
-            int z = chunk.getMinBlockZ();
-            // Never asks Minecraft about planned land, because that land waits for the roads.
-            int y = Landscape.land() != null ? land.ground(x, z) + 1 : generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, state);
-            Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), state.sampler());
             if (Landscape.land() != null && !Landscape.land().allowsVillage(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ())) {
                 return Optional.empty();
             }
-            return biomes.contains(biome) ? Optional.of(new Spot(chunk, hash(regionX, regionZ))) : Optional.empty();
+            return Landscape.beforeRoads(() -> isVillage(chunk)) ? Optional.of(new Spot(chunk, hash(regionX, regionZ))) : Optional.empty();
         });
     }
 

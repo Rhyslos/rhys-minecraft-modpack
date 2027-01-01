@@ -8,6 +8,7 @@ import com.rhyslos.blacksmithing.smithing.Work;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -22,6 +23,9 @@ public final class ModComponents {
     /** What an unfinished piece is going to be. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Work>> WORK = COMPONENTS.registerComponentType("work",
             builder -> builder.persistent(Work.CODEC).networkSynchronized(Work.STREAM_CODEC));
+    /** The pieces on armour that isn't strapped together yet. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> PIECES = COMPONENTS.registerComponentType("pieces",
+            builder -> builder.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
     /** What failed metalwork is made of. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Metal>> METAL = COMPONENTS.registerComponentType("metal",
             builder -> builder.persistent(Metal.CODEC).networkSynchronized(ByteBufCodecs.idMapper(number -> Metal.values()[Math.clamp(number, 0, Metal.values().length - 1)], Metal::ordinal)));

@@ -6,9 +6,18 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class BlacksmithingConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ModConfigSpec.IntValue HOT_SECONDS = BUILDER
-            .comment("How long metal stays hot after you take it out of the fire.")
-            .defineInRange("hotSeconds", 90, 5, 3600);
+    public static final ModConfigSpec.DoubleValue HOT_TIME = BUILDER
+            .comment("How long metal stays hot enough to hammer. 2 is twice as long. From the start it's between 18 and 25 seconds, depending on the metal.")
+            .defineInRange("hotTimeMultiplier", 1.0, 0.1, 20.0);
+    public static final ModConfigSpec.DoubleValue HEATING_TIME = BUILDER
+            .comment("How long it takes to heat metal. 2 is twice as long. From the start it's between 10 and 15 seconds.")
+            .defineInRange("heatingTimeMultiplier", 1.0, 0.05, 20.0);
+    public static final ModConfigSpec.IntValue FREE_COLD_HITS = BUILDER
+            .comment("How many perfect hits on metal that's too cold are forgiven, before it costs quality.")
+            .defineInRange("freeColdHits", 2, 0, 100);
+    public static final ModConfigSpec.DoubleValue QUENCH_SECONDS = BUILDER
+            .comment("How long you hold hot metal in water to cool it.")
+            .defineInRange("quenchSeconds", 5.0, 0.1, 60.0);
     public static final ModConfigSpec.DoubleValue HITS_MULTIPLIER = BUILDER
             .comment("Bigger pieces take more hits. This multiplies all of them, so 2 means twice as many.")
             .defineInRange("hitsMultiplier", 1.0, 0.1, 10.0);

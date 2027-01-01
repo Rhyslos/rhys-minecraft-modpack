@@ -1,9 +1,12 @@
 package com.rhyslos.blacksmithing.client;
 
+import com.rhyslos.blacksmithing.metal.Metal;
+import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.smithing.Work;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,6 +49,12 @@ final class MetalShape {
     static MetalShape of(Work work) {
         int steps = work.needed();
         return KNOWN.computeIfAbsent(new Key(work.look(), work.repair() ? steps : Math.min(work.hits(), steps), steps), MetalShape::make);
+    }
+
+    /** Anything smithed: a bar for ingots, and its own outline for what's done. */
+    static MetalShape of(ItemStack stack) {
+        Work work = stack.get(ModComponents.WORK);
+        return work != null ? of(work) : KNOWN.computeIfAbsent(new Key(stack.getItem(), Metal.ofIngot(stack) == null ? 1 : 0, 1), MetalShape::make);
     }
 
     /** Pictures can change when resource packs do. */

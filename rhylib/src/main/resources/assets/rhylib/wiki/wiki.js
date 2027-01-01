@@ -132,8 +132,9 @@ function words(way) {
 }
 
 function recipe(way, named) {
+  const stand = way.k === 'craft' && way.s.includes('minecraft:armor_stand');
   let input;
-  if (way.k === 'craft') {
+  if (way.k === 'craft' && !stand) {
     const width = way.w || (way.p.length <= 4 ? 2 : 3);
     const size = width <= 2 && Math.ceil(way.p.length / width) <= 2 ? 2 : 3;
     const cells = [];
@@ -143,9 +144,9 @@ function recipe(way, named) {
     var where = bench ? 'At the ' + way.s.map(id => link(id)).join(' or ') : size === 2 ? 'In your inventory, or at a ' + link('minecraft:crafting_table') : 'At a ' + link('minecraft:crafting_table');
     if (!way.w && way.p.length > 1) where += '. Any order works.';
   } else {
-    input = `<div class="row" style="gap:4px">${way.p.map(part => slot(part)).join('')}</div>`;
+    input = `<div class="row" style="gap:4px">${way.p.filter(part => part.length).map(part => slot(part)).join('')}</div>`;
     const between = way.k === 'melt' && !way.s.includes('rhys_blacksmithing:bellows') ? ' or ' : ' + ';
-    where = way.k === 'smith' ? way.s.map(id => link(id)).join(', ') : way.s.map(id => link(id)).join(between);
+    where = stand ? 'Hung on an ' + link('minecraft:armor_stand') + ', with the straps last' : way.k === 'smith' ? way.s.map(id => link(id)).join(', ') : way.s.map(id => link(id)).join(between);
   }
   return `<div class="way">${named ? `<b>${link(way.r)}</b>` : ''}<div class="at">${where}</div><div class="row">${input}<span class="arrow"></span>${slot([way.c, way.r], true)}</div><p class="words">${words(way)}</p>${way.t ? `<p class="note">${esc(way.t)}</p>` : ''}</div>`;
 }

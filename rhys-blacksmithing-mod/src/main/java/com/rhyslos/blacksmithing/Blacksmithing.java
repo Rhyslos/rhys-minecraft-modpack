@@ -2,6 +2,7 @@ package com.rhyslos.blacksmithing;
 
 import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.blacksmithing.metal.MetalEvents;
+import com.rhyslos.blacksmithing.metal.Quenching;
 import com.rhyslos.blacksmithing.registry.ModArmor;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
@@ -10,6 +11,7 @@ import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
+import com.rhyslos.blacksmithing.smithing.ArmourStands;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.SmithingEvents;
@@ -46,7 +48,9 @@ public class Blacksmithing {
         SmithingWiki.init();
         Skills.addLeftovers(FailedWorkItem::collect);
         NeoForge.EVENT_BUS.register(MetalEvents.class);
+        NeoForge.EVENT_BUS.register(Quenching.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);
+        NeoForge.EVENT_BUS.register(ArmourStands.class);
     }
 
     public static ResourceLocation id(String path) {

@@ -53,15 +53,17 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     /** What the furnace is up to, or what it's missing. Shown on its screen. */
     public enum Status {
-        IDLE, WORKING, NO_FUEL, NEEDS_BELLOWS, TOO_COLD, NEEDS_CRUCIBLE, NEEDS_WATER_BELLOWS, NEEDS_MOULD, FULL, NEEDS_HOT_FUEL
+        IDLE, WORKING, NO_FUEL, NEEDS_BELLOWS, TOO_COLD, NEEDS_CRUCIBLE, NEEDS_WATER_BELLOWS, NEEDS_MOULD, FULL, NEEDS_HOT_FUEL, USE_HEARTH
     }
 
     /** One thing it could do right now. */
-    private record Job(int heat, ItemStack result, int times, Runnable take) {
+    private record Job(int heat, int ticks, ItemStack result, int times, Runnable take) {
     }
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private int progress;
+    /** How far the progress has to go. */
+    private int goal = 1;
     private int burning;
     /** How long the last piece of fuel burns in total. */
     private int burnTime = 1;
@@ -73,7 +75,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         @Override
         public int get(int index) {
             return switch (index) {
-                case 0 -> progress * 100 / kind().ticks;
+                case 0 -> progress * 100 / goal;
                 case 1 -> burning * 100 / burnTime;
                 case 2 -> status.ordinal();
                 default -> kind().ordinal();
@@ -114,21 +116,17 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         if (level.getGameTime() % 20 == 0) {
             // It keeps warm as long as there's a fire.
             if (burning > 0 && Hot.isHot(items.get(OUTPUT))) {
-                Hot.heat(items.get(OUTPUT), level);
+                Hot.heat(items.get(OUTPUT), level, kind().keepsHeat);
             }
             items.forEach(stack -> Hot.coolDown(stack, level));
         }
         Job job = findJob(level);
         status = job == null ? noJobStatus() : check(level, job);
         if (status == Status.WORKING) {
-            if (burning <= 0 || job.heat == HOTTEST && !hotFire) {
-                burning = burnTime = burnTime(items.get(FUEL));
-                fireSpeed = Fuel.speed(items.get(FUEL));
-                hotFire = items.get(FUEL).is(HOT_FUEL);
-                items.get(FUEL).shrink(1);
-            }
+            addFuel(job.heat);
+            goal = job.ticks;
             progress += ticks * fireSpeed;
-            if (progress >= kind().ticks) {
+            if (progress >= goal) {
                 progress = 0;
                 job.take.run();
                 ItemStack made = job.result.copyWithCount(job.result.getCount() * job.times);
@@ -153,6 +151,33 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         }
     }
 
+    private void addFuel(int heat) {
+        if (burning <= 0 || heat == HOTTEST && !hotFire) {
+            burning = burnTime = burnTime(items.get(FUEL));
+            fireSpeed = Fuel.speed(items.get(FUEL));
+            hotFire = items.get(FUEL).is(HOT_FUEL);
+            items.get(FUEL).shrink(1);
+            setChanged();
+        }
+    }
+
+    public boolean isBurning() {
+        return burning > 0;
+    }
+
+    public int fireSpeed() {
+        return fireSpeed;
+    }
+
+    /** Keeps the fire going for the hearth on top. Anything but WORKING means it isn't hot enough, and why. */
+    public Status burnFor(ServerLevel level, int heat) {
+        Status status = checkFire(level, heat);
+        if (status == Status.WORKING) {
+            addFuel(heat);
+        }
+        return status;
+    }
+
     /** These fires are hotter than a normal furnace, so fuel lasts three quarters as long. */
     private static int burnTime(ItemStack fuel) {
         return Math.max(fuel.getBurnTime(RecipeType.SMELTING) * 3 / 4, 1);
@@ -160,27 +185,34 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     private Status noJobStatus() {
         boolean empty = items.subList(0, INPUTS).stream().allMatch(ItemStack::isEmpty);
+        if (!empty && kind() != Kind.CRUDE_FURNACE && items.subList(0, INPUTS).stream().allMatch(stack -> stack.isEmpty() || Metal.ofIngot(stack) != null || stack.has(ModComponents.WORK))) {
+            return Status.USE_HEARTH;
+        }
         return !empty && kind() == Kind.FOUNDRY && items.get(MOULD).isEmpty() ? Status.NEEDS_MOULD : Status.IDLE;
     }
 
     private Status check(ServerLevel level, Job job) {
-        if (kind() == Kind.FOUNDRY) {
-            if (crucible(level) == null) {
-                return Status.NEEDS_CRUCIBLE;
-            }
-            if (!BellowsBlock.isBlownOn(level, worldPosition, true)) {
-                return Status.NEEDS_WATER_BELLOWS;
-            }
-        } else if (kind() == Kind.BRICK_FORGE && job.heat == 2 && !BellowsBlock.isBlownOn(level, worldPosition, false)) {
-            return Status.NEEDS_BELLOWS;
-        } else if (job.heat > kind().ordinal() + 1) {
-            return Status.TOO_COLD;
+        if (kind() == Kind.FOUNDRY && crucible(level) == null) {
+            return Status.NEEDS_CRUCIBLE;
         }
         ItemStack out = items.get(OUTPUT);
         if (!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out, job.result) || out.getCount() + job.result.getCount() * job.times > out.getMaxStackSize())) {
             return Status.FULL;
         }
-        if (job.heat == HOTTEST && !(burning > 0 && hotFire) && !items.get(FUEL).is(HOT_FUEL)) {
+        return checkFire(level, job.heat);
+    }
+
+    private Status checkFire(ServerLevel level, int heat) {
+        if (kind() == Kind.FOUNDRY) {
+            if (!BellowsBlock.isBlownOn(level, worldPosition, true)) {
+                return Status.NEEDS_WATER_BELLOWS;
+            }
+        } else if (kind() == Kind.BRICK_FORGE && heat == 2 && !BellowsBlock.isBlownOn(level, worldPosition, false)) {
+            return Status.NEEDS_BELLOWS;
+        } else if (heat > kind().ordinal() + 1) {
+            return Status.TOO_COLD;
+        }
+        if (heat == HOTTEST && !(burning > 0 && hotFire) && !items.get(FUEL).is(HOT_FUEL)) {
             return Status.NEEDS_HOT_FUEL;
         }
         return burning > 0 || items.get(FUEL).is(FORGE_FUEL) ? Status.WORKING : Status.NO_FUEL;
@@ -215,9 +247,10 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
                 .max(Comparator.comparingInt(found -> found.heat() <= hottest ? found.heat() : -found.heat())).orElse(null);
         if (recipe != null) {
             int times = Math.min(recipe.times(input), kind().atOnce);
-            return new Job(recipe.heat(), recipe.result(), times, () -> recipe.take(inputs, times));
+            return new Job(recipe.heat(), kind().ticks, recipe.result(), times, () -> recipe.take(inputs, times));
         }
-        return foundry && inputs.stream().noneMatch(stack -> Metal.ofIngot(stack) != null || stack.has(ModComponents.WORK)) ? null : heat(level, inputs);
+        // The better ones have a hearth on top for that.
+        return kind() == Kind.CRUDE_FURNACE ? heat(level, inputs) : null;
     }
 
     /** Two failed pieces of the same metal become an ingot again. Other things can lie beside them. */
@@ -228,7 +261,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         }
         List<ItemStack> pieces = inputs.stream().filter(stack -> FailedWorkItem.metal(stack) == metal).toList();
         int times = Math.min(pieces.stream().mapToInt(ItemStack::getCount).sum() / FailedWorkItem.PER_INGOT, kind().atOnce);
-        return times == 0 ? null : new Job(metal.heat, new ItemStack(metal.ingot()), times, () -> take(pieces, times * FailedWorkItem.PER_INGOT));
+        return times == 0 ? null : new Job(metal.heat, kind().ticks, new ItemStack(metal.ingot()), times, () -> take(pieces, times * FailedWorkItem.PER_INGOT));
     }
 
     /** A single kind of metal, and how much of it there is. Null if it's a mix. */
@@ -253,14 +286,18 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         Work work = filled.size() == 1 ? filled.getFirst().get(ModComponents.WORK) : null;
         if (work != null) {
             // A piece that went cold on the anvil.
-            return new Job(work.metal().heat, Hot.heat(filled.getFirst().copyWithCount(1), level), 1, () -> take(inputs, 1));
+            return new Job(work.metal().heat, heatingTime(filled.getFirst()), Hot.heat(filled.getFirst().copyWithCount(1), level, Kind.CRUDE_FURNACE.keepsHeat), 1, () -> take(inputs, 1));
         }
         Metal metal = only(inputs);
         if (metal == null) {
             return null;
         }
         int count = Math.min(inputs.stream().mapToInt(ItemStack::getCount).sum(), 16);
-        return new Job(metal.heat, Hot.heat(new ItemStack(metal.ingot(), count), level), 1, () -> take(inputs, count));
+        return new Job(metal.heat, heatingTime(new ItemStack(metal.ingot())), Hot.heat(new ItemStack(metal.ingot(), count), level, Kind.CRUDE_FURNACE.keepsHeat), 1, () -> take(inputs, count));
+    }
+
+    private static int heatingTime(ItemStack stack) {
+        return (int) HearthBlockEntity.ticksToHeat(stack, Kind.CRUDE_FURNACE);
     }
 
     private static void take(List<ItemStack> inputs, int count) {
@@ -311,7 +348,9 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return side == Direction.DOWN ? new int[]{OUTPUT} : side == Direction.UP ? new int[]{0, 1, 2, 3} : new int[]{FUEL};
+        // A hearth on top is in the way, so then the back takes the ingredients.
+        Direction in = level != null && level.getBlockState(worldPosition.above()).getBlock() instanceof HearthBlock ? getBlockState().getValue(SmelterBlock.FACING).getOpposite() : Direction.UP;
+        return side == Direction.DOWN ? new int[]{OUTPUT} : side == in ? new int[]{0, 1, 2, 3} : new int[]{FUEL};
     }
 
     @Override

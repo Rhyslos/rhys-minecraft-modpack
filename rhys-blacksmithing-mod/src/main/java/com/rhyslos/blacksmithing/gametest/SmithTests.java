@@ -1,5 +1,16 @@
 package com.rhyslos.blacksmithing.gametest;
 
+import com.rhyslos.blacksmithing.smelting.HearthBlockEntity;
+import com.rhyslos.blacksmithing.smithing.ArmourStands;
+import com.rhyslos.blacksmithing.smithing.QuenchingTubBlock;
+import com.rhyslos.blacksmithing.smithing.QuenchingTubBlockEntity;
+import com.rhyslos.blacksmithing.smithing.UnfinishedArmourItem;
+import com.rhyslos.blacksmithing.smithing.Work;
+import com.rhyslos.blacksmithing.smelting.SmelterBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.BlockHitResult;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
@@ -146,9 +157,8 @@ public class SmithTests {
         forge.clearContent();
         put(forge, SmelterBlockEntity.FUEL, Items.COAL, 8);
         put(forge, 0, ModItems.STEEL_INGOT, 5);
-        run(helper, forge);
-        assertOutput(helper, forge, ModItems.STEEL_INGOT, 5);
-        helper.assertTrue(Hot.isHot(forge.getItem(SmelterBlockEntity.OUTPUT)), "ingots by themselves should come out hot");
+        forge.work(helper.getLevel(), 1);
+        helper.assertTrue(forge.status() == SmelterBlockEntity.Status.USE_HEARTH, "ingots by themselves are heated on top, but it says " + forge.status());
         put(forge, 0, ModItems.RAW_MITHRIL_NUGGET, 4);
         forge.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
         forge.work(helper.getLevel(), 1);
@@ -277,17 +287,15 @@ public class SmithTests {
         put(foundry, SmelterBlockEntity.MOULD, ModItems.INGOT_MOULD, 1);
         foundry.work(helper.getLevel(), 1);
         helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_CRUCIBLE, "it should ask for a crucible, not " + foundry.status());
-        helper.setBlock(BASE.above(), ModBlocks.CRUCIBLE.get());
+        helper.setBlock(BASE.west(), ModBlocks.CRUCIBLE.get());
         helper.setBlock(BASE.east(), ModBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.BLOWING, true));
         foundry.work(helper.getLevel(), 1);
         helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_WATER_BELLOWS, "pumping by hand isn't enough, but it says " + foundry.status());
         power(helper, BASE.east());
         foundry.work(helper.getLevel(), 1);
         helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_HOT_FUEL, "coal isn't hot enough for mithril, but it says " + foundry.status());
-        // Steel is fine with coal, and leaves a normal fire burning. The foundry only makes ingots, so these just get hot.
-        put(foundry, 0, ModItems.STEEL_INGOT, 2);
-        run(helper, foundry);
-        helper.assertTrue(foundry.getItem(SmelterBlockEntity.OUTPUT).is(ModItems.STEEL_INGOT) && Hot.isHot(foundry.getItem(SmelterBlockEntity.OUTPUT)), "it should heat steel for the anvil");
+        // Steel is fine with coal, and leaves a normal fire burning. 
+        helper.assertTrue(foundry.burnFor(helper.getLevel(), Metal.STEEL.heat) == SmelterBlockEntity.Status.WORKING && foundry.isBurning(), "coal should be enough to heat steel on top");
         foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
         put(foundry, 0, ModItems.RAW_MITHRIL_NUGGET, 16);
         foundry.work(helper.getLevel(), 1);
@@ -355,10 +363,163 @@ public class SmithTests {
         ItemStack chestplate = craft(helper, input);
         helper.assertTrue(chestplate.is(item("bronze_chestplate")) && Quality.of(chestplate) == Quality.MASTERWORK, "two masterwork pieces and a fine one should make a masterwork chestplate, got " + chestplate);
         ItemStack straps = new ItemStack(ModItems.LEATHER_STRAPS.get());
-        helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("steel_skull_cap")), straps, new ItemStack(item("steel_visor")), none))).is(item("steel_helmet")), "a skull cap and a visor should make a helmet");
-        helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("iron_cuisses")), straps, new ItemStack(item("iron_greaves")), none))).is(Items.IRON_LEGGINGS), "cuisses and greaves should make leggings");
-        helper.assertTrue(craft(helper, CraftingInput.of(3, 1, List.of(straps, new ItemStack(item("netherite_sabatons")), straps))).is(Items.NETHERITE_BOOTS), "sabatons and straps should make boots");
+        helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("copper_skull_cap")), straps, new ItemStack(item("copper_visor")), none))).is(item("copper_helmet")), "a skull cap and a visor should make a helmet");
+        helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("iron_cuisses")), straps, new ItemStack(item("iron_greaves")), none))).isEmpty(), "iron armour is too much for a crafting table");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void armourStandsPutArmourTogether(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, BASE);
+        for (Metal metal : Metal.values()) {
+            for (ArmorItem.Type type : Shape.ARMOUR.keySet()) {
+                for (Shape shape : Shape.ARMOUR.get(type)) {
+                    ItemStack piece = shape.made(metal);
+                    piece.set(ModComponents.QUALITY, Quality.FINE);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, piece);
+                    helper.assertTrue(ArmourStands.use(player, stand, 1), "the stand should react to " + piece);
+                    helper.assertTrue(piece.isEmpty() == metal.needsAnvil, "only iron and better hangs on a stand, not " + piece);
+                }
+                ItemStack straps = new ItemStack(ModItems.LEATHER_STRAPS.get(), 8);
+                player.setItemInHand(InteractionHand.MAIN_HAND, straps);
+                ArmourStands.use(player, stand, 1);
+                ItemStack armour = stand.getItemBySlot(type.getSlot());
+                if (metal.needsAnvil) {
+                    helper.assertTrue(Metal.ofGear(armour) == metal && armour.getItem() instanceof ArmorItem made && made.getType() == type && Quality.of(armour) == Quality.FINE, "expected fine " + metal + " " + type + ", got " + armour);
+                    helper.assertTrue(straps.getCount() == (type == ArmorItem.Type.BOOTS ? 6 : 7), "wrong number of straps for " + type + ", " + straps + " left");
+                } else {
+                    helper.assertTrue(armour.isEmpty(), "nothing should be on the stand");
+                }
+                stand.setItemSlot(type.getSlot(), ItemStack.EMPTY);
+            }
+        }
+        // Pieces can be taken off again.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("iron_visor")));
+        ArmourStands.use(player, stand, 1.7);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.LEATHER_STRAPS.get()));
+        ArmourStands.use(player, stand, 1.7);
+        helper.assertTrue(UnfinishedArmourItem.pieces(stand.getItemBySlot(EquipmentSlot.HEAD)).size() == 1, "a visor alone isn't a helmet");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(ArmourStands.use(player, stand, 1.7) && player.getMainHandItem().is(item("iron_visor")) && stand.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), "an empty hand should take the visor back");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertFalse(ArmourStands.use(player, stand, 1.7), "and after that the stand works like normal");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void hearthsHeatMetalBitByBit(GameTestHelper helper) {
+        SmelterBlockEntity forge = smelter(helper, ModBlocks.BRICK_FORGE.get());
+        put(forge, SmelterBlockEntity.FUEL, Items.COAL, 8);
+        helper.setBlock(BASE.above(), ModBlocks.HEARTH.get());
+        HearthBlockEntity hearth = (HearthBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE.above()));
+        ServerPlayer player = player(helper, Items.IRON_INGOT);
+        player.getMainHandItem().setCount(5);
+        for (int i = 0; i < 5; i++) {
+            hearth.use(player, player.getMainHandItem());
+        }
+        helper.assertTrue(hearth.pieces().size() == 4 && player.getMainHandItem().getCount() == 1, "there's room for 4, got " + hearth.pieces().size());
+        heat(helper, hearth, 20);
+        helper.assertTrue(hearth.pieces().getFirst().heat() == 0, "iron needs bellows");
+        helper.setBlock(BASE.east(), ModBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.BLOWING, true));
+        heat(helper, hearth, 120);
+        float half = hearth.pieces().getFirst().heat();
+        helper.assertTrue(half > 0.45F && half < 0.55F, "iron should be half done after 6 seconds, not " + half);
+        heat(helper, hearth, 125);
+        helper.assertTrue(hearth.pieces().stream().allMatch(HearthBlockEntity.Piece::isReady), "and ready after 12");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        hearth.use(player, ItemStack.EMPTY);
+        helper.assertTrue(hearth.pieces().size() == 4, "it's too hot without tongs");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.TONGS.get()));
+        hearth.use(player, ItemStack.EMPTY);
+        ItemStack hot = find(player, Items.IRON_INGOT);
+        helper.assertTrue(hearth.pieces().isEmpty() && hot.getCount() == 4 && Hot.warmth(hot, helper.getLevel()) > 0.98F, "4 white-hot ingots should come out, got " + hot + " " + Hot.warmth(hot, helper.getLevel()));
+        helper.succeed();
+    }
+
+    /** Lets the hearth and the forge under it run. The test is over before the world gets to it. */
+    private static void heat(GameTestHelper helper, HearthBlockEntity hearth, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            ((SmelterBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE))).work(helper.getLevel(), 1);
+            hearth.work(helper.getLevel());
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void betterFiresAndMetalsDiffer(GameTestHelper helper) {
+        Metal[] metals = Metal.values();
+        for (int i = 1; i < metals.length; i++) {
+            helper.assertTrue(Hot.life(metals[i]) > Hot.life(metals[i - 1]) && metals[i].heatSeconds > metals[i - 1].heatSeconds, metals[i] + " should stay warm longer than " + metals[i - 1] + ", and take longer to heat");
+        }
+        SmelterBlock.Kind crude = SmelterBlock.Kind.CRUDE_FURNACE;
+        SmelterBlock.Kind forge = SmelterBlock.Kind.BRICK_FORGE;
+        SmelterBlock.Kind foundry = SmelterBlock.Kind.FOUNDRY;
+        helper.assertTrue(crude.heating > forge.heating && forge.heating > foundry.heating && crude.keepsHeat < forge.keepsHeat && forge.keepsHeat < foundry.keepsHeat, "each fire should be better than the last");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void twoColdHitsAreForgiven(GameTestHelper helper) {
+        // How many of the last hits are on cold metal, how good those are, and what it should become.
+        Object[][] cases = {{0, 1F, Quality.MASTERWORK}, {2, 1F, Quality.MASTERWORK}, {3, 1F, Quality.FINE}, {1, 0.7F, Quality.FINE}, {6, 1F, Quality.CRUDE}};
+        for (Object[] one : cases) {
+            ServerPlayer player = smith(helper, Blocks.ANVIL);
+            player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 3), helper.getLevel()));
+            player.getInventory().add(new ItemStack(Items.STICK, 2));
+            WorkpieceEntity piece = lay(helper, player, Items.IRON_PICKAXE);
+            int cold = (int) one[0];
+            while (!piece.work().isDone()) {
+                boolean late = piece.work().needed() - piece.work().hits() <= cold;
+                if (late) {
+                    piece.piece().set(ModComponents.HOT, new Hot(helper.getLevel().getGameTime() + Hot.life(Metal.IRON) / 5));
+                }
+                helper.assertTrue(piece.isTooCold() == late, "the metal should " + (late ? "" : "not ") + "be too cold");
+                strike(player, piece, late ? (float) one[1] : 1);
+            }
+            Forging.take(player, piece);
+            ItemStack made = find(player, Items.IRON_PICKAXE);
+            helper.assertTrue(Quality.of(made) == one[2] && Hot.isHot(made), cold + " cold hits should give " + one[2] + ", not " + Quality.of(made));
+            player.getInventory().clearContent();
+        }
+        // Heating it again gives you two new ones.
+        ItemStack piece = Work.start(new ItemStack(Items.IRON_PICKAXE), Items.IRON_PICKAXE, Metal.IRON, 10, false, new Hot(0));
+        for (int i = 0; i < 4; i++) {
+            piece.set(ModComponents.WORK, piece.get(ModComponents.WORK).coldHit(1));
+            if (i == 1) {
+                Hot.heat(piece, helper.getLevel());
+            }
+        }
+        helper.assertTrue(piece.get(ModComponents.WORK).total() == 4, "nothing should be lost, but it's " + piece.get(ModComponents.WORK).total());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void waterCoolsInFiveSeconds(GameTestHelper helper) {
+        helper.setBlock(BASE, ModBlocks.QUENCHING_TUB.get());
+        ServerPlayer player = player(helper, Items.WATER_BUCKET);
+        BlockPos tub = helper.absolutePos(BASE);
+        BlockHitResult hit = new BlockHitResult(tub.getCenter().add(0, 0.2, 0), Direction.UP, tub, false);
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(helper.getBlockState(BASE).getValue(QuenchingTubBlock.WATER) && player.getMainHandItem().is(Items.BUCKET), "a bucket should fill it");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TONGS.get()));
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.set(ModComponents.QUALITY, Quality.MASTERWORK);
+        player.getInventory().setItem(5, Hot.heat(sword, helper.getLevel()));
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 4 == 0 && Hot.isHot(sword)) {
+                player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            }
+        });
+        helper.runAtTickTime(50, () -> {
+            float warmth = Hot.warmth(sword, helper.getLevel());
+            helper.assertTrue(warmth > 0.3F && warmth < 0.75F, "it should be about half cooled, not " + warmth);
+            helper.assertTrue(((QuenchingTubBlockEntity) helper.getLevel().getBlockEntity(tub)).dipped().is(Items.IRON_SWORD), "the sword should show in the water");
+        });
+        helper.runAtTickTime(120, () -> {
+            helper.assertTrue(!Hot.isHot(sword) && Quality.of(sword) == Quality.MASTERWORK && sword.getMaxDamage() == 350, "it should be cold and still a masterwork, got " + Quality.of(sword) + " " + sword.getMaxDamage());
+            helper.assertTrue(((QuenchingTubBlockEntity) helper.getLevel().getBlockEntity(tub)).dipped().isEmpty(), "and the tub should be empty again");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty")
@@ -410,8 +571,6 @@ public class SmithTests {
         WorkpieceEntity piece = lay(helper, player, ModItems.NAILS.get());
         strike(player, piece, 1);
         piece.piece().set(ModComponents.HOT, new Hot(0));
-        strike(player, piece, 1);
-        helper.assertTrue(piece.work().hits() == 1, "cold metal can't be shaped");
         Forging.take(player, piece);
         ItemStack cold = find(player, ModItems.UNFINISHED_PIECE.get());
         helper.assertTrue(piece.isRemoved() && !cold.isEmpty() && !Hot.isHot(cold), "you should get a cold unfinished piece, got " + cold);
@@ -419,13 +578,17 @@ public class SmithTests {
         SmelterBlockEntity forge = smelter(helper, ModBlocks.BRICK_FORGE.get());
         helper.setBlock(BASE.east(), ModBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.BLOWING, true));
         put(forge, SmelterBlockEntity.FUEL, Items.COAL, 8);
-        forge.setItem(0, cold);
-        run(helper, forge);
-        ItemStack hot = forge.getItem(SmelterBlockEntity.OUTPUT).copy();
-        helper.assertTrue(hot.is(ModItems.UNFINISHED_PIECE) && Hot.isHot(hot), "the forge should heat it, got " + hot + " (" + forge.status() + ")");
+        helper.setBlock(BASE.above(), ModBlocks.HEARTH.get());
+        HearthBlockEntity hearth = (HearthBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(BASE.above()));
+        // With the tongs, the piece you carry goes in by itself.
+        hearth.use(player, player.getMainHandItem());
+        helper.assertTrue(hearth.pieces().size() == 1 && find(player, ModItems.UNFINISHED_PIECE.get()).isEmpty(), "the piece should lie in the fire");
+        heat(helper, hearth, 245);
+        hearth.use(player, player.getMainHandItem());
+        ItemStack hot = find(player, ModItems.UNFINISHED_PIECE.get());
+        helper.assertTrue(Hot.warmth(hot, helper.getLevel()) > 0.98F, "it should be hot again, got " + hot);
 
         helper.setBlock(BASE, Blocks.ANVIL);
-        player.getInventory().add(hot);
         helper.assertTrue(Forging.use(player, helper.absolutePos(BASE)), "the anvil should take it");
         piece = WorkpieceEntity.at(helper.getLevel(), helper.absolutePos(BASE));
         helper.assertTrue(piece != null && piece.work().hits() == 1, "it should remember its hits");

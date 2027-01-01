@@ -6,6 +6,7 @@ import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.blacksmithing.smithing.TongsItem;
+import com.rhyslos.blacksmithing.smithing.UnfinishedArmourItem;
 import com.rhyslos.blacksmithing.smithing.UnfinishedPieceItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -56,6 +57,8 @@ public final class ModItems {
     public static final DeferredItem<TongsItem> TONGS = ITEMS.registerItem("tongs", TongsItem::new, new Item.Properties().stacksTo(1));
     /** Metal you've started on, taken off the anvil. */
     public static final DeferredItem<Item> UNFINISHED_PIECE = ITEMS.registerItem("unfinished_piece", UnfinishedPieceItem::new, new Item.Properties().stacksTo(1));
+    /** Pieces of armour hanging on an armour stand. */
+    public static final DeferredItem<UnfinishedArmourItem> UNFINISHED_ARMOUR = ITEMS.registerItem("unfinished_armour", UnfinishedArmourItem::new, new Item.Properties().stacksTo(1));
     /** What a failed attempt leaves behind. */
     public static final DeferredItem<FailedWorkItem> FAILED_METALWORK = ITEMS.registerItem("failed_metalwork", FailedWorkItem::new);
     public static final DeferredItem<Item> INGOT_MOULD = ITEMS.registerSimpleItem("ingot_mould", new Item.Properties().stacksTo(1));
@@ -89,7 +92,7 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_blacksmithing"))
             .icon(() -> SMITHING_HAMMER.get().getDefaultInstance())
-            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get() && !isHead(item.get())).forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get() && item.get() != UNFINISHED_ARMOUR.get() && !isHead(item.get())).forEach(item -> output.accept(item.get())))
             .build());
 
     private ModItems() {

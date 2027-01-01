@@ -5,6 +5,7 @@ import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Quality;
 import com.rhyslos.blacksmithing.metal.Shape;
+import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModEntities;
 import com.rhyslos.blacksmithing.registry.ModItems;
@@ -14,8 +15,10 @@ import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
 import com.rhyslos.blacksmithing.smithing.FailedWorkItem;
 import com.rhyslos.rhylib.shared.Fuel;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -25,6 +28,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -54,6 +58,8 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WORKPIECE.get(), WorkpieceRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.HEARTH_ENTITY.get(), HearthRenderer::new);
+        event.registerBlockEntityRenderer(ModBlocks.QUENCHING_TUB_ENTITY.get(), QuenchingTubRenderer::new);
         event.registerEntityRenderer(ModEntities.EXPLOSIVE_ARROW.get(), ExplosiveArrowRenderer::new);
     }
 
@@ -84,6 +90,11 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void tintFailedWork(RegisterColorHandlersEvent.Item event) {
         event.register((stack, layer) -> tint(FailedWorkItem.metal(stack)), ModItems.FAILED_METALWORK.get());
+    }
+
+    @SubscribeEvent
+    public static void tintWater(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, index) -> level == null || pos == null ? 0x3F76E4 : BiomeColors.getAverageWaterColor(level, pos), ModBlocks.QUENCHING_TUB.get());
     }
 
     @SubscribeEvent
@@ -125,7 +136,10 @@ public final class BlacksmithingClient {
         }
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 160);
-        graphics.fill(x, y, x + 16, y + 16, 0x60FF6010);
+        // Fades as it cools.
+        Level level = Minecraft.getInstance().level;
+        int strength = level == null ? 0x60 : (int) (0x18 + 0x58 * Hot.warmth(stack, level));
+        graphics.fill(x, y, x + 16, y + 16, strength << 24 | 0xFF6010);
         graphics.pose().popPose();
         return true;
     }
@@ -149,7 +163,7 @@ public final class BlacksmithingClient {
         }
         Shape shape = Shape.of(stack);
         if (shape != null && shape.armour() != null) {
-            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing." + shape.armour().getName() + "_piece").withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.translatable("tooltip.rhys_blacksmithing." + shape.armour().getName() + (Metal.of(stack).needsAnvil ? "_piece_stand" : "_piece")).withStyle(ChatFormatting.GRAY));
         }
         if (Hot.isHot(stack)) {
             event.getToolTip().add(Component.translatable(Metal.ofIngot(stack) == null && !stack.has(ModComponents.WORK) ? "tooltip.rhys_blacksmithing.quench" : "tooltip.rhys_blacksmithing.hot").withStyle(ChatFormatting.GOLD));

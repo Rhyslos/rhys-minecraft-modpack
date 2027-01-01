@@ -10,7 +10,7 @@
       "column": 0,
       "row": 0,
       "after": [],
-      "things": ["rhys_blacksmithing:crude_furnace", "rhys_blacksmithing:flat_stone_anvil", "rhys_blacksmithing:tongs", "rhys_blacksmithing:copper_pickaxe", "rhys_blacksmithing:copper_axe", "rhys_blacksmithing:copper_shovel", "rhys_blacksmithing:copper_hoe", "rhys_blacksmithing:copper_sword"],
+      "things": ["rhys_blacksmithing:crude_furnace", "rhys_blacksmithing:flat_stone_anvil", "rhys_blacksmithing:tongs", "rhys_blacksmithing:quenching_tub", "rhys_blacksmithing:copper_pickaxe", "rhys_blacksmithing:copper_axe", "rhys_blacksmithing:copper_shovel", "rhys_blacksmithing:copper_hoe", "rhys_blacksmithing:copper_sword"],
       "key": ["rhys_blacksmithing:tongs"]
     },
     "a1": {
@@ -173,7 +173,7 @@
       "column": 2,
       "row": 2,
       "after": ["a3"],
-      "things": ["rhys_blacksmithing:brick_forge", "?minecraft:iron_ingot"]
+      "things": ["rhys_blacksmithing:brick_forge", "rhys_blacksmithing:hearth", "?minecraft:iron_ingot"]
     },
     "j7": {
       "title": "Iron anvil",

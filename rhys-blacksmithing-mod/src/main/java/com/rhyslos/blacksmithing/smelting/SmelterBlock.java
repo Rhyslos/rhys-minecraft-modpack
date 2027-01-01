@@ -35,20 +35,26 @@ import java.util.Locale;
 public class SmelterBlock extends BaseEntityBlock {
     public enum Kind implements StringRepresentable {
         /** Hot enough for copper, tin and bronze. */
-        CRUDE_FURNACE(200, 1),
+        CRUDE_FURNACE(200, 1, 1.5F, 0.85F),
         /** With bellows next to it, it also does iron and steel. */
-        BRICK_FORGE(140, 1),
+        BRICK_FORGE(140, 1, 1, 1),
         /** Melts several batches at a time into a mould. Needs a crucible, and bellows run by water. */
-        FOUNDRY(100, 4);
+        FOUNDRY(100, 4, 0.75F, 1.15F);
 
         public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 
         public final int ticks;
         public final int atOnce;
+        /** How long heating takes, compared to a brick forge. */
+        public final float heating;
+        /** How long the metal stays hot afterwards, compared to a brick forge. */
+        public final float keepsHeat;
 
-        Kind(int ticks, int atOnce) {
+        Kind(int ticks, int atOnce, float heating, float keepsHeat) {
             this.ticks = ticks;
             this.atOnce = atOnce;
+            this.heating = heating;
+            this.keepsHeat = keepsHeat;
         }
 
         @Override
@@ -87,7 +93,7 @@ public class SmelterBlock extends BaseEntityBlock {
         double x = pos.getX() + 0.5 + front.getStepX() * 0.52 + (front.getAxis() == Direction.Axis.Z ? random.nextDouble() * 0.6 - 0.3 : 0);
         double z = pos.getZ() + 0.5 + front.getStepZ() * 0.52 + (front.getAxis() == Direction.Axis.X ? random.nextDouble() * 0.6 - 0.3 : 0);
         level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.2 + random.nextDouble() * 0.3, z, 0, 0, 0);
-        level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0.03, 0);
+        level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + (level.getBlockState(pos.above()).getBlock() instanceof HearthBlock ? 1.55 : 1.05), pos.getZ() + 0.5, 0, 0.03, 0);
         if (random.nextInt(8) == 0) {
             level.playLocalSound(pos, SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1, 1, false);
         }

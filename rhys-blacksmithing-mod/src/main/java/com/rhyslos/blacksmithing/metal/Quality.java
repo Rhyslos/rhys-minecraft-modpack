@@ -26,6 +26,9 @@ public enum Quality implements StringRepresentable {
     public static final Codec<Quality> CODEC = StringRepresentable.fromEnum(Quality::values);
     public static final StreamCodec<ByteBuf, Quality> STREAM_CODEC = ByteBufCodecs.idMapper(ByIdMap.continuous(Quality::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP), Quality::ordinal);
 
+    /** Hits this good on average make a masterwork. */
+    public static final float PERFECT = 0.88F;
+
     private final float life;
     private final float speed;
     private final float strength;
@@ -47,7 +50,7 @@ public enum Quality implements StringRepresentable {
 
     /** From 0 to 1, how close the hits were on average. */
     public static Quality fromHits(float average) {
-        return average >= 0.88F ? MASTERWORK : average >= 0.68F ? FINE : average >= 0.35F ? PLAIN : CRUDE;
+        return average >= PERFECT ? MASTERWORK : average >= 0.68F ? FINE : average >= 0.35F ? PLAIN : CRUDE;
     }
 
     public Quality worse() {

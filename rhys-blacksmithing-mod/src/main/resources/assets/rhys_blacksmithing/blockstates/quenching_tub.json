@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "rhys_blacksmithing:block/quenching_tub"
+      }
+    },
+    {
+      "when": {
+        "water": "true"
+      },
+      "apply": {
+        "model": "rhys_blacksmithing:block/quenching_tub_water"
+      }
+    }
+  ]
+}

@@ -3,9 +3,13 @@ package com.rhyslos.blacksmithing.registry;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.smelting.BellowsBlock;
 import com.rhyslos.blacksmithing.smelting.CrucibleBlock;
+import com.rhyslos.blacksmithing.smelting.HearthBlock;
+import com.rhyslos.blacksmithing.smelting.HearthBlockEntity;
 import com.rhyslos.blacksmithing.smelting.SmelterBlock;
 import com.rhyslos.blacksmithing.smelting.SmelterBlockEntity;
 import com.rhyslos.blacksmithing.smithing.FlatStoneBlock;
+import com.rhyslos.blacksmithing.smithing.QuenchingTubBlock;
+import com.rhyslos.blacksmithing.smithing.QuenchingTubBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -45,6 +49,14 @@ public final class ModBlocks {
     public static final DeferredBlock<FlatStoneBlock> FLAT_STONE_ANVIL = BLOCKS.registerBlock("flat_stone_anvil", FlatStoneBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(2, 6).requiresCorrectToolForDrops().noOcclusion());
 
+    public static final DeferredBlock<HearthBlock> HEARTH = BLOCKS.registerBlock("hearth", HearthBlock::new, furnaceTop());
+    public static final DeferredBlock<QuenchingTubBlock> QUENCHING_TUB = BLOCKS.registerBlock("quenching_tub", QuenchingTubBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2).noOcclusion());
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HearthBlockEntity>> HEARTH_ENTITY = BLOCK_ENTITIES.register("hearth",
+            () -> BlockEntityType.Builder.of(HearthBlockEntity::new, HEARTH.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QuenchingTubBlockEntity>> QUENCHING_TUB_ENTITY = BLOCK_ENTITIES.register("quenching_tub",
+            () -> BlockEntityType.Builder.of(QuenchingTubBlockEntity::new, QUENCHING_TUB.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmelterBlockEntity>> SMELTER = BLOCK_ENTITIES.register("smelter",
             () -> BlockEntityType.Builder.of(SmelterBlockEntity::new, CRUDE_FURNACE.get(), BRICK_FORGE.get(), FOUNDRY.get()).build(null));
 
@@ -57,6 +69,11 @@ public final class ModBlocks {
 
     private static BlockBehaviour.Properties metal(float hardness) {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(hardness, 6).requiresCorrectToolForDrops();
+    }
+
+    private static BlockBehaviour.Properties furnaceTop() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(2.5F, 6).requiresCorrectToolForDrops().noOcclusion()
+                .lightLevel(state -> state.getValue(HearthBlock.LIT) ? 11 : 0);
     }
 
     private static BlockBehaviour.Properties furnace() {

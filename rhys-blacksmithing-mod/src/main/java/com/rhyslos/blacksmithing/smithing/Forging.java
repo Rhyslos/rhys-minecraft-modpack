@@ -311,7 +311,7 @@ public final class Forging {
         if (!player.getMainHandItem().is(hammersFor(player.level(), piece.anvil()))) {
             return isFlatStone(player.level(), piece.anvil()) ? "needs_mallet" : "needs_hammer";
         }
-        return piece.heat() > 0 ? null : "too_cold";
+        return null;
     }
 
     /** @param score 1 when both the aim and the timing were perfect */
@@ -328,19 +328,28 @@ public final class Forging {
             return;
         }
         for (ServerPlayer other : level.players()) {
-            if (other != player) {
+            if (other != player && !piece.isTooCold()) {
                 level.sendParticles(other, ModParticles.SPARK.get(), false, piece.getX(), piece.getY() + 0.15, piece.getZ(), 4 + (int) (score * score * 36), 0.05, 0.02, 0.05, 0.13);
             }
         }
+        boolean cold = piece.isTooCold();
         piece.hit(score);
         player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         if (piece.work().isDone()) {
             tell(player, piece.work().repair() ? "repaired" : "take_it");
+        } else if (cold) {
+            tell(player, "too_cold");
         }
     }
 
-    /** A clear ring for a good hit, and a dull clank for a bad one. */
+    /** A clear ring for a good hit, a dull clank for a bad one, and a dead thud when the metal is too cold. */
     public static void strikeSound(Level level, Player hitter, WorkpieceEntity piece, float score) {
+        if (piece.canBeHit() && piece.isTooCold()) {
+            // No ring at all, however well you hit it.
+            level.playSound(hitter, piece, SoundEvents.HEAVY_CORE_HIT, SoundSource.BLOCKS, 1.6F, 0.55F);
+            level.playSound(hitter, piece, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 0.5F);
+            return;
+        }
         if (score >= 0.35F) {
             level.playSound(hitter, piece, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.35F, 0.9F + score * 0.7F);
         } else {

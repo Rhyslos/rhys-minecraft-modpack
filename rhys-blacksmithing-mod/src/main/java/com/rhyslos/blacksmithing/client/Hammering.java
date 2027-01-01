@@ -137,7 +137,7 @@ public final class Hammering {
         shake = 1;
         Vec3 at = aim(player, piece, 1);
         at = at == null ? piece.position() : at;
-        if (piece.canBeHit()) {
+        if (piece.canBeHit() && !piece.isTooCold()) {
             // The better the hit, the more it sparks.
             for (int i = 0; i < 4 + score * score * 36; i++) {
                 double angle = player.getRandom().nextDouble() * Math.PI * 2;
@@ -158,7 +158,7 @@ public final class Hammering {
         double off = aim.subtract(spot).horizontalDistance();
         float close = 1 - (float) Mth.clamp((off - PERFECT_AIM) / (WORST_AIM - PERFECT_AIM), 0, 1);
         // Close to the brightest moment is as good as perfect.
-        float timing = Math.min(WorkpieceRenderer.glow(piece, 0) * 1.12F, 1);
+        float timing = Math.min(piece.glow(0) * 1.12F, 1);
         return close * (0.15F + 0.85F * timing);
     }
 

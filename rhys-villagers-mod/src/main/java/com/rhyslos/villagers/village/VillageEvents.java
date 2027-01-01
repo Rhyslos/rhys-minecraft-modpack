@@ -8,6 +8,7 @@ import com.rhyslos.villagers.people.RhyVillager;
 import com.rhyslos.villagers.quests.Quests;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.roads.Names;
+import com.rhyslos.villagers.roads.RoadFeature;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import net.minecraft.core.BlockPos;
@@ -216,7 +217,7 @@ public final class VillageEvents {
 
     /** Only where the land was made with roads in it. */
     private static boolean hasRoad(ServerLevel level, BlockPos center) {
-        return BlockPos.betweenClosedStream(center.offset(-10, -6, -10), center.offset(10, 6, 10)).anyMatch(pos -> level.getBlockState(pos).is(Blocks.DIRT_PATH));
+        return BlockPos.betweenClosedStream(center.offset(-10, -6, -10), center.offset(10, 6, 10)).anyMatch(pos -> level.getBlockState(pos).is(RoadFeature.ROADS));
     }
 
     public static Village buildHamlet(ServerLevel level, BlockPos center) {

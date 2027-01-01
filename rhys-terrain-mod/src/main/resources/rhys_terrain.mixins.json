@@ -3,7 +3,9 @@
   "package": "com.rhyslos.terrain.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "TreeFeatureMixin"
+    "AquiferMixin",
+    "TreeFeatureMixin",
+    "VillagePlacementMixin"
   ],
   "injectors": {
     "defaultRequire": 1

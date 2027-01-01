@@ -58,24 +58,26 @@ final class Land {
 
     Place place(double x, double z) {
         Place place = new Place();
+        double sea = 2500 * shape.size();
+        double wide = 1500 * shape.size();
         double wx = x + bend.layers(x / 640, z / 640, 3) * 150;
         double wz = z + bendZ.layers(x / 640, z / 640, 3) * 150;
-        place.inland = continents.layers(wx / 2700, wz / 2700, 5) * 1.5 + 0.16;
+        place.inland = continents.layers(wx / sea, wz / sea, 5) * 1.5 + 0.16;
         double in = place.inland;
         // The lowlands only follow the big shapes of the land. That way there are few dips where rivers would get stuck.
-        double big = continents.layers(wx / 2700, wz / 2700, 2) * 1.5 + 0.16;
+        double big = continents.layers(wx / sea, wz / sea, 2) * 1.5 + 0.16;
         place.floor = in < 0 ? lerp(ease(-0.5, 0.0, in), 26, 62) : 62 + 4 * ease(0, 0.07, in) + 30 * ease(-0.1, 1.15, big) * ease(0, 0.2, in);
 
         // A range follows a winding line, and gets higher the closer you come to it.
-        double line = Math.abs(ranges.layers(wx / 2300 + 7, wz / 2300, 2));
-        double near = clamp(1 - line / 0.6, 0, 1);
-        double here = ease(-0.3, 0.22, strength.at(x / 2900, z / 2900)) * ease(0.02, 0.36, in);
+        double line = Math.abs(ranges.layers(wx / wide + 7, wz / wide, 2));
+        double near = clamp(1 - line / 0.5, 0, 1);
+        double here = ease(-0.3, 0.22, strength.at(x / (wide * 1.35), z / (wide * 1.35))) * ease(0.02, 0.36, in);
         place.range = near * here;
-        double giant = ease(0, 0.16, epic.at(x / 4300, z / 4300) - epicLimit()) * ease(0.5, 0.9, here);
+        double giant = ease(0, 0.16, epic.at(x / (wide * 2.7), z / (wide * 2.7)) - epicLimit()) * ease(0.5, 0.9, here);
         place.tallest = lerp(giant, shape.peak() * 1.05, shape.epicPeak());
         double slope = place.range;
         double foot = slope * slope * (3 - 2 * slope);
-        place.rise = place.tallest * (0.22 * foot + 0.78 * Math.pow(slope, 3)) * (0.86 + 0.34 * saddles.at(x / 430, z / 430));
+        place.rise = place.tallest * (0.22 * foot + 0.78 * Math.pow(slope, 3)) * (0.86 + 0.34 * saddles.at(x / 340, z / 340));
         place.swamp = ease(0.3, 0.42, wet.at(x / 620, z / 620)) * (1 - ease(69, 73, place.floor)) * ease(0.06, 0.1, in) * (1 - ease(0.02, 0.12, place.range));
         return place;
     }

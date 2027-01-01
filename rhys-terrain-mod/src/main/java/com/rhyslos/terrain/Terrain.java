@@ -3,6 +3,7 @@ package com.rhyslos.terrain;
 import com.mojang.serialization.MapCodec;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.wiki.Wiki;
+import com.rhyslos.terrain.world.FoundationFeature;
 import com.rhyslos.terrain.world.PlanFunction;
 import com.rhyslos.terrain.world.VanillaSurface;
 import com.rhyslos.terrain.world.WaterFeature;
@@ -38,6 +39,7 @@ public class Terrain {
         FUNCTIONS.register("plan", () -> PlanFunction.MAP_CODEC);
         SURFACES.register("vanilla", () -> VanillaSurface.MAP_CODEC);
         FEATURES.register("water", WaterFeature::new);
+        FEATURES.register("foundation", FoundationFeature::new);
     }
 
     public Terrain(IEventBus modBus, ModContainer container) {

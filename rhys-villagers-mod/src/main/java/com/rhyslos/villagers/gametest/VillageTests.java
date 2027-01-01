@@ -674,6 +674,8 @@ public class VillageTests {
             helper.assertTrue(road.x()[0] == road.from().center().getX() && Math.abs(road.x()[road.length() - 1] - road.to().center().getX()) <= 1, "The road doesn't reach");
             for (int i = 1; i < road.length(); i++) {
                 helper.assertTrue(Math.abs(road.x()[i] - road.x()[i - 1]) <= 2 && Math.abs(road.z()[i] - road.z()[i - 1]) <= 2, "A hole in the road");
+                helper.assertTrue(Math.abs(road.y()[i] - road.y()[i - 1]) <= 1, "The road goes up too fast");
+                helper.assertTrue(road.open()[i] == road.open()[0], "Only a part of the road is built");
             }
         }
         helper.succeed();

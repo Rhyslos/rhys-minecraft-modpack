@@ -1,15 +1,17 @@
 package com.rhyslos.villagers.roads;
 
+import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.village.Buildings;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -17,17 +19,20 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
 /** Lays dirt paths and wooden bridges in new land, one chunk at a time. */
 public class RoadFeature extends Feature<NoneFeatureConfiguration> {
-    /** The road begins this many points from the middle of a village. */
-    private static final int START = 30;
+    /** Everything a road is made of, in data/rhys_villagers/tags/block/road.json. */
+    public static final TagKey<Block> ROADS = TagKey.create(Registries.BLOCK, Villagers.id("road"));
     private static final int SIGN = 48;
 
     public RoadFeature() {
@@ -42,25 +47,18 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         }
         ChunkPos chunk = new ChunkPos(context.origin());
         boolean placed = false;
-        VillageMap map = VillageMap.of(level.getLevel());
-        for (VillageMap.Road road : map.roadsNear(chunk)) {
-            if (road.maxX() < chunk.getMinBlockX() - 2 || road.minX() > chunk.getMaxBlockX() + 2 || road.maxZ() < chunk.getMinBlockZ() - 2 || road.minZ() > chunk.getMaxBlockZ() + 2) {
-                continue;
-            }
-            boolean[] open = map.open(road);
-            for (int i = START; i < road.length() - START; i++) {
-                int x = road.x()[i];
-                int z = road.z()[i];
-                if (open[i] && x >= chunk.getMinBlockX() - 1 && x <= chunk.getMaxBlockX() + 1 && z >= chunk.getMinBlockZ() - 1 && z <= chunk.getMaxBlockZ() + 1 && !isTooSteep(level, road, i)) {
-                    pave(level, chunk, x, z, i);
-                    placed = true;
-                }
-            }
+        // Main roads first, so a smaller one never covers them.
+        List<VillageMap.Road> near = VillageMap.of(level.getLevel()).roadsNear(chunk).stream().filter(road -> road.isBuilt()
+                && road.maxX() >= chunk.getMinBlockX() - 4 && road.minX() <= chunk.getMaxBlockX() + 4 && road.maxZ() >= chunk.getMinBlockZ() - 4 && road.minZ() <= chunk.getMaxBlockZ() + 4)
+                .sorted(Comparator.comparing(road -> !road.main())).toList();
+        boolean[] done = new boolean[256];
+        for (VillageMap.Road road : near) {
+            placed |= build(level, chunk, road, done);
+        }
+        for (VillageMap.Road road : near) {
             int end = road.length() - 1 - SIGN;
-            if (road.length() > SIGN * 3 && open[SIGN]) {
+            if (road.length() > SIGN * 3) {
                 signpost(level, chunk, road, SIGN, SIGN - 6, road.to(), road.from());
-            }
-            if (road.length() > SIGN * 3 && open[end]) {
                 signpost(level, chunk, road, end, end + 6, road.from(), road.to());
             }
         }
@@ -71,38 +69,127 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
     }
 
-    /** Leaves cliffs alone. */
-    private static boolean isTooSteep(WorldGenLevel level, VillageMap.Road road, int i) {
-        return Math.abs(surface(level, road.x()[i + 3], road.z()[i + 3]) - surface(level, road.x()[i - 3], road.z()[i - 3])) > 5;
-    }
-
-    private static void pave(WorldGenLevel level, ChunkPos chunk, int centerX, int centerZ, int i) {
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                int x = centerX + dx;
-                int z = centerZ + dz;
-                if (x < chunk.getMinBlockX() || x > chunk.getMaxBlockX() || z < chunk.getMinBlockZ() || z > chunk.getMaxBlockZ()) {
-                    continue;
-                }
-                BlockPos ground = new BlockPos(x, surface(level, x, z), z);
-                BlockState state = level.getBlockState(ground);
-                if (state.getFluidState().is(FluidTags.WATER) || state.is(BlockTags.ICE)) {
-                    bridge(level, ground, dx != 0 && dz != 0 && i % 7 == 0);
-                } else if (Buildings.isNatural(state)) {
-                    level.setBlock(ground, Blocks.DIRT_PATH.defaultBlockState(), Block.UPDATE_CLIENTS);
+    /** Finds the nearest point of the road for every column, and builds that bit of it. */
+    private static boolean build(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, boolean[] done) {
+        int[] point = new int[256];
+        int[] distance = new int[256];
+        Arrays.fill(distance, Integer.MAX_VALUE);
+        for (int i = VillageMap.START; i < road.length() - VillageMap.START; i++) {
+            int x = road.x()[i] - chunk.getMinBlockX();
+            int z = road.z()[i] - chunk.getMinBlockZ();
+            for (int dx = Math.max(0, x - 3); dx <= Math.min(15, x + 3); dx++) {
+                for (int dz = Math.max(0, z - 3); dz <= Math.min(15, z + 3); dz++) {
+                    int far = (dx - x) * (dx - x) + (dz - z) * (dz - z);
+                    if (far < distance[dz * 16 + dx]) {
+                        distance[dz * 16 + dx] = far;
+                        point[dz * 16 + dx] = i;
+                    }
                 }
             }
         }
+        boolean placed = false;
+        for (int column = 0; column < 256; column++) {
+            if (distance[column] > 8 || done[column]) {
+                continue;
+            }
+            int x = chunk.getMinBlockX() + column % 16;
+            int z = chunk.getMinBlockZ() + column / 16;
+            int i = point[column];
+            // Three blocks wide, and the smaller roads a little narrower.
+            boolean middle = distance[column] <= (road.main() ? 2 : 1);
+            long luck = Math.floorMod(Mth.getSeed(x, 0, z) >> 18, 100L);
+            if (road.fromEnd(i) < VillageMap.VILLAGE) {
+                if (middle) {
+                    done[column] = true;
+                    placed |= paint(level, x, z, luck);
+                }
+                continue;
+            }
+            int y = (int) Math.floor(road.y()[i]);
+            boolean half = road.y()[i] - y > 0.25;
+            int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+            boolean overWater = !level.getBlockState(new BlockPos(x, floor + 1, z)).getFluidState().isEmpty();
+            if (overWater && y > floor) {
+                // Bridges are always the same width, with a railing outside.
+                if (distance[column] <= 8) {
+                    done[column] = distance[column] <= 2;
+                    bridge(level, x, y, z, floor, distance[column], i, half);
+                    placed = true;
+                }
+            } else if (middle || distance[column] <= 4 && luck < 30) {
+                done[column] = true;
+                ground(level, x, y, z, floor, luck, half);
+                placed = true;
+            }
+        }
+        return placed;
     }
 
-    private static void bridge(WorldGenLevel level, BlockPos water, boolean post) {
-        int deep = water.getY() - level.getHeight(Heightmap.Types.OCEAN_FLOOR, water.getX(), water.getZ()) + 1;
-        if (level.getBiome(water).is(BiomeTags.IS_OCEAN) || deep > 14) {
+    /** Between the houses the road only colours the ground that's there. */
+    private static boolean paint(WorldGenLevel level, int x, int z, long luck) {
+        BlockPos ground = new BlockPos(x, surface(level, x, z), z);
+        BlockState state = level.getBlockState(ground);
+        if (!Buildings.isNatural(state)) {
+            return false;
+        }
+        level.setBlock(ground, paving(state, luck), Block.UPDATE_CLIENTS);
+        return true;
+    }
+
+    /** Packed earth on grass, sandstone in the desert, and cobbles on rock and in snow. */
+    private static BlockState paving(BlockState ground, long luck) {
+        if (ground.is(BlockTags.SAND)) {
+            return (luck < 55 ? Blocks.SANDSTONE : luck < 80 ? Blocks.SMOOTH_SANDSTONE : Blocks.CUT_SANDSTONE).defaultBlockState();
+        }
+        if (ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(Blocks.SNOW_BLOCK) || ground.is(BlockTags.TERRACOTTA)) {
+            return (luck < 60 ? Blocks.COBBLESTONE : luck < 85 ? Blocks.GRAVEL : Blocks.MOSSY_COBBLESTONE).defaultBlockState();
+        }
+        return (luck < 72 ? Blocks.DIRT_PATH : luck < 88 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
+    }
+
+    /** Cuts through bumps and fills dips, so it's never steeper than you can walk. */
+    private static void ground(WorldGenLevel level, int x, int y, int z, int floor, long luck, boolean half) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, Math.min(y, floor), z);
+        BlockState natural = level.getBlockState(pos);
+        if (!Buildings.isNatural(level.getBlockState(pos.setY(floor))) && floor >= y) {
+            // Someone has built here.
             return;
         }
-        level.setBlock(water.above(), Blocks.OAK_SLAB.defaultBlockState(), Block.UPDATE_CLIENTS);
-        for (int y = 0; y < deep && post; y++) {
-            level.setBlock(water.below(y), Blocks.OAK_FENCE.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true), Block.UPDATE_CLIENTS);
+        // A short tunnel where the hill is too high to cut all the way.
+        int ceiling = floor - y > 9 ? y + 4 : Math.max(floor, y) + 1;
+        for (int up = y + 1; up <= ceiling; up++) {
+            level.setBlock(pos.setY(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (int down = y - 1; down > floor && down > y - 14; down--) {
+            level.setBlock(pos.setY(down), (y - floor > 3 ? Blocks.COBBLESTONE : Blocks.DIRT).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        BlockState paving = paving(natural, luck);
+        level.setBlock(pos.setY(y), half && paving.is(Blocks.DIRT_PATH) ? Blocks.COARSE_DIRT.defaultBlockState() : paving, Block.UPDATE_CLIENTS);
+        if (half) {
+            level.setBlock(pos.setY(y + 1), (paving.is(BlockTags.SAND) || natural.is(BlockTags.SAND) ? Blocks.SANDSTONE_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Planks to walk on, a railing, and legs down to the bottom. */
+    private static void bridge(WorldGenLevel level, int x, int y, int z, int floor, int distance, int i, boolean half) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
+        if (distance <= 2) {
+            level.setBlock(pos, Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (half) {
+                level.setBlock(pos.setY(y + 1), Blocks.SPRUCE_SLAB.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            return;
+        }
+        if (distance > 5) {
+            return;
+        }
+        level.setBlock(pos, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(pos.setY(y + 1), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.getChunk(pos).markPosForPostprocessing(pos);
+        if (i % 7 < 2) {
+            for (int down = y - 1; down > floor && down > y - 24; down--) {
+                level.setBlock(pos.setY(down), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package com.rhyslos.terrain.plan;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.rhyslos.terrain.plan.Noise.clamp;
@@ -16,6 +17,8 @@ public final class Plan {
     private final Land land;
     private final Rivers rivers;
     private final Noise edge;
+    private final ConcurrentHashMap<Long, Tile> finished = new ConcurrentHashMap<>();
+    private volatile Ways ways;
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
 
     public Plan(long seed, Shape shape) {
@@ -68,14 +71,25 @@ public final class Plan {
     public double trees(int x, int z) {
         double above = above(x, z);
         double steep = Math.max(Math.abs(height(x + 2, z) - height(x - 2, z)), Math.abs(height(x, z + 2) - height(x, z - 2)));
-        return steep > 6 ? 0 : 1 - Noise.ease(shape.treeline() * 0.45, shape.treeline(), above + edge.at(x / 40.0, z / 40.0) * 6);
+        return steep > 6 || road(x, z) < 4 ? 0 : 1 - Noise.ease(shape.treeline() * 0.45, shape.treeline(), above + edge.at(x / 40.0, z / 40.0) * 6);
     }
 
     public double shore(int x, int z) {
         return tile(x, z).shore[Tile.index(x, z)];
     }
 
-    /** The highest solid block. */
+    /** The highest solid block when the land is finished. */
+    public int top(int x, int z) {
+        return (int) Math.floor(finished(x, z).height[Tile.index(x, z)] + 0.5);
+    }
+
+    /** Blocks to the middle of the nearest road, up to 99. */
+    public double road(int x, int z) {
+        float[] road = finished(x, z).road;
+        return road == null ? 99 : road[Tile.index(x, z)];
+    }
+
+    /** The highest solid block, before there are any roads. */
     public int ground(int x, int z) {
         return (int) Math.floor(height(x, z) + 0.5);
     }
@@ -98,6 +112,32 @@ public final class Plan {
             }
         }
         return null;
+    }
+
+    /** How uneven a village here would be, as the difference between the highest and the lowest ground. */
+    public int uneven(int x, int z) {
+        int low = 9999;
+        int high = -9999;
+        for (int dx = -48; dx <= 48; dx += 16) {
+            for (int dz = -48; dz <= 48; dz += 16) {
+                int y = groundQuick(x + dx, z + dz);
+                low = Math.min(low, y);
+                high = Math.max(high, y);
+            }
+        }
+        return low < Shape.SEA + 1 ? 999 : high - low;
+    }
+
+    /** Whether there's any water close to here. */
+    public boolean isWet(int x, int z, int around) {
+        for (int dx = -around; dx <= around; dx += 8) {
+            for (int dz = -around; dz <= around; dz += 8) {
+                if (water(x + dx, z + dz) != Tile.DRY || ground(x + dx, z + dz) < Shape.SEA) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The highest water right beside this water, which falls down here. */
@@ -130,6 +170,40 @@ public final class Plan {
             tile.lowest = lowest;
         }
         return lowest[((z & Tile.SIZE - 1) >> 2) * wide + ((x & Tile.SIZE - 1) >> 2)];
+    }
+
+    /** The land with roads cut into it. This is what Minecraft builds. */
+    public Tile finished(int x, int z) {
+        Ways now = ways;
+        if (now == null) {
+            return tile(x, z);
+        }
+        int startX = Math.floorDiv(x, Tile.SIZE) * Tile.SIZE;
+        int startZ = Math.floorDiv(z, Tile.SIZE) * Tile.SIZE;
+        long key = (long) startX << 32 | startZ & 0xffffffffL;
+        Tile tile = finished.get(key);
+        if (tile == null) {
+            if (!now.isReady()) {
+                return tile(x, z);
+            }
+            List<Way> near = now.near(startX - Cutter.REACH, startZ - Cutter.REACH, startX + Tile.SIZE + Cutter.REACH, startZ + Tile.SIZE + Cutter.REACH);
+            tile = near.isEmpty() ? tile(x, z) : Cutter.cut(this, near, startX, startZ);
+            if (finished.size() > 3000) {
+                finished.clear();
+            }
+            finished.put(key, tile);
+        }
+        return tile;
+    }
+
+    /** Whether the finished land can be trusted to stay the same. */
+    public boolean isSettled() {
+        return ways == null || ways.isReady();
+    }
+
+    /** Who makes the roads, or null. Has to be set before any land is made. */
+    public void setWays(Ways maker) {
+        ways = maker;
     }
 
     private Tile make(int startX, int startZ) {

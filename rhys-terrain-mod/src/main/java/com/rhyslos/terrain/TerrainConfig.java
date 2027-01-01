@@ -19,6 +19,12 @@ public final class TerrainConfig {
     public static final ModConfigSpec.IntValue TREELINE = BUILDER
             .comment("How many blocks above the land around it the last trees grow on a mountain.")
             .defineInRange("treeline", Shape.DEFAULT.treeline(), 10, 400);
+    public static final ModConfigSpec.DoubleValue SIZE = BUILDER
+            .comment("How big mountain ranges and seas are. 1 is normal, 0.7 is smaller and closer together, and 2 is twice as wide. Heights and biomes stay the same.")
+            .defineInRange("size", Shape.DEFAULT.size(), 0.5, 4);
+    public static final ModConfigSpec.IntValue LEDGE = BUILDER
+            .comment("How many blocks wide the flat shelf is where a road crosses a steep mountainside. The road itself takes 3. Needs Rhy's Villagers Mod, which makes the roads.")
+            .defineInRange("ledge", Shape.DEFAULT.ledge(), 3, 21);
     public static final ModConfigSpec.IntValue WATERFALL = BUILDER
             .comment("How many blocks a river has to drop from one bend to the next before it becomes a waterfall.")
             .defineInRange("waterfall", Shape.DEFAULT.waterfall(), 4, 100);
@@ -29,6 +35,6 @@ public final class TerrainConfig {
     }
 
     public static Shape shape() {
-        return new Shape(PEAK.get(), EPIC_PEAK.get(), EPIC_SHARE.get(), TREELINE.get(), WATERFALL.get());
+        return new Shape(PEAK.get(), EPIC_PEAK.get(), EPIC_SHARE.get(), TREELINE.get(), SIZE.get(), LEDGE.get(), WATERFALL.get());
     }
 }

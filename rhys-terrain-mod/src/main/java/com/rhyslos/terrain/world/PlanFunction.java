@@ -40,6 +40,32 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
         }
     }
 
+    /** Exactly this, and nothing else in the game, means open sky. See AquiferMixin. */
+    public static final double SKY = -4;
+    private static final int HIGH = 14;
+
+    /** The same column is asked about for every block in it, so the last piece of the plan is remembered. */
+    private static final class Last {
+        private Plan plan;
+        private int x;
+        private int z;
+        private Tile tile;
+    }
+
+    private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
+
+    private static double height(Plan plan, int x, int z) {
+        Last last = LAST.get();
+        if (last.plan != plan || last.x != x >> 6 || last.z != z >> 6 || last.tile == null) {
+            last.tile = plan.finished(x, z);
+            // Before the roads are ready the answer can still change.
+            last.plan = plan.isSettled() ? plan : null;
+            last.x = x >> 6;
+            last.z = z >> 6;
+        }
+        return last.tile.height(x, z);
+    }
+
     @Override
     public double compute(FunctionContext at) {
         WorldPlan world = WorldPlan.current();
@@ -50,13 +76,17 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
         }
         Plan plan = world.plan();
         return switch (ask) {
-            case GROUND -> Mth.clamp((plan.height(x, z) + 0.5 - at.blockY()) / 12, -4, 4);
-            case LOWEST -> Mth.clamp((plan.lowest(x, z) + 0.5 - at.blockY()) / 12, -4, 4);
+            case GROUND -> {
+                double under = height(plan, x, z) + 0.5 - at.blockY();
+                yield under < -HIGH ? SKY : Math.min(under / 12, 4);
+            }
+            // A road can be cut a little further down.
+            case LOWEST -> Mth.clamp((plan.lowest(x, z) - 8 - at.blockY()) / 12, -4, 4);
             case GUARD -> {
                 if (plan.water(x, z) == Tile.DRY && plan.shore(x, z) > 6) {
                     yield -1;
                 }
-                double under = plan.height(x, z) + 0.5 - at.blockY();
+                double under = height(plan, x, z) + 0.5 - at.blockY();
                 yield under > 0 && under < 9 ? 1 : -1;
             }
             case DEPTH -> (plan.height(x, z) - at.blockY()) / 128;

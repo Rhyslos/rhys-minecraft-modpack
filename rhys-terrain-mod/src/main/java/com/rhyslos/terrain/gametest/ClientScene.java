@@ -2,6 +2,7 @@ package com.rhyslos.terrain.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Tile;
@@ -18,7 +19,7 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-epic", "64-foothills"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic"};
     private static int step = -1;
     private static int waited;
 
@@ -35,16 +36,21 @@ public final class ClientScene {
         waited++;
         if (step < 0) {
             Scene.run("gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "time set 3000");
-            minecraft.options.renderDistance().set(14);
+            minecraft.options.renderDistance().set(10);
             minecraft.options.hideGui = true;
             Scene.server(player -> player.setGameMode(GameType.SPECTATOR));
             next();
         } else if (step == NAMES.length) {
             minecraft.stop();
-        } else if (waited >= 700 || waited > 200 && waited % 20 == 0 && minecraft.levelRenderer.hasRenderedAllSections()) {
+        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 380 && minecraft.levelRenderer.hasRenderedAllSections()) {
+            LogUtils.getLogger().info("rhys_terrain: {} after {} ticks with {} chunks", NAMES[step], waited, loaded(minecraft));
             Scene.picture(NAMES[step]);
             next();
         }
+    }
+
+    private static int loaded(Minecraft minecraft) {
+        return minecraft.level.getChunkSource().getLoadedChunksCount();
     }
 
     private static void next() {
@@ -57,21 +63,25 @@ public final class ClientScene {
                 case 0 -> highest(plan, -1100, -500, 700);
                 case 1 -> waterfall(plan);
                 case 2 -> lake(plan);
-                case 3 -> highest(plan, 0, 0, 9000);
-                default -> new int[]{-1100, plan.ground(-1100, 300), 300};
+                case 3 -> onRoad(plan, true);
+                case 4 -> village();
+                case 5 -> onRoad(plan, false);
+                case 6 -> highest(plan, 0, 0, 7000);
+                default -> new int[]{0, 100, 0};
             };
             if (at == null) {
-                throw new IllegalStateException("Nothing to take a picture of for " + now);
+                LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
+                return;
             }
-            LogUtils.getLogger().info("Picture {} of {} {} {}", now, at[0], at[1], at[2]);
-            int far = now == 1 ? 46 : now == 2 ? 90 : 150;
+            LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
+            int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : 130;
             // From the side with the lowest land, so nothing is in the way.
             double best = 1e9;
             double turn = 0;
             for (double t = 0; t < Math.PI * 2; t += Math.PI / 8) {
                 double height = 0;
                 for (int d = 10; d <= far; d += 10) {
-                    height = Math.max(height, plan.ground((int) (at[0] + Math.sin(t) * d), (int) (at[2] + Math.cos(t) * d)) - (now == 1 ? 0 : at[1] * 0.2));
+                    height = Math.max(height, plan.ground((int) (at[0] + Math.sin(t) * d), (int) (at[2] + Math.cos(t) * d)) - (now == 1 || now == 3 ? 0 : at[1] * 0.2));
                 }
                 if (height < best) {
                     best = height;
@@ -80,8 +90,8 @@ public final class ClientScene {
             }
             double x = at[0] + Math.sin(turn) * far;
             double z = at[2] + Math.cos(turn) * far;
-            double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 2 ? at[1] + 45 : at[1] - 20);
-            double down = y + 1.6 - (now == 1 ? at[1] - 12 : now == 2 ? at[1] : at[1] - 35);
+            double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : at[1] - 10);
+            double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 ? at[1] : at[1] - 30);
             player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
         });
     }
@@ -98,6 +108,38 @@ public final class ClientScene {
             }
         }
         return best;
+    }
+
+    /** Where a road crosses the steepest mountainside nearby, or the middle of its longest bridge. */
+    private static int[] onRoad(Plan plan, boolean steep) {
+        int[] best = null;
+        double most = 0;
+        if (Landscape.roads() == null) {
+            return null;
+        }
+        for (Landscape.Way way : Landscape.roads().near(-2000, -2000, -1000, -1000).isEmpty() ? Landscape.roads().near(-400, -400, 400, 400) : Landscape.roads().near(-1300, -900, -700, -300)) {
+            int wet = 0;
+            for (int i = 60; i < way.x().length - 60; i++) {
+                int x = way.x()[i];
+                int z = way.z()[i];
+                wet = plan.water(x, z) != Tile.DRY ? wet + 1 : 0;
+                double much = steep ? Math.max(Math.abs(plan.ground(x + 8, z) - plan.ground(x - 8, z)), Math.abs(plan.ground(x, z + 8) - plan.ground(x, z - 8))) : wet;
+                if (much > most) {
+                    most = much;
+                    best = new int[]{x, (int) way.y()[i], z};
+                }
+            }
+        }
+        return best;
+    }
+
+    private static int[] village() {
+        if (Landscape.roads() == null) {
+            return null;
+        }
+        // A road always starts in the middle of a village.
+        Landscape.Way way = Landscape.roads().near(-400, -400, 400, 400).stream().findFirst().orElse(null);
+        return way == null ? null : new int[]{way.x()[0], (int) way.y()[0], way.z()[0]};
     }
 
     private static int[] waterfall(Plan plan) {

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:dirt_path",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone_slab",
+    "minecraft:mossy_cobblestone",
+    "minecraft:sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:cut_sandstone",
+    "minecraft:sandstone_slab",
+    "minecraft:spruce_planks",
+    "minecraft:spruce_slab",
+    "minecraft:oak_slab"
+  ]
+}

@@ -16,9 +16,26 @@ public final class Tile {
     /** Blocks to the nearest water in a river or lake, up to 99. */
     final float[] shore = new float[SIZE * SIZE];
 
+    /** Blocks to the middle of the nearest road, up to 99. Only in finished tiles. */
+    float[] road;
     final float[] swamp = new float[SIZE * SIZE];
     /** The lowest land around each 4 by 4 blocks. Only worked out when someone asks. */
     volatile float[] lowest;
+
+    public double height(int x, int z) {
+        return height[index(x, z)];
+    }
+
+    /** The same land, ready to have roads cut into it. */
+    Tile copy() {
+        Tile copy = new Tile();
+        System.arraycopy(height, 0, copy.height, 0, height.length);
+        System.arraycopy(water, 0, copy.water, 0, water.length);
+        System.arraycopy(shore, 0, copy.shore, 0, shore.length);
+        copy.road = new float[SIZE * SIZE];
+        java.util.Arrays.fill(copy.road, 99);
+        return copy;
+    }
 
     static int index(int x, int z) {
         return (z & SIZE - 1) * SIZE + (x & SIZE - 1);

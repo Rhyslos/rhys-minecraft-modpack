@@ -36,7 +36,7 @@ public class WaterFeature extends Feature<NoneFeatureConfiguration> {
         boolean placed = false;
         for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
             for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
-                int ground = plan.ground(x, z);
+                int ground = plan.top(x, z);
                 int water = plan.water(x, z);
                 if (water == Tile.DRY) {
                     if (plan.shore(x, z) < 3) {

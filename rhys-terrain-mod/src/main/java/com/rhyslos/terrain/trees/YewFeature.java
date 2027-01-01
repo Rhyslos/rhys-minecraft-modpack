@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** One yew, or a small grove of old ones. */
+/** One yew, or a small grove of old ones. They get their place before the other trees, which then grow around them. */
 public class YewFeature extends Feature<NoneFeatureConfiguration> {
     private final boolean grove;
 
@@ -46,6 +46,6 @@ public class YewFeature extends Feature<NoneFeatureConfiguration> {
 
     /** They like slopes and chalky hills, and not mountains. */
     private static boolean isHilly(Plan plan, BlockPos pos) {
-        return plan == null || plan.above(pos.getX(), pos.getZ()) > 5 && plan.trees(pos.getX(), pos.getZ()) > 0.6 && plan.road(pos.getX(), pos.getZ()) > 8;
+        return plan == null || plan.above(pos.getX(), pos.getZ()) > 3 && plan.trees(pos.getX(), pos.getZ()) > 0.6 && plan.road(pos.getX(), pos.getZ()) > 8;
     }
 }

@@ -42,6 +42,8 @@ final class Rivers {
         int[] level;
         /** The level without the small steps, for shaping the valley. */
         double[] smooth;
+        /** The level if waterfalls were steep slopes. */
+        double[] sloping;
         double[] half;
         /** How far to the sides the valley reaches. */
         double valley;
@@ -213,6 +215,14 @@ final class Rivers {
         river.z = new double[points];
         river.smooth = new double[points];
         river.level = levels(from, to, points, river.smooth);
+        river.sloping = new double[points];
+        for (int i = 0; i < points; i++) {
+            // As far to both sides, so the ends still meet the next stretch.
+            int reach = Math.min(8, Math.min(i, points - 1 - i));
+            for (int p = i - reach; p <= i + reach; p++) {
+                river.sloping[i] += river.smooth[p] / (reach * 2 + 1);
+            }
+        }
         river.half = new double[points];
         double wide = half(size);
         double next = Math.max(wide, half(size(to.cellX, to.cellZ)));

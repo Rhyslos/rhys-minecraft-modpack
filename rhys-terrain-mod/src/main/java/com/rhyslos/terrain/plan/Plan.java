@@ -80,6 +80,11 @@ public final class Plan {
         return steep > 6 || road(x, z) < 4 ? 0 : 1 - Noise.ease(shape.treeline() * 0.45, shape.treeline(), above + edge.at(x / 40.0, z / 40.0) * 6);
     }
 
+    /** The same, but decided. Asking again gives the same answer. */
+    public boolean hasTree(int x, int z) {
+        return new Random(Noise.mix(seed ^ x * 0x632BE59BD9B4E019L ^ z * 0xE220A8397B1DCDAFL)).nextDouble() < trees(x, z);
+    }
+
     public double shore(int x, int z) {
         return tile(x, z).shore[Tile.index(x, z)];
     }
@@ -402,7 +407,8 @@ public final class Plan {
             double weight = 1 - ease(0, river.valley, out);
             if (weight > 0) {
                 weights += weight * weight * weight;
-                levels += weight * weight * weight * river.smooth[point];
+                // Right by a waterfall the ground drops with it, and further away it slopes down instead of being a long wall.
+                levels += weight * weight * weight * lerp(ease(2, 20, out), river.smooth[point], river.sloping[point]);
                 strongest = Math.max(strongest, weight);
             }
             if (out < closest || out <= 0 && river.level[point] < level) {

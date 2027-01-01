@@ -1,5 +1,6 @@
 package com.rhyslos.terrain.trees;
 
+import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,10 @@ public class YewFeature extends Feature<NoneFeatureConfiguration> {
         if (!(level instanceof WorldGenRegion)) {
             // From a sapling.
             return BigTrees.placeYew(level, context.origin(), false, random);
+        }
+        if (Terrain.DYNAMIC_TREES) {
+            // That mod grows them itself, from the files in trees/dynamictrees.
+            return false;
         }
         Plan plan = WorldPlan.of(level);
         BlockPos origin = context.origin();

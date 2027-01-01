@@ -1,0 +1,16 @@
+{
+  "family": "wild_yew",
+  "tapering": 0.45,
+  "signal_energy": 11.0,
+  "up_probability": 1,
+  "lowest_branch_height": 2,
+  "growth_rate": 0.4,
+  "soil_longevity": 14,
+  "leaves_properties": "wild_yew",
+  "preferred_climate": "temperate",
+  "climate_tolerance": 0.5,
+  "primitive_sapling": "rhys_terrain:yew_sapling",
+  "lang_overrides": {
+    "seed": "Yew Berries"
+  }
+}

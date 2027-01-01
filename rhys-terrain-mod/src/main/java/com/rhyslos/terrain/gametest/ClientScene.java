@@ -5,6 +5,7 @@ import com.rhyslos.rhylib.scene.Scene;
 import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
+import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.world.WorldPlan;
@@ -13,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +22,7 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,7 +37,7 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river"};
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -106,6 +109,9 @@ public final class ClientScene {
             case 8 -> biome(player.serverLevel(), Biomes.BIRCH_FOREST);
             case 9 -> biome(player.serverLevel(), Biomes.DARK_FOREST);
             case 10 -> yew(player.serverLevel());
+            case 11 -> coast(plan);
+            case 12 -> new int[]{-100, plan.ground(-100, -200), -200};
+            case 13 -> river(plan);
             default -> new int[]{0, 100, 0};
         };
         if (at == null) {
@@ -113,7 +119,7 @@ public final class ClientScene {
             return;
         }
         LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
-        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : now >= 7 ? now == 10 ? 22 : 40 : 130;
+        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 ? 75 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
         // From the side with the lowest land, so nothing is in the way.
         double best = 1e9;
         double turn = 0;
@@ -129,7 +135,7 @@ public final class ClientScene {
         }
         double x = at[0] + Math.sin(turn) * far;
         double z = at[2] + Math.cos(turn) * far;
-        double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : now >= 7 ? at[1] + (now == 10 ? 7 : 26) : at[1] - 10);
+        double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 || now >= 11 ? at[1] + 40 : now >= 7 ? at[1] + (now == 10 ? 7 : 26) : at[1] - 10);
         double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
         player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
     }
@@ -155,7 +161,13 @@ public final class ClientScene {
         if (Landscape.roads() == null) {
             return null;
         }
-        for (Landscape.Way way : Landscape.roads().near(-2000, -2000, -1000, -1000).isEmpty() ? Landscape.roads().near(-400, -400, 400, 400) : Landscape.roads().near(-1300, -900, -700, -300)) {
+        Set<Landscape.Way> ways = new HashSet<>();
+        for (int x = -1400; x <= 600; x += 500) {
+            for (int z = -1400; z <= 600; z += 500) {
+                ways.addAll(Landscape.roads().near(x, z, x + 100, z + 100));
+            }
+        }
+        for (Landscape.Way way : ways) {
             int wet = 0;
             for (int i = 60; i < way.x().length - 60; i++) {
                 int x = way.x()[i];
@@ -232,11 +244,11 @@ public final class ClientScene {
                     var chunk = level.getChunk((middle[0] >> 4) + x, (middle[2] >> 4) + z);
                     for (int i = 0; i < chunk.getSectionsCount(); i++) {
                         var section = chunk.getSection(i);
-                        if (!section.maybeHas(state -> state.is(ModBlocks.YEW_LOG))) {
+                        if (!section.maybeHas(ClientScene::isYew)) {
                             continue;
                         }
                         for (int block = 0; block < 4096; block++) {
-                            if (section.getBlockState(block & 15, block >> 8, block >> 4 & 15).is(ModBlocks.YEW_LOG)) {
+                            if (isYew(section.getBlockState(block & 15, block >> 8, block >> 4 & 15))) {
                                 count++;
                                 BlockPos pos = new BlockPos(chunk.getPos().getBlockX(block & 15), SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i), block >> 8), chunk.getPos().getBlockZ(block >> 4 & 15));
                                 first = first == null ? pos : first;
@@ -248,6 +260,33 @@ public final class ClientScene {
         }
         LogUtils.getLogger().info("rhys_terrain: {} yew logs in the forests, the first at {}", count, first);
         return first == null ? null : new int[]{first.getX(), first.getY(), first.getZ()};
+    }
+
+    /** Ours, or the one Dynamic Trees grows. */
+    private static boolean isYew(BlockState state) {
+        return state.is(ModBlocks.YEW_LOG) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("dynamictrees:wild_yew_branch");
+    }
+
+    private static int[] coast(Plan plan) {
+        for (int x = 0; x < 6000; x += 4) {
+            if (plan.inland(x, 300) < 0 != plan.inland(x + 4, 300) < 0) {
+                return new int[]{x, Shape.SEA, 300};
+            }
+        }
+        return null;
+    }
+
+    /** A bend with no lake close by. */
+    private static int[] river(Plan plan) {
+        for (int x = 200; x < 3000; x += 16) {
+            for (int z = 200; z < 1200; z += 16) {
+                int water = plan.water(x, z);
+                if (water > Shape.SEA && plan.shore(x, z) == 0 && plan.water(x + 20, z) == Tile.DRY && plan.water(x - 20, z) == Tile.DRY && plan.inland(x, z) > 0.1) {
+                    return new int[]{x, water, z};
+                }
+            }
+        }
+        return null;
     }
 
     private static int[] waterfall(Plan plan) {

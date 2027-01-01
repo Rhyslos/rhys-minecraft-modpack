@@ -1,0 +1,7 @@
+{
+  "common_leaves": "wild_yew",
+  "common_species": "wild_yew",
+  "primitive_log": "rhys_terrain:yew_log",
+  "generate_stripped_branch": false,
+  "max_branch_radius": 8
+}

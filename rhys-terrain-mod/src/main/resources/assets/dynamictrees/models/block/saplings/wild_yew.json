@@ -1,0 +1,8 @@
+{
+  "parent": "dynamictrees:block/smartmodel/sapling",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "leaves": "rhys_terrain:block/yew_leaves",
+    "log": "rhys_terrain:block/yew_log"
+  }
+}

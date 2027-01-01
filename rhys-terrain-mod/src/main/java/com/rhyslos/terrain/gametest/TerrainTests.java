@@ -230,6 +230,11 @@ public final class TerrainTests {
     /** A sapling becomes a yew, with leaves that stay on. */
     @GameTest(template = "empty")
     public static void yewSaplingsGrow(GameTestHelper helper) {
+        if (Terrain.DYNAMIC_TREES) {
+            // That mod grows saplings in its own way.
+            helper.succeed();
+            return;
+        }
         // High up, where nothing from the other tests is in the way.
         BlockPos ground = helper.absolutePos(new BlockPos(3, 60, 3));
         var level = helper.getLevel();

@@ -76,6 +76,15 @@ final class Land {
         valleys = new Noise(seed, 31);
     }
 
+    /** What the coast is like here: grass down to the water when it's low, then sand, then rocks, and cliffs when it's high. */
+    double coast(double x, double z) {
+        return coasts.at(x / 460, z / 460);
+    }
+
+    static final double GRASS = -0.2;
+    static final double ROCKS = 0.12;
+    static final double CLIFFS = 0.24;
+
     Place place(double x, double z) {
         Place place = new Place();
         double sea = 2500 * shape.size();
@@ -86,20 +95,28 @@ final class Land {
         double in = place.inland;
         // The lowlands only follow the big shapes of the land. That way there are few dips where rivers would get stuck.
         double big = continents.layers(wx / sea, wz / sea, 2) * 1.5 + 0.11;
-        place.cliff = ease(0.05, 0.3, coasts.at(x / 380, z / 380));
+        double coast = coast(x, z);
+        place.cliff = ease(CLIFFS - 0.05, CLIFFS + 0.05, coast);
+        double rocky = ease(ROCKS, ROCKS + 0.04, coast);
         if (in < 0) {
-            // A shallow edge, a slope, and then the deep.
             double out = -in;
-            place.floor = 61.3 - 9 * ease(0, 0.035, out) - 17 * ease(0.025, 0.14, out) - 21 * ease(0.13, 0.42, out);
+            // A shallow edge by the beaches, and straight down under the cliffs.
+            place.floor = 61.3 - lerp(place.cliff, 8 * ease(0, 0.03, out) + 16 * ease(0.02, 0.1, out), 15 * ease(0, 0.007, out) + 9 * ease(0.01, 0.08, out)) - 22 * ease(0.11, 0.4, out);
+            // Pillars of rock that the sea has left standing.
+            double stack = ease(0.46, 0.6, hills.at(x / 21 + 200, z / 21)) * place.cliff * ease(0.003, 0.007, out) * (1 - ease(0.022, 0.034, out));
+            place.floor = lerp(stack, place.floor, 68 + 12 * hilly.at(x / 40, z / 40 + 90));
         } else {
-            // Either a beach that rises slowly, or a cliff.
-            place.floor = 62.7 + lerp(place.cliff, 3.2 * ease(0, 0.05, in), 13 * ease(0, 0.022, in)) + 32 * ease(-0.1, 1.05, big) * ease(0.02, 0.24, in);
+            // The edge of a cliff is never straight.
+            double edge = in + rough.at(x / 23, z / 23) * 0.0035 * place.cliff;
+            double high = 11 + 24 * ease(-0.35, 0.45, swells.at(x / 260, z / 260 + 30));
+            place.floor = 62.1 + lerp(place.cliff, 3.2 * ease(0, 0.05, in), high * ease(0.0005, 0.008, edge)) + rough.at(x / 9, z / 9) * 1.6 * rocky * ease(0.002, 0.01, in)
+                    + 32 * ease(-0.1, 1.05, big) * ease(0.02, 0.24, in);
         }
 
         // A range follows a winding line, and gets higher the closer you come to it.
         double line = Math.abs(ranges.layers(wx / wide + 7, wz / wide, 2));
-        double near = clamp(1 - line / 0.8, 0, 1);
-        double here = ease(-0.78, -0.28, strength.at(x / (wide * 1.35), z / (wide * 1.35))) * ease(0.02, 0.28, in);
+        double near = clamp(1 - line / 0.72, 0, 1);
+        double here = ease(-0.55, -0.1, strength.at(x / (wide * 1.35), z / (wide * 1.35))) * ease(0.02, 0.28, in);
         place.range = near * here;
         double giant = ease(0, 0.16, epic.at(x / (wide * 2.7), z / (wide * 2.7)) - epicLimit()) * ease(0.5, 0.9, here);
         place.tallest = lerp(giant, shape.peak() * 1.05, shape.epicPeak());
@@ -138,9 +155,15 @@ final class Land {
         return rivers.layers(bentX / BETWEEN, bentZ / BETWEEN, 2);
     }
 
+    /** The bottom of a large river, this far outside its edge. Less than zero is in it. */
+    static double riverBed(Place place, double out) {
+        return Shape.SEA - 1 - Math.min(Math.min(1.2 + place.half * 0.33, 10), -out * 0.5);
+    }
+
     /** Opens a valley around the large rivers. The higher the land is, the wider the valley. */
     private double valley(Place place, double height, double x, double z) {
-        double low = Shape.SEA + 0.8;
+        // Level with the water, so you can walk right out of it. In some places the bank is one block high.
+        double low = Shape.SEA + 0.1 + 0.9 * ease(0.25, 0.45, rough.at(x / 37, z / 37));
         if (height <= low || place.inland < 0) {
             return height;
         }
@@ -150,7 +173,7 @@ final class Land {
         // Gullies and ribs in the sides of deep valleys, so they aren't smooth walls.
         double deep = ease(45, 130, height - low) * ease(4, 40, place.river);
         out += ((gullies.crests(x / 95, z / 95, 3) - 0.38) * reach * 0.42 + rough.layers(x / 24, z / 24, 2) * 7) * deep;
-        return low + Math.min(0.6, Math.max(0, place.river) * 0.1) + (height - low) * ease(0, reach, out);
+        return low + Math.min(0.9, Math.max(0, place.river - 2) * 0.09) + (height - low) * ease(0, reach, out);
     }
 
     /** The height without crests, gullies and shelves, which streams run down. Comes after {@link #height}. */
@@ -168,7 +191,9 @@ final class Land {
         if (place.inland < 0) {
             // Ridges and hollows on the sea floor, and none of them close to the shore.
             double deep = ease(0.03, 0.2, -place.inland);
-            return place.floor + (hills.layers(x / 150, z / 150, 3) * 20 + swells.at(x / 420, z / 420) * 12) * deep;
+            double sea = place.floor + (hills.layers(x / 150, z / 150, 3) * 20 + swells.at(x / 420, z / 420) * 12) * deep;
+            // A river goes on along the bottom until the sea is as deep as the river.
+            return place.river < 0 ? Math.min(sea, riverBed(place, place.river)) : sea;
         }
         // Long swells, hills on top of them, and small knolls. Some areas have a lot, and some are plains.
         double coast = ease(0.015, 0.14, place.inland);
@@ -179,6 +204,9 @@ final class Land {
         // Never far below the lowlands, since that's where the rivers are.
         up = up < 0 ? up * 0.2 : up;
         place.hills = up * coast * lerp(lowland, 0.75, 1);
+        // Here and there the land drops straight down to a lower part, with a wall of rock between.
+        double wall = ease(0.02, 0.3, hilly.at(x / 690 + 40, z / 690)) * ease(0.06, 0.16, place.inland) * lowland;
+        place.hills += 19 * wall * ease(-0.014, 0.014, shelves.at(x / 540 + 20, z / 540) + rough.at(x / 31, z / 31) * 0.016);
         double height = place.floor + place.rise + place.hills;
 
         double steep = ease(0.2, 0.75, place.range);
@@ -198,7 +226,7 @@ final class Land {
             height += ((whole + ease(0.42, 0.95, shifted - whole)) - shifted) * step * some;
         }
         // No puddles of sea in the lowlands.
-        height = Math.max(height, 62.7 + 1.5 * ease(0, 0.06, place.inland));
+        height = Math.max(height, 62.1 + 2.1 * ease(0, 0.06, place.inland));
         // Swamps lie just at the height of the sea, with pools in them.
         height = lerp(place.swamp, height, 62.4 + rough.layers(x / 14, z / 14, 2) * 1.8);
         // The last part up to the sky limit is pressed together, so no peak is cut flat.

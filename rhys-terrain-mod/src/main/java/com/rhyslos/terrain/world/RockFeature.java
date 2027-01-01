@@ -1,6 +1,10 @@
 package com.rhyslos.terrain.world;
 
 import com.rhyslos.terrain.plan.Plan;
+import com.rhyslos.terrain.Terrain;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -16,6 +20,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 /** Earth doesn't stay on steep mountainsides, so they're bare rock. */
 public class RockFeature extends Feature<NoneFeatureConfiguration> {
     private static final int DEEP = 7;
+    /** In data/rhys_terrain/tags/worldgen/biome/forested_slopes.json. */
+    private static final TagKey<Biome> FORESTED = TagKey.create(Registries.BIOME, Terrain.id("forested_slopes"));
 
     public RockFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -38,7 +44,9 @@ public class RockFeature extends Feature<NoneFeatureConfiguration> {
                 int drop = top - Math.min(Math.min(plan.top(x + 1, z), plan.top(x - 1, z)), Math.min(plan.top(x, z + 1), plan.top(x, z - 1)));
                 int slope = Math.max(Math.abs(plan.top(x + 2, z) - plan.top(x - 2, z)), Math.abs(plan.top(x, z + 2) - plan.top(x, z - 2)));
                 int luck = (int) Math.floorMod(Mth.getSeed(x >> 1, 9, z >> 1) >> 16, 3L);
-                boolean steep = slope >= 6 + luck && plan.road(x, z) > 3;
+                // Roots hold the earth in place.
+                int hold = level.getBiome(pos.set(x, top, z)).is(FORESTED) ? 2 : 0;
+                boolean steep = slope >= 6 + hold + luck && plan.road(x, z) > 3;
                 if (!steep && drop < 3) {
                     continue;
                 }

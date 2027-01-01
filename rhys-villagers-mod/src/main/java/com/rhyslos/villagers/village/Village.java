@@ -325,7 +325,7 @@ public class Village {
         if (hasBuilding(Kind.FORGE)) {
             jobs.add(Job.BLACKSMITH);
         }
-        if (hasBuilding(Kind.MARKET)) {
+        if (hasBuilding(Kind.MARKET) || hasBuilding(Kind.CART)) {
             jobs.addAll(List.of(Job.MERCHANT, Job.HUNTER));
         }
         if (hasBuilding(Kind.WATCHTOWER)) {

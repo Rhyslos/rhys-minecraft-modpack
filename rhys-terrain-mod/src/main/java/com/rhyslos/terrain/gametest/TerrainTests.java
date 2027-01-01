@@ -110,7 +110,7 @@ public final class TerrainTests {
         try {
             var registries = helper.getLevel().registryAccess();
             var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(WorldPlan.SETTINGS);
-            var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+            var source = registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(Terrain.WORLD).overworld().orElseThrow().generator().getBiomeSource();
             RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
             var generator = new NoiseBasedChunkGenerator(source, settings);
             LevelHeightAccessor height = LevelHeightAccessor.create(-64, 624);
@@ -140,6 +140,7 @@ public final class TerrainTests {
             LogUtils.getLogger().info("Biomes: {}", biomes);
             int[] patches = patches(map);
             LogUtils.getLogger().info("{} of {} patches of land are smaller than 64 by 64 blocks, and they cover {} of {} squares", patches[0], patches[1], patches[2], map.length);
+            helper.assertTrue(biomes.containsKey("mixed_forest") && biomes.containsKey("stony_shore"), "Something is missing in " + biomes);
             helper.assertTrue(biomes.size() > 15, "Only these biomes: " + biomes);
         } finally {
             WorldPlan.use(before);

@@ -6,8 +6,14 @@
         "type": "minecraft:noise",
         "settings": "rhys_terrain:overworld",
         "biome_source": {
-          "type": "minecraft:multi_noise",
-          "preset": "minecraft:overworld"
+          "type": "rhys_terrain:mountains",
+          "base": {
+            "type": "minecraft:multi_noise",
+            "preset": "minecraft:overworld"
+          },
+          "mixed": "rhys_terrain:mixed_forest",
+          "spruce": "minecraft:taiga",
+          "snowy": "minecraft:snowy_taiga"
         }
       }
     },

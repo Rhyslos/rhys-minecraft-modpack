@@ -224,7 +224,7 @@ public final class VillageEvents {
             // Only where the land was made with the inn in it.
             Kind main = inn.stop().main();
             BlockPos house = inn.buildings().get(main);
-            if (inn.stop().people > 0 && Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(spot, 140) == null && level.isLoaded(house) && hasFloor(level, main.workplace(house).below())) {
+            if (inn.stop().people > 0 && Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(spot, 90) == null && level.isLoaded(house) && (main == Kind.CAMP ? level.getBlockState(Buildings.campfire(house)).is(BlockTags.CAMPFIRES) : hasFloor(level, main.workplace(house).below()))) {
                 openInn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot), inn);
             }
         }

@@ -23,24 +23,29 @@ The plan is made in layers, and each one only looks at the ones above it:
 4. **Roads:** made by the [Villagers mod](villagers.md), which searches for the easiest way through the land.
 5. **Ledges:** the land is cut to fit the roads.
 
-Minecraft builds the land from the plan, with its own caves, ores, biomes and structures.
+Minecraft builds the land from the plan, with its own caves, ores and structures, and its own biomes apart from the forests in the mountains.
 
 ## What's in it right now
 
 | Part | How it is |
 | --- | --- |
 | World height | Open up to 560, instead of 320 |
-| Ordinary mountains | About 115 blocks above the land around them, on about a sixth of the land |
+| Ordinary mountains | About 115 blocks above the land around them, on around a tenth of the land |
 | Really tall ranges | Rare. About 360 blocks above the land, with the highest peaks around 500. |
 | Hills | Most of the land, with some calmer plains in between |
 | Seas | Drop off quickly from the shore, and are about 25 blocks deep in most places and 45 in the deepest |
-| Coasts | Mostly sand all the way to the water, and some with a grassy edge above it |
+| Coasts | Sand, grass down to the water, bare rock, or cliffs up to about 35 blocks high with pillars of rock in the sea below |
 | Large rivers | Wind through the whole land and out into the sea, from small creeks to wide rivers between mountains. Now and then one spreads out into a long lake. Usually within 150 blocks, since that's the safest water to drink. |
 | Streams | Start up in the hills and always reach a large river or the sea |
 | Waterfalls | Where a river drops 12 blocks or more between two bends |
 | Forests | Most wild trees are about as tall as the spruces in a taiga, on a trunk one log thick, and each kind keeps its own look. Only ancient yews have a thick trunk. Near houses and roads they're ordinary, and so are trees from saplings. |
 | Yew | Single trees in forests, mostly where it's hilly, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
-| Trees in the mountains | Get fewer from about 25 blocks up, and stop at 55. None on cliffs. |
+| Forests in the mountains | Spruce forest the highest up, then mixed forest, and then whatever is in the lowlands. Dry mountains stay open. |
+| Mixed Forest | A biome of its own, with spruce, birch, oak and now and then a yew. Only on hillsides. |
+| Treeline | Most trees get fewer from about 25 blocks up and stop at 55. Spruces go on to about 95. None on cliffs. |
+| Inland cliffs | Here and there the lowlands drop straight down about 19 blocks |
+| River banks | Level with the water in most places, so you can walk right out |
+| Springs | No lava out of mountainsides, and only a few with water. Caves are as always. |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
 

@@ -1,4 +1,5 @@
 {
+  "biome.rhys_terrain.mixed_forest": "Mixed Forest",
   "generator.rhys_terrain.rhys_world": "Rhy's World",
   "commands.rhys_terrain.other_world": "This world doesn't use the world type Rhy's World.",
   "commands.rhys_terrain.nothing": "Nothing like that nearby.",

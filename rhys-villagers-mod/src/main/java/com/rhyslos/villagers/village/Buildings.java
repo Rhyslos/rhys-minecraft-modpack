@@ -562,6 +562,11 @@ public final class Buildings {
         }
     }
 
+    /** Where the fire is in a camp. */
+    public static BlockPos campfire(BlockPos origin) {
+        return origin.offset(3, 1, 5);
+    }
+
     /** A tent, a fire and a log to sit on. */
     private void camp() {
         earth();

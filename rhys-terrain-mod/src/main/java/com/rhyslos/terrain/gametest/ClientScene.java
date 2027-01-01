@@ -36,7 +36,7 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-stop", "78-stop"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-stop", "78-stop", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces"};
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -114,6 +114,10 @@ public final class ClientScene {
             case 14 -> river(plan, true);
             case 15 -> fork(plan);
             case 16, 17, 18 -> stop(player.serverLevel(), now - 16);
+            case 19 -> cliffs(plan);
+            case 20 -> biome(player.serverLevel(), ResourceKey.create(Registries.BIOME, Terrain.id("mixed_forest")));
+            case 21 -> mouth(plan);
+            case 22 -> spruces(player.serverLevel(), plan);
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
@@ -122,7 +126,7 @@ public final class ClientScene {
             return;
         }
         LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
-        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now >= 16 ? 42 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
+        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now == 19 || now == 21 || now == 22 ? 80 : now >= 16 ? 42 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
         // From the side with the lowest land, so nothing is in the way.
         double best = 1e9;
         double turn = 0;
@@ -275,6 +279,41 @@ public final class ClientScene {
             for (int z = -1000; z < 1000; z += 50) {
                 if (plan.inland(x, z) > 0.35 && plan.above(x, z) < 5 && plan.above(x + 150, z) < 5 && plan.above(x - 150, z) < 5) {
                     return new int[]{x, plan.ground(x, z), z};
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int[] cliffs(Plan plan) {
+        for (int x = -4000; x < 4000; x += 6) {
+            for (int z = -2000; z < 2000; z += 90) {
+                if (plan.inland(x, z) < 0 && plan.inland(x + 6, z) >= 0 && plan.ground(x + 18, z) > 82 && plan.ground(x + 18, z + 40) > 78) {
+                    return new int[]{x, 72, z};
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int[] mouth(Plan plan) {
+        for (int x = -3000; x < 3000; x += 8) {
+            for (int z = -3000; z < 3000; z += 8) {
+                if (plan.water(x, z) == Shape.SEA && plan.inland(x, z) < 0.01 && plan.water(x + 8, z) == Shape.SEA) {
+                    return new int[]{x, Shape.SEA, z};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** High up, where the forest is still growing. */
+    private static int[] spruces(ServerLevel level, Plan plan) {
+        for (int x = -3000; x < 3000; x += 64) {
+            for (int z = -3000; z < 3000; z += 64) {
+                int y = plan.ground(x, z);
+                if (plan.above(x, z) > 55 && plan.above(x, z) < 75 && level.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, level.getChunkSource().randomState().sampler()).is(Biomes.TAIGA)) {
+                    return new int[]{x, y, z};
                 }
             }
         }

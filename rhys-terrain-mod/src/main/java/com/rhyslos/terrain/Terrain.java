@@ -7,6 +7,7 @@ import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.registry.ModItems;
 import com.rhyslos.terrain.trees.YewFeature;
 import com.rhyslos.terrain.world.FoundationFeature;
+import com.rhyslos.terrain.world.MountainBiomes;
 import com.rhyslos.terrain.world.PlanFunction;
 import com.rhyslos.terrain.world.RockFeature;
 import com.rhyslos.terrain.world.VanillaSurface;
@@ -15,6 +16,7 @@ import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -37,9 +39,11 @@ public class Terrain {
 
     public static final DeferredRegister<MapCodec<? extends DensityFunction>> FUNCTIONS = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, MOD_ID);
     public static final DeferredRegister<MapCodec<? extends SurfaceRules.RuleSource>> SURFACES = DeferredRegister.create(Registries.MATERIAL_RULE, MOD_ID);
+    public static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCES = DeferredRegister.create(Registries.BIOME_SOURCE, MOD_ID);
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MOD_ID);
 
     static {
+        BIOME_SOURCES.register("mountains", () -> MountainBiomes.MAP_CODEC);
         FUNCTIONS.register("plan", () -> PlanFunction.MAP_CODEC);
         SURFACES.register("vanilla", () -> VanillaSurface.MAP_CODEC);
         FEATURES.register("water", WaterFeature::new);
@@ -55,6 +59,7 @@ public class Terrain {
         modBus.addListener(ModItems::addToTabs);
         FUNCTIONS.register(modBus);
         SURFACES.register(modBus);
+        BIOME_SOURCES.register(modBus);
         FEATURES.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, TerrainConfig.SPEC);
 

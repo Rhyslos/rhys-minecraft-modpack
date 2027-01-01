@@ -5,6 +5,7 @@ import com.rhyslos.terrain.trees.BigTrees;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -24,7 +25,7 @@ abstract class TreeFeatureMixin {
             if (plan == null) {
                 return;
             }
-            BigTrees.Result grown = context.random().nextDouble() >= plan.trees(pos.getX(), pos.getZ()) ? BigTrees.Result.NONE : BigTrees.grow(context.level(), plan, pos, context.config(), context.random());
+            BigTrees.Result grown = context.random().nextDouble() >= plan.trees(pos.getX(), pos.getZ(), context.config().trunkProvider.getState(context.random(), pos).is(BlockTags.SPRUCE_LOGS)) ? BigTrees.Result.NONE : BigTrees.grow(context.level(), plan, pos, context.config(), context.random());
             if (grown != BigTrees.Result.ORDINARY) {
                 result.setReturnValue(grown == BigTrees.Result.GROWN);
             }

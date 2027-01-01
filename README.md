@@ -49,7 +49,7 @@ In the game, type `/rhylib help` to open the wiki, with tutorials and a page for
 | `ART.md` | Which placeholder textures have been replaced |
 | `build-setup` | The tools that turn the code into mod files. You never need to open this. |
 
-Every push that changes code builds all mods, plays the tests on a server and starts the game to check for crashes. The finished files are kept for 14 days.
+Every push that changes code builds all mods. The ones that have changed, and the ones they affect, are tested on a server and in the game to check for crashes, and then all of them are tried together. The finished files are kept for 14 days.
 
 Names shown to players are written like *Rhy's Survival Mod*. IDs can't have apostrophes or spaces, so the same mod is `rhys_survival` in the code.
 

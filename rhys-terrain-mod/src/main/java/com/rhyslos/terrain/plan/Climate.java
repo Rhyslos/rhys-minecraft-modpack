@@ -42,7 +42,7 @@ public final class Climate {
         if (inland < -0.17) {
             return -0.6;
         }
-        if (isBeach(x, z)) {
+        if (shore(x, z) != Shore.NONE) {
             return -0.15;
         }
         if (inland < 0) {
@@ -55,6 +55,11 @@ public final class Climate {
     public double erosion(int x, int z) {
         if (isRiver(x, z)) {
             return 0.2;
+        }
+        // Minecraft has stone instead of sand where a coast is this rugged.
+        Shore shore = shore(x, z);
+        if (shore != Shore.NONE) {
+            return shore == Shore.STONE ? -0.5 : 0.15;
         }
         return switch (zone(x, z) % OTHER) {
             case SWAMP -> 0.75;
@@ -71,7 +76,7 @@ public final class Climate {
             return 0;
         }
         int zone = zone(x, z);
-        double far = isBeach(x, z) ? 0.15 : switch (zone % OTHER) {
+        double far = shore(x, z) != Shore.NONE ? 0.15 : switch (zone % OTHER) {
             case PEAKS -> 0.66;
             case FOOTHILLS -> 0.48;
             default -> 0.33;
@@ -81,26 +86,52 @@ public final class Climate {
 
     /** Biomes are only looked up every fourth block, so the nearest bank counts too. Otherwise narrow streams would be missed. */
     private boolean isRiver(int x, int z) {
-        return plan.inland(x, z) >= 0 && (plan.water(x, z) != Tile.DRY || plan.shore(x, z) < 2.5);
+        return plan.inland(x, z) >= 0 && (plan.water(x, z) != Tile.DRY || plan.shore(x, z) < 2.5)
+                // Out on a beach the sand goes all the way to the river.
+                && (shore(x, z) != Shore.SAND || plan.water(x, z) != Tile.DRY && plan.middle(x, z) > 6);
     }
 
-    /** Sand all the way from the water and up to where the land starts to rise. */
-    private boolean isBeach(int x, int z) {
+    private enum Shore {
+        NONE, SAND, STONE
+    }
+
+    /** What's between the land and the sea here. In some places that's nothing, and then there's grass down to the water. */
+    private Shore shore(int x, int z) {
         double inland = plan.inland(x, z);
-        if (inland >= 0) {
-            return inland < 0.05 && plan.height(x, z) < 65.6;
+        if (inland > 0.05 || inland < -0.05) {
+            return Shore.NONE;
         }
-        // Minecraft lets borders between biomes wander a few blocks. The beach goes a bit out into the water, so it's never grass that meets the sea.
-        if (inland > -0.05) {
-            for (int dx = -7; dx <= 7; dx += 7) {
-                for (int dz = -7; dz <= 7; dz += 7) {
-                    if (plan.inland(x + dx, z + dz) >= 0) {
-                        return true;
-                    }
+        double coast = plan.coast(x, z);
+        if (coast < Land.GRASS) {
+            return Shore.NONE;
+        }
+        Shore kind = coast > Land.ROCKS ? Shore.STONE : Shore.SAND;
+        if (inland >= 0) {
+            return inland < 0.009 || coast < Land.CLIFFS && plan.height(x, z) < 65.6 ? kind : Shore.NONE;
+        }
+        // Minecraft lets borders between biomes wander a few blocks, so this goes a bit out into the water.
+        for (int dx = -7; dx <= 7; dx += 7) {
+            for (int dz = -7; dz <= 7; dz += 7) {
+                if (plan.inland(x + dx, z + dz) >= 0) {
+                    return kind;
                 }
             }
         }
-        return false;
+        return Shore.NONE;
+    }
+
+    /** How far up a mountain this is: 0 in the lowlands, 1 on the lower slopes, 2 higher up and 3 at the top. Below zero for water, coasts and swamps. */
+    public int slope(int x, int z) {
+        if (plan.inland(x, z) < 0 || isRiver(x, z) || shore(x, z) != Shore.NONE) {
+            return -1;
+        }
+        return switch (zone(x, z) % OTHER) {
+            case SWAMP -> -1;
+            case FOOTHILLS -> 1;
+            case HIGH -> 2;
+            case PEAKS -> 3;
+            default -> 0;
+        };
     }
 
     private int zone(int x, int z) {

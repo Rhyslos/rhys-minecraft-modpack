@@ -73,11 +73,29 @@ public final class Plan {
         return tile(x, z).swamp[Tile.index(x, z)];
     }
 
-    /** How likely a tree that wanted to grow here gets to, from 0 to 1. */
+    /** See {@link Land#coast}. */
+    double coast(int x, int z) {
+        return land.coast(x, z);
+    }
+
+    /** Spruces grow this much higher up than other trees. */
+    private static final double HARDY = 1.75;
+
     public double trees(int x, int z) {
+        return trees(x, z, false);
+    }
+
+    /** How likely a tree that wanted to grow here gets to, from 0 to 1. Spruces are hardy. */
+    public double trees(int x, int z, boolean hardy) {
         double above = above(x, z);
         double steep = Math.max(Math.abs(height(x + 2, z) - height(x - 2, z)), Math.abs(height(x, z + 2) - height(x, z - 2)));
-        return steep > 6 || road(x, z) < 4 ? 0 : 1 - Noise.ease(shape.treeline() * 0.45, shape.treeline(), above + edge.at(x / 40.0, z / 40.0) * 6);
+        double line = shape.treeline() * (hardy ? HARDY : 1);
+        return steep > (hardy ? 8 : 6) || road(x, z) < 4 ? 0 : 1 - Noise.ease(line * (hardy ? 0.7 : 0.45), line, above + edge.at(x / 40.0, z / 40.0) * 6);
+    }
+
+    /** Blocks from the bank and out to here in a large river. */
+    double middle(int x, int z) {
+        return -land.place(x, z).river;
     }
 
     public double shore(int x, int z) {
@@ -287,7 +305,7 @@ public final class Plan {
                 high = Math.max(high, y);
             }
         }
-        return low < Shape.SEA + 1 ? 999 : high - low;
+        return low < Shape.SEA ? 999 : high - low;
     }
 
     /** The highest water right beside this water, which falls down here. */
@@ -457,7 +475,7 @@ public final class Plan {
         if (wide <= 0) {
             tile.shore[i] = 0;
             tile.water[i] = (short) Shape.SEA;
-            return Shape.SEA - 1 - Math.min(Math.min(1.2 + place.half * 0.33, 10), -wide * 0.5);
+            return Land.riverBed(place, wide);
         }
         tile.shore[i] = (float) clamp(Math.min(closest, wide), 0, 99);
         if (closest <= 0) {
@@ -474,14 +492,14 @@ public final class Plan {
         // Rivers don't shape the sea floor.
         strongest *= ease(0, 0.015, place.inland);
         if (strongest > 0) {
-            double bank = levels / weights + 1 + Math.min(closest, 7) * 0.22;
+            double bank = levels / weights + 0.1 + Math.min(closest, 9) * 0.21;
             double height = lerp(strongest, dry, bank);
             // The ground right beside water is never lower than the water.
             if (closest < 7) {
-                height = Math.max(height, level + 0.6);
+                height = Math.max(height, level);
             }
-            return wide < 4 ? Math.max(height, Shape.SEA + 0.6) : height;
+            return wide < 4 ? Math.max(height, Shape.SEA) : height;
         }
-        return wide < 4 ? Math.max(dry, Shape.SEA + 0.6) : dry;
+        return wide < 4 ? Math.max(dry, Shape.SEA) : dry;
     }
 }

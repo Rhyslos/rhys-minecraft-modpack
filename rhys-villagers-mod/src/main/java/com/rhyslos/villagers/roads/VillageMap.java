@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 
 /**
  * Knows where villages are going to be before the land is made, by asking the world's seed the same way
@@ -99,9 +100,9 @@ public final class VillageMap {
      * @param main whether this is the widest kind
      * @param shared where it's the same road as another one, which then takes care of lamps and such
      * @param fork the point where it leaves the other road, or -1
-     * @param stop the point where there's room for a small stop on the way, or -1
+     * @param stops the points where there are a few buildings. The first is the biggest place, and it's -1 if there isn't one.
      */
-    public record Road(Spot from, Spot to, int[] x, int[] z, float[] y, boolean[] open, boolean[] shared, boolean main, int fork, int stop, int minX, int minZ, int maxX, int maxZ) {
+    public record Road(Spot from, Spot to, int[] x, int[] z, float[] y, boolean[] open, boolean[] shared, boolean main, int fork, int[] stops, int minX, int minZ, int maxX, int maxZ) {
         public int length() {
             return x.length;
         }
@@ -113,11 +114,6 @@ public final class VillageMap {
         /** Steps to the nearest end. */
         public int fromEnd(int i) {
             return Math.min(i, x.length - 1 - i);
-        }
-
-        /** Where there's room for a small stop on the way, or null. */
-        public BlockPos crossroads() {
-            return stop < 0 ? null : new BlockPos(x[stop], 64, z[stop]);
         }
 
         private Landscape.Way way() {
@@ -412,33 +408,49 @@ public final class VillageMap {
         for (int i = ALONE; i < x.length - ALONE && fork < 0; i++) {
             fork = line.shared()[i] != line.shared()[i - 1] ? i : -1;
         }
-        return new Road(from, to, x, z, line.y(), open, line.shared(), isMain(from, to), whole ? fork : -1, whole ? stop(from, to, x, z, fork, older) : -1,
+        return new Road(from, to, x, z, line.y(), open, line.shared(), isMain(from, to), whole ? fork : -1, whole ? stops(from, to, x, z, fork, older) : new int[]{-1},
                 Arrays.stream(x).min().orElse(0), Arrays.stream(z).min().orElse(0), Arrays.stream(x).max().orElse(0), Arrays.stream(z).max().orElse(0));
     }
 
     /** Steps from a village before a fork counts as being out in the wild. */
     private static final int ALONE = 110;
 
-    /** Some forks have a few buildings, and so do some of the longer roads, at the flattest dry place near the middle. Otherwise -1. */
-    private int stop(Spot from, Spot to, int[] x, int[] z, int fork, List<Road> older) {
+    /** Around half the forks have a few buildings, and so do most roads of some length. Long ones have smaller things on the way too. */
+    private int[] stops(Spot from, Spot to, int[] x, int[] z, int fork, List<Road> older) {
         long luck = Math.floorMod(Mth.murmurHash3Mixer((int) (from.hash ^ to.hash >>> 9)), 100L);
-        int best = -1;
-        if (fork >= 0) {
-            best = luck < 40 && uneven(x[fork], z[fork]) < 16 ? fork : -1;
-        } else if (x.length > 420 && luck < 25) {
-            int least = 14;
-            for (int i = x.length / 3; i < x.length * 2 / 3; i += 8) {
-                int uneven = uneven(x[i], z[i]);
-                if (uneven < least) {
-                    least = uneven;
-                    best = i;
+        int big = fork >= 0 && luck < 55 ? flattest(x, z, fork - 50, fork + 50, older) : -1;
+        if (big < 0 && x.length > 300 && luck < 75) {
+            big = flattest(x, z, x.length / 3, x.length * 2 / 3, older);
+        }
+        List<Integer> stops = new ArrayList<>(List.of(big));
+        for (int i = ALONE + 20; i < x.length - ALONE - 60; i += 190) {
+            if (Math.floorMod(Mth.getSeed(x[i], 23, z[i]) >> 18, 100L) < 55 && (big < 0 || Math.abs(big - i - 20) > 150)) {
+                int small = flattest(x, z, i, i + 50, older);
+                if (small >= 0) {
+                    stops.add(small);
                 }
+            }
+        }
+        return stops.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** The flattest dry place on this part of the road, if it's flat enough and there isn't anything close by already. Otherwise -1. */
+    private int flattest(int[] x, int[] z, int first, int last, List<Road> older) {
+        int best = -1;
+        int least = 18;
+        for (int i = Math.max(ALONE, first); i <= Math.min(x.length - ALONE, last); i += 8) {
+            int uneven = uneven(x[i], z[i]);
+            if (uneven < least) {
+                least = uneven;
+                best = i;
             }
         }
         if (best >= 0) {
             for (Road other : older) {
-                if (other.stop >= 0 && Math.hypot(other.x[other.stop] - x[best], other.z[other.stop] - z[best]) < 260) {
-                    return -1;
+                for (int stop : other.stops) {
+                    if (stop >= 0 && Math.hypot(other.x[stop] - x[best], other.z[stop] - z[best]) < 150) {
+                        return -1;
+                    }
                 }
             }
         }
@@ -449,17 +461,17 @@ public final class VillageMap {
     private int uneven(int x, int z) {
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
+        int wet = 0;
         for (int dx = -20; dx <= 20; dx += 10) {
             for (int dz = -20; dz <= 20; dz += 10) {
                 int y = land.ground(x + dx, z + dz);
                 low = Math.min(low, y);
                 high = Math.max(high, y);
-                if (land.water(x + dx, z + dz) != Route.DRY) {
-                    return 99;
-                }
+                // Some water on one side is fine.
+                wet += land.water(x + dx, z + dz) != Route.DRY ? 1 : 0;
             }
         }
-        return high - low;
+        return wet > 8 ? 99 : high - low;
     }
 
     /** Works out the roads around here in the background, long before anyone reaches them. */
@@ -605,7 +617,9 @@ public final class VillageMap {
         SMITHY(2, 2, Kind.FORGE, Kind.HOUSE, Kind.WELL),
         WOODCUTTER(3, 2, Kind.HOUSE, Kind.LOG_PILE, Kind.CAMP),
         SHRINE(3, 0, Kind.SHRINE),
-        CAMP(4, 0, Kind.CAMP, Kind.CART);
+        CAMP(4, 2, Kind.CAMP, Kind.CART);
+
+        private static final Stop[] SMALL = {CAMP, CAMP, LOOKOUT, LOOKOUT, SHRINE, SHRINE, SHRINE, WOODCUTTER};
 
         /** How many there are of this kind, compared with the others. */
         private final int share;
@@ -640,16 +654,18 @@ public final class VillageMap {
     public record Inn(BlockPos middle, Stop stop, Map<Kind, BlockPos> buildings) {
     }
 
-    private Inn inn(Road road) {
-        return inns.computeIfAbsent(link(road.from, road.to), key -> {
-            BlockPos middle = road.crossroads();
+    private Inn inn(Road road, int which) {
+        long link = link(road.from, road.to);
+        return inns.computeIfAbsent(link * 31 + which, key -> {
+            int at = road.stops[which];
+            BlockPos middle = new BlockPos(road.x[at], 64, road.z[at]);
             RandomSource random = RandomSource.create(key);
-            Stop stop = Stop.pick(random);
+            Stop stop = which == 0 ? Stop.pick(random) : Stop.SMALL[random.nextInt(Stop.SMALL.length)];
             Map<Kind, BlockPos> places = new EnumMap<>(Kind.class);
             List<BoundingBox> taken = new ArrayList<>(boxes(road, middle, 50));
-            joined.getOrDefault(key, List.of()).forEach(other -> taken.addAll(boxes(other, middle, 50)));
+            joined.getOrDefault(link, List.of()).forEach(other -> taken.addAll(boxes(other, middle, 50)));
             for (Kind kind : stop.kinds) {
-                int least = 7;
+                int least = 10;
                 BoundingBox found = null;
                 for (int i = 0; i < 200; i++) {
                     double turn = random.nextDouble() * Math.PI * 2;
@@ -684,7 +700,7 @@ public final class VillageMap {
     }
 
     private List<Inn> inns(ChunkPos chunk) {
-        return !VillagersConfig.ROADS.get() ? List.of() : roadsNear(chunk).stream().filter(road -> road.stop >= 0).map(this::inn).filter(inn -> inn.buildings.containsKey(inn.stop.main())).toList();
+        return !VillagersConfig.ROADS.get() ? List.of() : roadsNear(chunk).stream().flatMap(road -> IntStream.range(0, road.stops.length).filter(i -> road.stops[i] >= 0).mapToObj(i -> inn(road, i))).filter(inn -> inn.buildings.containsKey(inn.stop.main())).toList();
     }
 
     public List<Inn> innsNear(BlockPos pos, int radius) {

@@ -195,7 +195,7 @@ Everything below is built. The numbers are first guesses, and most can be change
 - Bridges have railings, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
 - The church, tavern, forge, market and bank are part of the village from the moment its land is made. If there isn't room for one, the villagers build it themselves a few days later. Inns along the road also come with the land.
 - Lanterns on posts stand by the road here and there, and closer together near villages and crossroads.
-- Around four in ten crossroads have a few buildings, and so do some long roads without one. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout, a smithy, a woodcutter, a shrine, and an empty camp.
+- About half the crossroads have a few buildings, and so do most roads of some length. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout, a smithy, a woodcutter, a shrine, and travellers in a camp. Long roads also have smaller ones in between.
 
 **Grand Masters**
 

@@ -17,7 +17,7 @@ public final class TerrainConfig {
             .comment("How common the really tall ranges are. 0 is almost never, and 1 is everywhere.")
             .defineInRange("epicShare", Shape.DEFAULT.epicShare(), 0, 1);
     public static final ModConfigSpec.IntValue TREELINE = BUILDER
-            .comment("How many blocks above the land around it the last trees grow on a mountain.")
+            .comment("How many blocks above the land around it the last trees grow on a mountain. Spruces grow almost twice as high up.")
             .defineInRange("treeline", Shape.DEFAULT.treeline(), 10, 400);
     public static final ModConfigSpec.DoubleValue SIZE = BUILDER
             .comment("How big mountain ranges and seas are. 1 is normal, 0.7 is smaller and closer together, and 2 is twice as wide. Heights and biomes stay the same.")

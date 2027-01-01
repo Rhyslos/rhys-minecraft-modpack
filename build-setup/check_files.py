@@ -186,6 +186,10 @@ for mod, folder in MODS.items():
             # The game puts these together from the effect's name.
             if f'"{key.split(".")[2]}"' not in java[mod]:
                 problem(mod, f'the text {key} is for an effect that does not exist')
+        elif key.startswith('biome.'):
+            space, name = key.split('.')[1:]
+            if not (resources / f'data/{space}/worldgen/biome/{name}.json').exists():
+                problem(mod, f'the text {key} is for a biome that does not exist')
         elif key.startswith('generator.'):
             # The name of a world type.
             space, name = key.split('.')[1:]

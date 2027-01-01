@@ -223,12 +223,17 @@ public final class ClientScene {
                     minecraft.player.getInventory().items.forEach(stack -> com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {}", stack, stack.getComponentsPatch()));
                     throw new IllegalStateException("The anvil should open");
                 }
+                Scene.picture("91-list");
+                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {}", minecraft.screen.getClass(), minecraft.player.getInventory().getItem(4).getComponentsPatch());
                 clickRow(minecraft, 5);
+                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {}", minecraft.screen);
                 nextShape(minecraft);
+                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {}", minecraft.screen);
                 nextShape(minecraft);
             }
             case 314 -> {
                 Scene.picture("91-pick-a-shape");
+                com.mojang.logging.LogUtils.getLogger().info("rhys_combat scene: {} {} {}", minecraft.screen, minecraft.player.getInventory().getItem(4), minecraft.player.getOffhandItem());
                 nextShape(minecraft);
                 nextShape(minecraft);
                 nextShape(minecraft);

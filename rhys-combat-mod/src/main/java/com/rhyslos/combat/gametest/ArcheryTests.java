@@ -72,7 +72,7 @@ public class ArcheryTests {
     @GameTest(template = "empty")
     public static void bowsAreDifferent(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
-        player.getInventory().add(new ItemStack(Items.ARROW, 64));
+        player.getInventory().setItem(10, new ItemStack(Items.ARROW, 64));
         for (BowKind kind : BowKind.values()) {
             double speed = shoot(helper, player, kind, kind.draw).getDeltaMovement().length();
             helper.assertTrue(Math.abs(speed - kind.speed) < 0.35, kind + " shoots at " + speed + " instead of " + kind.speed);
@@ -89,7 +89,7 @@ public class ArcheryTests {
     @GameTest(template = "empty")
     public static void longBowsNotOnHorses(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
-        player.getInventory().add(new ItemStack(Items.ARROW, 64));
+        player.getInventory().setItem(10, new ItemStack(Items.ARROW, 64));
         LivingEntity horse = helper.spawnWithNoFreeWill(EntityType.HORSE, BASE);
         player.startRiding(horse, true);
         for (BowKind kind : BowKind.values()) {
@@ -180,6 +180,8 @@ public class ArcheryTests {
         helper.assertTrue(Quiver.capacity(player) == 40, "it should have room for 40, not " + Quiver.capacity(player));
 
         // Picking up arrows, from the ground and as items.
+        // The last shot is only counted at the end of the tick, or here.
+        Quiver.collect(player, ItemStack.EMPTY);
         int before = Quiver.count(Quiver.worn(player));
         ItemEntity item = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), arrows(ArrowKind.FIRE, 3));
         item.setNoPickUpDelay();

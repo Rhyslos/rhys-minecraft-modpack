@@ -5,6 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -12,12 +15,14 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -40,16 +45,24 @@ import java.util.Locale;
 /** Simple stand-in buildings, in the wood or stone that fits the biome. The door always faces south. */
 public final class Buildings {
     public enum Kind {
-        CHURCH(9, 13, 9), TAVERN(11, 11, 9), FORGE(8, 8, 8), BANK(7, 7, 8), MARKET(11, 6, 5), WATCHTOWER(5, 5, 12), GARRISON(9, 9, 8), HOUSE(7, 7, 8), FIELD(9, 9, 2);
+        CHURCH(9, 13, 9, 4, 3), TAVERN(11, 11, 9, 5, 4), FORGE(8, 8, 8, 4, 5), BANK(7, 7, 8, 3, 4), MARKET(11, 6, 5, 5, 3), WATCHTOWER(5, 5, 12, 2, 6),
+        GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4);
 
         public final int width;
         public final int depth;
         public final int height;
+        /** Where its owner works, from the corner. */
+        private final BlockPos work;
 
-        Kind(int width, int depth, int height) {
+        Kind(int width, int depth, int height, int workX, int workZ) {
             this.width = width;
             this.depth = depth;
             this.height = height;
+            this.work = new BlockPos(workX, 1, workZ);
+        }
+
+        public BlockPos workplace(BlockPos origin) {
+            return origin.offset(work);
         }
 
         public String id() {
@@ -62,33 +75,48 @@ public final class Buildings {
     }
 
     private record Palette(Block planks, Block log, Block stairs, Block slab, Block fence, Block door, Block stone) {
-        static Palette of(Holder<Biome> biome) {
+    }
+
+    /** The wood and stone of a whole village. */
+    public enum Style {
+        PLAIN(new Palette(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.COBBLESTONE)),
+        DESERT(new Palette(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE)),
+        SAVANNA(new Palette(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.TERRACOTTA)),
+        COLD(new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE));
+
+        private final Palette palette;
+
+        Style(Palette palette) {
+            this.palette = palette;
+        }
+
+        public static Style of(Holder<Biome> biome) {
             if (biome.is(Biomes.DESERT) || biome.is(BiomeTags.IS_BADLANDS)) {
-                return new Palette(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE);
+                return DESERT;
             }
             if (biome.is(BiomeTags.IS_SAVANNA)) {
-                return new Palette(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.TERRACOTTA);
+                return SAVANNA;
             }
-            if (biome.is(BiomeTags.IS_TAIGA) || biome.value().coldEnoughToSnow(BlockPos.ZERO.above(64))) {
-                return new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE);
-            }
-            return new Palette(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.COBBLESTONE);
+            return biome.is(BiomeTags.IS_TAIGA) || biome.value().coldEnoughToSnow(BlockPos.ZERO.above(64)) ? COLD : PLAIN;
         }
     }
 
     /** No checks of what the neighbours think, for beds and doors that come in two halves. */
     private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    private final ServerLevel level;
+    private final WorldGenLevel level;
+    /** While the world is being made, only this part of it can be changed. Otherwise null. */
+    private final BoundingBox part;
     private final BlockPos origin;
     private final Palette palette;
     private final Kind kind;
 
-    private Buildings(ServerLevel level, BlockPos origin, Kind kind, BlockPos village) {
+    private Buildings(WorldGenLevel level, BoundingBox part, BlockPos origin, Kind kind, Style style) {
         this.level = level;
+        this.part = part;
         this.origin = origin;
         this.kind = kind;
-        this.palette = Palette.of(level.getBiome(village));
+        this.palette = style.palette;
     }
 
     public static BoundingBox box(Kind kind, BlockPos origin) {
@@ -169,38 +197,61 @@ public final class Buildings {
 
     /** @param village decides the style, so every building in a village matches */
     public static BlockPos build(ServerLevel level, Kind kind, BlockPos origin, BlockPos village) {
-        return new Buildings(level, origin, kind, village).build();
+        new Buildings(level, null, origin, kind, Style.of(level.getBiome(village))).build();
+        // Anyone who stood where the walls are now steps inside.
+        BlockPos inside = kind.workplace(origin);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, AABB.of(box(kind, origin)))) {
+            entity.teleportTo(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
+        }
+        return inside;
+    }
+
+    /** Puts up the part of a building that's in the piece of land being made. Called again for the other parts. */
+    public static void buildPart(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, Style style) {
+        new Buildings(level, part, origin, kind, style).build();
+    }
+
+    private void put(BlockPos pos, BlockState state, int flags) {
+        if (part == null) {
+            level.setBlock(pos, state, flags);
+        } else if (part.isInside(pos)) {
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            if (state.getBlock() instanceof CrossCollisionBlock) {
+                // Fences and windows join up with what's beside them when the land is done.
+                level.getChunk(pos).markPosForPostprocessing(pos);
+            }
+        }
     }
 
     private void set(int x, int y, int z, BlockState state) {
-        level.setBlock(origin.offset(x, y, z), state, Block.UPDATE_ALL);
+        put(origin.offset(x, y, z), state, Block.UPDATE_ALL);
     }
 
     private void set(int x, int y, int z, Block block) {
         set(x, y, z, block.defaultBlockState());
     }
 
-    private BlockPos build() {
+    private void build() {
         // Level the ground: earth below, air above.
         for (int x = 0; x < kind.width; x++) {
             for (int z = 0; z < kind.depth; z++) {
-                for (int y = -1; y > -6 && !level.getBlockState(origin.offset(x, y, z)).isCollisionShapeFullBlock(level, origin.offset(x, y, z)); y--) {
+                for (int y = -1; y > (part == null ? -6 : -14) && !level.getBlockState(origin.offset(x, y, z)).isCollisionShapeFullBlock(level, origin.offset(x, y, z)); y--) {
                     set(x, y, z, Blocks.DIRT);
                 }
                 for (int y = 1; y <= kind.height + 2; y++) {
                     if (!level.getBlockState(origin.offset(x, y, z)).isAir()) {
-                        level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), QUIETLY);
+                        put(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), QUIETLY);
                     }
                 }
                 // The rest of any trees that stood here. Leaves without a trunk fall off by themselves.
                 for (int y = kind.height + 3; y < 32; y++) {
                     if (level.getBlockState(origin.offset(x, y, z)).is(BlockTags.LOGS)) {
-                        level.setBlock(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                        put(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     }
                 }
             }
         }
-        BlockPos work = switch (kind) {
+        switch (kind) {
             case CHURCH -> church();
             case TAVERN -> tavern();
             case FORGE -> forge();
@@ -210,13 +261,7 @@ public final class Buildings {
             case GARRISON -> garrison();
             case HOUSE -> home();
             case FIELD -> field();
-        };
-        // Anyone who stood where the walls are now steps inside.
-        BlockPos inside = origin.offset(work);
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, AABB.of(box(kind, origin)))) {
-            entity.teleportTo(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
         }
-        return inside;
     }
 
     /** Floor, walls, windows, door and a pointed roof. */
@@ -261,34 +306,43 @@ public final class Buildings {
 
     private void door(int x, int z) {
         BlockState door = palette.door.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
-        level.setBlock(origin.offset(x, 1, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), QUIETLY);
-        level.setBlock(origin.offset(x, 2, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), QUIETLY);
+        put(origin.offset(x, 1, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), QUIETLY);
+        put(origin.offset(x, 2, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), QUIETLY);
         // A step to stand on outside, whatever the ground is like there.
         BlockPos step = origin.offset(x, 0, z + 1);
         if (isNatural(level.getBlockState(step)) || level.getBlockState(step).canBeReplaced()) {
-            level.setBlock(step, Blocks.DIRT_PATH.defaultBlockState(), QUIETLY);
+            put(step, Blocks.DIRT_PATH.defaultBlockState(), QUIETLY);
             for (int y = 1; y < 3; y++) {
-                level.setBlock(step.above(y), Blocks.AIR.defaultBlockState(), QUIETLY);
+                put(step.above(y), Blocks.AIR.defaultBlockState(), QUIETLY);
             }
         }
     }
 
     private void sign(int x, int y, int z) {
         BlockPos pos = origin.offset(x, y, z);
-        if (!level.getBlockState(pos).canBeReplaced()) {
+        if (part != null && !part.isInside(pos) || !level.getBlockState(pos).canBeReplaced()) {
             return;
         }
-        level.setBlock(pos, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+        put(pos, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
         if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
-            sign.updateText(text -> text.setMessage(1, kind.title()), true);
+            // Like reading it from a file, because a sign in land that's being made can't tell anyone it has changed.
+            ListTag messages = new ListTag();
+            for (Component line : new Component[]{Component.empty(), kind.title(), Component.empty(), Component.empty()}) {
+                messages.add(StringTag.valueOf(Component.Serializer.toJson(line, level.registryAccess())));
+            }
+            CompoundTag front = new CompoundTag();
+            front.put("messages", messages);
+            CompoundTag tag = new CompoundTag();
+            tag.put("front_text", front);
+            sign.loadWithComponents(tag, level.registryAccess());
         }
     }
 
     /** @param head where the pillow is; the foot points south */
     private void bed(int x, int z) {
         BlockState bed = Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
-        level.setBlock(origin.offset(x, 1, z + 1), bed.setValue(BedBlock.PART, BedPart.FOOT), QUIETLY);
-        level.setBlock(origin.offset(x, 1, z), bed.setValue(BedBlock.PART, BedPart.HEAD), QUIETLY);
+        put(origin.offset(x, 1, z + 1), bed.setValue(BedBlock.PART, BedPart.FOOT), QUIETLY);
+        put(origin.offset(x, 1, z), bed.setValue(BedBlock.PART, BedPart.HEAD), QUIETLY);
     }
 
     private void lantern(int x, int y, int z) {
@@ -302,7 +356,7 @@ public final class Buildings {
         set(x, 1, z, state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH) : state);
     }
 
-    private BlockPos church() {
+    private void church() {
         house(5, palette.stone);
         for (int z = 5; z <= 10; z += 2) {
             for (int x : new int[]{2, 3, 5, 6}) {
@@ -321,10 +375,9 @@ public final class Buildings {
         }
         // The bell that calls everyone in, on a post in front.
         set(kind.width - 2, 1, kind.depth - 3, Blocks.BELL);
-        return new BlockPos(4, 1, 3);
     }
 
-    private BlockPos tavern() {
+    private void tavern() {
         house(4, palette.planks);
         for (int x : new int[]{1, 3, 7, 9}) {
             bed(x, 1);
@@ -341,31 +394,28 @@ public final class Buildings {
         station(6, 1, RhyMods.FARMING, "brewing_barrel", Blocks.BARREL);
         set(4, 1, 1, Blocks.BARREL);
         lantern(4, 2, 1);
-        return new BlockPos(5, 1, 4);
     }
 
-    private BlockPos forge() {
+    private void forge() {
         house(4, palette.stone);
         station(2, 1, RhyMods.BLACKSMITHING, "brick_forge", Blocks.BLAST_FURNACE);
         station(3, 1, RhyMods.BLACKSMITHING, "bellows", Blocks.SMITHING_TABLE);
         station(5, 1, RhyMods.BLACKSMITHING, "crude_furnace", Blocks.FURNACE);
         set(4, 1, 3, Blocks.ANVIL);
         set(1, 1, 3, Blocks.CAULDRON);
-        return new BlockPos(4, 1, 5);
     }
 
-    private BlockPos bank() {
+    private void bank() {
         house(4, Blocks.STONE_BRICKS);
         for (int x = 1; x <= 5; x++) {
             set(x, 1, 3, x == 5 ? palette.slab : palette.planks);
         }
         set(2, 1, 1, Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         lantern(1, 2, 3);
-        return new BlockPos(3, 1, 4);
     }
 
     /** An open stall that three jobs share. */
-    private BlockPos market() {
+    private void market() {
         for (int x = 0; x < kind.width; x++) {
             for (int z = 0; z < kind.depth; z++) {
                 set(x, 0, z, Blocks.DIRT_PATH);
@@ -382,10 +432,9 @@ public final class Buildings {
         set(8, 1, 1, Blocks.SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         lantern(4, 2, 1);
         lantern(6, 2, 1);
-        return new BlockPos(5, 1, 3);
     }
 
-    private BlockPos watchtower() {
+    private void watchtower() {
         for (int x = 0; x < 5; x++) {
             for (int z = 0; z < 5; z++) {
                 boolean edge = x == 0 || x == 4 || z == 0 || z == 4;
@@ -409,29 +458,27 @@ public final class Buildings {
         set(4, 11, 4, Blocks.TORCH);
         door(2, 4);
         sign(3, 2, 5);
-        return new BlockPos(2, 1, 6);
     }
 
-    private BlockPos garrison() {
+    private void garrison() {
         house(4, palette.stone);
         for (int x : new int[]{1, 3, 5, 7}) {
             bed(x, 1);
         }
         set(1, 1, 6, Blocks.TARGET);
         set(7, 1, 6, Blocks.GRINDSTONE);
-        return new BlockPos(4, 1, 5);
     }
 
-    private BlockPos home() {
+    private void home() {
         house(3, palette.planks);
         bed(1, 1);
         bed(5, 1);
         set(3, 1, 1, Blocks.BARREL);
         lantern(3, 2, 1);
-        return new BlockPos(3, 1, 4);
     }
 
-    private BlockPos field() {
+    private void field() {
+        RandomSource random = RandomSource.create(origin.asLong());
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
                 if (x == 0 || x == 8 || z == 0 || z == 8) {
@@ -441,11 +488,10 @@ public final class Buildings {
                 } else {
                     set(x, 0, z, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));
                     CropBlock crop = (CropBlock) (z < 4 ? Blocks.WHEAT : x < 4 ? Blocks.POTATOES : Blocks.CARROTS);
-                    set(x, 1, z, crop.getStateForAge(level.random.nextInt(crop.getMaxAge() + 1)));
+                    set(x, 1, z, crop.getStateForAge(random.nextInt(crop.getMaxAge() + 1)));
                 }
             }
         }
-        return new BlockPos(4, 1, 4);
     }
 
     // Empty workplaces

@@ -4,7 +4,7 @@ A collection of mods that turn Minecraft into a slightly more hardcore survival 
 
 - **Version:** Minecraft Java Edition 1.21.1, with NeoForge 21.1.269 or newer
 - **Played on:** a private server with a few friends
-- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, and Atlas are ready for playtesting. Combat has its armour so far, on its own branch. Magic is planned, but not started.
+- **Status:** in development. Survival, Blacksmithing, Farming and Cooking, Villagers, Music, Atlas, and Terrain are ready for playtesting. Combat has its armour so far, on its own branch. Magic is planned, but not started.
 
 ## The mods
 
@@ -21,6 +21,7 @@ Every mod works on its own, and with some or all of the others. They all run on 
 | Rhy's Villagers Mod | Jobs, trading, dialogue, quests, roads and Grand Masters | [villagers.md](plans/villagers.md) |
 | Rhy's Music Mod | Plays your own songs depending on where you are, and has a music player | [music.md](plans/music.md) |
 | Rhy's Atlas Mod | A book that draws a map by hand of everywhere you walk | [atlas.md](plans/atlas.md) |
+| Rhy's Terrain Mod | A world type with real mountain ranges, rivers that run to the sea, and ledge roads | [terrain.md](plans/terrain.md) |
 
 ## Trying the mods
 
@@ -43,6 +44,7 @@ In the game, type `/rhylib help` to open the wiki, with tutorials and a page for
 | `rhys-villagers-mod` | Rhy's Villagers Mod |
 | `rhys-music-mod` | Rhy's Music Mod. Songs are never in this repo. |
 | `rhys-atlas-mod` | Rhy's Atlas Mod |
+| `rhys-terrain-mod` | Rhy's Terrain Mod |
 | `rhys-combat-mod` | The Combat mod |
 | `rhys-magic-and-combat-mod` | Placeholder textures for both the Combat and the Magic mod so far |
 | `plans` | The design of each mod |
@@ -70,7 +72,8 @@ Estimates, without sounds. Claude makes placeholder textures, and Rhy makes the 
 | Combat, the armour | 107 | 107 | 0 | 0 |
 | Villagers | 22 | 22 | 2 | 15 |
 | Atlas | 9 | 9 | 0 | 0 |
-| **Total** | **794** | **681** | **63** | **16** |
+| Terrain | 5 | 5 | 0 | 0 |
+| **Total** | **799** | **686** | **63** | **16** |
 
 ## Working with the plans
 

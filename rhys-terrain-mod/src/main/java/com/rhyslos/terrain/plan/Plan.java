@@ -1,0 +1,348 @@
+package com.rhyslos.terrain.plan;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+
+import static com.rhyslos.terrain.plan.Noise.clamp;
+import static com.rhyslos.terrain.plan.Noise.ease;
+import static com.rhyslos.terrain.plan.Noise.lerp;
+
+/**
+ * The map of the whole world, worked out from the seed before any land exists.
+ * Nothing in this package knows about Minecraft, so it can be drawn and tested without the game.
+ */
+public final class Plan {
+    private final Shape shape;
+    private final Land land;
+    private final Rivers rivers;
+    private final Noise edge;
+    private final ConcurrentHashMap<Long, Tile> finished = new ConcurrentHashMap<>();
+    private volatile Ways ways;
+    private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
+
+    public Plan(long seed, Shape shape) {
+        this.shape = shape;
+        land = new Land(seed, shape);
+        rivers = new Rivers(seed, shape, land);
+        edge = new Noise(seed, 30);
+    }
+
+    public Shape shape() {
+        return shape;
+    }
+
+    public Tile tile(int x, int z) {
+        long key = (long) Math.floorDiv(x, Tile.SIZE) << 32 | Math.floorDiv(z, Tile.SIZE) & 0xffffffffL;
+        Tile tile = tiles.get(key);
+        if (tile == null) {
+            // Two threads can end up making the same one. That's fine, since they're identical.
+            tile = make(Math.floorDiv(x, Tile.SIZE) * Tile.SIZE, Math.floorDiv(z, Tile.SIZE) * Tile.SIZE);
+            if (tiles.size() > 3000) {
+                tiles.clear();
+                rivers.forget();
+            }
+            tiles.put(key, tile);
+        }
+        return tile;
+    }
+
+    public double height(int x, int z) {
+        return tile(x, z).height[Tile.index(x, z)];
+    }
+
+    public int water(int x, int z) {
+        return tile(x, z).water[Tile.index(x, z)];
+    }
+
+    public double above(int x, int z) {
+        return tile(x, z).above[Tile.index(x, z)];
+    }
+
+    public double inland(int x, int z) {
+        return tile(x, z).inland[Tile.index(x, z)];
+    }
+
+    public double swamp(int x, int z) {
+        return tile(x, z).swamp[Tile.index(x, z)];
+    }
+
+    /** How likely a tree that wanted to grow here gets to, from 0 to 1. */
+    public double trees(int x, int z) {
+        double above = above(x, z);
+        double steep = Math.max(Math.abs(height(x + 2, z) - height(x - 2, z)), Math.abs(height(x, z + 2) - height(x, z - 2)));
+        return steep > 6 || road(x, z) < 4 ? 0 : 1 - Noise.ease(shape.treeline() * 0.45, shape.treeline(), above + edge.at(x / 40.0, z / 40.0) * 6);
+    }
+
+    public double shore(int x, int z) {
+        return tile(x, z).shore[Tile.index(x, z)];
+    }
+
+    /** The highest solid block when the land is finished. */
+    public int top(int x, int z) {
+        return (int) Math.floor(finished(x, z).height[Tile.index(x, z)] + 0.5);
+    }
+
+    /** Blocks to the middle of the nearest road, up to 99. */
+    public double road(int x, int z) {
+        float[] road = finished(x, z).road;
+        return road == null ? 99 : road[Tile.index(x, z)];
+    }
+
+    /** The highest solid block, before there are any roads. */
+    public int ground(int x, int z) {
+        return (int) Math.floor(height(x, z) + 0.5);
+    }
+
+    /** The height without rivers, for looking at a large area without working all of it out. */
+    public int groundQuick(int x, int z) {
+        return (int) Math.round(land.height(land.place(x, z), x, z));
+    }
+
+    /** How high this is above the lowlands, without rivers. */
+    double aboveQuick(int x, int z) {
+        Land.Place place = land.place(x, z);
+        return land.height(place, x, z) - place.floor;
+    }
+
+    double swampQuick(int x, int z) {
+        return land.place(x, z).swamp;
+    }
+
+    /** A place in the same tile where water falls at least this far, as x, y and z of the top, or null. */
+    public int[] waterfall(int x, int z, int drop) {
+        int startX = Math.floorDiv(x, Tile.SIZE) * Tile.SIZE;
+        int startZ = Math.floorDiv(z, Tile.SIZE) * Tile.SIZE;
+        for (int dx = 0; dx < Tile.SIZE; dx++) {
+            for (int dz = 0; dz < Tile.SIZE; dz++) {
+                int here = water(startX + dx, startZ + dz);
+                if (here != Tile.DRY && (fallsFrom(startX + dx, startZ + dz, here) >= here + drop)) {
+                    return new int[]{startX + dx, fallsFrom(startX + dx, startZ + dz, here), startZ + dz};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** How uneven a village here would be, as the difference between the highest and the lowest ground. */
+    public int uneven(int x, int z) {
+        int low = 9999;
+        int high = -9999;
+        for (int dx = -48; dx <= 48; dx += 16) {
+            for (int dz = -48; dz <= 48; dz += 16) {
+                int y = groundQuick(x + dx, z + dz);
+                low = Math.min(low, y);
+                high = Math.max(high, y);
+            }
+        }
+        return low < Shape.SEA + 1 ? 999 : high - low;
+    }
+
+    /** Whether there's any water close to here. */
+    public boolean isWet(int x, int z, int around) {
+        for (int dx = -around; dx <= around; dx += 8) {
+            for (int dz = -around; dz <= around; dz += 8) {
+                if (water(x + dx, z + dz) != Tile.DRY || ground(x + dx, z + dz) < Shape.SEA) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The highest water right beside this water, which falls down here. */
+    public int fallsFrom(int x, int z, int here) {
+        int highest = here;
+        highest = Math.max(highest, water(x + 1, z));
+        highest = Math.max(highest, water(x - 1, z));
+        highest = Math.max(highest, water(x, z + 1));
+        return Math.max(highest, water(x, z - 1));
+    }
+
+    /** The lowest land near here. Minecraft uses this to tell caves from open sky, also beside cliffs. */
+    public double lowest(int x, int z) {
+        Tile tile = tile(x, z);
+        float[] lowest = tile.lowest;
+        int wide = Tile.SIZE / 4;
+        if (lowest == null) {
+            int startX = Math.floorDiv(x, Tile.SIZE) * Tile.SIZE;
+            int startZ = Math.floorDiv(z, Tile.SIZE) * Tile.SIZE;
+            lowest = new float[wide * wide];
+            for (int i = 0; i < lowest.length; i++) {
+                float least = 9999;
+                for (int dx = -24; dx <= 24; dx += 8) {
+                    for (int dz = -24; dz <= 24; dz += 8) {
+                        least = Math.min(least, (float) height(startX + i % wide * 4 + dx, startZ + i / wide * 4 + dz));
+                    }
+                }
+                lowest[i] = least;
+            }
+            tile.lowest = lowest;
+        }
+        return lowest[((z & Tile.SIZE - 1) >> 2) * wide + ((x & Tile.SIZE - 1) >> 2)];
+    }
+
+    /** The land with roads cut into it. This is what Minecraft builds. */
+    public Tile finished(int x, int z) {
+        Ways now = ways;
+        if (now == null) {
+            return tile(x, z);
+        }
+        int startX = Math.floorDiv(x, Tile.SIZE) * Tile.SIZE;
+        int startZ = Math.floorDiv(z, Tile.SIZE) * Tile.SIZE;
+        long key = (long) startX << 32 | startZ & 0xffffffffL;
+        Tile tile = finished.get(key);
+        if (tile == null) {
+            if (!now.isReady()) {
+                return tile(x, z);
+            }
+            List<Way> near = now.near(startX - Cutter.REACH, startZ - Cutter.REACH, startX + Tile.SIZE + Cutter.REACH, startZ + Tile.SIZE + Cutter.REACH);
+            tile = near.isEmpty() ? tile(x, z) : Cutter.cut(this, near, startX, startZ);
+            if (finished.size() > 3000) {
+                finished.clear();
+            }
+            finished.put(key, tile);
+        }
+        return tile;
+    }
+
+    /** Whether the finished land can be trusted to stay the same. */
+    public boolean isSettled() {
+        return ways == null || ways.isReady();
+    }
+
+    /** Who makes the roads, or null. Has to be set before any land is made. */
+    public void setWays(Ways maker) {
+        ways = maker;
+    }
+
+    private Tile make(int startX, int startZ) {
+        Tile tile = new Tile();
+        Arrays.fill(tile.water, Tile.DRY);
+        Rivers.Near near = rivers.near(startX, startZ, startX + Tile.SIZE, startZ + Tile.SIZE);
+        for (int dz = 0; dz < Tile.SIZE; dz++) {
+            for (int dx = 0; dx < Tile.SIZE; dx++) {
+                int x = startX + dx;
+                int z = startZ + dz;
+                int i = Tile.index(x, z);
+                Land.Place place = land.place(x, z);
+                double height = land.height(place, x, z);
+                tile.inland[i] = (float) place.inland;
+                tile.swamp[i] = (float) place.swamp;
+                height = wash(tile, i, near, place, height, x, z);
+                tile.height[i] = (float) height;
+                tile.above[i] = (float) (height - place.floor);
+            }
+        }
+        lip(tile, near, startX, startZ);
+        return tile;
+    }
+
+    /** Right beside the top of a waterfall the ground has to hold the water in. Everywhere else it already does. */
+    private void lip(Tile tile, Rivers.Near near, int startX, int startZ) {
+        Tile beside = new Tile();
+        for (int dz = 0; dz < Tile.SIZE; dz++) {
+            for (int dx = 0; dx < Tile.SIZE; dx++) {
+                int i = Tile.index(startX + dx, startZ + dz);
+                if (tile.water[i] != Tile.DRY || tile.shore[i] > 5) {
+                    continue;
+                }
+                int highest = Shape.SEA;
+                for (int side = 0; side < 4; side++) {
+                    int x = dx + (side == 0 ? 1 : side == 1 ? -1 : 0);
+                    int z = dz + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                    if (x >= 0 && z >= 0 && x < Tile.SIZE && z < Tile.SIZE) {
+                        highest = Math.max(highest, tile.water[Tile.index(startX + x, startZ + z)]);
+                    } else {
+                        // Just outside this tile, so that one place is worked out by itself.
+                        beside.water[0] = Tile.DRY;
+                        Land.Place place = land.place(startX + x, startZ + z);
+                        wash(beside, 0, near, place, land.height(place, startX + x, startZ + z), startX + x, startZ + z);
+                        highest = Math.max(highest, beside.water[0]);
+                    }
+                }
+                if (highest > Shape.SEA && tile.height[i] < highest) {
+                    tile.height[i] = highest + 0.3f;
+                }
+            }
+        }
+    }
+
+    /** Cuts rivers and lakes into the land, and shapes the land around them so it meets the water. */
+    private double wash(Tile tile, int i, Rivers.Near near, Land.Place place, double dry, int x, int z) {
+        double uneven = edge.layers(x / 17.0, z / 17.0, 2) * 2.2;
+        double strongest = 0;
+        double weights = 0;
+        double levels = 0;
+        double closest = 99;
+        int level = 0;
+        double inside = 0;
+        for (Rivers.Stretch river : near.rivers()) {
+            if (x < river.minX - river.valley - 14 || x > river.maxX + river.valley + 14 || z < river.minZ - river.valley - 14 || z > river.maxZ + river.valley + 14) {
+                continue;
+            }
+            double best = 1e18;
+            int point = 0;
+            for (int p = 0; p < river.x.length; p++) {
+                double ox = river.x[p] - x;
+                double oz = river.z[p] - z;
+                double distance = ox * ox + oz * oz;
+                if (distance < best) {
+                    best = distance;
+                    point = p;
+                }
+            }
+            double out = Math.sqrt(best) - river.half[point] - uneven * 0.45;
+            double weight = 1 - ease(0, river.valley, out);
+            if (weight > 0) {
+                weights += weight * weight * weight;
+                levels += weight * weight * weight * river.level[point];
+                strongest = Math.max(strongest, weight);
+            }
+            if (out < closest || out <= 0 && river.level[point] < level) {
+                if (out <= 0 && closest <= 0 && river.level[point] >= level) {
+                    continue;
+                }
+                closest = out;
+                level = river.level[point];
+                inside = river.half[point];
+            }
+        }
+        for (Rivers.Lake lake : near.lakes()) {
+            double out = Math.hypot(x - lake.x(), z - lake.z()) - lake.radius() * (1 + 0.3 * edge.at(x / 60.0, z / 60.0)) - uneven;
+            double weight = 1 - ease(0, 70, out);
+            if (weight > 0) {
+                weights += weight * weight * weight;
+                levels += weight * weight * weight * lake.level();
+                strongest = Math.max(strongest, weight);
+            }
+            if (out < closest) {
+                closest = out;
+                level = lake.level();
+                inside = lake.radius();
+            }
+        }
+        tile.shore[i] = (float) clamp(closest, 0, 99);
+        if (closest <= 0) {
+            double bed = level - 1 - Math.min(Math.min(1.2 + inside * 0.35, 9), -closest * 0.55);
+            // Where a river reaches the sea, the sea floor goes on down.
+            if (place.inland < 0) {
+                return Math.min(dry, level == Shape.SEA ? bed : dry);
+            }
+            tile.water[i] = (short) level;
+            return bed;
+        }
+        // Rivers don't shape the sea floor.
+        strongest *= ease(-0.03, 0.015, place.inland);
+        if (strongest > 0) {
+            double bank = levels / weights + 1 + Math.min(closest, 7) * 0.22;
+            double height = lerp(strongest, dry, bank);
+            // The ground right beside water is never lower than the water.
+            if (closest < 7) {
+                height = Math.max(height, place.inland < 0 ? height : level + 0.6);
+            }
+            return height;
+        }
+        return dry;
+    }
+}

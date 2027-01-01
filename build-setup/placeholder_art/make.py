@@ -5,8 +5,9 @@ import draw
 import recolour
 import magic_combat_villagers as mcv
 import survival_farming_smithing as sfs
+import terrain
 
-for step in (sfs.survival, sfs.farming, sfs.blacksmithing, mcv.combat, mcv.magic, mcv.villagers, armour.combat_armour):
+for step in (sfs.survival, sfs.farming, sfs.blacksmithing, mcv.combat, mcv.magic, mcv.villagers, terrain.terrain, armour.combat_armour):
     before = len(draw.written)
     step()
     print(f'{step.__name__}: {len(draw.written) - before}')

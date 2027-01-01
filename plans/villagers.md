@@ -98,7 +98,7 @@ The mod gets a quest system, and villagers can give quests. Some could be about 
 - **Villages in different states:** some are abandoned, some have been attacked and some are just fine.
 - **Signposts:** show the distances between villages.
 - **Crossroads:** where roads split, there could be a mini village for travellers, with a tavern, a small farm, a guard tower and maybe a hut or two.
-- **Terrain:** the first version uses simple dirt paths and wooden bridges, and skips a road where the land is too rough.
+- **Terrain:** roads search for the easiest way. They go around mountains, climb in bends, and cross rivers where they're narrow. With the [Terrain mod](terrain.md) they also get ledges along mountainsides.
 
 ### Possible buildings
 
@@ -189,8 +189,12 @@ Everything below is built. The numbers are first guesses, and most can be change
 
 **Roads**
 
-- New land gets dirt roads from each village to its nearest two, with wooden bridges and signposts. Cliffs and wide water are skipped, and so is the whole road if too much of it is rough.
-- Some longer roads have a stop halfway, with a tavern, guard tower, field and hut.
+- New land gets roads from each village to its nearest two, with signposts. The road to the nearest one is wider, and the other can join it on the way.
+- Roads never go up faster than one block for every four, with slabs on the half steps. Small bumps are cut away and dips are filled.
+- Packed earth on grass, sandstone in the desert, and cobbles on rock and in snow.
+- Bridges have railings, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
+- The church, tavern, forge, market and bank are part of the village from the moment its land is made. If there isn't room for one, the villagers build it themselves a few days later. Inns along the road also come with the land.
+- Some longer roads have a stop around halfway, where it's flattest, with a tavern, guard tower, field and hut.
 
 **Grand Masters**
 

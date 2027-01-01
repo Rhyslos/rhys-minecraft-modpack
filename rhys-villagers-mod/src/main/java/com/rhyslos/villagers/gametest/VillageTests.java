@@ -652,7 +652,7 @@ public class VillageTests {
         var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
         var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
-        VillageMap map = new VillageMap(1, registries, new NoiseBasedChunkGenerator(source, settings), state, level, true);
+        VillageMap map = new VillageMap(1, registries, new NoiseBasedChunkGenerator(source, settings), state, level, level.getServer().getStructureManager(), true);
         VillageMap.Spot spot = map.nearest(BlockPos.ZERO);
         helper.assertTrue(spot != null, "No villages");
         helper.assertTrue(map.at(spot.center().offset(20, 0, -20), 100).equals(spot), "Can't find it again");
@@ -674,6 +674,8 @@ public class VillageTests {
             helper.assertTrue(road.x()[0] == road.from().center().getX() && Math.abs(road.x()[road.length() - 1] - road.to().center().getX()) <= 1, "The road doesn't reach");
             for (int i = 1; i < road.length(); i++) {
                 helper.assertTrue(Math.abs(road.x()[i] - road.x()[i - 1]) <= 2 && Math.abs(road.z()[i] - road.z()[i - 1]) <= 2, "A hole in the road");
+                helper.assertTrue(Math.abs(road.y()[i] - road.y()[i - 1]) <= 1, "The road goes up too fast");
+                helper.assertTrue(road.open()[i] == road.open()[0], "Only a part of the road is built");
             }
         }
         helper.succeed();

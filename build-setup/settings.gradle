@@ -11,7 +11,7 @@ plugins {
 rootProject.name = 'rhys-minecraft-modpack'
 
 // One name per mod. Each mod is a folder at the top of the repo.
-['rhylib', 'rhys-survival-mod', 'rhys-blacksmithing-mod', 'rhys-farming-and-cooking-mod', 'rhys-villagers-mod', 'rhys-music-mod', 'rhys-atlas-mod', 'rhys-combat-mod'].each { name ->
+['rhylib', 'rhys-survival-mod', 'rhys-blacksmithing-mod', 'rhys-farming-and-cooking-mod', 'rhys-villagers-mod', 'rhys-music-mod', 'rhys-atlas-mod', 'rhys-terrain-mod', 'rhys-combat-mod'].each { name ->
     include name
     project(":${name}").projectDir = file("../${name}")
 }

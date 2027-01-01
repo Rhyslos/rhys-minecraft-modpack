@@ -4,6 +4,7 @@ import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.shared.Cartography;
+import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.rhylib.shared.Places;
 import com.rhyslos.villagers.dialogue.Dialogue;
 import com.rhyslos.villagers.dialogue.DialoguePayload;
@@ -14,6 +15,7 @@ import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.registry.ModFeatures;
 import com.rhyslos.villagers.registry.ModItems;
 import com.rhyslos.villagers.roads.ForAtlases;
+import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.TradePayload;
 import com.rhyslos.villagers.trade.Trading;
@@ -38,6 +40,7 @@ public class Villagers {
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModFeatures.FEATURES.register(modBus);
+        ModFeatures.PIECES.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, VillagersConfig.SPEC);
 
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(ModEntities.VILLAGER.get(), RhyVillager.attributes().build()));
@@ -59,6 +62,7 @@ public class Villagers {
         NeoForge.EVENT_BUS.register(VillageEvents.class);
         Places.add(VillageEvents::placeAt);
         Cartography.add(new ForAtlases());
+        Landscape.setRoads(new VillageMap.ForTerrain());
     }
 
     public static ResourceLocation id(String path) {

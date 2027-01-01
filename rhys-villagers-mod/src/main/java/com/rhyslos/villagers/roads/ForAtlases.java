@@ -6,10 +6,8 @@ import com.rhyslos.villagers.village.Villages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -21,8 +19,7 @@ import java.util.Map;
 
 /** Tells atlases about villages and roads. */
 public final class ForAtlases implements Cartography.Source {
-    /** The road begins this far from the middle of a village, like in the world itself. */
-    private static final int START = 30;
+    private static final int START = VillageMap.START;
 
     @Override
     public List<Cartography.Landmark> landmarks(ServerLevel level, BlockPos near) {
@@ -73,7 +70,7 @@ public final class ForAtlases implements Cartography.Source {
             BlockPos pos = new BlockPos(road.x()[i], 0, road.z()[i]);
             if (level.isLoaded(pos)) {
                 BlockState top = level.getBlockState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).below());
-                if (top.is(Blocks.DIRT_PATH) || top.is(BlockTags.WOODEN_SLABS)) {
+                if (top.is(RoadFeature.ROADS)) {
                     return true;
                 }
             }

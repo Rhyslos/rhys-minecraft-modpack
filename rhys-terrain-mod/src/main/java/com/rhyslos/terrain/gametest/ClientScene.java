@@ -1,0 +1,276 @@
+package com.rhyslos.terrain.gametest;
+
+import com.mojang.logging.LogUtils;
+import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.shared.Landscape;
+import com.rhyslos.terrain.Terrain;
+import com.rhyslos.terrain.plan.Plan;
+import com.rhyslos.terrain.plan.Tile;
+import com.rhyslos.terrain.registry.ModBlocks;
+import com.rhyslos.terrain.world.WorldPlan;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Flies to the best places in a world of our own type and takes pictures. */
+@EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
+public final class ClientScene {
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew"};
+    private static final List<int[]> FORESTS = new ArrayList<>();
+    private static int step = -1;
+    private static int waited;
+    /** Finding the next place can take the server a while. */
+    private static volatile boolean moving;
+
+    private ClientScene() {
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event) {
+        int time = Scene.tick(Terrain.MOD_ID, Terrain.WORLD, true);
+        if (time < 40) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (moving) {
+            return;
+        }
+        waited++;
+        if (step < 0) {
+            Scene.run("gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "time set 3000");
+            minecraft.options.renderDistance().set(10);
+            minecraft.options.hideGui = true;
+            minecraft.options.cloudStatus().set(CloudStatus.OFF);
+            Scene.server(player -> player.setGameMode(GameType.SPECTATOR));
+            next();
+        } else if (step == NAMES.length) {
+            minecraft.stop();
+        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 195 && minecraft.levelRenderer.hasRenderedAllSections()) {
+            LogUtils.getLogger().info("rhys_terrain: {} after {} ticks with {} chunks", NAMES[step], waited, loaded(minecraft));
+            Scene.picture(NAMES[step]);
+            next();
+        }
+    }
+
+    private static int loaded(Minecraft minecraft) {
+        int count = 0;
+        for (int x = -9; x <= 9; x++) {
+            for (int z = -9; z <= 9; z++) {
+                count += minecraft.level.getChunkSource().hasChunk(minecraft.player.chunkPosition().x + x, minecraft.player.chunkPosition().z + z) ? 1 : 0;
+            }
+        }
+        return count;
+    }
+
+    private static void next() {
+        step++;
+        waited = 0;
+        int now = step;
+        moving = true;
+        Scene.server(player -> {
+            goTo(player, now);
+            moving = false;
+        });
+    }
+
+    private static void goTo(ServerPlayer player, int now) {
+        Plan plan = WorldPlan.current().plan();
+        int[] at = switch (now) {
+            case 0 -> highest(plan, -1100, -500, 700);
+            case 1 -> waterfall(plan);
+            case 2 -> lake(plan);
+            case 3 -> onRoad(plan, true);
+            case 4 -> village(player.serverLevel());
+            case 5 -> onRoad(plan, false);
+            case 6 -> highest(plan, 0, 0, 7000);
+            case 7 -> biome(player.serverLevel(), Biomes.FOREST);
+            case 8 -> biome(player.serverLevel(), Biomes.BIRCH_FOREST);
+            case 9 -> biome(player.serverLevel(), Biomes.DARK_FOREST);
+            case 10 -> yew(player.serverLevel());
+            default -> new int[]{0, 100, 0};
+        };
+        if (at == null) {
+            LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
+            return;
+        }
+        LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
+        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 ? 75 : now >= 7 ? now == 10 ? 22 : 40 : 130;
+        // From the side with the lowest land, so nothing is in the way.
+        double best = 1e9;
+        double turn = 0;
+        for (double t = 0; t < Math.PI * 2; t += Math.PI / 8) {
+            double height = 0;
+            for (int d = 10; d <= far; d += 10) {
+                height = Math.max(height, plan.ground((int) (at[0] + Math.sin(t) * d), (int) (at[2] + Math.cos(t) * d)) - (now == 1 || now == 3 ? 0 : at[1] * 0.2));
+            }
+            if (height < best) {
+                best = height;
+                turn = t;
+            }
+        }
+        double x = at[0] + Math.sin(turn) * far;
+        double z = at[2] + Math.cos(turn) * far;
+        double y = Math.max(plan.ground((int) x, (int) z) + 12, now == 1 ? at[1] + 4 : now == 3 || now == 5 ? at[1] + 18 : now == 2 || now == 4 ? at[1] + 40 : now >= 7 ? at[1] + (now == 10 ? 7 : 26) : at[1] - 10);
+        double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
+        player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
+    }
+
+    private static int[] highest(Plan plan, int centerX, int centerZ, int around) {
+        int[] best = {0, 0, 0};
+        int step = Math.max(8, around / 250);
+        for (int x = centerX - around; x <= centerX + around; x += step) {
+            for (int z = centerZ - around; z <= centerZ + around; z += step) {
+                int y = plan.groundQuick(x, z);
+                if (y > best[1]) {
+                    best = new int[]{x, y, z};
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Where a road crosses the steepest mountainside nearby, or the middle of its longest bridge. */
+    private static int[] onRoad(Plan plan, boolean steep) {
+        int[] best = null;
+        double most = 0;
+        if (Landscape.roads() == null) {
+            return null;
+        }
+        for (Landscape.Way way : Landscape.roads().near(-2000, -2000, -1000, -1000).isEmpty() ? Landscape.roads().near(-400, -400, 400, 400) : Landscape.roads().near(-1300, -900, -700, -300)) {
+            int wet = 0;
+            for (int i = 60; i < way.x().length - 60; i++) {
+                int x = way.x()[i];
+                int z = way.z()[i];
+                wet = plan.water(x, z) != Tile.DRY ? wet + 1 : 0;
+                double much = steep ? Math.max(Math.abs(plan.ground(x + 8, z) - plan.ground(x - 8, z)), Math.abs(plan.ground(x, z + 8) - plan.ground(x, z - 8))) : wet;
+                if (much > most) {
+                    most = much;
+                    best = new int[]{x, (int) way.y()[i], z};
+                }
+            }
+        }
+        return best;
+    }
+
+    private static int[] village(ServerLevel level) {
+        if (Landscape.roads() == null) {
+            return null;
+        }
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        // A road always goes from the middle of one village to another.
+        int real = 0;
+        int all = 0;
+        int[] best = null;
+        Set<Landscape.Way> ways = new HashSet<>();
+        for (int x = -4000; x <= 4000; x += 500) {
+            for (int z = -4000; z <= 4000; z += 500) {
+                ways.addAll(Landscape.roads().near(x, z, x + 100, z + 100));
+            }
+        }
+        for (Landscape.Way way : ways) {
+            for (int i : new int[]{0, way.x().length - 1}) {
+                boolean there = level.getChunk(way.x()[i] >> 4, way.z()[i] >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet().stream()
+                        .anyMatch(start -> start.getValue().isValid() && structures.wrapAsHolder(start.getKey()).is(StructureTags.VILLAGE));
+                all++;
+                real += there ? 1 : 0;
+                if (!there) {
+                    LogUtils.getLogger().info("rhys_terrain: no village at {} {} {} in {}", way.x()[i], way.y()[i], way.z()[i], level.getChunkSource().getGenerator().getBiomeSource()
+                            .getNoiseBiome(way.x()[i] >> 2, (int) way.y()[i] >> 2, way.z()[i] >> 2, level.getChunkSource().randomState().sampler()).unwrapKey().orElse(null));
+                }
+                if (there && (best == null || way.y()[i] > best[1])) {
+                    best = new int[]{way.x()[i], (int) way.y()[i], way.z()[i]};
+                }
+            }
+        }
+        LogUtils.getLogger().info("rhys_terrain: {} of {} road ends are in a real village", real, all);
+        if (real < all) {
+            throw new IllegalStateException(all - real + " of " + all + " road ends are where there's no village");
+        }
+        return best;
+    }
+
+    private static int[] biome(ServerLevel level, ResourceKey<Biome> wanted) {
+        var found = level.findClosestBiome3d(biome -> biome.is(wanted), new BlockPos(0, 80, 0), 5000, 64, 64);
+        if (found == null) {
+            return null;
+        }
+        // A bit further in than the very edge.
+        BlockPos pos = found.getFirst();
+        int x = pos.getX() + Integer.signum(pos.getX()) * 50;
+        int z = pos.getZ() + Integer.signum(pos.getZ()) * 50;
+        int[] at = {x, WorldPlan.current().plan().top(x, z), z};
+        FORESTS.add(at);
+        return at;
+    }
+
+    /** Looks for one that grew by itself, in the land made for the other pictures. */
+    private static int[] yew(ServerLevel level) {
+        BlockPos first = null;
+        int count = 0;
+        for (int[] middle : FORESTS) {
+            for (int x = -9; x <= 9; x++) {
+                for (int z = -9; z <= 9; z++) {
+                    var chunk = level.getChunk((middle[0] >> 4) + x, (middle[2] >> 4) + z);
+                    for (int i = 0; i < chunk.getSectionsCount(); i++) {
+                        var section = chunk.getSection(i);
+                        if (!section.maybeHas(state -> state.is(ModBlocks.YEW_LOG))) {
+                            continue;
+                        }
+                        for (int block = 0; block < 4096; block++) {
+                            if (section.getBlockState(block & 15, block >> 8, block >> 4 & 15).is(ModBlocks.YEW_LOG)) {
+                                count++;
+                                BlockPos pos = new BlockPos(chunk.getPos().getBlockX(block & 15), SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i), block >> 8), chunk.getPos().getBlockZ(block >> 4 & 15));
+                                first = first == null ? pos : first;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        LogUtils.getLogger().info("rhys_terrain: {} yew logs in the forests, the first at {}", count, first);
+        return first == null ? null : new int[]{first.getX(), first.getY(), first.getZ()};
+    }
+
+    private static int[] waterfall(Plan plan) {
+        for (int x = -2000; x < 2000; x += Tile.SIZE) {
+            for (int z = -2000; z < 2000; z += Tile.SIZE) {
+                int[] found = plan.waterfall(x, z, 18);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int[] lake(Plan plan) {
+        for (int x = -1500; x < 1500; x += 32) {
+            for (int z = -1500; z < 1500; z += 32) {
+                int water = plan.water(x, z);
+                if (water > 66 && plan.water(x + 24, z) == water && plan.water(x - 24, z) == water && plan.water(x, z + 24) == water) {
+                    return new int[]{x, water, z};
+                }
+            }
+        }
+        return null;
+    }
+}

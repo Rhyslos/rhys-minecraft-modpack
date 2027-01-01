@@ -829,6 +829,16 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `mob_effect/freezing.png`
 - [ ] `mob_effect/hot.png`
 
+## rhys-terrain-mod
+
+**0 of 5** placeholder textures replaced.
+
+- [ ] `block/yew_leaves.png`
+- [ ] `block/yew_log.png`
+- [ ] `block/yew_log_top.png`
+- [ ] `block/yew_planks.png`
+- [ ] `block/yew_sapling.png`
+
 ## rhys-villagers-mod
 
 **0 of 25** placeholder textures replaced.

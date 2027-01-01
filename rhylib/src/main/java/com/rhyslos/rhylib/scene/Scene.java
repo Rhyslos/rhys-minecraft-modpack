@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 import java.io.File;
@@ -31,6 +33,11 @@ public final class Scene {
 
     /** @param natural a normal world with villages instead of a flat one */
     public static int tick(String modId, boolean natural) {
+        return tick(modId, natural ? WorldPresets.NORMAL : WorldPresets.FLAT, natural);
+    }
+
+    /** @param preset the world type, for mods that have their own */
+    public static int tick(String modId, ResourceKey<WorldPreset> preset, boolean natural) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!modId.equals(System.getProperty("rhys.scene"))) {
             return -1;
@@ -40,7 +47,7 @@ public final class Scene {
             minecraft.createWorldOpenFlows().createFreshLevel("scene-" + System.currentTimeMillis(),
                     new LevelSettings("scene", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                     new WorldOptions(1, natural, false),
-                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(natural ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
+                    registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions(),
                     minecraft.screen);
         }
         return minecraft.player == null || minecraft.getSingleplayerServer() == null ? -1 : ++time;

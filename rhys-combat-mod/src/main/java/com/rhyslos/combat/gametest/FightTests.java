@@ -131,6 +131,11 @@ public class FightTests {
             others[i].setTarget(victims[i]);
             Fight.cut(others[i], false);
         }
+        // They'd rather have the player.
+        helper.onEachTick(() -> {
+            others[0].setTarget(victims[0]);
+            others[1].setTarget(victims[1]);
+        });
         helper.runAfterDelay(14, () -> {
             helper.assertTrue(lost(near) > 4 && lost(far) > 4, "it should go through both, and they lost " + lost(near) + " and " + lost(far));
             helper.assertTrue(lost(beside) == 0, "a thrust isn't wide");

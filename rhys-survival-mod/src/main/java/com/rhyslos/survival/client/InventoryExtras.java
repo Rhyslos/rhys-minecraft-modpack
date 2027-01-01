@@ -3,11 +3,13 @@ package com.rhyslos.survival.client;
 import com.google.common.collect.Ordering;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.bags.BagItem;
 import com.rhyslos.survival.bags.BagSlot;
 import com.rhyslos.survival.bags.Bags;
 import com.rhyslos.survival.registry.ModEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -20,6 +22,7 @@ import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,6 +54,15 @@ public final class InventoryExtras {
             String text = slot.kind == Bags.Kind.BACKPACK ? "tooltip.rhys_survival.empty_backpack" : "tooltip.rhys_survival.empty_pouch";
             event.getGuiGraphics().renderTooltip(Minecraft.getInstance().font, lines(Component.translatable(text)), Optional.empty(), event.getMouseX(), event.getMouseY());
         }
+    }
+
+    @SubscribeEvent
+    public static void explainBag(ItemTooltipEvent event) {
+        if (!(event.getItemStack().getItem() instanceof BagItem)) {
+            return;
+        }
+        boolean worn = Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen && screen.getSlotUnderMouse() instanceof BagSlot slot && slot.getItem() == event.getItemStack();
+        event.getToolTip().addAll(lines(worn ? Component.translatable("tooltip.rhys_survival.look_in_bag", Component.keybind("key.rhys_survival.bags")) : Component.translatable("tooltip.rhys_survival.wear_bag")));
     }
 
     /** Right-clicking a bag you wear looks inside it. */

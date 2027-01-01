@@ -14,7 +14,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,8 +27,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -36,7 +42,10 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /** The rules for fighting with two-handed weapons. Skeletons follow the same ones as players. */
@@ -45,6 +54,7 @@ public final class Fight {
     public static final ResourceLocation CUT = Combat.id("cut");
     public static final ResourceLocation HEAVY = Combat.id("heavy");
     public static final ResourceLocation DODGE = Combat.id("dodge");
+    public static final ResourceLocation THROW = Combat.id("throw");
     /** Your stamina, from 0 to 100. Below zero means you're exhausted, and have that much back. */
     public static final ResourceLocation STAMINA = Combat.id("stamina");
 
@@ -52,7 +62,6 @@ public final class Fight {
     public static final float HEAVY_FROM = 0.25F;
     /** The distance of a dodge, tick by tick. */
     private static final double[] DODGE_STEPS = {0.5, 0.5, 0.42, 0.33, 0.22, 0.13};
-    private static final int PARRY_TICKS = 5;
     private static final int STAGGERED_BY_PARRY = 30;
     private static final float WEAK_SPEED = 0.65F;
     /** Skeletons are slower than you, so you can see what's coming. */
@@ -81,6 +90,16 @@ public final class Fight {
                 tell(player, fighter, false);
             }
         });
+        PlayerActions.handle(THROW, (player, nothing) -> {
+            Fighter fighter = Fighter.of(player);
+            if (canThrow(player)) {
+                player.stopUsingItem();
+                wind(player);
+                tell(player, fighter, false);
+            } else {
+                tell(player, fighter, true);
+            }
+        });
         PlayerActions.handle(DODGE, (player, direction) -> {
             if (player.isAlive() && !player.isSpectator() && canDodge(player, Fighter.of(player))) {
                 player.stopUsingItem();
@@ -91,14 +110,15 @@ public final class Fight {
     }
 
     private static boolean canFight(LivingEntity fighter) {
-        return fighter.isAlive() && !fighter.isSpectator() && TwoHanded.isHeldBy(fighter);
+        return fighter.isAlive() && !fighter.isSpectator() && Weapons.isHeldBy(fighter);
     }
 
     // Starting on something. These run on both sides, so your own game doesn't have to wait for an answer.
 
     private static void hold(LivingEntity entity, Fighter fighter) {
-        if (entity.getMainHandItem().getItem() instanceof TwoHanded weapon) {
-            fighter.hold(weapon.style());
+        Style style = Weapons.style(entity);
+        if (style != null) {
+            fighter.hold(style);
         }
     }
 
@@ -127,6 +147,35 @@ public final class Fight {
         }
         fighter.set(Move.HEAVY, fighter.speed(), fighter.age());
         spend(attacker, (CombatConfig.HEAVY_STAMINA.get().floatValue() - CombatConfig.CUT_STAMINA.get().floatValue()) * fighter.style().stamina);
+    }
+
+    public static boolean canThrow(Player player) {
+        return canFight(player) && player.getMainHandItem().getItem() instanceof Spear && !Fighter.of(player).isBusy() && !isExhausted(player);
+    }
+
+    /** Starts to throw a spear. */
+    public static void wind(LivingEntity thrower) {
+        Fighter fighter = Fighter.of(thrower);
+        hold(thrower, fighter);
+        fighter.set(Move.THROW, 1);
+        spend(thrower, CombatConfig.HEAVY_STAMINA.get().floatValue() * fighter.style().stamina);
+    }
+
+    private static void letGo(ServerLevel level, LivingEntity thrower, Fighter fighter) {
+        ItemStack spear = thrower.getMainHandItem();
+        float damage = (float) thrower.getAttributeValue(Attributes.ATTACK_DAMAGE) * fighter.move().damage * (1 + charge(thrower) * 0.5F);
+        boolean keeps = thrower.hasInfiniteMaterials();
+        ItemStack thrown = spear.copyWithCount(1);
+        thrown.hurtAndBreak(1, level, null, broken -> {
+        });
+        ThrownSpear flying = new ThrownSpear(level, thrower, thrown.isEmpty() ? spear.copyWithCount(1) : thrown, damage);
+        flying.pickup = keeps ? AbstractArrow.Pickup.CREATIVE_ONLY : thrower instanceof Player && !thrown.isEmpty() ? AbstractArrow.Pickup.ALLOWED : AbstractArrow.Pickup.DISALLOWED;
+        flying.shootFromRotation(thrower, thrower.getXRot(), thrower.getYHeadRot(), 0, 2, 0.6F);
+        level.addFreshEntity(flying);
+        if (!keeps) {
+            spear.shrink(1);
+        }
+        sound(thrower, SoundEvents.TRIDENT_THROW.value(), 0.9F);
     }
 
     public static boolean canDodge(Player player, Fighter fighter) {
@@ -188,7 +237,7 @@ public final class Fight {
             return;
         }
         Fighter fighter = Fighter.known(entity);
-        if (fighter == null && !TwoHanded.isHeldBy(entity)) {
+        if (fighter == null && !Weapons.isHeldBy(entity)) {
             return;
         }
         fighter = Fighter.of(entity);
@@ -197,15 +246,16 @@ public final class Fight {
         Style before = fighter.style();
         hold(entity, fighter);
         // You can't start with one weapon and go on with another.
-        if (fighter.move().isSwing() && (!TwoHanded.isHeldBy(entity) || before != fighter.style())) {
+        if (fighter.move().isSwing() && (!Weapons.isHeldBy(entity) || before != fighter.style())) {
             fighter.set(Move.GUARD, 1);
         }
-        boolean blocking = entity.isUsingItem() && entity.getUseItem().getItem() instanceof TwoHanded;
+        boolean blocking = Weapons.isBlocking(entity);
         if (blocking && !fighter.isBusy() && fighter.move() != Move.BLOCK && fighter.move() != Move.PARRY) {
             int waited = fighter.sinceBlock;
             fighter.set(Move.BLOCK, 1);
-            // Tapping it again and again only blocks.
-            fighter.blockedFor = waited < 10 ? PARRY_TICKS + 1 : 0;
+            // Tapping it again and again only blocks. Skeletons and guards never parry, because then you could never know.
+            boolean parries = entity instanceof Player || fighter.style().isTwoHanded() && !(entity instanceof AbstractSkeleton);
+            fighter.blockedFor = waited < 10 || !parries ? fighter.style().parryTicks() + 1 : 0;
         } else if (!blocking && fighter.move() == Move.BLOCK) {
             fighter.set(Move.GUARD, 1);
         }
@@ -216,7 +266,7 @@ public final class Fight {
         if (here) {
             carry(entity, fighter, move, forward, age);
         }
-        if (TwoHanded.isHeldBy(entity) && move != Move.GUARD) {
+        if (Weapons.isHeldBy(entity) && move != Move.GUARD) {
             // The whole body faces where you look.
             entity.yBodyRot = Mth.approachDegrees(entity.yBodyRot, entity.getYHeadRot(), 25);
         }
@@ -262,6 +312,10 @@ public final class Fight {
 
     private static void strike(ServerLevel level, LivingEntity attacker, Fighter fighter) {
         Move move = fighter.move();
+        if (move == Move.THROW) {
+            letGo(level, attacker, fighter);
+            return;
+        }
         sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
         ItemStack sword = attacker.getMainHandItem();
         boolean hit = false;
@@ -425,9 +479,13 @@ public final class Fight {
         }
         boolean heavy = theirs != null && theirs.move() == Move.HEAVY;
         if (close && fighter.move() == Move.BLOCK && !heavy && isInFront(victim, attacker)) {
-            if (fighter.blockedFor <= PARRY_TICKS) {
+            if (fighter.blockedFor <= fighter.style().parryTicks()) {
                 event.setCanceled(true);
                 parry(victim, fighter, attacker);
+                return;
+            }
+            if (fighter.style() == Style.SHIELD) {
+                // The shield itself does the rest. See onShield.
                 return;
             }
             // An axe is hard to stop.
@@ -439,6 +497,59 @@ public final class Fight {
             }
         } else if (fighter.isStaggered()) {
             event.setAmount(event.getAmount() * CombatConfig.STAGGER_BONUS.get().floatValue());
+        }
+    }
+
+    /** A shield stops everything but heavy hits, and arrows too. But it costs you stamina. */
+    @SubscribeEvent
+    public static void onShield(LivingShieldBlockEvent event) {
+        LivingEntity victim = event.getEntity();
+        Fighter fighter = Fighter.known(victim);
+        if (!event.getBlocked() || fighter == null || fighter.style() != Style.SHIELD || !Weapons.isHeldBy(victim) || victim.level().isClientSide) {
+            return;
+        }
+        Fighter theirs = event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker ? Fighter.known(attacker) : null;
+        boolean heavy = theirs != null && theirs.move() == Move.HEAVY;
+        spend(victim, Mth.clamp(event.getBlockedDamage() * fighter.style().blocking, 4, 30) * (isAxe(theirs) ? 1.8F : 1));
+        if (heavy) {
+            event.setBlockedDamage(event.getBlockedDamage() * 0.5F);
+        }
+        if (fighter.exhausted) {
+            // It's knocked aside.
+            if (victim instanceof Player player) {
+                player.getCooldowns().addCooldown(player.getUseItem().getItem(), 40);
+            }
+            stagger(victim, 20);
+        }
+    }
+
+    /** No blocking in the middle of a swing, or when you're exhausted. A plain sword isn't made for it, so it has to be told how long. */
+    @SubscribeEvent
+    public static void onRaise(LivingEntityUseItemEvent.Start event) {
+        LivingEntity entity = event.getEntity();
+        boolean shield = event.getItem().getItem() instanceof ShieldItem;
+        boolean sword = !(event.getItem().getItem() instanceof TwoHanded) && event.getItem().is(ItemTags.SWORDS);
+        if (!shield && !sword || !Weapons.isHeldBy(entity)) {
+            return;
+        }
+        if (entity instanceof Player && (Fighter.of(entity).isBusy() || isExhausted(entity))) {
+            event.setCanceled(true);
+        } else if (sword) {
+            event.setDuration(72000);
+        }
+    }
+
+    /** With an empty other hand you can block with a normal sword. */
+    @SubscribeEvent
+    public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (event.getHand() != InteractionHand.MAIN_HAND || Weapons.style(player) != Style.ONE_HANDED || !player.getOffhandItem().isEmpty() || event.getItemStack().getUseDuration(player) > 0) {
+            return;
+        }
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        if (player.isUsingItem()) {
+            event.setCancellationResult(InteractionResult.CONSUME);
+            event.setCanceled(true);
         }
     }
 
@@ -463,7 +574,7 @@ public final class Fight {
     /** With this sword it's the swing that hits, and not the click. */
     @SubscribeEvent
     public static void onClick(AttackEntityEvent event) {
-        if (TwoHanded.isHeldBy(event.getEntity())) {
+        if (event.getEntity().getMainHandItem().getItem() instanceof TwoHanded) {
             event.setCanceled(true);
         }
     }

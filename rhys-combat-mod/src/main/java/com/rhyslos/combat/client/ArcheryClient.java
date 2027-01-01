@@ -83,6 +83,7 @@ public final class ArcheryClient {
 
     @SubscribeEvent
     public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.THROWN_SPEAR.get(), ThrownSpearRenderer::new);
         ModEntities.ARROWS.forEach((kind, type) -> event.registerEntityRenderer(type.get(), context -> new Renderer(context, kind)));
     }
 

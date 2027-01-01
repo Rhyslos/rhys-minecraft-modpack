@@ -8,6 +8,8 @@ import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
 import com.rhyslos.combat.fight.SkeletonArms;
 import com.rhyslos.combat.fight.Style;
+import com.rhyslos.combat.fight.ThrownSpear;
+import com.rhyslos.combat.fight.Weapons;
 import com.rhyslos.combat.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -61,6 +63,9 @@ public class FightTests {
     public static void movesMakeSense(GameTestHelper helper) {
         for (Style style : Style.values()) {
             for (Move move : Move.values()) {
+                if (move == Move.THROW && style != Style.SPEAR) {
+                    continue;
+                }
                 String name = style + " " + move;
                 Moves.Timing timing = Moves.timing(style, move);
                 helper.assertTrue(timing.wind() <= timing.hit() && timing.hit() <= timing.follow() && timing.follow() <= timing.end(), name + " has its times mixed up");
@@ -140,6 +145,83 @@ public class FightTests {
             helper.assertTrue(lost(near) > 4 && lost(far) > 4, "it should go through both, and they lost " + lost(near) + " and " + lost(far));
             helper.assertTrue(lost(beside) == 0, "a thrust isn't wide");
             helper.assertTrue(lost(victims[0]) > 0 && lost(victims[0]) < lost(victims[1]) * 0.7F, "up close it did " + lost(victims[0]) + ", and " + lost(victims[1]) + " at a distance");
+            helper.succeed();
+        });
+    }
+
+    /** It flies, hurts, and can be picked up again. */
+    @GameTest(template = "empty")
+    public static void throwingASpear(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 0).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        LivingEntity far = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 6));
+        helper.assertTrue(Fight.canThrow(player), "a spear can be thrown");
+        Fight.wind(player);
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(lost(far) > 7, "it did " + lost(far));
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "the spear should have left the hand");
+            List<ThrownSpear> lying = helper.getLevel().getEntitiesOfClass(ThrownSpear.class, player.getBoundingBox().inflate(10));
+            helper.assertTrue(lying.size() == 1, "there should be one spear, not " + lying.size());
+            lying.getFirst().shakeTime = 0;
+            lying.getFirst().playerTouch(player);
+            helper.assertTrue(player.getInventory().countItem(ModItems.SPEARS.get(ArmourMetal.IRON).get()) == 1, "it should be picked up again");
+            helper.succeed();
+        });
+    }
+
+    /** A shield stops everything but heavy hits, a plain sword some of it, and both can parry. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void swordAndShield(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.IRON_SWORD);
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        look(player, 0);
+        player.doTick();
+        Mob attacker = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 3));
+        hold(attacker, ModItems.SWORDS.get(ArmourMetal.IRON).get());
+        helper.onEachTick(() -> {
+            attacker.setTarget(player);
+            look(attacker, 180);
+            look(player, 0);
+        });
+        helper.assertTrue(Weapons.style(player) == Style.SHIELD, "it's a sword and a shield");
+        // You can't be hurt right after you join.
+        helper.runAfterDelay(70, () -> player.startUsingItem(InteractionHand.OFF_HAND));
+        helper.runAfterDelay(74, () -> {
+            attacker.doHurtTarget(player);
+            helper.assertTrue(lost(player) == 0 && Fighter.of(attacker).isStaggered(), "it should be a parry, and it's " + Fighter.of(player).move());
+        });
+        helper.runAfterDelay(115, () -> {
+            helper.assertTrue(Fighter.of(player).move() == Move.BLOCK, "it should still be blocking");
+            attacker.doHurtTarget(player);
+            helper.assertTrue(lost(player) == 0 && Fighter.of(player).stamina < Fighter.FULL, "a shield stops all of it, and it lost " + lost(player) + " with " + Fighter.of(player).stamina + " stamina");
+            attacker.setPos(helper.absoluteVec(new BlockPos(3, 0, 3).getCenter().add(0, 0.5, 0)));
+            Fight.cut(attacker, false);
+            Fight.heavy(attacker);
+        });
+        helper.runAfterDelay(145, () -> {
+            helper.assertTrue(lost(player) > 1, "a heavy hit should get through a shield, and it did " + lost(player));
+            player.stopUsingItem();
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            player.startUsingItem(InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.isUsingItem() && Weapons.isBlocking(player), "a plain sword should block too");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void normalSwords(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.IRON_SWORD);
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 3));
+        LivingEntity beside = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(4, 1, 2));
+        Fight.cut(player, false);
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(lost(front) > 4 && lost(beside) > 4, "it did " + lost(front) + " and " + lost(beside));
             helper.succeed();
         });
     }
@@ -336,6 +418,7 @@ public class FightTests {
                 helper.assertTrue(bows > 80 && bows < 160, "4 of 10 should have a bow, and " + bows + " of 300 have");
                 helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("battle_axe")), "some should have an axe: " + found);
                 helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("spear")), "some should have a spear: " + found);
+                helper.assertTrue(found.containsKey("iron_sword") || found.containsKey("copper_sword"), "some should have a sword and a shield: " + found);
             }
         }
         helper.succeed();

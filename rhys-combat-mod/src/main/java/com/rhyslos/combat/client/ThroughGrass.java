@@ -2,7 +2,7 @@ package com.rhyslos.combat.client;
 
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.fight.Fight;
-import com.rhyslos.combat.fight.TwoHanded;
+import com.rhyslos.combat.fight.Weapons;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.BlockTags;
@@ -31,7 +31,7 @@ public final class ThroughGrass {
     public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (!event.isAttack() || player == null || minecraft.level == null || TwoHanded.isHeldBy(player) || !(minecraft.hitResult instanceof BlockHitResult block) || block.getType() != HitResult.Type.BLOCK) {
+        if (!event.isAttack() || player == null || minecraft.level == null || Weapons.isHeldBy(player) || !(minecraft.hitResult instanceof BlockHitResult block) || block.getType() != HitResult.Type.BLOCK) {
             return;
         }
         BlockState state = minecraft.level.getBlockState(block.getBlockPos());

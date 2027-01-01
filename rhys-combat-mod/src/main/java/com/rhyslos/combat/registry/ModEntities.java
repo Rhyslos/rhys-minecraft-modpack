@@ -3,6 +3,7 @@ package com.rhyslos.combat.registry;
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.archery.ArrowKind;
 import com.rhyslos.combat.archery.CombatArrow;
+import com.rhyslos.combat.fight.ThrownSpear;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -22,6 +23,9 @@ public final class ModEntities {
                     .sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).build(kind.id())));
         }
     }
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownSpear>> THROWN_SPEAR = ENTITIES.register("thrown_spear", () -> EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC)
+            .sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).build("thrown_spear"));
 
     private ModEntities() {
     }

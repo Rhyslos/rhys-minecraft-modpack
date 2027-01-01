@@ -45,7 +45,8 @@ public final class Moves {
         try (Reader reader = new InputStreamReader(Objects.requireNonNull(Moves.class.getResourceAsStream(path), path), StandardCharsets.UTF_8)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             for (Move move : Move.values()) {
-                JsonObject one = json.getAsJsonObject(move.id());
+                // Only the spear can be thrown.
+                JsonObject one = json.getAsJsonObject(json.has(move.id()) ? move.id() : Move.GUARD.id());
                 Timing timing = new Timing(one.get("wind").getAsFloat(), one.get("hit").getAsFloat(), one.get("follow").getAsFloat(), one.get("end").getAsFloat(), one.has("tilt"));
                 moves.put(move, new Data(timing, channels(one), channels(one.getAsJsonObject("fp"))));
             }
@@ -149,6 +150,10 @@ public final class Moves {
         public Vector3f footR;
         /** How far behind the right hand the left one is, along the shaft. Below zero is in front. */
         public float left = 4.6F;
+        /** Where the left hand is when it isn't on the weapon, or null. */
+        public Vector3f leftHand;
+        /** Where the shield points, or null. */
+        public Vector3f face;
         /** How the head moves along in first person. */
         public Vector3f look = new Vector3f();
 
@@ -171,6 +176,8 @@ public final class Moves {
             pose.footL = new Vector3f(footL).lerp(other.footL, u);
             pose.footR = new Vector3f(footR).lerp(other.footR, u);
             pose.left = left + (other.left - left) * u;
+            pose.leftHand = leftHand == null || other.leftHand == null ? other.leftHand : new Vector3f(leftHand).lerp(other.leftHand, u);
+            pose.face = face == null || other.face == null ? other.face : turn(face, other.face, u);
             pose.look = new Vector3f(look).lerp(other.look, u);
             return pose;
         }
@@ -190,6 +197,12 @@ public final class Moves {
         pose.plane = vector(hands.get("plane"), time);
         if (hands.containsKey("left")) {
             pose.left = at(hands.get("left"), time)[0];
+        }
+        if (hands.containsKey("handL")) {
+            pose.leftHand = vector(hands.get("handL"), time);
+        }
+        if (hands.containsKey("face")) {
+            pose.face = direction(hands.get("face"), time);
         }
         // The feet stand still on the ground while the body moves on.
         pose.footL = vector(data.body.get("footL"), time).sub(0, 0, step);

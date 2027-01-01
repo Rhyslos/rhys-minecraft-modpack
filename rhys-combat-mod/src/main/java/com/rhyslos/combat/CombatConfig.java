@@ -51,7 +51,7 @@ public final class CombatConfig {
             .comment("How hard skeletons with a two-handed sword hit, compared to you.")
             .defineInRange("skeletonSwordDamage", 0.75, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue SKELETON_MELEE = BUILDER
-            .comment("How many normal skeletons fight up close instead of with a bow. Half of those have a two-handed sword, and the rest a battle axe or a spear.")
+            .comment("How many normal skeletons fight up close instead of with a bow. They have a two-handed sword, a battle axe, a spear or a sword and shield.")
             .defineInRange("skeletonsUpClose", 0.6, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue WITHER_SWORDS = BUILDER
             .comment("How many wither skeletons carry one of our weapons.")

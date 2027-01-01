@@ -11,6 +11,7 @@ import com.rhyslos.combat.armour.Part;
 import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.armour.Piece;
 import com.rhyslos.combat.client.ArcheryClient;
+import com.rhyslos.combat.client.FightClient;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.registry.ModComponents;
 import com.rhyslos.combat.registry.ModItems;
@@ -503,7 +504,78 @@ public final class ClientScene {
                 minecraft.options.keyAttack.setDown(false);
             }
             case 1192 -> Scene.picture("113e-after-the-spin");
-            case 1220 -> minecraft.stop();
+            case 1200 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+                });
+            }
+            case 1220 -> {
+                Scene.picture("114-sword-and-shield");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1226 -> Scene.picture("114b-cut");
+            case 1229 -> Scene.picture("114c-after");
+            case 1250 -> minecraft.options.keyUse.setDown(true);
+            case 1262 -> {
+                Scene.picture("114d-block");
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+            }
+            case 1266 -> {
+                Scene.picture("115-block-first-person");
+                minecraft.options.keyUse.setDown(false);
+            }
+            case 1280 -> {
+                Scene.picture("115b-first-person");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1287 -> Scene.picture("115c-cut");
+            case 1310 -> Scene.server(player -> player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH)));
+            case 1325 -> {
+                Scene.picture("116-sword-and-torch");
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            }
+            case 1330 -> {
+                Scene.picture("116b-sword-and-torch");
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                // A normal sword still cuts grass.
+                Scene.run("tp @a 0.5 -60 0.5 0 35", "setblock 0 -60 1 short_grass");
+            }
+            case 1345 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1355 -> {
+                if (!minecraft.level.getBlockState(new net.minecraft.core.BlockPos(0, -60, 1)).isAir()) {
+                    throw new IllegalStateException("A normal sword should cut grass when there's nobody around");
+                }
+                Scene.run("tp @a 0.5 -60 0 0 -6");
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPEARS.get(ArmourMetal.STEEL).get()));
+                    player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                });
+            }
+            case 1375 -> KeyMapping.click(FightClient.THROW.getKey());
+            case 1384 -> Scene.picture("117-throwing");
+            case 1388 -> Scene.picture("117b-spear-in-the-air");
+            case 1395 -> Scene.run("tp @a 0.5 -60 0 0 8", "summon rhys_combat:thrown_spear 0.5 -58 3 {item:{id:\"rhys_combat:steel_spear\",count:1},Motion:[0.0,-0.5,0.3]}");
+            case 1420 -> {
+                Scene.picture("118-spear-in-the-ground");
+                Scene.server(player -> {
+                    if (player.getMainHandItem().getItem() == ModItems.SPEARS.get(ArmourMetal.STEEL).get()) {
+                        throw new IllegalStateException("The spear should have been thrown");
+                    }
+                    Skeleton skeleton = EntityType.SKELETON.create(player.serverLevel());
+                    skeleton.moveTo(0.5, -60, 6, 180, 0);
+                    skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                    skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                    player.level().addFreshEntity(skeleton);
+                    skeleton.setTarget(player);
+                });
+            }
+            case 1440 -> Scene.picture("119-skeleton-with-a-shield");
+            case 1455 -> Scene.picture("119b");
+            case 1470 -> Scene.picture("119c");
+            case 1480 -> minecraft.stop();
             default -> {
             }
         }

@@ -7,7 +7,8 @@ import com.rhyslos.combat.fight.Fight;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
-import com.rhyslos.combat.fight.TwoHanded;
+import com.rhyslos.combat.fight.Style;
+import com.rhyslos.combat.fight.Weapons;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerStats;
 import net.minecraft.client.KeyMapping;
@@ -18,6 +19,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,6 +41,7 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = Combat.MOD_ID, value = Dist.CLIENT)
 public final class FightClient {
     public static final KeyMapping DODGE = new KeyMapping("key.rhys_combat.dodge", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.gameplay");
+    public static final KeyMapping THROW = new KeyMapping("key.rhys_combat.throw", GLFW.GLFW_KEY_G, "key.categories.gameplay");
     /** Aim further up or down than this, and you stab. */
     private static final float STAB_ANGLE = 32;
     private static final ResourceLocation BAR = Combat.id("hud/stamina_bar_background");
@@ -46,6 +53,8 @@ public final class FightClient {
     private static int wanted;
     /** Whether the button has been down since this cut started. */
     private static boolean held;
+    /** Whether this click is for breaking a block. */
+    private static boolean digging;
 
     private FightClient() {
     }
@@ -53,17 +62,37 @@ public final class FightClient {
     @SubscribeEvent
     public static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(DODGE);
+        event.register(THROW);
     }
 
     private static boolean isStab(LocalPlayer player) {
         return Math.abs(player.getXRot()) > STAB_ANGLE;
     }
 
+    /** A normal sword still cuts grass and breaks blocks, as long as there's nobody to fight. */
+    private static boolean isDigging(LocalPlayer player) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (Weapons.style(player).isTwoHanded() || minecraft.hitResult == null || minecraft.hitResult.getType() != HitResult.Type.BLOCK || Fighter.of(player).isSwinging()) {
+            return false;
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getViewVector(1);
+        return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(6), other -> other != player && other.isAlive() && other.isPickable() && other != player.getVehicle()).stream()
+                .noneMatch(other -> other.getBoundingBox().inflate(0.3).clip(eye, eye.add(look.scale(4))).isPresent()
+                        || other instanceof Enemy && look.dot(other.getEyePosition().subtract(eye).normalize()) > 0.3 && player.hasLineOfSight(other));
+    }
+
     /** With this sword a click is a cut, and never a punch or digging. */
     @SubscribeEvent
     public static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (event.isAttack() && player != null && TwoHanded.isHeldBy(player)) {
+        if (event.isAttack() && player != null && Weapons.isHeldBy(player)) {
+            if (!wasDown) {
+                digging = isDigging(player);
+            }
+            if (digging) {
+                return;
+            }
             event.setCanceled(true);
             event.setSwingHand(false);
             clicked |= !wasDown;
@@ -79,11 +108,12 @@ public final class FightClient {
         }
         Fighter fighter = Fighter.of(player);
         boolean down = minecraft.options.keyAttack.isDown() && minecraft.screen == null;
-        if (!TwoHanded.isHeldBy(player) || player.isSpectator()) {
+        if (!Weapons.isHeldBy(player) || player.isSpectator()) {
             wanted = 0;
             held = false;
         } else {
-            if (clicked || down && !wasDown) {
+            digging &= down;
+            if (clicked || down && !wasDown && !digging) {
                 wanted = 9;
                 held = true;
             }
@@ -99,7 +129,7 @@ public final class FightClient {
                     wanted = 0;
                 }
             }
-            if (held && fighter.move().isSwing() && fighter.move() != Move.HEAVY && !fighter.weak && fighter.isWindingUp() && fighter.time() >= Fight.HEAVY_FROM) {
+            if (held && fighter.move().isSwing() && fighter.move() != Move.HEAVY && fighter.move() != Move.THROW && !fighter.weak && fighter.isWindingUp() && fighter.time() >= Fight.HEAVY_FROM) {
                 held = false;
                 Fight.heavy(player);
                 PlayerActions.send(Fight.HEAVY, 0);
@@ -107,6 +137,13 @@ public final class FightClient {
         }
         wasDown = down;
         clicked = false;
+        while (THROW.consumeClick()) {
+            if (Fight.canThrow(player)) {
+                player.stopUsingItem();
+                Fight.wind(player);
+                PlayerActions.send(Fight.THROW, 0);
+            }
+        }
         while (DODGE.consumeClick()) {
             if (Fight.canDodge(player, fighter)) {
                 int direction = (int) (Mth.atan2(-player.input.leftImpulse, player.input.forwardImpulse) * Mth.RAD_TO_DEG);
@@ -145,11 +182,15 @@ public final class FightClient {
     public static void onHands(RenderHandEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || !TwoHanded.isHeldBy(player)) {
+        if (player == null || !Weapons.isHeldBy(player)) {
+            return;
+        }
+        if (event.getHand() == InteractionHand.OFF_HAND && Weapons.style(player) == Style.ONE_HANDED) {
+            // A torch, or anything else, the normal way.
             return;
         }
         event.setCanceled(true);
-        if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && !player.isInvisible() && minecraft.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer) {
+        if (event.getHand() == InteractionHand.MAIN_HAND && !player.isInvisible() && minecraft.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer) {
             PlayerModel<?> model = renderer.getModel();
             FightModel.drawHands(event.getPoseStack(), event.getMultiBufferSource(), player, model, Fighter.of(player), event.getPartialTick(), event.getPackedLight());
         }
@@ -160,7 +201,7 @@ public final class FightClient {
     public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || !minecraft.options.getCameraType().isFirstPerson() || !TwoHanded.isHeldBy(player) || !CombatClientConfig.CAMERA_MOVES.get()) {
+        if (player == null || !minecraft.options.getCameraType().isFirstPerson() || !Weapons.isHeldBy(player) || !CombatClientConfig.CAMERA_MOVES.get()) {
             return;
         }
         Fighter fighter = Fighter.of(player);
@@ -178,7 +219,7 @@ public final class FightClient {
         boolean experience = event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR);
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (!experience && !event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || player == null || !TwoHanded.isHeldBy(player) || player.hasInfiniteMaterials() || player.isSpectator()) {
+        if (!experience && !event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || player == null || !Weapons.isHeldBy(player) || player.hasInfiniteMaterials() || player.isSpectator()) {
             return;
         }
         event.setCanceled(true);

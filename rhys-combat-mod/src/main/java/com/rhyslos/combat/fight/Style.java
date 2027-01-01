@@ -1,6 +1,6 @@
 package com.rhyslos.combat.fight;
 
-/** What makes the two-handed weapons different. They share the same moves, but each has its own timing and look. */
+/** What makes the weapons different. They share the same moves, but each has its own timing and look. */
 public enum Style {
     SWORD("two_handed_sword", "two_handed", 1, 1, 1, 0.02F, 15, 27, 2.5F),
     /**
@@ -12,7 +12,11 @@ public enum Style {
      * Keeps them away. Two long sweeps and a deep lunge, and a whole turn for the heavy hit. It reaches the furthest, but
      * the shaft does little to someone who's already close. Only the turn pushes them away. Made for riding.
      */
-    SPEAR("spear", "spear", 1.35F, 0.85F, 1, 0.05F, 24, 33, 3);
+    SPEAR("spear", "spear", 1.35F, 0.85F, 1, 0.05F, 24, 33, 3),
+    /** A normal sword with a shield. Quick, and made for staying alive. The shield stops everything, and it's easier to parry with. */
+    SHIELD("sword_and_shield", "", 0.9F, 0.75F, 0.8F, 0.02F, 11, 20, 1.5F),
+    /** A normal sword and nothing else. You can block with the blade, as long as the other hand is empty. */
+    ONE_HANDED("sword", "", 0.9F, 0.65F, 0.8F, 0.02F, 11, 20, 3);
 
     /** The file in assets/rhys_combat/fight. */
     public final String moves;
@@ -28,6 +32,16 @@ public enum Style {
     public final int trailTo;
     /** How much stamina blocking with it costs, for each half heart. */
     public final float blocking;
+
+    /** Held in both hands, so there's no room for anything else. */
+    public boolean isTwoHanded() {
+        return this == SWORD || this == AXE || this == SPEAR;
+    }
+
+    /** How many ticks you have to parry after you start blocking. */
+    public int parryTicks() {
+        return this == SHIELD ? 8 : 5;
+    }
 
     /** Whether this goes straight ahead, and hits everyone in a line. */
     public boolean thrusts(Move move) {

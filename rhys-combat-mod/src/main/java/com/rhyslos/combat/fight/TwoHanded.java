@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,10 +21,6 @@ public interface TwoHanded {
     Style style();
 
     ArmourMetal metal();
-
-    static boolean isHeldBy(LivingEntity fighter) {
-        return fighter.getMainHandItem().getItem() instanceof TwoHanded;
-    }
 
     static Item.Properties properties(ArmourMetal metal) {
         return metal == ArmourMetal.MITHRIL || metal == ArmourMetal.SINANITE || metal == ArmourMetal.NETHERITE ? new Item.Properties().fireResistant() : new Item.Properties();

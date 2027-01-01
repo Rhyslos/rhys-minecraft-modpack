@@ -5,11 +5,14 @@ import com.rhyslos.combat.archery.BowKind;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.RhyMods;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -62,12 +65,23 @@ public final class SkeletonArms {
         return switch (random.nextInt(4)) {
             case 0 -> ModItems.BATTLE_AXES.get(metal).get();
             case 1 -> ModItems.SPEARS.get(metal).get();
+            case 2 -> plainSword(metal);
             default -> ModItems.SWORDS.get(metal).get();
         };
+    }
+
+    /** The sword from Minecraft or the Blacksmithing mod. */
+    private static Item plainSword(ArmourMetal metal) {
+        Item sword = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(metal == ArmourMetal.IRON ? "minecraft" : RhyMods.BLACKSMITHING, metal.id() + "_sword"));
+        return sword == Items.AIR ? Items.IRON_SWORD : sword;
     }
 
     private static void give(AbstractSkeleton skeleton, Item weapon, double chance) {
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapon));
         skeleton.setDropChance(EquipmentSlot.MAINHAND, (float) chance);
+        if (!(weapon instanceof TwoHanded) && !(weapon instanceof BowItem)) {
+            skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            skeleton.setDropChance(EquipmentSlot.OFFHAND, (float) chance / 2);
+        }
     }
 }

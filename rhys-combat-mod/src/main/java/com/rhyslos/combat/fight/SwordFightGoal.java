@@ -2,9 +2,11 @@ package com.rhyslos.combat.fight;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.item.ShieldItem;
 
 import java.util.EnumSet;
 
@@ -23,7 +25,7 @@ public class SwordFightGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = mob.getTarget();
-        return target != null && target.isAlive() && TwoHanded.isHeldBy(mob);
+        return target != null && target.isAlive() && Weapons.isHeldBy(mob);
     }
 
     @Override
@@ -36,6 +38,7 @@ public class SwordFightGoal extends Goal {
     public void stop() {
         mob.setAggressive(false);
         mob.getNavigation().stop();
+        mob.stopUsingItem();
         cutsLeft = 0;
     }
 
@@ -54,7 +57,7 @@ public class SwordFightGoal extends Goal {
         double distance = mob.distanceTo(target);
         boolean spear = mob.getMainHandItem().getItem() instanceof Spear;
         // With a spear it stays further away.
-        double reach = spear ? 4.3 : 2.9;
+        double reach = spear ? 4.3 : mob.getMainHandItem().getItem() instanceof TwoHanded ? 2.9 : 2.5;
         // Once the sword comes, it can't turn after you any more. That's when to dodge.
         boolean committed = fighter.move().isSwing() && fighter.time() > fighter.timing().wind() && fighter.isBusy();
         if (!committed && !fighter.isStaggered()) {
@@ -75,6 +78,10 @@ public class SwordFightGoal extends Goal {
         }
         if (wait > 0) {
             wait--;
+            if (mob.getOffhandItem().getItem() instanceof ShieldItem && distance < reach + 2 && !mob.isUsingItem() && wait > 6) {
+                // It hides behind its shield while it gets ready.
+                mob.startUsingItem(InteractionHand.OFF_HAND);
+            }
             if (distance < reach + 0.7) {
                 // Backs off a little and goes around you while it gets ready.
                 mob.getNavigation().stop();
@@ -110,6 +117,7 @@ public class SwordFightGoal extends Goal {
     }
 
     private void swing(Fighter fighter, boolean heavy) {
+        mob.stopUsingItem();
         Fight.cut(mob, false);
         if (heavy) {
             Fight.heavy(mob);

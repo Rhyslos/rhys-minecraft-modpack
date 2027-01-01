@@ -2,6 +2,7 @@ package com.rhyslos.combat.archery;
 
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.CombatConfig;
+import com.rhyslos.combat.fight.ThrownSpear;
 import com.rhyslos.combat.registry.ModItems;
 import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.registries.Registries;
@@ -57,7 +58,7 @@ public final class ArcheryEvents {
     /** Most arrows can be picked up again where they hit someone. */
     @SubscribeEvent
     public static void onHit(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || arrow.level().isClientSide || arrow.pickup != AbstractArrow.Pickup.ALLOWED || arrow.getPierceLevel() > 0) {
+        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || arrow instanceof ThrownSpear || arrow.level().isClientSide || arrow.pickup != AbstractArrow.Pickup.ALLOWED || arrow.getPierceLevel() > 0) {
             return;
         }
         ItemStack stack = arrow.getPickupItemStackOrigin().copyWithCount(1);

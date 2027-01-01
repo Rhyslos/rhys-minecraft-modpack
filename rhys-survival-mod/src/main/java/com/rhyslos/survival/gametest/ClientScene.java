@@ -220,7 +220,14 @@ public final class ClientScene {
             case 736 -> cold = -32;
             case 745 -> picture("11-backpack-worn");
             case 746 -> KeyMapping.click(SurvivalKeys.BAGS.getKey());
-            case 747 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 747 -> {
+                // The bags take a moment to open, and have to be closed again first.
+                if (screenTime < 15) {
+                    time--;
+                } else {
+                    minecraft.setScreen(new InventoryScreen(minecraft.player));
+                }
+            }
             case 750 -> {
                 cold = 0;
                 server(player -> player.getData(ModAttachments.BODY_TEMPERATURE).temperature = 0);
@@ -255,7 +262,12 @@ public final class ClientScene {
             case 935 -> picture("17-rope-left-hanging");
             case 936 -> run("tp @a 1 -59 0.5 -45 15", "fill 3 -60 4 5 -60 5 air");
             case 950 -> picture("18-sawmill");
-            case 955 -> minecraft.stop();
+            case 955 -> {
+                if (inventoryTime < 27) {
+                    throw new IllegalStateException("The inventory was never looked at");
+                }
+                minecraft.stop();
+            }
             default -> {
             }
         }

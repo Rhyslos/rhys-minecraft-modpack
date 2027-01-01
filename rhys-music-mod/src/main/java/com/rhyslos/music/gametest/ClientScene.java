@@ -82,10 +82,14 @@ public final class ClientScene {
                 minecraft.setScreen(null);
                 Scene.run("time set 18000");
             });
-            case 6 -> when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 12 && song("Beep Night").unlocked(), "changed at night", () -> {
-                Scene.picture("68-discovered");
+            case 6 -> {
+                if (isPlaying("Beep Night") && SongPlayer.secondsPlayed() == 7) {
+                    Scene.picture("68-discovered");
+                }
+                when(isPlaying("Beep Night") && SongPlayer.secondsPlayed() >= 12 && song("Beep Night").unlocked(), "changed at night", () -> {
                 SongPlayer.pick(song("Beep Plains").id());
             });
+            }
             case 7 -> when(isPlaying("Beep Plains") && SongPlayer.isPicked() && SongPlayer.secondsPlayed() >= 10, "plays my own pick at night", () -> minecraft.setScreen(new SetUpScreen()));
             case 8 -> {
                 // Listen starts another song, from the button next to it.

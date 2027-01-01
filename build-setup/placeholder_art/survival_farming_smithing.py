@@ -63,6 +63,17 @@ def survival():
     save(S, 'item/small_pouch', pouch('b08a5e').image())
     pack = C().rect(3, 4, 12, 13, 'a5875f').rect(5, 8, 10, 12, '8a6d48').rect(3, 3, 12, 6, '8a4f2a').rect(6, 1, 9, 2, 'c9b27a').dots([(7, 7), (8, 7)], 'd9b84a')
     save(S, 'item/backpack', pack.image())
+    for n, im in (('pouch', pouch('b08a5e').image()), ('backpack', pack.image())):
+        # Like the empty armour slots: only a grey shape.
+        grey = Image.new('RGBA', (16, 16))
+        for x in range(16):
+            for y in range(16):
+                around = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+                if im.getpixel((x, y))[3] and any(not (0 <= a < 16 and 0 <= b < 16) or not im.getpixel((a, b))[3] for a, b in around):
+                    grey.putpixel((x, y), (85, 85, 85, 255))
+                elif im.getpixel((x, y))[3] and sum(im.getpixel((x, y))[:3]) < 300:
+                    grey.putpixel((x, y), (112, 112, 112, 255))
+        save(S, f'item/empty_slot_{n}', grey)
     save(S, 'entity/backpack', noise('a5875f', .1, 64, 32))
 
     for n, c, big in (('small_waterskin', 'b08a5e', 0), ('large_waterskin', '8a4f2a', 1)):
@@ -85,6 +96,10 @@ def survival():
     for n, c, k in (('freezing', '7fd0ff', 1), ('cold', '4f8fe0', 3), ('normal', '7dc25a', 5), ('hot', 'f0a030', 7), ('burning', 'e04828', 9)):
         t = Canvas(9, 14).rect(3, 1, 5, 9, 'e6e6e6').oval(2, 8, 6, 12, c).rect(4, 10 - k + 1, 4, 10, c)
         save(S, f'gui/sprites/hud/temperature_{n}', t.image())
+        if n != 'normal':
+            effect = Image.new('RGBA', (18, 18))
+            effect.paste(t.image(), (4, 2))
+            save(S, f'mob_effect/{n}', effect)
     for n, c in (('heat', (255, 120, 30)),):
         im = Image.new('RGBA', (64, 64))
         for y in range(64):

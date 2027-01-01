@@ -20,6 +20,7 @@ import com.rhyslos.survival.registry.ModComponents;
 import com.rhyslos.survival.registry.ModDataMaps;
 import com.rhyslos.survival.water.Drinking;
 import com.rhyslos.survival.water.ThirstEvents;
+import com.rhyslos.survival.registry.ModEffects;
 import com.rhyslos.survival.registry.ModEntities;
 import com.rhyslos.survival.registry.ModItems;
 import com.rhyslos.survival.registry.ModMenus;
@@ -50,6 +51,7 @@ public class Survival {
         ModRecipes.SERIALIZERS.register(modBus);
         ModArmor.MATERIALS.register(modBus);
         ModMenus.MENUS.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, SurvivalConfig.SPEC);

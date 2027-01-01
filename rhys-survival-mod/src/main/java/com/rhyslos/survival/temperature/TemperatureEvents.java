@@ -9,8 +9,10 @@ import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.SurvivalConfig;
 import com.rhyslos.survival.light.Fire;
 import com.rhyslos.survival.registry.ModAttachments;
+import com.rhyslos.survival.registry.ModEffects;
 import com.rhyslos.survival.water.ThirstEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,6 +23,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -84,6 +88,7 @@ public final class TemperatureEvents {
             body.wetness = 0;
         }
         applyEffects(player, before, body.temperature, affected);
+        showEffect(player, body.temperature);
         PlayerStats.send(player, STAT, body.temperature);
     }
 
@@ -180,6 +185,19 @@ public final class TemperatureEvents {
             tell(player, "hot");
         } else if (before <= Climate.BURNING && burning) {
             tell(player, "burning");
+        }
+    }
+
+    /** Shows it like a potion effect, which tells how to fix it in the inventory. */
+    private static void showEffect(ServerPlayer player, float temperature) {
+        Holder<MobEffect> now = ModEffects.of(temperature);
+        for (Holder<MobEffect> effect : ModEffects.TEMPERATURE) {
+            if (effect != now && player.hasEffect(effect)) {
+                player.removeEffect(effect);
+            }
+        }
+        if (now != null && !player.hasEffect(now)) {
+            player.addEffect(new MobEffectInstance(now, MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
         }
     }
 

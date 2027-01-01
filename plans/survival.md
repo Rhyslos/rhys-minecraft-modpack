@@ -164,13 +164,13 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 | Hides and leather | 12 | 6 | 0 | 6 raw hides and 6 finished materials |
 | Drying racks | 2 | 2 | 2 | Models: food rack, pelt rack |
 | Warm clothing | 12 | 12 | 2 | 8 item icons and 4 worn textures. Models: hood, cloak |
-| Pouch and backpack | 3 | 3 | 1 | 2 icons and 1 worn texture. Model: backpack |
+| Pouch and backpack | 4 | 4 | 1 | 2 icons, the empty slots and 1 worn texture. Model: backpack |
 | Water | 7 | 5 | 2 | 2 waterskins full and empty, thirst bar. Models: clay pot, copper pot |
 | Preserving and rotting | 6 | 6 | 0 | Salt, rock salt, salted barrel, stale and rotten overlays |
-| Temperature | 3 | 3 | 0 | Temperature icons, freezing and heat screen effects |
+| Temperature | 4 | 4 | 0 | Temperature icons, effect icons, freezing and heat screen effects |
 | Bedroll | 2 | 2 | 1 | Icon and block. Model: bedroll |
 | Grappling hook | 3 | 3 | 1 | Icon, hook, rope. Model: hook |
-| **Total** | **75** | **65** | **15** |  |
+| **Total** | **77** | **67** | **15** |  |
 
 ### Stand-ins until the 3D models are ready
 
@@ -209,7 +209,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Resin torch:** resin, cloth and a stick make 4 unlit torches. It only burns in a hand or placed in the world, and goes out if you put it away, drop it or break it. Right-click a placed torch with an empty hand to take it, still burning.
 - **Lighting torches:** use a burning torch or flint and steel on a placed torch, or click a fire with an unlit torch in your hand, which lights one of them. With a burning torch in the other hand, torches you place are already lit. Torches made with coal light themselves when placed.
 - **Small flint and steel:** an iron nugget and flint, lasts 10 uses. Gravel has an 8% chance to give an iron nugget.
-- **Temperature:** shown by a thermometer left of the hotbar. It changes slowly. In the cold, frost creeps in from the corners of the screen, you can see your breath, and your view shivers for 1 second with 5 seconds of calm in between, or 2.5 seconds once the cold starts to hurt you. Shivering halves healing, and freezing stops healing, slows you down and costs half a heart every 4 seconds.
+- **Temperature:** shown by a thermometer left of the hotbar, and as an effect when you're too cold or too hot. Hold the mouse over the effect in the inventory to see how to fix it. Milk doesn't take it away. It changes slowly. In the cold, frost creeps in from the corners of the screen, you can see your breath, and your view shivers for 1 second with 5 seconds of calm in between, or 2.5 seconds once the cold starts to hurt you. Shivering halves healing, and freezing stops healing, slows you down and costs half a heart every 4 seconds.
 - **Cold:** snowy biomes, night, rain, water and high mountains. Leather warms you, metal armour makes it worse and slows you in snow, a roof helps, and campfires, furnaces and other big fires warm you within about 6 blocks.
 - **Heat:** the desert is hot by day, and warm clothes make it worse. It makes you thirsty much faster. The Nether boils you unless your armour has Fire Protection, or you have Fire Resistance.
 - **Thirst:** ten drops above the hunger bar. Sprinting, jumping, fighting and mining use water, heat uses a lot, and resting uses almost none. At zero you lose half a heart every 4 seconds until you drink or die. You don't get thirsty on peaceful.
@@ -235,7 +235,7 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Large waterskin:** 2 thick leather and twine, holds 6 drinks.
 - **Warm clothing:** a hood and a body piece each in rabbit fur, fur and heavy fur. Rabbit fur is as warm as leather, fur is twice as warm and heavy fur three times. Goat boots protect but hardly warm.
 - **Lining:** craft any armour piece with sheepskin, fur or a cured rabbit pelt. It gets warm, and metal is no longer cold or slow in snow. Lined leather boots become fur-lined boots, which can walk on powder snow.
-- **Backpack and pouch:** right-click to put one on, and press B to open them. Things stay inside when you take a bag off, and bags drop when you die. You can see others' backpacks.
+- **Backpack and pouch:** both have a slot in the normal inventory. Right-click or shift-click a bag to put it on. Press B, or right-click it in its slot, to open them. Things stay inside when you take a bag off, and bags drop when you die. You can see others' backpacks.
 - **Crude crate:** 8 crude planks, 2 rows of storage.
 - **Woodworking bench:** crude planks, 2 stones and an iron ingot. The only place to make proper planks, doors, chests, boats, beds, bows, shields and other woodwork. If you try it somewhere else, the game says so. It can also make everything a crafting table can.
 - **Sawmill:** a woodworking bench, 3 iron ingots and planks. Cuts a log into 6 planks every 5 seconds while a water wheel next to it touches a river or flowing water. Hoppers can fill and empty it.

@@ -1,6 +1,7 @@
 package com.rhyslos.survival.gametest;
 
 import com.rhyslos.survival.Survival;
+import com.rhyslos.survival.bags.BagSlot;
 import com.rhyslos.survival.client.BagsScreen;
 import com.rhyslos.survival.client.SurvivalKeys;
 import com.rhyslos.survival.client.ThirstHud;
@@ -10,8 +11,10 @@ import com.rhyslos.survival.registry.ModItems;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,9 +32,11 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.util.function.Consumer;
 
 /**
@@ -43,6 +48,7 @@ public final class ClientScene {
     private static boolean started;
     private static int time;
     private static int screenTime;
+    private static int inventoryTime;
     private static float cold;
 
     private ClientScene() {
@@ -69,12 +75,38 @@ public final class ClientScene {
                 for (int slot = 5; slot < 41; slot++) {
                     minecraft.gameMode.handleInventoryMouseClick(screen.getMenu().containerId, slot, 0, ClickType.QUICK_MOVE, minecraft.player);
                 }
+            } else if (screenTime > 15) {
+                screen.onClose();
             } else if (screenTime == 15) {
                 picture("12-bags");
                 if (!screen.getMenu().getSlot(43).getItem().is(Items.BEEF)) {
                     throw new IllegalStateException("Shift-clicking didn't move things to the backpack, it has " + screen.getMenu().getSlot(43).getItem());
                 }
                 screen.onClose();
+            }
+            return;
+        }
+        if (minecraft.screen instanceof InventoryScreen screen) {
+            inventoryTime++;
+            int slotX = screen.getGuiLeft() + BagSlot.LEFT + 8;
+            int slotY = screen.getGuiTop() + BagSlot.TOP + 8;
+            if (inventoryTime == 3) {
+                point(minecraft, screen.getGuiLeft() + screen.getXSize() + 20, screen.getGuiTop() + 12);
+            } else if (inventoryTime == 15) {
+                picture("19-shivering-in-the-inventory");
+                point(minecraft, slotX, slotY);
+            } else if (inventoryTime == 27) {
+                picture("20-bag-slots");
+                if (!(screen.getSlotUnderMouse() instanceof BagSlot slot) || !slot.getItem().is(ModItems.BACKPACK)) {
+                    throw new IllegalStateException("The backpack should be in its slot in the inventory, not " + screen.getSlotUnderMouse());
+                }
+                // The same way a real click goes, so that the bags open.
+                if (ClientHooks.onScreenMouseClickedPre(screen, slotX, slotY, 1)) {
+                    return;
+                }
+                throw new IllegalStateException("Right-clicking the backpack should open it");
+            } else if (inventoryTime > 100) {
+                throw new IllegalStateException("The bags never opened");
             }
             return;
         }
@@ -185,9 +217,20 @@ public final class ClientScene {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 run("fill -5 -60 1 5 -58 6 air", "kill @e[type=item]", "tp @a 0.5 -60 0.5 0 10");
             }
+            case 736 -> cold = -32;
             case 745 -> picture("11-backpack-worn");
             case 746 -> KeyMapping.click(SurvivalKeys.BAGS.getKey());
+            case 747 -> {
+                // The bags take a moment to open, and have to be closed again first.
+                if (screenTime < 15) {
+                    time--;
+                } else {
+                    minecraft.setScreen(new InventoryScreen(minecraft.player));
+                }
+            }
             case 750 -> {
+                cold = 0;
+                server(player -> player.getData(ModAttachments.BODY_TEMPERATURE).temperature = 0);
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
                 run("kill @e[type=item]", "clear @a", "fill -5 -60 -5 5 -55 6 air", "fill -2 -60 6 2 -52 8 stone", "tp @a 0.5 -60 3.0 0 -68.5", "item replace entity @a hotbar.1 with rhys_survival:grappling_hook",
                         "setblock 3 -60 3 rhys_survival:sawmill", "setblock 4 -60 3 rhys_survival:water_wheel[axis=x]", "setblock 5 -61 3 water", "setblock -3 -60 3 rhys_survival:woodworking_bench");
@@ -219,9 +262,28 @@ public final class ClientScene {
             case 935 -> picture("17-rope-left-hanging");
             case 936 -> run("tp @a 1 -59 0.5 -45 15", "fill 3 -60 4 5 -60 5 air");
             case 950 -> picture("18-sawmill");
-            case 955 -> minecraft.stop();
+            case 955 -> {
+                if (inventoryTime < 27) {
+                    throw new IllegalStateException("The inventory was never looked at");
+                }
+                minecraft.stop();
+            }
             default -> {
             }
+        }
+    }
+
+    /** There's no real mouse to move in the build, so this tells the game where it is. */
+    private static void point(Minecraft minecraft, int x, int y) {
+        double scale = minecraft.getWindow().getGuiScale();
+        try {
+            for (String axis : new String[]{"xpos", "ypos"}) {
+                Field field = MouseHandler.class.getDeclaredField(axis);
+                field.setAccessible(true);
+                field.setDouble(minecraft.mouseHandler, (axis.equals("xpos") ? x : y) * scale);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
     }
 

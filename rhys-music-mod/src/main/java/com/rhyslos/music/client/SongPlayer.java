@@ -9,6 +9,7 @@ import com.rhyslos.rhylib.shared.Places;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -343,6 +344,7 @@ public final class SongPlayer {
 
     public static void onUnlocked(Messages.Unlocked message) {
         SongFiles.onUnlocked(message);
+        SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.translatable("message.rhys_music.new_song"), Component.literal(message.name()));
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             player.displayClientMessage(Component.translatable("message.rhys_music.discovered", Component.literal(message.name()).withStyle(ChatFormatting.GOLD)), false);

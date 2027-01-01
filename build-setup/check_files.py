@@ -164,6 +164,10 @@ for mod, folder in MODS.items():
             name = key.split('.')[2]
             if key.count('.') == 2 and key not in ('item.rhys_villagers.letter', 'item.rhys_villagers.road_map') and key.startswith(('item.', 'block.')) and name not in items[mod] | blocks[mod]:
                 problem(mod, f'the text {key} is for something that does not exist')
+        elif key.startswith(f'effect.{mod}.'):
+            # The game puts these together from the effect's name.
+            if f'"{key.split(".")[2]}"' not in java[mod]:
+                problem(mod, f'the text {key} is for an effect that does not exist')
         elif not key.startswith('death.attack.') and '.configuration.' not in key and not any(s in java[mod] for s in start[1:] if s.count('.') >= 2 or s == key) and not any(f'"{s}."' in java[mod] for s in start):
             problem(mod, f'the text {key} is never used')
 

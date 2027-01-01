@@ -59,6 +59,6 @@ public class Spear extends TieredItem implements TwoHanded {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        TwoHanded.explain(lines, "tooltip.rhys_combat.spear", "tooltip.rhys_combat.spear_cut", "tooltip.rhys_combat.sword_heavy", "tooltip.rhys_combat.sword_block");
+        TwoHanded.explain(lines, "tooltip.rhys_combat.spear", "tooltip.rhys_combat.spear_cut", "tooltip.rhys_combat.spear_heavy", "tooltip.rhys_combat.sword_block");
     }
 }

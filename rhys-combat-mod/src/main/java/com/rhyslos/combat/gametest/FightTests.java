@@ -107,7 +107,7 @@ public class FightTests {
         mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon));
     }
 
-    /** Everyone in a line, far away. Little up close, and the sweep pushes them back. */
+    /** A thrust hits everyone in a line, far away, and does little up close. */
     @GameTest(template = "empty")
     public static void spears(GameTestHelper helper) {
         ServerPlayer player = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
@@ -118,7 +118,7 @@ public class FightTests {
         LivingEntity near = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 1, 4));
         LivingEntity far = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 1, 5));
         LivingEntity beside = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 3));
-        Fight.cut(player, false);
+        Fight.cut(player, true);
         helper.assertTrue(Fighter.of(player).style() == Style.SPEAR, "it should fight with a spear");
 
         // Two others with spears: one close to who it hits, and one further away.
@@ -129,17 +129,36 @@ public class FightTests {
             hold(others[i], ModItems.SPEARS.get(ArmourMetal.IRON).get());
             victims[i] = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(4 + i * 2, 1, 2 + i * 2));
             others[i].setTarget(victims[i]);
-            Fight.cut(others[i], false);
+            Fight.cut(others[i], true);
         }
         // They'd rather have the player.
         helper.onEachTick(() -> {
             others[0].setTarget(victims[0]);
             others[1].setTarget(victims[1]);
         });
-        helper.runAfterDelay(14, () -> {
+        helper.runAfterDelay(16, () -> {
             helper.assertTrue(lost(near) > 4 && lost(far) > 4, "it should go through both, and they lost " + lost(near) + " and " + lost(far));
             helper.assertTrue(lost(beside) == 0, "a thrust isn't wide");
             helper.assertTrue(lost(victims[0]) > 0 && lost(victims[0]) < lost(victims[1]) * 0.7F, "up close it did " + lost(victims[0]) + ", and " + lost(victims[1]) + " at a distance");
+            helper.succeed();
+        });
+    }
+
+    /** The heavy hit is a whole turn. */
+    @GameTest(template = "empty")
+    public static void spearGoesAround(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ModItems.SPEARS.get(ArmourMetal.IRON).get());
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 3).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        List<LivingEntity> around = List.of(helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 6)), helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 0)),
+                helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(1, 1, 3)), helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(5, 1, 3)));
+        Fight.cut(player, false);
+        Fight.heavy(player);
+        helper.runAfterDelay(19, () -> {
+            for (LivingEntity one : around) {
+                helper.assertTrue(lost(one) > 4, "it should hit everyone, and one lost " + lost(one));
+            }
             helper.succeed();
         });
     }

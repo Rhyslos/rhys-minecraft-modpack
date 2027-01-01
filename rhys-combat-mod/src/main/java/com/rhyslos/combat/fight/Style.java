@@ -9,10 +9,10 @@ public enum Style {
      */
     AXE("battle_axe", "battle_axe", 0.92F, 1.35F, 1.3F, 0.35F, 13, 20, 3.5F),
     /**
-     * Keeps them away. It reaches the furthest and goes through everyone in a line, but the point does little to someone
-     * who's already close. The third attack is a wide sweep with the shaft, which pushes everyone back. Made for riding.
+     * Keeps them away. Two long sweeps and a deep lunge, and a whole turn for the heavy hit. It reaches the furthest, but
+     * the shaft does little to someone who's already close. Only the turn pushes them away. Made for riding.
      */
-    SPEAR("spear", "spear", 1.47F, 0.85F, 1, 0.05F, 24, 33, 3);
+    SPEAR("spear", "spear", 1.35F, 0.85F, 1, 0.05F, 24, 33, 3);
 
     /** The file in assets/rhys_combat/fight. */
     public final String moves;
@@ -31,23 +31,32 @@ public enum Style {
 
     /** Whether this goes straight ahead, and hits everyone in a line. */
     public boolean thrusts(Move move) {
-        return move == Move.STAB || this == SPEAR && move != Move.CUT3;
+        return move == Move.STAB || this == SPEAR && move == Move.CUT3;
     }
 
-    private boolean isSweep(Move move) {
-        return this == SPEAR && move == Move.CUT3;
+    /** Whether this hits everyone around you, also those behind you. */
+    public boolean goesAround(Move move) {
+        return this == SPEAR && move == Move.HEAVY;
     }
 
     public float reach(Move move) {
-        return isSweep(move) ? 3.7F : this == SPEAR && move == Move.STAB ? Move.CUT1.reach * reach : move.reach * reach;
+        return this == SPEAR && thrusts(move) ? 5.2F : move.reach * reach;
     }
 
     public float damage(Move move) {
-        return isSweep(move) ? 0.6F : this == SPEAR && move == Move.STAB ? 1 : move.damage;
+        if (this != SPEAR) {
+            return move.damage;
+        }
+        return switch (move) {
+            case CUT1, CUT2 -> 0.85F;
+            case CUT3, STAB -> 1.15F;
+            case HEAVY -> 1.5F;
+            default -> move.damage;
+        };
     }
 
     public float knockback(Move move) {
-        return isSweep(move) ? 1 : move.knockback * knockback;
+        return goesAround(move) ? 1.1F : move.knockback * knockback;
     }
 
     Style(String moves, String model, float reach, float stamina, float knockback, float missed, int trailFrom, int trailTo, float blocking) {

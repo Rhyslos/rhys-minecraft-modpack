@@ -115,9 +115,17 @@ public final class Fight {
         spend(attacker, weak ? 0 : CombatConfig.CUT_STAMINA.get().floatValue() * fighter.style().stamina);
     }
 
+    /** You can't spin around on a horse. */
+    private static boolean canTurnHeavy(LivingEntity attacker) {
+        return !(attacker.isPassenger() && Fighter.of(attacker).style().goesAround(Move.HEAVY));
+    }
+
     /** Turns a cut that has barely started into a heavy hit. */
     public static void heavy(LivingEntity attacker) {
         Fighter fighter = Fighter.of(attacker);
+        if (!canTurnHeavy(attacker)) {
+            return;
+        }
         fighter.set(Move.HEAVY, fighter.speed(), fighter.age());
         spend(attacker, (CombatConfig.HEAVY_STAMINA.get().floatValue() - CombatConfig.CUT_STAMINA.get().floatValue()) * fighter.style().stamina);
     }
@@ -303,7 +311,7 @@ public final class Fight {
             double away = Math.toDegrees(Math.atan2(target.getZ() - attacker.getZ(), target.getX() - attacker.getX())) - 90;
             double width = Math.toDegrees(Math.atan2(target.getBbWidth() / 2, Math.max(attacker.distanceTo(target), 0.5)));
             // The cuts from side to side are wide, and the ones from above are narrow.
-            double arc = move == Move.CUT1 || move == Move.CUT2 || style == Style.SPEAR ? 65 : 28;
+            double arc = style.goesAround(move) ? 180 : move == Move.CUT1 || move == Move.CUT2 ? 65 : 28;
             if (Math.abs(Mth.wrapDegrees(away - attacker.getYHeadRot())) > arc + width) {
                 return false;
             }
@@ -331,8 +339,8 @@ public final class Fight {
         Move move = fighter.move();
         DamageSource source = attacker instanceof Player player ? attacker.damageSources().playerAttack(player) : attacker.damageSources().mobAttack(attacker);
         float damage = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * fighter.style().damage(move) * (fighter.weak ? 0.5F : 1) * (attacker instanceof Player ? 1 : CombatConfig.SKELETON_DAMAGE.get().floatValue());
-        if (fighter.style() == Style.SPEAR && fighter.style().thrusts(move)) {
-            damage *= isTooClose(attacker, target) ? CombatConfig.SPEAR_TOO_CLOSE.get().floatValue() : 1;
+        if (fighter.style() == Style.SPEAR) {
+            damage *= isTooClose(attacker, target) && !fighter.style().goesAround(move) ? CombatConfig.SPEAR_TOO_CLOSE.get().floatValue() : 1;
             damage *= 1 + charge(attacker) * CombatConfig.SPEAR_CHARGE.get().floatValue();
         }
         damage = EnchantmentHelper.modifyDamage(level, sword, target, source, damage);

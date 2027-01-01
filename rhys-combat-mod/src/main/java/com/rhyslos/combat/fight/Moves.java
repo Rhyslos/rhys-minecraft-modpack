@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.rhyslos.combat.Combat;
+import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -150,6 +151,13 @@ public final class Moves {
         public float left = 4.6F;
         /** How the head moves along in first person. */
         public Vector3f look = new Vector3f();
+
+        /** After a whole turn you face the same way as before it, and shouldn't turn all the way back. */
+        Pose unwound() {
+            yaw = Mth.wrapDegrees(yaw);
+            chest.y = Mth.wrapDegrees(chest.y);
+            return this;
+        }
 
         /** Somewhere between this and another one. */
         Pose towards(Pose other, float u) {

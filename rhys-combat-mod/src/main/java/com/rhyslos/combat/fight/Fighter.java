@@ -77,8 +77,8 @@ public class Fighter {
     /** @param age how many ticks into it you are already */
     public void set(Move next, float speed, float age) {
         // Where you are now is where the next one starts from.
-        body = pose(false, 0);
-        hands = pose(true, 0);
+        body = pose(false, 0).unwound();
+        hands = pose(true, 0).unwound();
         move = next;
         this.speed = speed;
         this.age = age;

@@ -84,7 +84,7 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear thrusts twice and then sweeps, and its moves are built and wait for his word.
+Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. Those moves are built and wait for his word.
 
 Built for the two-handed sword, the battle axe and the spear: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
 

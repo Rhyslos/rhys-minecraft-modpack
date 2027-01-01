@@ -161,6 +161,14 @@ public final class FightModel {
         Vector3f neck = chest.transform(new Vector3f(0, 12, 0)).add(waist);
         place(model.body, neck, chest);
         model.head.setPos(neck.x, 24 - neck.y, -neck.z);
+        // The eyes stay on the enemy for as long as the neck can. In a whole turn the head has to come along.
+        float around = -pose.chest.y * RAD;
+        float neckTurn = Mth.wrapDegrees((model.head.yRot - around) * Mth.RAD_TO_DEG);
+        if (Math.abs(neckTurn) > 75 && fighter.move() == Move.HEAVY) {
+            model.head.yRot = around + 75 * RAD * Mth.sin(neckTurn * RAD) / Mth.sin(75 * RAD);
+        }
+        float turned = Mth.wrapDegrees(pose.yaw);
+        Quaternionf knees = new Quaternionf().rotationY(turned * Math.clamp((Math.abs(turned) - 60) / 40, 0, 1) * RAD);
 
         // The hands stay out in front of the shoulder instead of going through it.
         Vector3f front = chest.transform(new Vector3f(-0.12F, 0.1F, 1).normalize());
@@ -186,7 +194,7 @@ public final class FightModel {
                     Vector3f own = new Quaternionf().rotationZYX(walk[2], walk[1], walk[0]).transform(new Vector3f(0, 11, 0));
                     foot.lerp(new Vector3f(from.x + own.x, from.y - own.y, from.z - own.z), walking);
                 }
-                reach(leg, from, foot, UPPER_LEG, LOWER_LEG, new Vector3f(side < 0 ? -0.35F : 0.18F, 0, 1), 1, 1.2F, 1.1F);
+                reach(leg, from, foot, UPPER_LEG, LOWER_LEG, knees.transform(new Vector3f(side < 0 ? -0.35F : 0.18F, 0, 1)), 1, 1.2F, 1.1F);
             } else {
                 leg.setPos(waist.x + side * 2, 24 - waist.y, -waist.z);
             }

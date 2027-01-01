@@ -44,7 +44,7 @@ public class BagSlot extends Slot {
     /** The creative inventory has no room for it. */
     @Override
     public boolean isActive() {
-        return !(container instanceof Worn) || !owner.isCreative();
+        return !(container instanceof Worn) || !owner.hasInfiniteMaterials();
     }
 
     @Override

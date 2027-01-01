@@ -112,7 +112,9 @@
     "raw_heavy_fur": "Dropped by polar bears.",
     "minecraft:rabbit_hide": "Dropped by rabbits.",
     "failed_woodwork": "You get it when an attempt to make something of wood fails.",
-    "minecraft:cobblestone": "Craft it from 4 stones. A block you've placed comes back whole when you break it.",
+    "minecraft:cobblestone": "Craft it from 4 stones. A block you've placed comes back whole when you break it."
+  },
+  "facts": {
     "minecraft:*_planks": "Made at a [[woodworking_bench]] or in a [[sawmill]]. Before that you use [[crude_planks]]."
   },
   "use": {

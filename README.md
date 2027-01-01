@@ -29,6 +29,8 @@ Every mod works on its own, and with some or all of the others. They all run on 
 
 Everyone on the server needs the same files.
 
+In the game, type `/rhylib help` to open the wiki, with tutorials and a page for every item.
+
 ## What's where
 
 | Folder | What's in it |

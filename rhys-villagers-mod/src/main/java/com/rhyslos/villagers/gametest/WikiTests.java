@@ -85,7 +85,7 @@ public class WikiTests {
             JsonObject texts = WikiData.texts(mod);
             StringBuilder all = new StringBuilder();
             texts.getAsJsonArray("pages").forEach(page -> all.append(page.getAsJsonObject().get("html").getAsString()));
-            for (String kind : List.of("find", "use")) {
+            for (String kind : List.of("find", "use", "facts")) {
                 if (texts.has(kind)) {
                     texts.getAsJsonObject(kind).entrySet().forEach(entry -> {
                         all.append(entry.getValue().getAsString());
@@ -97,7 +97,7 @@ public class WikiTests {
                     });
                 }
             }
-            Matcher link = Pattern.compile("(\\[\\[|\\{\\{)([^\\]|}]+)").matcher(all);
+            Matcher link = Pattern.compile("(\\[\\[|\\{\\{)([^\\]|}<]+)").matcher(all);
             while (link.find()) {
                 String to = link.group(2);
                 String id = to.contains(":") ? to : mod + ":" + to;

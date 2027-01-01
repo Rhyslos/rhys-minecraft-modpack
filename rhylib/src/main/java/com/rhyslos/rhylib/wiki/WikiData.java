@@ -140,7 +140,7 @@ public final class WikiData {
     private static JsonObject item(Item item) {
         ItemStack stack = new ItemStack(item);
         JsonObject json = new JsonObject();
-        json.addProperty("n", stack.getHoverName().getString());
+        json.addProperty("n", item.getDescription().getString());
         JsonArray facts = new JsonArray();
         fact(facts, "Stacks to", String.valueOf(stack.getMaxStackSize()));
         if (stack.isDamageableItem()) {

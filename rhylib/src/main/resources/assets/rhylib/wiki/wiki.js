@@ -17,6 +17,10 @@ for (const way of W.ways) {
 }
 for (const way of W.ways) for (const station of way.s) (usedIn[station] = usedIn[station] || []);
 
+// The usual way comes first. Taking a block apart, or melting failed work, comes last.
+const unusual = way => way.k === 'craft' && way.p.length === 1 && way.c >= 4 && /_block$/.test(way.p[0][1] || '') ? 3 : /^Failed work/.test(way.t || '') ? 2 : way.k === 'craft' || way.k === 'cook' ? 1 : 0;
+for (const list of Object.values(madeBy)) list.sort((a, b) => unusual(a) - unusual(b));
+
 const guides = {}, boxes = {}, groups = [];
 for (const [mod, texts] of Object.entries(W.mods)) {
   for (const page of texts.pages || []) guides[page.id] = page;
@@ -45,7 +49,7 @@ function text(kind, id) {
     for (const [keys, value] of Object.entries(texts[kind] || {})) for (const key of keys.split(' ')) {
       const full = key.includes(':') ? key : mod + ':' + key;
       const size = full === id ? 1000 : full.replace(/\*/g, '').length;
-      if (size > length && fits(full, id)) { best = value; length = size; }
+      if (size > length && fits(full, id)) { best = rich(value, mod); length = size; }
     }
   }
   return best;
@@ -67,9 +71,10 @@ const boxLink = box => `<a href="#skill/${box.id}">${esc(box.n)}</a>`;
 /** Turns [[item]], [[guide:name|label]], [[skill:page/box]] and {{item}} in the texts into links and recipes. */
 function rich(html, mod) {
   const full = id => id.includes(':') ? id : mod + ':' + id;
-  return html.replace(/\{\{([^}]+)\}\}/g, (all, id) => {
-    const ways = madeBy[full(id)];
-    return ways ? `<div class="ways">${ways.slice(0, 1).map(way => recipe(way)).join('')}</div>` : '';
+  return html.replace(/(\{\{[^}]+\}\}\s*)+/g, all => {
+    // {{item<part}} picks the recipe that uses that part.
+    const found = [...all.matchAll(/\{\{([^}<]+)(?:<([^}]+))?\}\}/g)].map(([, id, part]) => (madeBy[full(id)] || []).filter(way => !part || way.p.some(slot => slot.includes(full(part))))).filter(made => made.length);
+    return found.length ? ways(found.map(made => recipe(made[0], true)).join('')) : '';
   }).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (all, target, label) => {
     if (target.startsWith('guide:')) {
       const guide = guides[target.slice(6)];
@@ -126,7 +131,7 @@ function words(way) {
   return [...count.values()].map(({label, n}) => `${n} × ${esc(label)}`).join(', ');
 }
 
-function recipe(way) {
+function recipe(way, named) {
   let input;
   if (way.k === 'craft') {
     const width = way.w || (way.p.length <= 4 ? 2 : 3);
@@ -139,10 +144,10 @@ function recipe(way) {
     if (!way.w && way.p.length > 1) where += '. Any order works.';
   } else {
     input = `<div class="row" style="gap:4px">${way.p.map(part => slot(part)).join('')}</div>`;
-    const between = way.k === 'melt' ? ' or ' : ' + ';
+    const between = way.k === 'melt' && !way.s.includes('rhys_blacksmithing:bellows') ? ' or ' : ' + ';
     where = way.k === 'smith' ? way.s.map(id => link(id)).join(', ') : way.s.map(id => link(id)).join(between);
   }
-  return `<div class="way"><div class="at">${where}</div><div class="row">${input}<span class="arrow"></span>${slot([way.c, way.r], true)}</div><p class="words">${words(way)}</p>${way.t ? `<p class="note">${esc(way.t)}</p>` : ''}</div>`;
+  return `<div class="way">${named ? `<b>${link(way.r)}</b>` : ''}<div class="at">${where}</div><div class="row">${input}<span class="arrow"></span>${slot([way.c, way.r], true)}</div><p class="words">${words(way)}</p>${way.t ? `<p class="note">${esc(way.t)}</p>` : ''}</div>`;
 }
 
 let hiddenParts = [];
@@ -172,16 +177,16 @@ function itemPage(id) {
   const mod = modOf(id), texts = W.mods[mod];
   const facts = item.f.map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('');
   const box = `<aside class="box"><div class="pic">${icon(id, 128)}</div><dl>${facts}<dt>From</dt><dd>${esc(texts ? texts.name : mod === 'minecraft' ? 'Minecraft' : mod)}</dd></dl></aside>`;
-  const about = text('about', id);
+  const about = text('facts', id);
   let html = `<h1>${esc(item.n)}</h1>${box}`;
-  if (about) html += `<p>${rich(about, mod)}</p>`;
+  if (about) html += `<p>${about}</p>`;
   html += learnNote(id);
 
   const find = text('find', id), made = madeBy[id] || [];
   html += '<h2>How to get it</h2>';
-  if (find) html += `<h3>Finding it</h3><p>${rich(find, mod)}</p>`;
+  if (find) html += `<h3>Finding it</h3><p>${find}</p>`;
   const kinds = [...new Set(made.map(way => way.k))];
-  for (const kind of kinds) html += `<h3>${HOW[kind] || kind}</h3>` + some(made.filter(way => way.k === kind), 6, recipe, ways);
+  for (const kind of kinds) html += `<h3>${HOW[kind] || kind}</h3>` + some(made.filter(way => way.k === kind), 6, way => recipe(way), ways);
   if (!find && !made.length) {
     html += mod === 'minecraft' ? `<p>This works like in normal Minecraft. <a href="https://minecraft.wiki/w/${encodeURIComponent(item.n.replace(/ /g, '_'))}">Read about it on the Minecraft Wiki</a>.</p>` : '<p>There is no recipe for this.</p>';
   }
@@ -190,7 +195,7 @@ function itemPage(id) {
   const uses = usedIn[id] || [], station = W.ways.filter(way => way.s[0] === id && way.k !== 'craft' && way.k !== 'cook' || way.s.includes(id) && mod !== 'minecraft');
   if (use || uses.length || station.length) {
     html += '<h2>What to use it for</h2>';
-    if (use) html += `<p>${rich(use, mod)}</p>`;
+    if (use) html += `<p>${use}</p>`;
     const results = list => [...new Set(list.map(way => way.r))].filter(other => other !== id).sort((a, b) => (modOf(a) === 'minecraft') - (modOf(b) === 'minecraft'));
     const made = results(uses), here = results(station);
     if (made.length) html += `<h3>It's needed for</h3>` + some(made, 24, other => chip(other), chips);
@@ -247,7 +252,7 @@ function skillPage(id) {
   } else html += '<p>Everyone knows this from the start.</p>';
   html += `<h2>What you can make</h2>${some(box.things, 40, id => chip(id), chips)}`;
   const made = box.key.filter(id => madeBy[id]);
-  if (made.length) html += `<h2>Recipe${made.length > 1 ? 's' : ''}</h2>${ways(made.slice(0, 4).map(id => recipe(madeBy[id][0])).join(''))}`;
+  if (made.length) html += `<h2>Recipe${made.length > 1 ? 's' : ''}</h2>${ways(made.slice(0, 4).map(id => recipe(madeBy[id][0], true)).join(''))}`;
   const next = Object.values(boxes).filter(other => other.after.includes(id));
   if (next.length) html += `<h2>What comes next</h2><div class="cards">${next.map(card).join('')}</div>`;
   return html;

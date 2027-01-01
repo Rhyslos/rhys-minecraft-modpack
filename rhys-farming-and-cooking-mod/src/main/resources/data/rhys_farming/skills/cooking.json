@@ -46,8 +46,8 @@
       "column": 3,
       "row": 0,
       "after": ["a5"],
-      "things": ["rhys_farming:blueberry_bush", "rhys_farming:raspberry_bush", "rhys_farming:strawberry_bush", "rhys_farming:blackberry_bush"],
-      "key": ["rhys_farming:blueberry_bush", "rhys_farming:raspberry_bush", "rhys_farming:strawberry_bush", "rhys_farming:blackberry_bush"]
+      "things": ["rhys_farming:blueberry", "rhys_farming:raspberry", "rhys_farming:strawberry", "rhys_farming:blackberry"],
+      "key": ["rhys_farming:blueberry", "rhys_farming:raspberry", "rhys_farming:strawberry", "rhys_farming:blackberry"]
     },
     "j5": {
       "title": "Orchards",

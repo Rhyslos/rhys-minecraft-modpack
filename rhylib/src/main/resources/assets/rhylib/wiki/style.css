@@ -38,7 +38,7 @@ main { background: var(--paper); border: 1px solid var(--line); border-radius: 4
 main::after { content: ""; display: block; clear: both; }
 h1, main h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; line-height: 1.25; text-wrap: balance; }
 h1 { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 32px; }
-main h2 { margin: 32px 0 12px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 24px; }
+main h2 { display: flow-root; margin: 32px 0 12px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 24px; }
 main h3 { margin: 22px 0 8px; font-size: 17px; }
 main p, main li { max-width: 72ch; }
 main p { margin: 0 0 12px; }

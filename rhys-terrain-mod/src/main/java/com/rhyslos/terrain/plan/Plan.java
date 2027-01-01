@@ -1,7 +1,10 @@
 package com.rhyslos.terrain.plan;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.rhyslos.terrain.plan.Noise.clamp;
@@ -13,6 +16,7 @@ import static com.rhyslos.terrain.plan.Noise.lerp;
  * Nothing in this package knows about Minecraft, so it can be drawn and tested without the game.
  */
 public final class Plan {
+    private final long seed;
     private final Shape shape;
     private final Land land;
     private final Rivers rivers;
@@ -22,6 +26,7 @@ public final class Plan {
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
 
     public Plan(long seed, Shape shape) {
+        this.seed = seed;
         this.shape = shape;
         land = new Land(seed, shape);
         rivers = new Rivers(seed, shape, land);
@@ -41,6 +46,7 @@ public final class Plan {
             if (tiles.size() > 3000) {
                 tiles.clear();
                 rivers.forget();
+                sites.clear();
             }
             tiles.put(key, tile);
         }
@@ -102,7 +108,7 @@ public final class Plan {
     /** How high this is above the lowlands, without rivers. */
     double aboveQuick(int x, int z) {
         Land.Place place = land.place(x, z);
-        return land.height(place, x, z) - place.floor;
+        return land.height(place, x, z) - place.floor - place.hills;
     }
 
     double swampQuick(int x, int z) {
@@ -124,6 +130,115 @@ public final class Plan {
         return null;
     }
 
+    /** A spot where a village may be. The ground there is evened out a little, and it stays a hillside if it was one. */
+    private record Site(int x, int z, double middle, int uneven) {
+    }
+
+    /** Blocks between villages and how much of that they can move around in, like in Minecraft's own villages.json. */
+    private static final int SPACING = 34 * 16;
+    private static final int ROOM = 26;
+    /** Blocks between the highest and the lowest ground, where there can still be a village. */
+    private static final int ROUGHEST = 38;
+    private static final int FLAT = 50;
+    private static final int FADE = 95;
+    private final ConcurrentHashMap<Long, Site> sites = new ConcurrentHashMap<>();
+
+    private Site site(int squareX, int squareZ) {
+        long key = (long) squareX << 32 | squareZ & 0xffffffffL;
+        Site site = sites.get(key);
+        if (site == null) {
+            Random random = new Random(Noise.mix(seed ^ squareX * 0x632BE59BD9B4E019L ^ squareZ * 0xE220A8397B1DCDAFL));
+            List<Site> spots = new ArrayList<>();
+            for (int i = 0; i < 24; i++) {
+                int x = squareX * SPACING + random.nextInt(ROOM) * 16 + 8;
+                int z = squareZ * SPACING + random.nextInt(ROOM) * 16 + 8;
+                spots.add(new Site(x, z, 0, uneven(x, z)));
+            }
+            spots.sort(Comparator.comparingInt(Site::uneven));
+            // The gentlest ones are looked at once more, now with the rivers.
+            Site best = null;
+            int least = Integer.MAX_VALUE;
+            for (Site spot : spots.subList(0, 9)) {
+                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (isByRiver(spot.x, spot.z) ? 25 : 0);
+                if (rough < least || best == null) {
+                    least = rough;
+                    best = new Site(spot.x, spot.z, 0, rough);
+                }
+            }
+            double sum = 0;
+            for (int dx = -40; dx <= 40; dx += 20) {
+                for (int dz = -40; dz <= 40; dz += 20) {
+                    sum += land.height(land.place(best.x + dx, best.z + dz), best.x + dx, best.z + dz);
+                }
+            }
+            site = new Site(best.x, best.z, sum / 25, best.uneven);
+            sites.put(key, site);
+        }
+        return site;
+    }
+
+    /** The middle of the gentlest spot for a village in this square of 34 by 34 chunks, as x and z. */
+    public int[] village(int squareX, int squareZ) {
+        Site site = site(squareX, squareZ);
+        return new int[]{site.x, site.z};
+    }
+
+    /** Some places are too rough even after they're evened out. */
+    public boolean allowsVillage(int x, int z) {
+        Site site = site(Math.floorDiv(x, SPACING), Math.floorDiv(z, SPACING));
+        return site.x == x && site.z == z && site.uneven <= ROUGHEST;
+    }
+
+    private List<Site> sitesNear(int startX, int startZ) {
+        List<Site> near = new ArrayList<>();
+        for (int x = Math.floorDiv(startX - FADE, SPACING); x <= Math.floorDiv(startX + Tile.SIZE + FADE, SPACING); x++) {
+            for (int z = Math.floorDiv(startZ - FADE, SPACING); z <= Math.floorDiv(startZ + Tile.SIZE + FADE, SPACING); z++) {
+                Site site = site(x, z);
+                if (site.uneven <= ROUGHEST && site.x > startX - FADE && site.x < startX + Tile.SIZE + FADE && site.z > startZ - FADE && site.z < startZ + Tile.SIZE + FADE) {
+                    near.add(site);
+                }
+            }
+        }
+        return near;
+    }
+
+    private static double settle(List<Site> sites, double height, int x, int z) {
+        for (Site site : sites) {
+            double near = 1 - ease(FLAT, FADE, Math.hypot(x - site.x, z - site.z));
+            // The rougher it was, the more it takes.
+            height = lerp(near * ease(4, 30, site.uneven) * 0.72, height, site.middle);
+        }
+        return height;
+    }
+
+    private int unevenByRivers(int x, int z) {
+        Rivers.Near near = rivers.near(x - 48, z - 48, x + 48, z + 48);
+        Tile spot = new Tile();
+        double low = 9999;
+        double high = -9999;
+        for (int dx = -48; dx <= 48; dx += 12) {
+            for (int dz = -48; dz <= 48; dz += 12) {
+                Land.Place place = land.place(x + dx, z + dz);
+                double y = wash(spot, 0, near, place, land.height(place, x + dx, z + dz), x + dx, z + dz);
+                low = Math.min(low, y);
+                high = Math.max(high, y);
+            }
+        }
+        return (int) (high - low);
+    }
+
+    private boolean isByRiver(int x, int z) {
+        Rivers.Near near = rivers.near(x, z, x, z);
+        for (Rivers.Stretch river : near.rivers()) {
+            for (int p = 0; p < river.x.length; p++) {
+                if (Math.hypot(river.x[p] - x, river.z[p] - z) < river.half[p] + 42) {
+                    return true;
+                }
+            }
+        }
+        return near.lakes().stream().anyMatch(lake -> Math.hypot(lake.x() - x, lake.z() - z) < lake.radius() * 1.3 + 42);
+    }
+
     /** How uneven a village here would be, as the difference between the highest and the lowest ground. */
     public int uneven(int x, int z) {
         int low = 9999;
@@ -136,18 +251,6 @@ public final class Plan {
             }
         }
         return low < Shape.SEA + 1 ? 999 : high - low;
-    }
-
-    /** Whether there's any water close to here. */
-    public boolean isWet(int x, int z, int around) {
-        for (int dx = -around; dx <= around; dx += 8) {
-            for (int dz = -around; dz <= around; dz += 8) {
-                if (water(x + dx, z + dz) != Tile.DRY || ground(x + dx, z + dz) < Shape.SEA) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     /** The highest water right beside this water, which falls down here. */
@@ -220,6 +323,7 @@ public final class Plan {
         Tile tile = new Tile();
         Arrays.fill(tile.water, Tile.DRY);
         Rivers.Near near = rivers.near(startX, startZ, startX + Tile.SIZE, startZ + Tile.SIZE);
+        List<Site> sites = sitesNear(startX, startZ);
         for (int dz = 0; dz < Tile.SIZE; dz++) {
             for (int dx = 0; dx < Tile.SIZE; dx++) {
                 int x = startX + dx;
@@ -227,11 +331,13 @@ public final class Plan {
                 int i = Tile.index(x, z);
                 Land.Place place = land.place(x, z);
                 double height = land.height(place, x, z);
+                // The sea floor stays as it is.
+                height = place.inland < 0 ? height : lerp(ease(0, 0.03, place.inland), height, settle(sites, height, x, z));
                 tile.inland[i] = (float) place.inland;
                 tile.swamp[i] = (float) place.swamp;
                 height = wash(tile, i, near, place, height, x, z);
                 tile.height[i] = (float) height;
-                tile.above[i] = (float) (height - place.floor);
+                tile.above[i] = (float) (height - place.floor - place.hills);
             }
         }
         lip(tile, near, startX, startZ);
@@ -296,7 +402,7 @@ public final class Plan {
             double weight = 1 - ease(0, river.valley, out);
             if (weight > 0) {
                 weights += weight * weight * weight;
-                levels += weight * weight * weight * river.level[point];
+                levels += weight * weight * weight * river.smooth[point];
                 strongest = Math.max(strongest, weight);
             }
             if (out < closest || out <= 0 && river.level[point] < level) {
@@ -333,13 +439,13 @@ public final class Plan {
             return bed;
         }
         // Rivers don't shape the sea floor.
-        strongest *= ease(-0.03, 0.015, place.inland);
+        strongest *= ease(0, 0.015, place.inland);
         if (strongest > 0) {
             double bank = levels / weights + 1 + Math.min(closest, 7) * 0.22;
             double height = lerp(strongest, dry, bank);
             // The ground right beside water is never lower than the water.
             if (closest < 7) {
-                height = Math.max(height, place.inland < 0 ? height : level + 0.6);
+                height = Math.max(height, level + 0.6);
             }
             return height;
         }

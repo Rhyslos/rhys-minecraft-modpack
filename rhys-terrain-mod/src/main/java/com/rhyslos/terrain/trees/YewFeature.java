@@ -46,6 +46,6 @@ public class YewFeature extends Feature<NoneFeatureConfiguration> {
 
     /** They like chalky hills the most, and never grow high up in the mountains. */
     private static boolean likes(Plan plan, BlockPos pos, RandomSource random) {
-        return plan == null || (plan.above(pos.getX(), pos.getZ()) > 4 || random.nextInt(3) == 0) && plan.trees(pos.getX(), pos.getZ()) > 0.6 && plan.road(pos.getX(), pos.getZ()) > 8;
+        return plan == null || (plan.above(pos.getX(), pos.getZ()) > 4 || random.nextInt(2) == 0) && plan.trees(pos.getX(), pos.getZ()) > 0.6 && plan.road(pos.getX(), pos.getZ()) > 8;
     }
 }

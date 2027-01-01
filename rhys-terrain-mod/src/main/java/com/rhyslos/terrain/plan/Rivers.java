@@ -14,9 +14,9 @@ import static com.rhyslos.terrain.plan.Noise.lerp;
  * That only needs the nearest squares, so every piece of the world agrees, whichever was made first.
  */
 final class Rivers {
-    static final int CELL = 192;
+    static final int CELL = 125;
     private static final int UPSTREAM = 9;
-    private static final int FIRST = 3;
+    private static final int FIRST = 2;
 
     /** One point that water passes. */
     static final class Node {
@@ -40,6 +40,8 @@ final class Rivers {
         double[] x;
         double[] z;
         int[] level;
+        /** The level without the small steps, for shaping the valley. */
+        double[] smooth;
         double[] half;
         /** How far to the sides the valley reaches. */
         double valley;
@@ -88,7 +90,8 @@ final class Rivers {
         node.x = (cellX + 0.5 + (random.random(cellX * 2, cellZ) - 0.5) * 0.62) * CELL;
         node.z = (cellZ + 0.5 + (random.random(cellX * 2 + 1, cellZ) - 0.5) * 0.62) * CELL;
         Land.Place place = land.place(node.x, node.z);
-        node.broad = land.broad(place);
+        // A little uneven, so streams meet instead of running side by side.
+        node.broad = land.broad(place) + (random.random(cellX * 3 + 1, cellZ * 3 + 2) - 0.5) * (6 + place.rise * 0.22) * Math.min(1, Math.max(0, place.inland * 8));
         node.sea = place.inland < 0;
         node.high = place.rise > 30;
         node.level = node.sea ? Shape.SEA : (int) Math.round(Math.max(Shape.SEA, node.broad - 5 - 0.1 * (node.broad - Shape.SEA)));
@@ -159,7 +162,7 @@ final class Rivers {
 
     /** Whether there's enough water here for a stream you can see. */
     private boolean shows(Node node) {
-        return size(node.cellX, node.cellZ) >= (node.high ? FIRST - 1 : FIRST);
+        return size(node.cellX, node.cellZ) >= FIRST;
     }
 
     private Node biggestAbove(Node node) {
@@ -178,7 +181,7 @@ final class Rivers {
     }
 
     private static double half(int size) {
-        return Math.min(11, 1.9 + 0.95 * Math.sqrt(size));
+        return Math.min(12, 2.3 + 1.05 * Math.sqrt(size));
     }
 
     private Stretch stretch(int cellX, int cellZ) {
@@ -208,12 +211,13 @@ final class Rivers {
         Stretch river = new Stretch();
         river.x = new double[points];
         river.z = new double[points];
-        river.level = levels(from, to, points);
+        river.smooth = new double[points];
+        river.level = levels(from, to, points, river.smooth);
         river.half = new double[points];
         double wide = half(size);
         double next = Math.max(wide, half(size(to.cellX, to.cellZ)));
         double slope = (from.level - to.level) / length;
-        double wander = 20 * (1 - ease(0.05, 0.3, slope));
+        double wander = 24 - 14 * ease(0.05, 0.35, slope);
         for (int i = 0; i < points; i++) {
             double t = i / (double) (points - 1);
             double t2 = t * t;
@@ -241,7 +245,7 @@ final class Rivers {
     }
 
     /** Never goes up. Big drops are gathered in waterfalls, and the rest is small steps. */
-    private int[] levels(Node from, Node to, int points) {
+    private int[] levels(Node from, Node to, int points, double[] smooth) {
         int[] level = new int[points];
         int drop = from.level - to.level;
         int falls = drop < shape.waterfall() ? 0 : (int) Math.ceil(drop * 0.72 / 46);
@@ -254,7 +258,8 @@ final class Rivers {
                 double where = (k + 0.35 + 0.3 * random.random(from.cellX * 31 + k, from.cellZ * 17 - 5)) / falls;
                 y -= t >= where ? each : 0;
             }
-            level[i] = Math.max(Shape.SEA, (int) Math.round(y));
+            smooth[i] = Math.max(Shape.SEA, y);
+            level[i] = (int) Math.round(smooth[i]);
         }
         return level;
     }
@@ -270,7 +275,7 @@ final class Rivers {
         }
         // A river can also widen into a lake on its way, where the land isn't too steep.
         double slope = (node.level - node(node.downX, node.downZ).level) / (double) CELL;
-        return chance < 0.2 && slope < 0.2 ? new Lake(node.x, node.z, 20 + chance * 130, node.level) : null;
+        return chance < 0.14 && slope < 0.2 ? new Lake(node.x, node.z, 20 + chance * 180, node.level) : null;
     }
 
     /** All the water that can change the land in this area. */
@@ -281,8 +286,8 @@ final class Rivers {
         Map<Long, Stretch> rivers = new LinkedHashMap<>();
         Map<Long, Lake> lakes = new LinkedHashMap<>();
         int reach = 110;
-        for (int x = Math.floorDiv(minX - reach, CELL) - 1; x <= Math.floorDiv(maxX + reach, CELL) + 1; x++) {
-            for (int z = Math.floorDiv(minZ - reach, CELL) - 1; z <= Math.floorDiv(maxZ + reach, CELL) + 1; z++) {
+        for (int x = Math.floorDiv(minX - reach, CELL) - 2; x <= Math.floorDiv(maxX + reach, CELL) + 2; x++) {
+            for (int z = Math.floorDiv(minZ - reach, CELL) - 2; z <= Math.floorDiv(maxZ + reach, CELL) + 2; z++) {
                 Stretch river = stretch(x, z);
                 if (river != NONE && river.maxX > minX - reach && river.minX < maxX + reach && river.maxZ > minZ - reach && river.minZ < maxZ + reach) {
                     rivers.put(key(x, z), river);

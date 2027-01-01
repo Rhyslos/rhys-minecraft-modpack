@@ -12,9 +12,6 @@ import com.rhyslos.terrain.plan.Ways;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -22,21 +19,16 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** The plan of the world that's running right now. */
-public record WorldPlan(Plan plan, Climate climate, Map<Long, ChunkPos> villages) {
+public record WorldPlan(Plan plan, Climate climate) {
     public static final ResourceKey<NoiseGeneratorSettings> SETTINGS = ResourceKey.create(Registries.NOISE_SETTINGS, Terrain.id("overworld"));
-    private static final int ROUGHEST = 18;
     private static volatile WorldPlan current;
 
     public static WorldPlan make(long seed, Shape shape) {
         Plan plan = new Plan(seed, shape);
-        return new WorldPlan(plan, new Climate(plan, seed), new ConcurrentHashMap<>());
+        return new WorldPlan(plan, new Climate(plan, seed));
     }
 
     /** Comes before any land is made, and after the settings are read. */
@@ -74,25 +66,9 @@ public record WorldPlan(Plan plan, Climate climate, Map<Long, ChunkPos> villages
         return plan != null && level.getLevel().dimension() == Level.OVERWORLD && isOurs(level.getLevel().getChunkSource().getGenerator()) ? plan.plan : null;
     }
 
-    /** The gentlest of many possible spots for a village in this square of the world, and the same one every time. */
-    public ChunkPos village(int squareX, int squareZ, int spacing, int room, long salt) {
-        return villages.computeIfAbsent(ChunkPos.asLong(squareX, squareZ), key -> {
-            RandomSource random = RandomSource.create(Mth.getSeed(squareX, 11, squareZ) ^ salt * 0x9E3779B97F4A7C15L);
-            record Spot(ChunkPos chunk, int uneven) {
-            }
-            List<Spot> spots = new ArrayList<>();
-            for (int i = 0; i < 24; i++) {
-                ChunkPos chunk = new ChunkPos(squareX * spacing + random.nextInt(room), squareZ * spacing + random.nextInt(room));
-                spots.add(new Spot(chunk, plan.uneven(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ())));
-            }
-            spots.sort(Comparator.comparingInt(Spot::uneven));
-            return spots.stream().limit(6).filter(spot -> !plan.isWet(spot.chunk.getMiddleBlockX(), spot.chunk.getMiddleBlockZ(), 40)).findFirst().orElse(spots.getFirst()).chunk;
-        });
-    }
-
     /** Some mountains have no gentle spot at all. Then there's no village, and no road to it either. */
     public boolean allowsVillage(int x, int z) {
-        return plan.uneven(x, z) <= ROUGHEST;
+        return plan.allowsVillage(x, z);
     }
 
     /** How the land is, for mods that make roads. */
@@ -110,7 +86,7 @@ public record WorldPlan(Plan plan, Climate climate, Map<Long, ChunkPos> villages
 
         @Override
         public boolean allowsVillage(int x, int z) {
-            return plan.uneven(x, z) <= ROUGHEST;
+            return plan.allowsVillage(x, z);
         }
     }
 

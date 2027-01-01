@@ -39,14 +39,13 @@ public final class Climate {
     /** From deep sea to far inland. */
     public double continents(int x, int z) {
         double inland = plan.inland(x, z);
-        boolean river = plan.water(x, z) != Tile.DRY;
-        if (inland < -0.33) {
+        if (inland < -0.17) {
             return -0.6;
         }
-        if (inland < 0 && !river) {
+        if (inland < 0) {
             return -0.32;
         }
-        if (inland < 0.03) {
+        if (isBeach(x, z)) {
             return -0.15;
         }
         return inland < 0.16 ? -0.04 : inland < 0.75 ? 0.15 : 0.5;
@@ -54,7 +53,7 @@ public final class Climate {
 
     /** Low in the mountains, and high where it's flat. */
     public double erosion(int x, int z) {
-        if (plan.water(x, z) != Tile.DRY) {
+        if (isRiver(x, z)) {
             return 0.2;
         }
         return switch (zone(x, z) % OTHER) {
@@ -68,16 +67,27 @@ public final class Climate {
 
     /** Close to zero in rivers, and far from it on peaks. Which side of zero it's on picks between two versions of a biome. */
     public double ridges(int x, int z) {
-        if (plan.water(x, z) != Tile.DRY) {
+        if (isRiver(x, z)) {
             return 0;
         }
         int zone = zone(x, z);
-        double far = plan.inland(x, z) < 0.03 ? 0.15 : switch (zone % OTHER) {
+        double far = isBeach(x, z) ? 0.15 : switch (zone % OTHER) {
             case PEAKS -> 0.66;
             case FOOTHILLS -> 0.48;
             default -> 0.33;
         };
         return zone >= OTHER ? -far : far;
+    }
+
+    /** Biomes are only looked up every fourth block, so the nearest bank counts too. Otherwise narrow streams would be missed. */
+    private boolean isRiver(int x, int z) {
+        return plan.inland(x, z) >= 0 && (plan.water(x, z) != Tile.DRY || plan.shore(x, z) < 2.5);
+    }
+
+    /** Sand all the way from the water and up to where the land starts to rise. */
+    private boolean isBeach(int x, int z) {
+        double inland = plan.inland(x, z);
+        return inland >= 0 && inland < 0.09 && plan.height(x, z) < 65.6;
     }
 
     private int zone(int x, int z) {

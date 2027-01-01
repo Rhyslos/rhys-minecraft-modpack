@@ -1,0 +1,11 @@
+{
+  "about": "A world type with real mountain ranges, rivers that run to the sea, waterfalls and lakes.",
+  "pages": [
+    {
+      "id": "terrain",
+      "title": "The land",
+      "text": "Mountains, rivers, and how to get a world like this.",
+      "order": 75
+    }
+  ]
+}

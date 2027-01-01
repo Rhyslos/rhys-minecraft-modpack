@@ -286,7 +286,9 @@ public final class Fight {
         Vec3 eye = attacker.getEyePosition();
         Vec3 look = attacker.getViewVector(1);
         AABB box = target.getBoundingBox();
-        boolean aimed = box.inflate(style.thrusts(move) ? 0.45 : 0.3).clip(eye, eye.add(look.scale(reach))).isPresent() || box.contains(eye);
+        AABB wider = box.inflate(style.thrusts(move) ? 0.45 : 0.3);
+        // From inside the box there's no side to hit, so then it only matters that they're not behind you.
+        boolean aimed = wider.clip(eye, eye.add(look.scale(reach))).isPresent() || wider.contains(eye) && look.dot(box.getCenter().subtract(eye).multiply(1, 0, 1)) > 0;
         // A wide cut shouldn't hurt your dog, or a villager in the crowd.
         boolean careful = attacker instanceof Player && (target instanceof AbstractVillager || target instanceof Animal || target instanceof TamableAnimal || target.getType().getCategory().isFriendly());
         if (!aimed && (style.thrusts(move) || careful)) {

@@ -122,7 +122,8 @@ public final class TreeShape {
     private void acacia() {
         int fork = between(4, 6);
         double lean = random.nextDouble() * 6.28;
-        Spot split = branch(0, 0, 0, lean, 1 + random.nextDouble() * 1.5, fork);
+        trunk(3);
+        Spot split = branch(0, 2, 0, lean, 1 + random.nextDouble() * 1.5, fork - 2);
         int arms = between(2, 3);
         for (int i = 0; i < arms; i++) {
             Spot end = branch(split.x, split.y, split.z, lean + i * 6.28 / arms + random.nextDouble() * 0.7, between(3, 4), between(3, 6));

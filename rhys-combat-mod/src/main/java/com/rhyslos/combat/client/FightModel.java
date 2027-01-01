@@ -151,6 +151,10 @@ public final class FightModel {
         walking = entity.isPassenger() ? 1 : Math.clamp(walking, 0, 1);
         pose.hip.lerp(new Vector3f(0, entity.isCrouching() ? 10.5F : 12, 0), walking);
 
+        if (entity.isPassenger()) {
+            // You sit facing forwards.
+            pose.chest.y *= 0.55F;
+        }
         Quaternionf hips = new Quaternionf().rotationY(pose.yaw * RAD * (1 - walking));
         Quaternionf chest = new Quaternionf().rotationYXZ(pose.chest.y * RAD, (pose.chest.x + breath * 0.7F) * RAD, -pose.chest.z * RAD);
         Vector3f waist = pose.hip;

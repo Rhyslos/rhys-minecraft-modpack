@@ -84,9 +84,9 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. The battle axe has the same moves, but slower and heavier, and they're built and wait for his word.
+Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear thrusts twice and then sweeps, and its moves are built and wait for his word.
 
-Built for the two-handed sword and the battle axe: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
+Built for the two-handed sword, the battle axe and the spear: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
 
 Fighting should be hard. You win by timing and by reading the enemy, not by clicking fast.
 
@@ -119,11 +119,12 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 
 | Type | Carries | Chance to drop it |
 | --- | --- | --- |
-| Skeleton | Crude or hunting bow. 6 of 10 fight up close with copper, bronze or iron: 4 with a two-handed sword and 2 with a battle axe | 8% |
+| Skeleton | Crude or hunting bow. 6 of 10 fight up close with copper, bronze or iron: 3 with a two-handed sword, and the rest with a battle axe or a spear | 8% |
 | Stray | Hunting bow or longbow | 6% |
 | Bogged | Crude bow | 12% |
-| Wither skeleton | Half have a two-handed sword or a battle axe of black steel | 4% |
+| Wither skeleton | Half have a two-handed sword, a battle axe or a spear of black steel | 4% |
 
+- **Strays and bogged** only have bows, because their arrows slow or poison you.
 - **Zombies** are simpler. One is easy, and a swarm is dangerous.
 - **Everyone attacks at once.** They don't wait for their turn, so where you stand matters.
 
@@ -276,7 +277,7 @@ A proposal from Claude. Each step should be playable before the next one starts.
 2. ~~New bows and the three-part arrows~~ (done)
 3. ~~Quiver and switching arrows, with the bonus from medium armour~~ (done)
 4. Stamina, dodging, blocking and parrying with normal swords
-5. ~~Two-handed sword and battle axe~~ (built, waiting for playtesting), and spear
+5. ~~Two-handed sword, battle axe and spear~~ (built, waiting for playtesting)
 6. Dual wielding and daggers
 7. The three shields
 8. Weapon proficiency and the first abilities

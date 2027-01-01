@@ -454,7 +454,7 @@ public final class ClientScene {
                 }
             });
             case 1012 -> {
-                Scene.run("kill @e[type=!player]", "setblock 0 -60 1 air", "setblock 0 -60 2 air", "tp @a 0.5 -60 0 0 6");
+                Scene.run("tp @e[type=!player] 0 -60 90", "setblock 0 -60 1 air", "setblock 0 -60 2 air", "tp @a 0.5 -60 0 0 6");
                 Scene.server(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPEARS.get(ArmourMetal.STEEL).get())));
             }
             case 1030 -> {
@@ -470,7 +470,7 @@ public final class ClientScene {
                 Scene.picture("110-spear-in-front");
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
-            case 1078 -> Scene.picture("110b-thrust-in-front");
+            case 1079 -> Scene.picture("110b-thrust-in-front");
             case 1100 -> {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 Scene.run("summon horse 0.5 -60 1 {Tame:1b,SaddleItem:{id:\"minecraft:saddle\",count:1}}");
@@ -481,6 +481,7 @@ public final class ClientScene {
             case 1123 -> Scene.picture("111b-thrust-from-a-horse");
             case 1135 -> {
                 minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                minecraft.options.hideGui = false;
                 minecraft.options.keyUp.setDown(true);
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }

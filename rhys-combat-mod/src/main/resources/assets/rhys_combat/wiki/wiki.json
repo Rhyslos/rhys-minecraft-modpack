@@ -1,11 +1,12 @@
 {
-  "about": "Two-handed swords, battle axes, armour you put together yourself, chainmail, ranger armour, capes, bows, arrows and quivers.",
+  "about": "Two-handed swords, battle axes, spears, armour you put together yourself, chainmail, ranger armour, capes, bows, arrows and quivers.",
   "groups": [
     {
       "title": "Two-handed weapons",
       "items": [
         "*_two_handed_sword",
-        "*_battle_axe"
+        "*_battle_axe",
+        "*_spear"
       ]
     },
     {
@@ -77,7 +78,7 @@
     }
   ],
   "find": {
-    "*_two_handed_sword *_battle_axe": "Some skeletons and wither skeletons carry one, and now and then they drop it.",
+    "*_two_handed_sword *_battle_axe *_spear": "Some skeletons and wither skeletons carry one, and now and then they drop it.",
     "crude_bow": "Skeletons and bogged carry one, and now and then they drop it.",
     "hunting_bow": "Skeletons and strays carry one, and now and then they drop it. Archers and hunters sell it too.",
     "longbow": "Some strays carry one, and now and then they drop it. Archers sell it too.",
@@ -85,6 +86,7 @@
     "grand_masters_pattern": "The Grand Master blacksmith sells it for 2000 coins. Later there will also be a really hard quest for it."
   },
   "use": {
+    "*_spear": "Reaches the furthest and hits everyone in a line, but only half as hard up close. The third attack pushes everyone back. Hits up to twice as hard from a galloping horse. See [[guide:fighting]].",
     "*_battle_axe": "The same moves as the two-handed sword, but slower and harder. A third of any armour doesn't help against it, and it breaks what it hits. Don't miss. See [[guide:fighting]].",
     "*_two_handed_sword": "Click for a cut, hold for a heavy hit, and right-click to block. See [[guide:fighting]].",
     "crude_bow": "Weak, short range and breaks quickly, but you can make it on the first day.",
@@ -123,7 +125,7 @@
     },
     {
       "id": "fighting",
-      "title": "Two-handed swords and battle axes",
+      "title": "Two-handed swords, battle axes and spears",
       "text": "Cuts, heavy hits, parrying, dodging and stamina.",
       "order": 34
     },

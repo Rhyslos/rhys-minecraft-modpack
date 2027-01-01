@@ -40,5 +40,8 @@
   "skill.rhylib.chance": "Attempt %s: %s%% chance",
   "skill.rhylib.always": "Attempt %s always works.",
   "message.rhylib.failed": "It didn't work out. Next attempt: %s%%",
-  "message.rhylib.attempt": "Attempt %s: %s%% chance"
+  "message.rhylib.attempt": "Attempt %s: %s%% chance",
+  "skill.rhylib.right_click": "Right-click: open the wiki",
+  "message.rhylib.wiki_opened": "The wiki opens in your browser.",
+  "message.rhylib.wiki_failed": "Couldn't open the wiki. The log says why."
 }

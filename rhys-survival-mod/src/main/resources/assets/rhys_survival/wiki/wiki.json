@@ -1,0 +1,177 @@
+{
+  "about": "Wood, stone, water, warmth, leather, bags and the sawmill.",
+  "groups": [
+    {
+      "title": "First tools",
+      "items": [
+        "flint_axe",
+        "stone_mallet",
+        "small_flint_and_steel",
+        "grappling_hook"
+      ]
+    },
+    {
+      "title": "Found outside",
+      "items": [
+        "loose_stone",
+        "grass_fibre",
+        "resin",
+        "rock_salt",
+        "salt"
+      ]
+    },
+    {
+      "title": "Wood",
+      "items": [
+        "woodcutting_log",
+        "crude_planks",
+        "failed_woodwork",
+        "woodworking_bench",
+        "sawmill",
+        "water_wheel",
+        "copper_saw_blade",
+        "iron_saw_blade",
+        "gear"
+      ]
+    },
+    {
+      "title": "Grass and light",
+      "items": [
+        "twine",
+        "rope",
+        "cloth",
+        "unlit_resin_torch",
+        "resin_torch",
+        "bedroll"
+      ]
+    },
+    {
+      "title": "Water",
+      "items": [
+        "clay_pot",
+        "copper_pot",
+        "small_waterskin",
+        "large_waterskin"
+      ]
+    },
+    {
+      "title": "Raw hides",
+      "items": [
+        "raw_*"
+      ]
+    },
+    {
+      "title": "Leather and fur",
+      "items": [
+        "thick_leather",
+        "thin_leather",
+        "goat_leather",
+        "sheepskin",
+        "cured_rabbit_pelt",
+        "fur",
+        "heavy_fur"
+      ]
+    },
+    {
+      "title": "Clothes",
+      "items": [
+        "rabbit_fur_*",
+        "fur_hood",
+        "fur_cloak",
+        "bear_*",
+        "goat_boots",
+        "fur_lined_boots"
+      ]
+    },
+    {
+      "title": "Storage and drying",
+      "items": [
+        "small_pouch",
+        "backpack",
+        "crude_crate",
+        "salted_barrel",
+        "food_drying_rack",
+        "pelt_drying_rack"
+      ]
+    }
+  ],
+  "find": {
+    "loose_stone": "Lies on the ground all over the overworld, and more often by rivers, hills, mountains and beaches. Right-click to pick it up. You also get 2 or 3 from each block you break with a [[stone_mallet]], and gravel gives one now and then.",
+    "minecraft:flint": "Lies on the ground on river banks and on gravel. Right-click to pick it up. It's very rare on grass, and never on sand. Gravel also gives some, like in normal Minecraft.",
+    "minecraft:stick": "Break leaves. There's an extra 20% chance to get a stick, since you need sticks before you can cut down a tree.",
+    "grass_fibre": "Cut grass or ferns with flint, a [[flint_axe]], a sword or a hoe. Weeds on a field give it too.",
+    "resin": "Cut down a whole tree with an axe. Each log has a 20% chance to give some.",
+    "minecraft:iron_nugget": "Dig gravel. There's an 8% chance for each block.",
+    "rock_salt": "In caves everywhere. It's closer to the surface in deserts, badlands and savannas.",
+    "salt": "Break [[rock_salt]], which gives 2 to 4. You can also boil sea water in a [[clay_pot]]. It leaves one salt for each drink.",
+    "raw_cow_hide": "Dropped by cows.",
+    "raw_pig_hide": "Dropped by pigs.",
+    "raw_sheep_hide": "Dropped by sheep.",
+    "raw_goat_hide": "Dropped by goats.",
+    "raw_fur": "Dropped by wolves and foxes.",
+    "raw_heavy_fur": "Dropped by polar bears.",
+    "minecraft:rabbit_hide": "Dropped by rabbits.",
+    "failed_woodwork": "You get it when an attempt to make something of wood fails.",
+    "minecraft:cobblestone": "Craft it from 4 stones. A block you've placed comes back whole when you break it."
+  },
+  "facts": {
+    "minecraft:*_planks": "Made at a [[woodworking_bench]] or in a [[sawmill]]. Before that you use [[crude_planks]]."
+  },
+  "use": {
+    "flint_axe": "Cuts down whole trees. Hit the lowest log, and the tree tips over away from you. Sneak to break only one log. It lasts for 64 logs. It's also what you split logs with on a [[woodcutting_log]], and it cuts grass.",
+    "stone_mallet": "Smashes stone into loose stones, and mines everything a stone pickaxe could. With the smithing mod it's also your first hammer: it shapes copper and bronze on a [[rhys_blacksmithing:flat_stone_anvil]].",
+    "loose_stone": "Four make a cobblestone.",
+    "woodcutting_log": "Right-click it with an axe to stand a log from your inventory on it. Hit the log once with the axe to split it into 2 [[crude_planks]]. You can swing once a second.",
+    "crude_planks": "Make a crafting table and sticks from them, or burn them. Proper planks need a [[woodworking_bench]].",
+    "failed_woodwork": "Burn it, or craft it into a [[crude_planks|crude plank]].",
+    "woodworking_bench": "The only place to make proper planks, chests, barrels, beds, boats, bows, shields and other woodwork. It can also make everything a crafting table can. Stairs, slabs, doors and fences are made at a normal crafting table.",
+    "sawmill": "Cuts a log into 6 planks every 5 seconds, as long as a [[water_wheel]] next to it turns. Hoppers can fill and empty it.",
+    "water_wheel": "Place it so it touches a river or flowing water, right next to what it should run. It can run a [[sawmill]] and [[rhys_blacksmithing:bellows]].",
+    "unlit_resin_torch": "Click a fire with it, or place it and use flint and steel or a burning torch on it.",
+    "resin_torch": "Burns in your hand or when it's placed. It goes out if you put it away, drop it or break it. Right-click a placed one with an empty hand to take it, still burning.",
+    "small_flint_and_steel": "Lights fires and torches. It lasts 10 times.",
+    "bedroll": "Sleep anywhere. Like every bed it only sets your spawn point when you sneak and use it.",
+    "clay_pot": "Dip it in water, then put it over a campfire for 20 seconds. Now the water is safe. Drink with an empty hand, or fill a waterskin from it. It holds 4 drinks. It also works in the [[rhys_farming:cooking_oven]] for soups and stews.",
+    "copper_pot": "Works like the [[clay_pot]], but boils twice as fast.",
+    "small_waterskin": "Holds 2 drinks. Use it on water to fill it, or on a pot of boiled water. It also waters one block of farmland.",
+    "large_waterskin": "Holds 6 drinks. Use it on water to fill it, or on a pot of boiled water.",
+    "salt": "Craft one with up to 8 pieces of the same raw meat or fish, and it keeps forever. Hides need one each before they can dry. See [[guide:leather]].",
+    "raw_*": "Craft it with flint to scrape it, which keeps the flint, and then with [[salt]]. Then hang it on a [[pelt_drying_rack]] for one day. See [[guide:leather]].",
+    "food_drying_rack": "Right-click with meat, fish or fruit to hang it up. It holds 4 pieces and dries them in one Minecraft day. Over a lit campfire you can right-click it with wood or coal, and then smoking takes 4 minutes.",
+    "pelt_drying_rack": "Right-click with a hide that's scraped and salted. It's dry after one Minecraft day.",
+    "sheepskin fur cured_rabbit_pelt": "Craft it together with any piece of armour to line it. It gets warm, and metal is no longer cold.",
+    "small_pouch backpack": "Put it in its own slot in your inventory, or right-click with it. Press <kbd>B</kbd>, or right-click it in the slot, to open it. Things stay inside when you take it off. It drops when you die.",
+    "crude_crate": "Two rows of storage.",
+    "salted_barrel": "Food doesn't get older in it, wherever it stands.",
+    "grappling_hook": "Throw it at the top edge of something. Hold jump to climb, sneak to let out rope, and swing by moving. Use it again to leave the rope hanging like a ladder, or sneak and use it to pull it back. It has 16 blocks of rope, and each [[rope]] you craft onto it adds 8, up to 48.",
+    "rabbit_fur_* fur_hood fur_cloak bear_*": "Warm clothes. The warmth is shown on the right. More is better in the snow, and worse in the desert.",
+    "goat_boots": "Protect your feet, but hardly warm them.",
+    "fur_lined_boots": "Warm, and you can walk on powder snow with them."
+  },
+  "pages": [
+    {
+      "id": "first-day",
+      "title": "Your first day",
+      "text": "What to do first, in a good order.",
+      "order": 0
+    },
+    {
+      "id": "woodworking",
+      "title": "Woodworking tutorial",
+      "text": "From the first stick to a sawmill.",
+      "order": 10
+    },
+    {
+      "id": "warmth",
+      "title": "Water, cold and heat",
+      "text": "What makes you thirsty, sick or cold, and what helps.",
+      "order": 40
+    },
+    {
+      "id": "leather",
+      "title": "Leather, fur and bags",
+      "text": "Scraping, salting and drying hides.",
+      "order": 50
+    }
+  ]
+}

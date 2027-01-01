@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhy's Wiki</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="home" href="#">Rhy's Wiki</a>
+  <div class="find">
+    <input id="search" type="search" placeholder="Search for an item or a guide" aria-label="Search" autocomplete="off">
+    <div id="hits" hidden></div>
+  </div>
+</header>
+<div class="frame">
+  <nav id="side" aria-label="Wiki"></nav>
+  <main id="page" tabindex="-1"></main>
+</div>
+<script src="data.js"></script>
+<script src="wiki.js"></script>
+</body>
+</html>

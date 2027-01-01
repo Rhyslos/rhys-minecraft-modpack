@@ -65,6 +65,7 @@ public class Survival {
         GrapplingHook.init();
         WaterPower.addWheel((level, pos) -> level.getBlockState(pos).is(ModBlocks.WATER_WHEEL) && WaterWheelBlock.isTurning(level, pos));
         Skills.addPage(MOD_ID, "woodworking");
+        SurvivalWiki.init();
         Skills.addLeftovers(FailedWood::collect);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> GrapplingHook.forgetAll());
         NeoForge.EVENT_BUS.register(WoodEvents.class);

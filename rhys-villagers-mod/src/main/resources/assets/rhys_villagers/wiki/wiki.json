@@ -1,0 +1,27 @@
+{
+  "about": "Villages, quests, trading, roads and Grand Masters.",
+  "groups": [
+    {
+      "title": "Items",
+      "items": [
+        "quest_book",
+        "gold_coin"
+      ]
+    }
+  ],
+  "find": {
+    "gold_coin": "Sell things to villagers, or do quests. A banker also gives one for 5 gold nuggets, up to 30 a day."
+  },
+  "use": {
+    "gold_coin": "Pays for everything in the villages.",
+    "quest_book": "Right-click to see the quests you've taken."
+  },
+  "pages": [
+    {
+      "id": "villagers",
+      "title": "Villages, trading and quests",
+      "text": "Money, reputation, raids and who does what.",
+      "order": 70
+    }
+  ]
+}

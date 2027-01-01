@@ -1,0 +1,22 @@
+{
+  "about": "A map book that draws the world as you walk, and parties.",
+  "groups": [
+    {
+      "title": "Items",
+      "items": [
+        "atlas"
+      ]
+    }
+  ],
+  "use": {
+    "atlas": "Right-click to open it. It draws the land around you while you carry it. Right-click the map to make a mark. See [[guide:atlas]]."
+  },
+  "pages": [
+    {
+      "id": "atlas",
+      "title": "The atlas and parties",
+      "text": "Maps, marks, and playing together.",
+      "order": 80
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.rhyslos.villagers;
 
+import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.shared.Cartography;
@@ -49,6 +50,7 @@ public class Villagers {
         PlayerActions.handle(Talk.BACK, (player, value) -> Talk.back(player));
         PlayerActions.handle(Trading.PICK, Trading::pick);
 
+        Wiki.addMod(MOD_ID);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> {
             event.addListener(new Dialogue());
             event.addListener(new Goods());

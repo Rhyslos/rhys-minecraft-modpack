@@ -43,6 +43,7 @@ public class Blacksmithing {
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
         Forging.init();
         Skills.addPage(MOD_ID, "smithing");
+        SmithingWiki.init();
         Skills.addLeftovers(FailedWorkItem::collect);
         NeoForge.EVENT_BUS.register(MetalEvents.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);

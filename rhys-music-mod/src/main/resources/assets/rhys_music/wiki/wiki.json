@@ -1,0 +1,11 @@
+{
+  "about": "Your own songs, out in the world.",
+  "pages": [
+    {
+      "id": "music",
+      "title": "Music",
+      "text": "The music player, and how to unlock songs.",
+      "order": 90
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.rhyslos.villagers.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.wiki.WikiBook;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.client.DialogueScreen;
 import com.rhyslos.villagers.client.QuestScreen;
@@ -203,6 +204,12 @@ public final class ClientScene {
                     Scene.picture("54-raid");
                 }
                 if (waited == 3310) {
+                    // The whole wiki, with every mod in it. The build prints it in the log.
+                    try {
+                        WikiBook.write(minecraft.gameDirectory.toPath().resolve("wiki"));
+                    } catch (java.io.IOException e) {
+                        throw new IllegalStateException("Couldn't write the wiki", e);
+                    }
                     minecraft.stop();
                 }
             }

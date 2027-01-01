@@ -1,6 +1,7 @@
 package com.rhyslos.rhylib.skills;
 
 import com.rhyslos.rhylib.skills.SkillBox.Thing;
+import com.rhyslos.rhylib.wiki.WikiBook;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -235,9 +236,8 @@ public class SkillScreen extends Screen {
 
     private void tooltip(GuiGraphics graphics, SkillBox box, Skills.State state, int mouseX, int mouseY) {
         List<FormattedCharSequence> lines = new ArrayList<>();
-        int icon = (mouseX - x(box) - 4) / 21;
-        if (mouseY >= y(box) + 12 && mouseY < y(box) + 31 && mouseX >= x(box) + 4 && icon < Math.min(box.things().size(), ICONS)) {
-            Thing thing = box.things().get(icon);
+        Thing thing = thingAt(box, mouseX, mouseY);
+        if (thing != null) {
             add(lines, name(thing), 0xFFFFFF);
             if (thing.group() != null) {
                 add(lines, Component.translatable("skill.rhylib.any_wood"), 0xAAAAAA);
@@ -250,7 +250,7 @@ public class SkillScreen extends Screen {
             if (!box.text().isEmpty()) {
                 add(lines, Component.literal(box.text()), 0xAAAAAA);
             }
-            add(lines, Component.literal(String.join(", ", box.things().stream().limit(MOST_NAMES).map(thing -> name(thing).getString()).toList())), 0xAAAAAA);
+            add(lines, Component.literal(String.join(", ", box.things().stream().limit(MOST_NAMES).map(one -> name(one).getString()).toList())), 0xAAAAAA);
             if (box.things().size() > MOST_NAMES) {
                 add(lines, Component.translatable("skill.rhylib.more", box.things().size() - MOST_NAMES), 0xAAAAAA);
             }
@@ -272,11 +272,33 @@ public class SkillScreen extends Screen {
                 add(lines, Component.translatable("skill.rhylib.always", state.odds().most()), 0xAAAAAA);
             }
         }
+        add(lines, Component.translatable("skill.rhylib.right_click"), 0x80D0FF);
         graphics.renderTooltip(font, lines, mouseX, mouseY);
     }
 
     private void add(List<FormattedCharSequence> lines, Component text, int colour) {
         lines.addAll(font.split(text.copy().withColor(colour), 190));
+    }
+
+    /** Right-clicking a thing opens its page in the wiki, and right-clicking a box opens the page about the box. */
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        SkillBox box = at(mouseX, mouseY);
+        if (button != 1 || box == null) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        Thing thing = thingAt(box, mouseX, mouseY);
+        if (thing != null) {
+            WikiBook.openItem(thing.icon());
+        } else {
+            WikiBook.open("skill/" + box.id());
+        }
+        return true;
+    }
+
+    private Thing thingAt(SkillBox box, double mouseX, double mouseY) {
+        int icon = Mth.floor((mouseX - x(box) - 4) / 21);
+        return mouseY >= y(box) + 12 && mouseY < y(box) + 31 && icon >= 0 && icon < Math.min(box.things().size(), ICONS) ? box.things().get(icon) : null;
     }
 
     @Override

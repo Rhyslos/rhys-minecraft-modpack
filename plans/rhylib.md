@@ -54,6 +54,16 @@ You have to learn how to make things, by trying. Press `K`, or the book in the i
 - **Settings:** `serverconfig/rhylib-server.toml` has the chances and the number of attempts, and can turn the trees off.
 - **Commands** for operators: `/skills all` learns everything, and `/skills reset` starts over.
 
+## The wiki
+
+Type `/rhylib help` and the wiki opens in the browser. `/rhylib help tongs` looks something up, and right-clicking anything in the skill trees opens its page.
+
+- **Written by the game:** the recipes, numbers and pictures come from the game you're playing, so they're right for your version, your settings and the mods you have. It's made again each time you join a world. Nothing is sent anywhere.
+- **Every item** has a page with what you have to learn, where to find it, how to make it, what it's used for and the rest of the mod at the bottom.
+- **Guides:** your first day, how learning works, tutorials for woodworking, cooking and smithing, water and warmth, leather and bags, farming, villages, the atlas and music.
+- **Texts** are in `assets/<mod>/wiki/`: where to find things in `wiki.json`, and one file for each guide.
+- **A test** stops the build if an item has neither a recipe nor a text about where to find it, or if a link goes nowhere.
+
 ## What's in it right now
 
 - **Networking:** numbers for your own screen, looks that others can see, and actions players ask the server for

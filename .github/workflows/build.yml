@@ -135,6 +135,14 @@ jobs:
               print('PICTURE', os.path.basename(f), base64.b64encode(b.getvalue()).decode())
           EOF
 
+      # The wiki the game wrote, so Claude can look at it in a browser.
+      - name: Show the wiki
+        if: always()
+        run: |
+          for f in rhys-*-mod/run/scene/wiki/data.js rhys-*-mod/run/scene/wiki/icons.png; do
+            if [ -f "$f" ]; then gzip -9c "$f" | base64 -w 30000 | sed "s/^/WIKI $(basename $f) /"; fi
+          done
+
       - name: Save the pictures
         if: always()
         uses: actions/upload-artifact@v4

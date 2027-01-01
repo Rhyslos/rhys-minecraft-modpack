@@ -1,5 +1,6 @@
 package com.rhyslos.music;
 
+import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.music.songs.Messages;
 import com.rhyslos.music.songs.SongServer;
 import com.rhyslos.rhylib.RhyMods;
@@ -21,6 +22,7 @@ public class Music {
         container.registerConfig(ModConfig.Type.SERVER, MusicConfig.SERVER);
         container.registerConfig(ModConfig.Type.CLIENT, MusicConfig.CLIENT);
         modBus.addListener(Messages::register);
+        Wiki.addMod(MOD_ID);
         NeoForge.EVENT_BUS.register(SongServer.class);
     }
 

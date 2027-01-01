@@ -42,11 +42,11 @@ public final class Climate {
         if (inland < -0.17) {
             return -0.6;
         }
-        if (inland < 0) {
-            return -0.32;
-        }
         if (isBeach(x, z)) {
             return -0.15;
+        }
+        if (inland < 0) {
+            return -0.32;
         }
         return inland < 0.16 ? -0.04 : inland < 0.75 ? 0.15 : 0.5;
     }
@@ -87,7 +87,20 @@ public final class Climate {
     /** Sand all the way from the water and up to where the land starts to rise. */
     private boolean isBeach(int x, int z) {
         double inland = plan.inland(x, z);
-        return inland >= 0 && inland < 0.09 && plan.height(x, z) < 65.6;
+        if (inland >= 0) {
+            return inland < 0.09 && plan.height(x, z) < 65.6;
+        }
+        // Minecraft lets borders between biomes wander a few blocks. The beach goes a bit out into the water, so it's never grass that meets the sea.
+        if (inland > -0.05) {
+            for (int dx = -7; dx <= 7; dx += 7) {
+                for (int dz = -7; dz <= 7; dz += 7) {
+                    if (plan.inland(x + dx, z + dz) >= 0) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private int zone(int x, int z) {

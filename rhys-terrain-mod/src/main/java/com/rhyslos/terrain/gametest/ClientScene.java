@@ -110,7 +110,7 @@ public final class ClientScene {
             case 9 -> biome(player.serverLevel(), Biomes.DARK_FOREST);
             case 10 -> yew(player.serverLevel());
             case 11 -> coast(plan);
-            case 12 -> new int[]{-100, plan.ground(-100, -200), -200};
+            case 12 -> hills(plan);
             case 13 -> river(plan);
             default -> new int[]{0, 100, 0};
         };
@@ -265,6 +265,18 @@ public final class ClientScene {
     /** Ours, or the one Dynamic Trees grows. */
     private static boolean isYew(BlockState state) {
         return state.is(ModBlocks.YEW_LOG) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("dynamictrees:wild_yew_branch");
+    }
+
+    /** Land all around, and no mountains. */
+    private static int[] hills(Plan plan) {
+        for (int x = 0; x < 4000; x += 50) {
+            for (int z = -1000; z < 1000; z += 50) {
+                if (plan.inland(x, z) > 0.35 && plan.above(x, z) < 5 && plan.above(x + 150, z) < 5 && plan.above(x - 150, z) < 5) {
+                    return new int[]{x, plan.ground(x, z), z};
+                }
+            }
+        }
+        return null;
     }
 
     private static int[] coast(Plan plan) {

@@ -1,0 +1,341 @@
+{
+  "name": "Woodworking",
+  "order": 0,
+  "colour": "7ea04a",
+  "boxes": {
+    "w2": {
+      "title": "Splitting wood",
+      "text": "Flint axe, Woodcutting log, Crude planks, Torch.",
+      "rank": 0,
+      "column": 0,
+      "row": 0,
+      "after": [],
+      "things": ["rhys_survival:flint_axe", "rhys_survival:woodcutting_log", "rhys_survival:crude_planks", "rhys_survival:unlit_resin_torch"],
+      "key": ["rhys_survival:crude_planks"]
+    },
+    "a2": {
+      "title": "Woodworking bench",
+      "text": "Woodworking bench, Proper planks.",
+      "rank": 1,
+      "column": 1,
+      "row": 0,
+      "after": ["w2"],
+      "things": ["rhys_survival:woodworking_bench", "#minecraft:planks minecraft:oak_planks"],
+      "key": ["rhys_survival:woodworking_bench"],
+      "needs": {
+        "thing": "rhys_survival:copper_saw_blade",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "a5": {
+      "title": "Tool handles",
+      "text": "Wooden handle: tools last longer than with a stick.",
+      "rank": 1,
+      "column": 2,
+      "row": 0,
+      "after": ["a2"],
+      "things": ["rhys_survival:wooden_handle"]
+    },
+    "j6": {
+      "title": "Leather grips",
+      "text": "Leather grip: tools work a little faster.",
+      "rank": 2,
+      "column": 3,
+      "row": 0,
+      "after": ["a5"],
+      "things": ["rhys_survival:leather_grip"]
+    },
+    "j2": {
+      "title": "Wood paint",
+      "text": "Paint, Brush, Turn any wood into another wood.",
+      "rank": 2,
+      "column": 4,
+      "row": 0,
+      "after": ["j6"],
+      "things": ["rhys_survival:paint", "rhys_survival:paint_brush"],
+      "key": ["rhys_survival:paint"]
+    },
+    "e2": {
+      "title": "The sawmill",
+      "text": "Water wheel, Sawmill.",
+      "rank": 3,
+      "column": 5,
+      "row": 0,
+      "after": ["j2"],
+      "things": ["rhys_survival:water_wheel", "rhys_survival:sawmill"],
+      "key": ["rhys_survival:water_wheel"],
+      "needs": {
+        "thing": "rhys_survival:gear",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "e6": {
+      "title": "Hardwood handles",
+      "text": "Hardwood handle: the strongest one.",
+      "rank": 3,
+      "column": 6,
+      "row": 0,
+      "after": ["e2"],
+      "things": ["rhys_survival:hardwood_handle"]
+    },
+    "w1": {
+      "title": "Simple building",
+      "text": "Crude planks, Ladder, Boat.",
+      "rank": 0,
+      "column": 0,
+      "row": 1,
+      "after": [],
+      "things": ["minecraft:ladder", "#minecraft:boats minecraft:oak_boat"],
+      "key": ["minecraft:ladder"]
+    },
+    "b1": {
+      "title": "Slabs and stairs",
+      "text": "Slabs, Stairs.",
+      "rank": 1,
+      "column": 1,
+      "row": 1,
+      "after": ["w1"],
+      "things": ["#minecraft:wooden_slabs minecraft:oak_slab", "#minecraft:wooden_stairs minecraft:oak_stairs"],
+      "key": ["#minecraft:wooden_stairs minecraft:oak_stairs"],
+      "needs": {
+        "thing": "#minecraft:planks minecraft:oak_planks",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "b2": {
+      "title": "Fences and doors",
+      "text": "Fences, Doors.",
+      "rank": 1,
+      "column": 2,
+      "row": 1,
+      "after": ["b1"],
+      "things": ["#minecraft:wooden_fences minecraft:oak_fence", "#minecraft:wooden_doors minecraft:oak_door"],
+      "key": ["#minecraft:wooden_doors minecraft:oak_door"]
+    },
+    "b4": {
+      "title": "Gates and trapdoors",
+      "text": "Fence gates, Trapdoors.",
+      "rank": 2,
+      "column": 3,
+      "row": 1,
+      "after": ["b2"],
+      "things": ["#minecraft:fence_gates minecraft:oak_fence_gate", "#minecraft:wooden_trapdoors minecraft:oak_trapdoor"],
+      "key": ["#minecraft:wooden_trapdoors minecraft:oak_trapdoor"]
+    },
+    "b3": {
+      "title": "Signs and switches",
+      "text": "Signs, Buttons, Pressure plates.",
+      "rank": 2,
+      "column": 4,
+      "row": 1,
+      "after": ["b4"],
+      "things": ["#minecraft:signs minecraft:oak_sign", "#minecraft:hanging_signs minecraft:oak_hanging_sign", "#minecraft:wooden_buttons minecraft:oak_button", "#minecraft:wooden_pressure_plates minecraft:oak_pressure_plate"],
+      "key": ["#minecraft:signs minecraft:oak_sign"]
+    },
+    "j5": {
+      "title": "Sailing",
+      "text": "Boats with room for a chest.",
+      "rank": 3,
+      "column": 5,
+      "row": 1,
+      "after": ["b3"],
+      "things": ["rhys_survival:sailboat", "#minecraft:chest_boats minecraft:oak_chest_boat"],
+      "key": ["rhys_survival:sailboat", "#minecraft:chest_boats minecraft:oak_chest_boat"]
+    },
+    "w3": {
+      "title": "First storage",
+      "text": "Crude crate, Small pouch.",
+      "rank": 0,
+      "column": 0,
+      "row": 2,
+      "after": [],
+      "things": ["rhys_survival:crude_crate", "rhys_survival:small_pouch"],
+      "key": ["rhys_survival:crude_crate"]
+    },
+    "a3": {
+      "title": "Chests and racks",
+      "text": "Chest, Barrel, Tool rack.",
+      "rank": 1,
+      "column": 1,
+      "row": 2,
+      "after": ["w3"],
+      "things": ["minecraft:chest", "minecraft:barrel"],
+      "key": ["minecraft:barrel"],
+      "needs": {
+        "thing": "#minecraft:planks minecraft:oak_planks",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "j3": {
+      "title": "Better storage",
+      "text": "More room for your things.",
+      "rank": 2,
+      "column": 3,
+      "row": 2,
+      "after": ["a3"],
+      "things": ["rhys_survival:big_chest", "rhys_survival:display_shelf", "rhys_survival:backpack"],
+      "key": ["rhys_survival:display_shelf", "rhys_survival:backpack"],
+      "needs": {
+        "thing": "rhys_blacksmithing:hinge",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "e3": {
+      "title": "Storage drawers",
+      "text": "Storage drawers, Labels.",
+      "rank": 3,
+      "column": 5,
+      "row": 2,
+      "after": ["j3"],
+      "things": []
+    },
+    "m3": {
+      "title": "The strongbox",
+      "text": "Strongbox that only your party can open.",
+      "rank": 4,
+      "column": 7,
+      "row": 2,
+      "after": ["e3"],
+      "things": ["rhys_survival:strongbox"],
+      "needs": {
+        "thing": "rhys_blacksmithing:steel_ingot",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "a4": {
+      "title": "Hunting bow",
+      "text": "A bow for hunting. Made at the woodworking bench.",
+      "rank": 1,
+      "column": 2,
+      "row": 3,
+      "after": ["w4"],
+      "things": ["rhys_survival:hunting_bow", "minecraft:bow"],
+      "key": ["rhys_survival:hunting_bow", "minecraft:bow"],
+      "needs": {
+        "thing": "#minecraft:planks minecraft:oak_planks",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "j4": {
+      "title": "Longbow",
+      "text": "Longbow.",
+      "rank": 2,
+      "column": 4,
+      "row": 3,
+      "after": ["a4"],
+      "things": ["rhys_survival:longbow"]
+    },
+    "e4": {
+      "title": "Crossbows and shields",
+      "text": "Light crossbow, Hand crossbow, Shield.",
+      "rank": 3,
+      "column": 6,
+      "row": 3,
+      "after": ["j4"],
+      "things": ["rhys_survival:hand_crossbow", "minecraft:crossbow", "minecraft:shield"],
+      "key": ["minecraft:crossbow"],
+      "needs": {
+        "thing": "rhys_blacksmithing:iron_trigger",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "m4": {
+      "title": "Advanced woodworking",
+      "text": "Recurve bow, Warbow, Heavy crossbow.",
+      "rank": 4,
+      "column": 7,
+      "row": 3,
+      "after": ["e4"],
+      "things": ["rhys_survival:recurve_bow", "rhys_survival:warbow", "rhys_survival:heavy_crossbow"],
+      "needs": {
+        "thing": "rhys_blacksmithing:steel_ingot",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "w4": {
+      "title": "First arrows",
+      "text": "Arrow shafts, Flint arrow.",
+      "rank": 0,
+      "column": 0,
+      "row": 4,
+      "after": [],
+      "things": ["rhys_survival:arrow_shaft", "rhys_survival:flint_arrow", "minecraft:arrow"],
+      "key": ["rhys_survival:flint_arrow", "minecraft:arrow"]
+    },
+    "a7": {
+      "title": "Fletching",
+      "text": "Fletching table, Hunting arrow, Small quiver.",
+      "rank": 1,
+      "column": 1,
+      "row": 4,
+      "after": ["w4"],
+      "things": ["minecraft:fletching_table", "rhys_survival:hunting_arrow", "rhys_survival:small_quiver"],
+      "key": ["minecraft:fletching_table"],
+      "needs": {
+        "thing": "#minecraft:planks minecraft:oak_planks",
+        "mod": "rhys_survival",
+        "from": "Woodworking",
+        "colour": "7ea04a"
+      }
+    },
+    "j7": {
+      "title": "War arrows",
+      "text": "Bodkin arrow, Fire arrow, Large quiver.",
+      "rank": 2,
+      "column": 3,
+      "row": 4,
+      "after": ["a7"],
+      "things": ["rhys_survival:bodkin_arrow", "rhys_survival:fire_arrow", "rhys_survival:large_quiver"],
+      "key": ["rhys_survival:bodkin_arrow"],
+      "needs": {
+        "thing": "rhys_blacksmithing:bodkin_arrowhead",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "e7": {
+      "title": "Bolts and blasts",
+      "text": "Crossbow bolts, Explosive arrow.",
+      "rank": 3,
+      "column": 5,
+      "row": 4,
+      "after": ["j7"],
+      "things": ["rhys_survival:crossbow_bolt", "rhys_blacksmithing:explosive_arrow"],
+      "key": ["rhys_survival:crossbow_bolt", "rhys_blacksmithing:explosive_arrow"],
+      "needs": {
+        "thing": "rhys_blacksmithing:explosive_arrowhead",
+        "mod": "rhys_blacksmithing",
+        "from": "Smithing",
+        "colour": "4a86c0"
+      }
+    },
+    "m7": {
+      "title": "Master fletcher",
+      "text": "Rope arrow you can climb, Torch arrow.",
+      "rank": 4,
+      "column": 7,
+      "row": 4,
+      "after": ["e7"],
+      "things": ["rhys_survival:rope_arrow", "rhys_survival:torch_arrow"]
+    }
+  }
+}

@@ -4,6 +4,8 @@ import com.rhyslos.rhylib.client.WorkCamera;
 import com.rhyslos.rhylib.network.PlayerLooks;
 import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.shared.Discoveries;
+import com.rhyslos.rhylib.skills.SkillClient;
+import com.rhyslos.rhylib.skills.Skills;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -20,10 +22,12 @@ public class RhylibClient {
         container.registerConfig(ModConfig.Type.CLIENT, RhylibClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.register(WorkCamera.class);
+        SkillClient.init();
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             PlayerStats.forget();
             PlayerLooks.forget();
             Discoveries.forget();
+            Skills.forget();
         });
     }
 }

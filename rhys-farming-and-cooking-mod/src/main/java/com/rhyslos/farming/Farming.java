@@ -1,5 +1,6 @@
 package com.rhyslos.farming;
 
+import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.farming.brewing.Drunk;
 import com.rhyslos.farming.cooking.OvenMenu;
 import com.rhyslos.farming.crops.GrowthEvents;
@@ -41,6 +42,7 @@ public class Farming {
         container.registerConfig(ModConfig.Type.SERVER, FarmingConfig.SPEC);
         Calendar.start(() -> FarmingConfig.SPEC.isLoaded() ? FarmingConfig.DAYS_PER_MONTH.get() : FarmingConfig.DAYS_PER_MONTH.getDefault());
         OvenMenu.init();
+        Skills.addPage(MOD_ID, "cooking");
         NeoForge.EVENT_BUS.register(GrowthEvents.class);
         NeoForge.EVENT_BUS.register(WateringEvents.class);
         NeoForge.EVENT_BUS.register(SeasonEvents.class);

@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing;
 
+import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.blacksmithing.metal.MetalEvents;
 import com.rhyslos.blacksmithing.registry.ModArmor;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
@@ -40,6 +41,7 @@ public class Blacksmithing {
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.EXPLOSIVE_ARROW.get())));
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
         Forging.init();
+        Skills.addPage(MOD_ID, "smithing");
         NeoForge.EVENT_BUS.register(MetalEvents.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);
     }

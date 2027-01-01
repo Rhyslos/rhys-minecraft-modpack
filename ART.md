@@ -95,7 +95,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-combat-mod
 
-**0 of 163** placeholder textures replaced.
+**0 of 195** placeholder textures replaced.
 
 - [ ] `armour/boots/grand_master.png`
 - [ ] `armour/boots/layered.png`
@@ -171,12 +171,20 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `armour/quiver/large_arrows.png`
 - [ ] `armour/quiver/small.png`
 - [ ] `armour/quiver/small_arrows.png`
+- [ ] `armour/shield/kite.png`
+- [ ] `armour/shield/round.png`
+- [ ] `armour/shield/tower.png`
 - [ ] `armour/sword/battle_axe.png`
+- [ ] `armour/sword/dagger.png`
 - [ ] `armour/sword/spear.png`
 - [ ] `armour/sword/two_handed.png`
 - [ ] `entity/projectiles/bodkin_arrow.png`
+- [ ] `entity/projectiles/bodkin_bolt.png`
 - [ ] `entity/projectiles/fire_arrow.png`
+- [ ] `entity/projectiles/fire_bolt.png`
+- [ ] `entity/projectiles/flint_bolt.png`
 - [ ] `entity/projectiles/hunting_arrow.png`
+- [ ] `entity/projectiles/hunting_bolt.png`
 - [ ] `gui/sprites/hud/stamina_bar_background.png`
 - [ ] `gui/sprites/hud/stamina_bar_progress.png`
 - [ ] `item/archers_caps.png`
@@ -186,6 +194,9 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/battle_axe_handle.png`
 - [ ] `item/bodkin_arrow.png`
 - [ ] `item/bodkin_arrowhead.png`
+- [ ] `item/bodkin_bolt.png`
+- [ ] `item/bolt_fletching.png`
+- [ ] `item/bolt_shaft.png`
 - [ ] `item/bow_grip.png`
 - [ ] `item/bracers.png`
 - [ ] `item/bracers_metal.png`
@@ -197,21 +208,37 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/crude_bow_pulling_0.png`
 - [ ] `item/crude_bow_pulling_1.png`
 - [ ] `item/crude_bow_pulling_2.png`
+- [ ] `item/daggers.png`
+- [ ] `item/daggers_hilt.png`
 - [ ] `item/dried_sinew.png`
 - [ ] `item/empty_slot_quiver.png`
 - [ ] `item/feather_fletching.png`
 - [ ] `item/fire_arrow.png`
 - [ ] `item/fire_arrowhead.png`
+- [ ] `item/fire_bolt.png`
 - [ ] `item/flint_arrowhead.png`
+- [ ] `item/flint_bolt.png`
 - [ ] `item/grand_masters_pattern.png`
+- [ ] `item/hand_crossbow.png`
+- [ ] `item/hand_crossbow_loaded.png`
+- [ ] `item/hand_crossbow_pulling_0.png`
+- [ ] `item/hand_crossbow_pulling_1.png`
+- [ ] `item/hand_crossbow_pulling_2.png`
 - [ ] `item/hardened_leather_pattern.png`
+- [ ] `item/heavy_crossbow.png`
+- [ ] `item/heavy_crossbow_loaded.png`
+- [ ] `item/heavy_crossbow_pulling_0.png`
+- [ ] `item/heavy_crossbow_pulling_1.png`
+- [ ] `item/heavy_crossbow_pulling_2.png`
 - [ ] `item/heavy_knights_pattern.png`
 - [ ] `item/hunting_arrow.png`
 - [ ] `item/hunting_arrowhead.png`
+- [ ] `item/hunting_bolt.png`
 - [ ] `item/hunting_bow.png`
 - [ ] `item/hunting_bow_pulling_0.png`
 - [ ] `item/hunting_bow_pulling_1.png`
 - [ ] `item/hunting_bow_pulling_2.png`
+- [ ] `item/iron_trigger.png`
 - [ ] `item/knights_pattern.png`
 - [ ] `item/lamellar_pattern.png`
 - [ ] `item/large_quiver.png`
@@ -221,6 +248,11 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/leather_leggings_metal.png`
 - [ ] `item/leg_wraps.png`
 - [ ] `item/leg_wraps_metal.png`
+- [ ] `item/light_crossbow.png`
+- [ ] `item/light_crossbow_loaded.png`
+- [ ] `item/light_crossbow_pulling_0.png`
+- [ ] `item/light_crossbow_pulling_1.png`
+- [ ] `item/light_crossbow_pulling_2.png`
 - [ ] `item/longbow.png`
 - [ ] `item/longbow_pulling_0.png`
 - [ ] `item/longbow_pulling_1.png`
@@ -438,7 +470,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-magic-and-combat-mod
 
-**0 of 299** placeholder textures replaced.
+**0 of 265** placeholder textures replaced.
 
 - [ ] `block/alchemy_station_bottom.png`
 - [ ] `block/alchemy_station_side.png`
@@ -463,13 +495,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/shrine_top.png`
 - [ ] `block/shrine_water.png`
 - [ ] `block/snare_trap.png`
-- [ ] `entity/projectiles/bodkin_bolt.png`
-- [ ] `entity/projectiles/fire_bolt.png`
-- [ ] `entity/projectiles/flint_bolt.png`
-- [ ] `entity/projectiles/hunting_bolt.png`
-- [ ] `entity/shield/kite_shield.png`
-- [ ] `entity/shield/round_shield.png`
-- [ ] `entity/shield/tower_shield.png`
 - [ ] `entity/shield_bubble.png`
 - [ ] `gui/research_tree.png`
 - [ ] `gui/spell_crafting.png`
@@ -623,11 +648,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/blood_robe.png`
 - [ ] `item/blood_staff.png`
 - [ ] `item/blood_tome.png`
-- [ ] `item/bodkin_bolt.png`
-- [ ] `item/bolt_fletching.png`
-- [ ] `item/bolt_shaft.png`
-- [ ] `item/bronze_dagger.png`
-- [ ] `item/copper_dagger.png`
 - [ ] `item/curses_boots.png`
 - [ ] `item/curses_hood.png`
 - [ ] `item/curses_leggings.png`
@@ -638,40 +658,20 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/ember_gem.png`
 - [ ] `item/empty_tome.png`
 - [ ] `item/featherfall_gem.png`
-- [ ] `item/fire_bolt.png`
 - [ ] `item/fire_boots.png`
 - [ ] `item/fire_hood.png`
 - [ ] `item/fire_leggings.png`
 - [ ] `item/fire_robe.png`
 - [ ] `item/fire_staff.png`
 - [ ] `item/fire_tome.png`
-- [ ] `item/flint_bolt.png`
 - [ ] `item/freeze_gem.png`
-- [ ] `item/hand_crossbow.png`
-- [ ] `item/hand_crossbow_loaded.png`
-- [ ] `item/hand_crossbow_pulling_0.png`
-- [ ] `item/hand_crossbow_pulling_1.png`
-- [ ] `item/hand_crossbow_pulling_2.png`
 - [ ] `item/heal_gem.png`
-- [ ] `item/heavy_crossbow.png`
-- [ ] `item/heavy_crossbow_loaded.png`
-- [ ] `item/heavy_crossbow_pulling_0.png`
-- [ ] `item/heavy_crossbow_pulling_1.png`
-- [ ] `item/heavy_crossbow_pulling_2.png`
-- [ ] `item/hunting_bolt.png`
-- [ ] `item/iron_dagger.png`
-- [ ] `item/light_crossbow.png`
-- [ ] `item/light_crossbow_loaded.png`
-- [ ] `item/light_crossbow_pulling_0.png`
-- [ ] `item/light_crossbow_pulling_1.png`
-- [ ] `item/light_crossbow_pulling_2.png`
 - [ ] `item/light_gem.png`
 - [ ] `item/magic_fuel.png`
 - [ ] `item/magical_note_tier_1.png`
 - [ ] `item/magical_note_tier_2.png`
 - [ ] `item/magical_note_tier_3.png`
 - [ ] `item/mana_shard.png`
-- [ ] `item/mithril_dagger.png`
 - [ ] `item/murky_brew.png`
 - [ ] `item/nature_boots.png`
 - [ ] `item/nature_hood.png`
@@ -680,7 +680,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/nature_staff.png`
 - [ ] `item/nature_tome.png`
 - [ ] `item/negate_gem.png`
-- [ ] `item/netherite_dagger.png`
 - [ ] `item/research_book.png`
 - [ ] `item/ritual_knife.png`
 - [ ] `item/ritual_knife_charged.png`
@@ -689,7 +688,6 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/silence_gem.png`
 - [ ] `item/snare_gem.png`
 - [ ] `item/spell_page.png`
-- [ ] `item/steel_dagger.png`
 - [ ] `item/temperature_gem.png`
 - [ ] `item/water_boots.png`
 - [ ] `item/water_hood.png`

@@ -691,7 +691,7 @@ public final class ClientScene {
                 }
                 KeyMapping.click(minecraft.options.keyUse.getKey());
             }
-            case 1743 -> Scene.picture("124d-bolt");
+            case 1746 -> Scene.picture("124d-bolt");
             case 1755 -> minecraft.stop();
             default -> {
             }

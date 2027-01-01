@@ -25,10 +25,7 @@ public record Bend(float joint, Matrix4f lower, Matrix3f normals) {
     }
 
     public Bend(float joint, Matrix4f lower) {
-        this(joint, lower, lower.normal(new Matrix3f()).normalize3x3());
-    }
-
-    private Bend {
+        this(joint, lower, lower.normal(new Matrix3f()));
     }
 
     public static Bend of(ModelPart part) {
@@ -89,7 +86,7 @@ public record Bend(float joint, Matrix4f lower, Matrix3f normals) {
         if (count < 3) {
             return;
         }
-        Vector3f turned = below ? normals.transform(normal, new Vector3f()) : new Vector3f(normal);
+        Vector3f turned = below ? normals.transform(normal, new Vector3f()).normalize() : new Vector3f(normal);
         pose.transformNormal(turned.x, turned.y, turned.z, turned);
         for (int first = 1; first + 1 < count; first += 2) {
             for (int corner : new int[]{0, first, first + 1, Math.min(first + 2, count - 1)}) {

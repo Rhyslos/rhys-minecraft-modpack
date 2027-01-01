@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.UnfinishedArmourItem;
+import com.rhyslos.rhylib.client.ArmourPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -38,7 +39,7 @@ public final class ArmourStandPieces {
 
     @SubscribeEvent
     public static void onRender(RenderLivingEvent.Post<?, ?> event) {
-        if (!(event.getEntity() instanceof ArmorStand stand)) {
+        if (!(event.getEntity() instanceof ArmorStand stand) || ArmourPreview.drawsStands.get() && !stand.isSmall()) {
             return;
         }
         PoseStack pose = event.getPoseStack();

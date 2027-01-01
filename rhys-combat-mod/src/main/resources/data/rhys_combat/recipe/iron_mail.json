@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "rhys_combat:iron_rivets"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:iron_mail",
+    "count": 1
+  }
+}

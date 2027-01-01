@@ -10,6 +10,7 @@
     {"item": "rhys_blacksmithing:steel_sword", "price": 85, "limit": 1, "tier": 3},
     {"item": "rhys_blacksmithing:steel_pickaxe", "price": 95, "limit": 1, "tier": 3},
     {"item": "rhys_blacksmithing:steel_chestplate", "price": 190, "limit": 1, "tier": 3},
+    {"item": "rhys_combat:grand_masters_pattern", "price": 2000, "limit": 1, "tier": 4},
     {"item": "minecraft:iron_sword", "price": 40, "limit": 2, "without_mod": "rhys_blacksmithing"},
     {"item": "minecraft:iron_pickaxe", "price": 50, "limit": 2, "without_mod": "rhys_blacksmithing"},
     {"item": "minecraft:iron_axe", "price": 50, "limit": 2, "without_mod": "rhys_blacksmithing"},

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "rhys_combat:netherite_rivets"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:netherite_mail",
+    "count": 1
+  }
+}

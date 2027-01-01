@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_blacksmithing"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "LPL"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_combat:mithril_plates"
+    },
+    "L": {
+      "tag": "rhys_combat:leathers"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:mithril_rangers_hood",
+    "count": 1
+  }
+}

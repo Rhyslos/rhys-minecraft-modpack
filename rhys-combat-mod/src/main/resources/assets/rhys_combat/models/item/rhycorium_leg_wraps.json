@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rhys_combat:item/leg_wraps",
+    "layer1": "rhys_combat:item/leg_wraps_metal"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_blacksmithing"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "rhys_combat:bronze_rivets"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:bronze_mail",
+    "count": 1
+  }
+}

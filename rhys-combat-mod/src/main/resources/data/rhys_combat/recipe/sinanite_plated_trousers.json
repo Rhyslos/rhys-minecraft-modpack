@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_blacksmithing"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LPL",
+    "P P",
+    "L L"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_combat:sinanite_plates"
+    },
+    "L": {
+      "tag": "rhys_combat:leathers"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:sinanite_plated_trousers",
+    "count": 1
+  }
+}

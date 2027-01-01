@@ -21,7 +21,7 @@ import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 public enum Shape {
     PICKAXE_HEAD(3, 10), AXE_HEAD(3, 10), SHOVEL_HEAD(1, 6), HOE_HEAD(2, 8), BLADE(2, 10),
     SKULL_CAP(3, 10), VISOR(1, 6), PAULDRONS(2, 8), BREASTPLATE(4, 16), GAUNTLETS(2, 8), CUISSES(4, 12), GREAVES(2, 8), SABATONS(4, 12),
-    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8);
+    SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8), RIVETS(1, 4), PLATES(1, 4);
 
     public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE,
             SKULL_CAP, VISOR, PAULDRONS, BREASTPLATE, GAUNTLETS, CUISSES, GREAVES, SABATONS);
@@ -66,12 +66,14 @@ public enum Shape {
         return !id.getNamespace().equals(Blacksmithing.MOD_ID) ? null : PARTS.stream().filter(shape -> id.getPath().endsWith("_" + shape.id())).findFirst().orElse(null);
     }
 
-    /** What you get, or nothing if this metal can't be made into it. Saw blades and gears belong to the Survival mod. */
+    /** What you get, or nothing if this metal can't be made into it. Saw blades and gears belong to the Survival mod, and rivets and small plates to the Combat mod. */
     public ItemStack made(Metal metal) {
         return switch (this) {
             case SMITHING_HAMMER -> metal == BRONZE || metal == IRON || metal == STEEL ? find(Blacksmithing.MOD_ID, "smithing_hammer", 1) : ItemStack.EMPTY;
             case NAILS -> metal == COPPER || metal == IRON ? find(Blacksmithing.MOD_ID, "nails", 8) : ItemStack.EMPTY;
             case SAW_BLADE -> metal == COPPER || metal == IRON ? find(RhyMods.SURVIVAL, metal.id() + "_saw_blade", 1) : ItemStack.EMPTY;
+            case RIVETS -> find(RhyMods.COMBAT, metal.id() + "_rivets", 12);
+            case PLATES -> find(RhyMods.COMBAT, metal.id() + "_plates", 4);
             case GEAR -> metal == IRON ? find(RhyMods.SURVIVAL, "gear", 1) : ItemStack.EMPTY;
             default -> find(Blacksmithing.MOD_ID, metal.id() + "_" + id(), 1);
         };

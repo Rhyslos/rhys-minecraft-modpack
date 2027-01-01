@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LPL",
+    "PLP",
+    "LPL"
+  ],
+  "key": {
+    "P": {
+      "item": "rhys_combat:copper_plates"
+    },
+    "L": {
+      "tag": "rhys_combat:leathers"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:copper_brigandine",
+    "count": 1
+  }
+}

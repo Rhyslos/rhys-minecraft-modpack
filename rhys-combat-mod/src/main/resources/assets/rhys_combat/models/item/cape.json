@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rhys_combat:item/cape",
+    "layer1": "rhys_combat:item/cape_clasp"
+  }
+}

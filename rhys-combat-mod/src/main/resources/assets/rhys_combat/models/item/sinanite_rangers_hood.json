@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rhys_combat:item/rangers_hood",
+    "layer1": "rhys_combat:item/rangers_hood_metal"
+  }
+}

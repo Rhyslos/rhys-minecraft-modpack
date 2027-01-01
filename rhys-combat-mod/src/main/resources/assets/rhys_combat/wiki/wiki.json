@@ -1,0 +1,72 @@
+{
+  "about": "Armour you put together yourself, chainmail, ranger armour and capes.",
+  "groups": [
+    {
+      "title": "Capes and patterns",
+      "items": [
+        "cape",
+        "*_pattern"
+      ]
+    },
+    {
+      "title": "Rivets, mail and small plates",
+      "items": [
+        "*_rivets",
+        "*_mail",
+        "*_plates"
+      ]
+    },
+    {
+      "title": "Mail pieces",
+      "items": [
+        "*_mail_*"
+      ]
+    },
+    {
+      "title": "Finished chainmail",
+      "items": [
+        "*_chainmail_*"
+      ]
+    },
+    {
+      "title": "Leather pieces",
+      "items": [
+        "*_brigandine",
+        "*_archers_caps",
+        "*_bracers",
+        "*_plated_trousers",
+        "*_leg_wraps"
+      ]
+    },
+    {
+      "title": "Finished medium armour",
+      "items": [
+        "*_rangers_hood",
+        "*_soft_boots",
+        "*_leather_*"
+      ]
+    }
+  ],
+  "find": {
+    "grand_masters_pattern": "The Grand Master blacksmith sells it for 2000 coins. Later there will also be a really hard quest for it."
+  },
+  "use": {
+    "cape": "Craft it together with any armour for the chest. Craft that armour alone to take the cape off again. Dye it in a crafting grid, like leather armour. See [[guide:armour]].",
+    "soldiers_pattern northern_pattern knights_pattern heavy_knights_pattern grand_masters_pattern": "Right-click to learn the shapes on it. From then on you can pick them at the [[minecraft:anvil|anvil]]. You keep the pattern, so give it to a friend.",
+    "one_shouldered_pattern lamellar_pattern hardened_leather_pattern": "Craft it together with a leather piece to give the piece a new shape. You keep the pattern. Do it again to change it back.",
+    "*_rivets": "Craft four of them into a piece of mail.",
+    "*_mail": "Craft it into a coif, a shirt, sleeves, gloves, leggings or stockings, in the same shapes as other armour.",
+    "*_plates": "Craft them with leather into medium armour.",
+    "*_mail_shirt *_mail_sleeves *_mail_gloves *_mail_leggings *_mail_stockings *_brigandine *_archers_caps *_bracers *_plated_trousers *_leg_wraps": "Hang it on an [[minecraft:armor_stand|armour stand]] with the other pieces, and strap them together with [[rhys_blacksmithing:leather_straps]].",
+    "*_mail_coif *_chainmail_*": "Chainmail is best in close combat.",
+    "*_rangers_hood *_soft_boots *_leather_*": "Medium armour. You move freely in it, and it is already warm. Craft it with leather to mend it, a third at a time."
+  },
+  "pages": [
+    {
+      "id": "armour",
+      "title": "Armour",
+      "text": "Plate, chainmail or leather, the shapes, and capes.",
+      "order": 35
+    }
+  ]
+}

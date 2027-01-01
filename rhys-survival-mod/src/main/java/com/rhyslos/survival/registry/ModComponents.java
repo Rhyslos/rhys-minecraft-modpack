@@ -27,6 +27,10 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> LINING = COMPONENTS.registerComponentType("lining",
             builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
+    /** What the lining is made of, so it can be drawn: "sheep" or "fur". */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> LINING_KIND = COMPONENTS.registerComponentType("lining_kind",
+            builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     /** On armour with a cooling inlay. Never together with a lining. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> COOLING = COMPONENTS.registerComponentType("cooling",
             builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));

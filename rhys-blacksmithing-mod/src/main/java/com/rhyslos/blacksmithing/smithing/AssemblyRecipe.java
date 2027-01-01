@@ -5,9 +5,11 @@ import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Quality;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -30,7 +32,13 @@ public class AssemblyRecipe extends ShapedRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return join(super.assemble(input, registries), input.items());
+        ItemStack gear = super.assemble(input, registries);
+        if (gear.getItem() instanceof ArmorItem && ArmourPieces.maker() != null) {
+            List<ItemStack> pieces = input.items().stream().filter(stack -> ArmourPieces.maker().slot(stack) != null).toList();
+            ItemStack shaped = ArmourPieces.maker().join(pieces);
+            gear = shaped.isEmpty() ? gear : shaped;
+        }
+        return join(gear, input.items());
     }
 
     /** Gives the gear its quality from the parts. */

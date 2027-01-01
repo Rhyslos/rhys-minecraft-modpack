@@ -4,6 +4,7 @@ import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModItems;
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import com.rhyslos.rhylib.skills.Skills;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +26,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Iron armour and better is put together on an armour stand: hang the pieces on it, and strap them together. */
+/**
+ * Iron armour and better is put together on an armour stand: hang the pieces on it, and strap them together.
+ * With the Combat mod, pieces of different metals and kinds can be mixed, and some can be left out.
+ */
 public final class ArmourStands {
     private static final Map<EquipmentSlot, ArmorItem.Type> SLOTS = Map.of(EquipmentSlot.HEAD, ArmorItem.Type.HELMET, EquipmentSlot.CHEST, ArmorItem.Type.CHESTPLATE,
             EquipmentSlot.LEGS, ArmorItem.Type.LEGGINGS, EquipmentSlot.FEET, ArmorItem.Type.BOOTS);
@@ -53,13 +57,18 @@ public final class ArmourStands {
     /** @return false when it has nothing to do with smithing, so the stand works like normal */
     public static boolean use(Player player, ArmorStand stand, double height) {
         ItemStack held = player.getMainHandItem();
+        ArmourPieces.Maker maker = ArmourPieces.maker();
+        if (maker != null && maker.slot(held) != null) {
+            hangFreely(player, stand, held, maker);
+            return true;
+        }
         Shape shape = Shape.of(held);
         if (shape != null && shape.armour() != null) {
             hang(player, stand, held, shape);
             return true;
         }
         if (held.is(ModItems.LEATHER_STRAPS)) {
-            return strap(player, stand, held);
+            return maker != null ? strapFreely(player, stand, held, maker) : strap(player, stand, held);
         }
         return held.isEmpty() && takeBack(player, stand, height);
     }
@@ -86,6 +95,62 @@ public final class ArmourStands {
             sound(stand, 1);
             sayWhatsMissing(player, shape.armour(), pieces);
         }
+    }
+
+    /** Like hang, but everything goes together. */
+    private static void hangFreely(Player player, ArmorStand stand, ItemStack held, ArmourPieces.Maker maker) {
+        EquipmentSlot slot = maker.slot(held).getSlot();
+        ItemStack there = stand.getItemBySlot(slot);
+        List<ItemStack> pieces = new ArrayList<>(UnfinishedArmourItem.pieces(there));
+        if (Hot.isHot(held)) {
+            Forging.tell(player, "cool_it");
+        } else if (!there.isEmpty() && pieces.isEmpty()) {
+            Forging.tell(player, "stand_taken");
+        } else if (pieces.stream().anyMatch(piece -> maker.name(piece).equals(maker.name(held)))) {
+            Forging.tell(player, "stand_has_it");
+        } else if (!player.level().isClientSide) {
+            pieces.add(held.copyWithCount(1));
+            held.consume(1, player);
+            stand.setItemSlot(slot, UnfinishedArmourItem.of(pieces));
+            sound(stand, 1);
+            List<Component> missing = maker.missing(pieces);
+            if (missing.isEmpty()) {
+                Forging.tell(player, "stand_needs_straps");
+            } else {
+                player.displayClientMessage(Component.translatable("message.rhys_blacksmithing.stand_missing", missing.getFirst()), true);
+            }
+        }
+    }
+
+    /** Straps together the first armour that's ready. Sneak to leave out what's missing. */
+    private static boolean strapFreely(Player player, ArmorStand stand, ItemStack straps, ArmourPieces.Maker maker) {
+        Component problem = null;
+        for (EquipmentSlot slot : ORDER) {
+            List<ItemStack> pieces = UnfinishedArmourItem.pieces(stand.getItemBySlot(slot));
+            if (pieces.isEmpty()) {
+                continue;
+            }
+            List<Component> missing = maker.missing(pieces);
+            ItemStack armour = maker.join(pieces);
+            if (armour.isEmpty() || !missing.isEmpty() && !player.isSecondaryUseActive()) {
+                problem = problem != null ? problem : Component.translatable(armour.isEmpty() ? "message.rhys_blacksmithing.stand_missing" : "message.rhys_blacksmithing.stand_leave_out", missing.getFirst());
+                continue;
+            }
+            // One for each boot.
+            int needed = slot == EquipmentSlot.FEET ? 2 : 1;
+            if (straps.getCount() < needed && !player.hasInfiniteMaterials()) {
+                problem = problem != null ? problem : Component.translatable("message.rhys_blacksmithing.more_straps", needed);
+                continue;
+            }
+            if (player instanceof ServerPlayer smith) {
+                finish(smith, stand, slot, AssemblyRecipe.join(armour, pieces), straps, needed);
+            }
+            return true;
+        }
+        if (problem != null && !player.level().isClientSide) {
+            player.displayClientMessage(problem, true);
+        }
+        return problem != null;
     }
 
     private static void sayWhatsMissing(Player player, ArmorItem.Type armour, List<ItemStack> pieces) {

@@ -1,11 +1,12 @@
 """Draws the placeholder textures. Run: python3 build-setup/placeholder_art/make.py"""
+import armour
 import atlas
 import draw
 import recolour
 import magic_combat_villagers as mcv
 import survival_farming_smithing as sfs
 
-for step in (sfs.survival, sfs.farming, sfs.blacksmithing, mcv.combat, mcv.magic, mcv.villagers):
+for step in (sfs.survival, sfs.farming, sfs.blacksmithing, mcv.combat, mcv.magic, mcv.villagers, armour.combat_armour):
     before = len(draw.written)
     step()
     print(f'{step.__name__}: {len(draw.written) - before}')

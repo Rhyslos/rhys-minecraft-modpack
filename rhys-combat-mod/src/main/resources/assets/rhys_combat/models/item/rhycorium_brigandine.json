@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rhys_combat:item/brigandine",
+    "layer1": "rhys_combat:item/brigandine_metal"
+  }
+}

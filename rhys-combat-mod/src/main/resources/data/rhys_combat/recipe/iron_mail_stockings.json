@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "rhys_combat:iron_mail"
+    }
+  },
+  "result": {
+    "id": "rhys_combat:iron_mail_stockings",
+    "count": 1
+  }
+}

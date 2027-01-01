@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @GameTestHolder(Villagers.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class WikiTests {
-    private static final List<String> MODS = List.of("rhylib", "rhys_survival", "rhys_blacksmithing", "rhys_farming", "rhys_villagers", "rhys_atlas", "rhys_music");
+    private static final List<String> MODS = List.of("rhylib", "rhys_survival", "rhys_blacksmithing", "rhys_farming", "rhys_villagers", "rhys_atlas", "rhys_music", "rhys_combat");
 
     private static boolean hasEverything() {
         return MODS.stream().allMatch(mod -> ModList.get().isLoaded(mod));

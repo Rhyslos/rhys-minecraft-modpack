@@ -90,10 +90,13 @@ public class HandworkRecipe extends CustomRecipe {
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack thing = ItemStack.EMPTY;
+        ItemStack tool = ItemStack.EMPTY;
         int things = 0;
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
-            if (!stack.isEmpty() && !kind.isTool(stack)) {
+            if (kind.isTool(stack)) {
+                tool = stack;
+            } else if (!stack.isEmpty()) {
                 thing = stack;
                 things++;
             }
@@ -104,11 +107,13 @@ public class HandworkRecipe extends CustomRecipe {
             case SALT -> result = Spoiling.preserve(result, Stage.SALTED, null);
             case LINE -> {
                 result.set(ModComponents.LINING, Unit.INSTANCE);
+                result.set(ModComponents.LINING_KIND, tool.is(ModItems.SHEEPSKIN) ? "sheep" : "fur");
                 result.remove(ModComponents.COOLING);
             }
             case COOL -> {
                 result.set(ModComponents.COOLING, Unit.INSTANCE);
                 result.remove(ModComponents.LINING);
+                result.remove(ModComponents.LINING_KIND);
             }
             case LENGTHEN -> result.set(ModComponents.ROPE_LENGTH, GrapplingHookItem.ropeLength(thing) + GrapplingHookItem.ROPE_PER_PIECE);
         }

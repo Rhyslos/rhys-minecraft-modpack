@@ -14,6 +14,7 @@ import com.rhyslos.rhylib.skills.Skills;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.rhylib.network.PlayerActions;
 import com.rhyslos.rhylib.network.PlayerLooks;
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -60,6 +61,8 @@ public final class Forging {
     public static final ResourceLocation HAMMERING = Blacksmithing.id("hammering");
 
     private static final int REPAIRS = 10_000;
+    /** Which shape of a piece of armour you picked is sent together with the number of the piece. */
+    private static final int SHAPE_BIT = 20;
     private static final List<String> ORDER = List.of("sword", "pickaxe", "axe", "shovel", "hoe",
             "skull_cap", "visor", "pauldrons", "breastplate", "gauntlets", "cuisses", "greaves", "sabatons");
     private static final Map<Player, Integer> SWINGS = new WeakHashMap<>();
@@ -267,13 +270,19 @@ public final class Forging {
         return cost == 0 ? null : new Choice(number, made, look, metal, cost, Work.withSettings(hits), extras, false);
     }
 
+    /** What the player's game sends to start on something in one of its shapes, counted from 0. */
+    public static int number(Choice choice, int shape) {
+        return choice.number | shape << SHAPE_BIT;
+    }
+
     public static boolean canMake(Player player, Choice choice) {
         return count(player, hot(choice.metal)) >= choice.cost
                 && choice.extras.stream().allMatch(extra -> count(player, extra.ingredient) >= extra.count);
     }
 
     /** Takes the materials and lays the hot metal on the anvil. */
-    public static void begin(ServerPlayer player, BlockPos pos, int number) {
+    public static void begin(ServerPlayer player, BlockPos pos, int picked) {
+        int number = picked & (1 << SHAPE_BIT) - 1;
         Metal metal = hotMetal(player);
         if (metal == null || !player.isAlive() || player.isSpectator() || !TongsItem.isHeldBy(player) || !isAnvil(player.level().getBlockState(pos)) || !player.canInteractWithBlock(pos, 1)
                 || metal.needsAnvil && isFlatStone(player.level(), pos) || WorkpieceEntity.at(player.level(), pos) != null) {
@@ -289,7 +298,11 @@ public final class Forging {
         if (choice.repair) {
             player.getInventory().setItem(number - REPAIRS, ItemStack.EMPTY);
         }
-        lay(player, pos, Work.start(choice.made, choice.look, metal, choice.hits, choice.repair, hot));
+        ItemStack made = choice.made.copy();
+        if (ArmourPieces.maker() != null && !choice.repair) {
+            ArmourPieces.maker().shape(player, made, picked >>> SHAPE_BIT);
+        }
+        lay(player, pos, Work.start(made, choice.look, metal, choice.hits, choice.repair, hot));
     }
 
     private static void remove(Player player, Predicate<ItemStack> wanted, int count) {

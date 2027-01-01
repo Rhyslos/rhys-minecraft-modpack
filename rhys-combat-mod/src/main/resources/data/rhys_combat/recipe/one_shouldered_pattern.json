@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "minecraft:coals"
+    },
+    {
+      "tag": "rhys_combat:leathers"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:one_shouldered_pattern",
+    "count": 1
+  }
+}

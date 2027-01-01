@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "minecraft:coals"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    },
+    {
+      "tag": "rhys_combat:leathers"
+    }
+  ],
+  "result": {
+    "id": "rhys_combat:northern_pattern",
+    "count": 1
+  }
+}

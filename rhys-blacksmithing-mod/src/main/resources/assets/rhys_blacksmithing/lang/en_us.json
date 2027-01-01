@@ -251,6 +251,7 @@
   "message.rhys_blacksmithing.stand_has_it": "That piece is already on it.",
   "message.rhys_blacksmithing.stand_needs_straps": "All the pieces are there. Now use leather straps on it.",
   "message.rhys_blacksmithing.stand_missing": "Still missing: %s",
+  "message.rhys_blacksmithing.stand_leave_out": "%s could still be added. Sneak and click to leave it out",
   "message.rhys_blacksmithing.more_straps": "You need %s leather straps.",
   "message.rhys_blacksmithing.armour_done": "Strapped together! Take it off with an empty hand.",
   "tooltip.rhys_blacksmithing.take_apart": "Right-click to take it apart",

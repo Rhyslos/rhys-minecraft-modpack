@@ -1,0 +1,113 @@
+package com.rhyslos.combat.registry;
+
+import com.rhyslos.combat.Combat;
+import com.rhyslos.combat.armour.ArmourMetal;
+import com.rhyslos.combat.armour.Kind;
+import com.rhyslos.combat.armour.Pattern;
+import com.rhyslos.combat.armour.PatternItem;
+import com.rhyslos.combat.armour.Piece;
+import com.rhyslos.rhylib.RhyMods;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Combat.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Combat.MOD_ID);
+
+    /** What an item made in every metal is. The piece is null for materials and for finished armour made of several pieces. */
+    public record Made(ArmourMetal metal, Kind kind, Piece piece) {
+    }
+
+    /** Everything that's made in every metal, by name. */
+    public static final Map<String, Made> MADE = new LinkedHashMap<>();
+
+    static {
+        for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
+            simple(metal, "rivets", Kind.MAIL, null);
+            simple(metal, "mail", Kind.MAIL, null);
+            armour(metal, "mail_coif", Kind.MAIL, Piece.HELMET, ArmorItem.Type.HELMET);
+            simple(metal, "mail_shirt", Kind.MAIL, Piece.BREASTPLATE);
+            simple(metal, "mail_sleeves", Kind.MAIL, Piece.PAULDRONS);
+            simple(metal, "mail_gloves", Kind.MAIL, Piece.GAUNTLETS);
+            simple(metal, "mail_leggings", Kind.MAIL, Piece.CUISSES);
+            simple(metal, "mail_stockings", Kind.MAIL, Piece.GREAVES);
+            armour(metal, "chainmail_chestplate", Kind.MAIL, null, ArmorItem.Type.CHESTPLATE);
+            armour(metal, "chainmail_leggings", Kind.MAIL, null, ArmorItem.Type.LEGGINGS);
+        }
+        for (ArmourMetal metal : ArmourMetal.FOR_LEATHER) {
+            simple(metal, "plates", Kind.LEATHER, null);
+            armour(metal, "rangers_hood", Kind.LEATHER, Piece.HELMET, ArmorItem.Type.HELMET);
+            simple(metal, "brigandine", Kind.LEATHER, Piece.BREASTPLATE);
+            simple(metal, "archers_caps", Kind.LEATHER, Piece.PAULDRONS);
+            simple(metal, "bracers", Kind.LEATHER, Piece.GAUNTLETS);
+            simple(metal, "plated_trousers", Kind.LEATHER, Piece.CUISSES);
+            simple(metal, "leg_wraps", Kind.LEATHER, Piece.GREAVES);
+            armour(metal, "soft_boots", Kind.LEATHER, Piece.BOOTS, ArmorItem.Type.BOOTS);
+            armour(metal, "leather_chestplate", Kind.LEATHER, null, ArmorItem.Type.CHESTPLATE);
+            armour(metal, "leather_leggings", Kind.LEATHER, null, ArmorItem.Type.LEGGINGS);
+        }
+    }
+
+    public static final DeferredItem<Item> CAPE = ITEMS.registerSimpleItem("cape", new Item.Properties().stacksTo(1));
+    public static final Map<Pattern, DeferredItem<PatternItem>> PATTERNS = new EnumMap<>(Pattern.class);
+
+    static {
+        for (Pattern pattern : Pattern.values()) {
+            PATTERNS.put(pattern, ITEMS.register(pattern.id() + "_pattern", () -> new PatternItem(pattern)));
+        }
+    }
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.rhys_combat"))
+            .icon(() -> new ItemStack(item("steel_mail_coif")))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(DeferredHolder::get).filter(ModItems::canBeMade).forEach(output::accept))
+            .build());
+
+    private ModItems() {
+    }
+
+    public static Item item(String name) {
+        return BuiltInRegistries.ITEM.get(Combat.id(name));
+    }
+
+    /** What one of our items is, or null when it isn't made in different metals. */
+    public static Made made(Item item) {
+        var id = BuiltInRegistries.ITEM.getKey(item);
+        return id.getNamespace().equals(Combat.MOD_ID) ? MADE.get(id.getPath()) : null;
+    }
+
+    /** Without the Blacksmithing mod there's no bronze, steel and so on. */
+    public static boolean canBeMade(Item item) {
+        Made made = made(item);
+        return made == null || RhyMods.isInstalled(RhyMods.BLACKSMITHING) || Set.copyOf(List.of(ArmourMetal.COPPER, ArmourMetal.IRON, ArmourMetal.NETHERITE)).contains(made.metal);
+    }
+
+    private static Item.Properties properties(ArmourMetal metal) {
+        return metal.isFireproof() ? new Item.Properties().fireResistant() : new Item.Properties();
+    }
+
+    private static void simple(ArmourMetal metal, String name, Kind kind, Piece piece) {
+        MADE.put(metal.id() + "_" + name, new Made(metal, kind, piece));
+        ITEMS.registerSimpleItem(metal.id() + "_" + name, properties(metal));
+    }
+
+    private static void armour(ArmourMetal metal, String name, Kind kind, Piece piece, ArmorItem.Type type) {
+        MADE.put(metal.id() + "_" + name, new Made(metal, kind, piece));
+        var material = (kind == Kind.MAIL ? ModArmor.MAIL : ModArmor.LEATHER).get(metal);
+        ITEMS.register(metal.id() + "_" + name, () -> new ArmorItem(material, type, properties(metal).durability(type.getDurability(metal.life))));
+    }
+}

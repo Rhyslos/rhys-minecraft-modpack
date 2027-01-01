@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.smithing.Work;
+import com.rhyslos.rhylib.RhyMods;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -80,6 +81,11 @@ public enum Metal {
         return Arrays.stream(values()).filter(metal -> id.startsWith(metal.id() + "_")).findFirst().orElse(IRON);
     }
 
+    /** Chainmail from the Combat mod is mended like any other metal. */
+    private static boolean isMail(ResourceLocation id) {
+        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif"));
+    }
+
     /** What finished gear is made of, so it can be repaired with the same metal. Null for anything else. */
     public static Metal ofGear(ItemStack stack) {
         if (!stack.isDamageableItem()) {
@@ -96,7 +102,7 @@ public enum Metal {
             return BRONZE;
         }
         for (Metal metal : values()) {
-            if (id.getPath().startsWith(metal.id() + "_") && (id.getNamespace().equals("minecraft") || id.getNamespace().equals(Blacksmithing.MOD_ID))) {
+            if (id.getPath().startsWith(metal.id() + "_") && (id.getNamespace().equals("minecraft") || id.getNamespace().equals(Blacksmithing.MOD_ID) || isMail(id))) {
                 return metal;
             }
         }

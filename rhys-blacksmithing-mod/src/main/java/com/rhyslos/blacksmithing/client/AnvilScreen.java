@@ -4,7 +4,9 @@ import com.rhyslos.blacksmithing.metal.Metal;
 import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.Forging.Choice;
+import com.rhyslos.rhylib.client.ArmourPreview;
 import com.rhyslos.rhylib.network.PlayerActions;
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import com.rhyslos.rhylib.skills.SkillBox;
 import com.rhyslos.rhylib.skills.Skills;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,10 +30,15 @@ public class AnvilScreen extends Screen {
 
     private List<Choice> choices = List.of();
     private Choice picked;
+    /** The names of the shapes the picked piece can have, and which one is chosen. */
+    private List<Component> shapes = List.of();
+    private int shape;
     private int scroll;
     private int left;
     private int top;
     private Button make;
+    private Button before;
+    private Button after;
 
     public AnvilScreen() {
         super(Component.translatable("gui.rhys_blacksmithing.make"));
@@ -42,7 +49,15 @@ public class AnvilScreen extends Screen {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         make = addRenderableWidget(Button.builder(Component.translatable("gui.rhys_blacksmithing.lay_on_anvil"), button -> make()).bounds(left + LIST_WIDTH + 14, top + HEIGHT - 28, WIDTH - LIST_WIDTH - 22, 20).build());
+        int side = left + LIST_WIDTH + 12;
+        before = addRenderableWidget(Button.builder(Component.literal("<"), button -> turn(-1)).bounds(side, top + 24, 14, 20).build());
+        after = addRenderableWidget(Button.builder(Component.literal(">"), button -> turn(1)).bounds(left + WIDTH - 20, top + 24, 14, 20).build());
         refresh();
+    }
+
+    /** The next shape, or the one before. */
+    public void turn(int steps) {
+        shape = shapes.isEmpty() ? 0 : Math.floorMod(shape + steps, shapes.size());
     }
 
     private void refresh() {
@@ -56,6 +71,9 @@ public class AnvilScreen extends Screen {
         picked = choices.stream().filter(choice -> choice.number() == number).findFirst()
                 .orElse(choices.stream().filter(choice -> Forging.canMake(minecraft.player, choice)).findFirst().orElse(choices.isEmpty() ? null : choices.getFirst()));
         make.active = picked != null && Forging.canMake(minecraft.player, picked);
+        shapes = picked == null || picked.repair() || ArmourPieces.maker() == null ? List.of() : ArmourPieces.maker().shapes(minecraft.player, picked.made());
+        shape = Math.min(shape, Math.max(shapes.size() - 1, 0));
+        before.visible = after.visible = shapes.size() > 1;
     }
 
     @Override
@@ -65,7 +83,7 @@ public class AnvilScreen extends Screen {
 
     public void make() {
         if (make.active) {
-            PlayerActions.send(Forging.BEGIN, picked.number());
+            PlayerActions.send(Forging.BEGIN, Forging.number(picked, shape));
             onClose();
         }
     }
@@ -75,6 +93,7 @@ public class AnvilScreen extends Screen {
         for (Choice choice : choices) {
             if (choice.made().is(made.getItem())) {
                 picked = choice;
+                shape = 0;
                 refresh();
                 return true;
             }
@@ -125,14 +144,25 @@ public class AnvilScreen extends Screen {
     private void drawPicked(GuiGraphics graphics) {
         int x = left + LIST_WIDTH + 14;
         int middle = x + (WIDTH - LIST_WIDTH - 22) / 2;
-        graphics.pose().pushPose();
-        graphics.pose().translate(middle - 16, top + 18, 0);
-        graphics.pose().scale(2, 2, 1);
-        graphics.renderItem(picked.made(), 0, 0);
-        graphics.pose().popPose();
+        ItemStack shown = picked.made();
+        if (!shapes.isEmpty()) {
+            shown = shown.copy();
+            ArmourPieces.maker().shape(minecraft.player, shown, shape);
+        }
+        if (!ArmourPreview.drawing.draw(graphics, shown, middle, top + 34, 32)) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(middle - 16, top + 18, 0);
+            graphics.pose().scale(2, 2, 1);
+            graphics.renderItem(picked.made(), 0, 0);
+            graphics.pose().popPose();
+        }
         int y = top + 54;
         for (var line : font.split(name(picked), WIDTH - LIST_WIDTH - 22)) {
             graphics.drawString(font, line, middle - font.width(line) / 2, y, 0x303030, false);
+            y += 10;
+        }
+        if (shapes.size() > 1) {
+            graphics.drawString(font, shapes.get(shape), middle - font.width(shapes.get(shape)) / 2, y, 0x2A4A8A, false);
             y += 10;
         }
         y += 4;
@@ -148,10 +178,10 @@ public class AnvilScreen extends Screen {
             y += 10;
             graphics.drawString(font, Component.translatable("gui.rhys_blacksmithing.chance", Skills.received().percent(trying)), x, y + 2, 0xA05A00, false);
         }
-        Shape shape = Shape.of(picked.made());
-        if (shape != null && shape.armour() != null) {
+        Shape part = Shape.of(picked.made());
+        if (part != null && part.armour() != null && shapes.size() <= 1) {
             y += 14;
-            for (var line : font.split(Component.translatable("piece.rhys_blacksmithing." + shape.armour().getName()), WIDTH - LIST_WIDTH - 22)) {
+            for (var line : font.split(Component.translatable("piece.rhys_blacksmithing." + part.armour().getName()), WIDTH - LIST_WIDTH - 22)) {
                 graphics.drawString(font, line, x, y, 0x5A5A5A, false);
                 y += 9;
             }
@@ -181,6 +211,7 @@ public class AnvilScreen extends Screen {
             make();
         } else {
             picked = clicked;
+            shape = 0;
             refresh();
         }
         return true;

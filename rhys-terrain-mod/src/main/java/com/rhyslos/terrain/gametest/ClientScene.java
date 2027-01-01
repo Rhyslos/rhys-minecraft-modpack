@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +36,7 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads"};
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -111,7 +110,9 @@ public final class ClientScene {
             case 10 -> yew(player.serverLevel());
             case 11 -> coast(plan);
             case 12 -> hills(plan);
-            case 13 -> river(plan);
+            case 13 -> river(plan, false);
+            case 14 -> river(plan, true);
+            case 15 -> fork(plan);
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
@@ -120,7 +121,7 @@ public final class ClientScene {
             return;
         }
         LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
-        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 ? 75 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
+        int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
         // From the side with the lowest land, so nothing is in the way.
         double best = 1e9;
         double turn = 0;
@@ -263,9 +264,8 @@ public final class ClientScene {
         return first == null ? null : new int[]{first.getX(), first.getY(), first.getZ()};
     }
 
-    /** Ours, or the one Dynamic Trees grows. */
     private static boolean isYew(BlockState state) {
-        return state.is(ModBlocks.YEW_LOG) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("dynamictrees:wild_yew_branch");
+        return state.is(ModBlocks.YEW_LOG);
     }
 
     /** Land all around, and no mountains. */
@@ -289,13 +289,38 @@ public final class ClientScene {
         return null;
     }
 
-    /** A bend with no lake close by. */
-    private static int[] river(Plan plan) {
-        for (int x = 200; x < 3000; x += 16) {
-            for (int z = 200; z < 1200; z += 16) {
-                int water = plan.water(x, z);
-                if (water > Shape.SEA && plan.shore(x, z) == 0 && plan.water(x + 20, z) == Tile.DRY && plan.water(x - 20, z) == Tile.DRY && plan.inland(x, z) > 0.1) {
-                    return new int[]{x, water, z};
+    /** In the lowlands, or where it runs between mountains. */
+    private static int[] river(Plan plan, boolean deep) {
+        for (int x = -2000; x < 2500; x += 24) {
+            for (int z = -2000; z < 2500; z += 24) {
+                if (plan.water(x, z) != Shape.SEA || plan.inland(x, z) < 0.15) {
+                    continue;
+                }
+                int high = Math.min(Math.max(plan.groundQuick(x + 130, z), plan.groundQuick(x, z + 130)), Math.max(plan.groundQuick(x - 130, z), plan.groundQuick(x, z - 130)));
+                if (deep ? high > 190 : high < 85) {
+                    return new int[]{x, Shape.SEA, z};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Where one road leaves another. */
+    private static int[] fork(Plan plan) {
+        if (Landscape.roads() == null) {
+            return null;
+        }
+        List<Landscape.Way> ways = Landscape.roads().near(-700, -700, 700, 700);
+        for (Landscape.Way way : ways) {
+            for (Landscape.Way other : ways) {
+                Set<Long> there = new HashSet<>();
+                for (int i = 0; i < other.x().length; i++) {
+                    there.add(BlockPos.asLong(other.x()[i], 0, other.z()[i]));
+                }
+                for (int i = 111; i < way.x().length - 110 && other != way; i++) {
+                    if (there.contains(BlockPos.asLong(way.x()[i], 0, way.z()[i])) != there.contains(BlockPos.asLong(way.x()[i - 1], 0, way.z()[i - 1]))) {
+                        return new int[]{way.x()[i], (int) way.y()[i], way.z()[i]};
+                    }
                 }
             }
         }
@@ -318,7 +343,7 @@ public final class ClientScene {
         for (int x = -1500; x < 1500; x += 32) {
             for (int z = -1500; z < 1500; z += 32) {
                 int water = plan.water(x, z);
-                if (water > 66 && plan.water(x + 24, z) == water && plan.water(x - 24, z) == water && plan.water(x, z + 24) == water) {
+                if (water == Shape.SEA && plan.inland(x, z) > 0.15 && plan.water(x + 30, z) == water && plan.water(x - 30, z) == water && plan.water(x, z + 30) == water) {
                     return new int[]{x, water, z};
                 }
             }

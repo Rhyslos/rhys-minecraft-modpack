@@ -14,6 +14,7 @@ import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.registry.ModItems;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
+import com.rhyslos.villagers.village.Buildings;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.VillageBuildings;
@@ -200,6 +201,18 @@ public final class ClientScene {
                 }
                 if (waited == 520) {
                     Scene.picture("53-crossroads");
+                    Scene.server(player -> {
+                        // Everything that only stands by the roads, in a row.
+                        BlockPos corner = player.blockPosition().offset(-24, 60, -30);
+                        for (Kind kind : new Kind[]{Kind.STABLE, Kind.WELL, Kind.CAMP, Kind.CART, Kind.LOG_PILE, Kind.SHRINE}) {
+                            Buildings.build(player.serverLevel(), kind, corner);
+                            corner = corner.offset(kind.width + 2, 0, 0);
+                        }
+                        player.teleportTo(player.serverLevel(), player.getX(), corner.getY() + 6, corner.getZ() + 22, 180, 15);
+                    });
+                }
+                if (waited == 600) {
+                    Scene.picture("55-by-the-road");
                     Scene.run("time set 14000");
                     Scene.server(player -> view(player, village.center().offset(0, 0, 30), 25, 180, 40));
                     next();

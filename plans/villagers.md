@@ -189,12 +189,13 @@ Everything below is built. The numbers are first guesses, and most can be change
 
 **Roads**
 
-- New land gets roads from each village to its nearest two, with signposts. The road to the nearest one is wider, and the other can join it on the way.
-- Roads never go up faster than one block for every four, with slabs on the half steps. Small bumps are cut away and dips are filled.
+- New land gets roads from each village to its nearest two, with signposts. The road to the nearest one is wider. Roads that would run side by side become one, and split where they have to, with a sign at the crossroads.
+- Roads never go up faster than one block for every four, with slabs on the half steps. Dirt and dirt path have their own slabs for that, and a shovel turns one into the other. Small bumps are cut away and dips are filled.
 - Packed earth on grass, sandstone in the desert, and cobbles on rock and in snow.
 - Bridges have railings, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
 - The church, tavern, forge, market and bank are part of the village from the moment its land is made. If there isn't room for one, the villagers build it themselves a few days later. Inns along the road also come with the land.
-- Some longer roads have a stop around halfway, where it's flattest, with a tavern, guard tower, field and hut.
+- Lanterns on posts stand by the road here and there, and closer together near villages and crossroads.
+- Around four in ten crossroads have a few buildings, and so do some long roads without one. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout, a smithy, a woodcutter, a shrine, and an empty camp.
 
 **Grand Masters**
 

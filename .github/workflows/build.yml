@@ -45,11 +45,6 @@ jobs:
           if only:
               mods = [m for m in mods if m[5:-4] in only[1].split()]
               assert mods, 'No mod has that name'
-          # Once more together with mods from others, like rhys-terrain-mod+dynamictrees.
-          for m in list(mods):
-              also = re.search(r'^also_with=(.+)$', open(m + '/gradle.properties').read(), re.M)
-              if also:
-                  mods.append(m + '+' + '+'.join(name.split(':')[1] for name in also[1].split(',')))
           print('mods=' + json.dumps(mods))
           print('all=' + ('false' if only else 'true'))
           EOF
@@ -81,15 +76,10 @@ jobs:
       matrix:
         mod: ${{ fromJSON(needs.build.outputs.mods) }}
     name: ${{ matrix.mod }}
+    env:
+      mod: ${{ matrix.mod }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Which mod, and whether mods from others are there too
-        env:
-          NAME: ${{ matrix.mod }}
-        run: |
-          echo "mod=${NAME%%+*}" >> "$GITHUB_ENV"
-          if [ "$NAME" != "${NAME%%+*}" ]; then echo "ORG_GRADLE_PROJECT_withOthers=true" >> "$GITHUB_ENV"; fi
 
       - uses: actions/setup-java@v4
         with:

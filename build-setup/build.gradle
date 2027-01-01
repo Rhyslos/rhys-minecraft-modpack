@@ -35,14 +35,6 @@ subprojects {
     ordering="AFTER"
     side="BOTH"
 """.toString(),
-            // These work without each other, but ours has to come last.
-            optional_dependency    : (findProperty('loads_after') ?: '').tokenize(',').collect { other -> """[[dependencies.${modId}]]
-    modId="${other}"
-    type="optional"
-    versionRange="*"
-    ordering="AFTER"
-    side="BOTH"
-""" }.join('\n').toString(),
     ]
     def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
         inputs.properties metadata
@@ -123,19 +115,6 @@ subprojects {
         // Only used by the build's own test scenes.
         tasks.named('jar', Jar) {
             exclude '**/scene/**'
-        }
-    }
-
-    // Only for an extra round of tests, with -PwithOthers=true. Never a part of our own files.
-    if (findProperty('also_with') && findProperty('withOthers')) {
-        repositories {
-            exclusiveContent {
-                forRepository { maven { url = 'https://api.modrinth.com/maven' } }
-                filter { includeGroup 'maven.modrinth' }
-            }
-        }
-        dependencies {
-            property('also_with').tokenize(',').each { runtimeOnly it }
         }
     }
 

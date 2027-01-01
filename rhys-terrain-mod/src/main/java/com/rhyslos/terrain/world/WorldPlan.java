@@ -85,6 +85,17 @@ public record WorldPlan(Plan plan, Climate climate) {
         }
 
         @Override
+        public int roughGround(int x, int z) {
+            return plan.groundQuick(x, z);
+        }
+
+        @Override
+        public int roughWater(int x, int z) {
+            int water = plan.waterQuick(x, z);
+            return water == Tile.DRY ? Landscape.DRY : water;
+        }
+
+        @Override
         public boolean allowsVillage(int x, int z) {
             return plan.allowsVillage(x, z);
         }

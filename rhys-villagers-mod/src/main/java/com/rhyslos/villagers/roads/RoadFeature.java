@@ -2,6 +2,7 @@ package com.rhyslos.villagers.roads;
 
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
+import com.rhyslos.villagers.registry.ModBlocks;
 import com.rhyslos.villagers.village.Buildings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,6 +64,10 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
                 signpost(level, chunk, road, SIGN, SIGN - 6, road.to(), road.from());
                 signpost(level, chunk, road, end, end + 6, road.from(), road.to());
             }
+            if (road.fork() >= 0) {
+                signpost(level, chunk, road, road.fork(), road.fork() - 6, road.to(), road.from());
+            }
+            lamps(level, chunk, road);
         }
         return placed;
     }
@@ -148,12 +154,12 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         return (luck < 72 ? Blocks.DIRT_PATH : luck < 88 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
     }
 
-    /** The half steps, in a colour that goes with the rest. */
-    private static BlockState step(BlockState ground) {
+    /** The half steps, in the same colours as the rest. */
+    private static BlockState step(BlockState ground, BlockState paving) {
         if (ground.is(BlockTags.SAND)) {
             return Blocks.SANDSTONE_SLAB.defaultBlockState();
         }
-        return (ground.is(BlockTags.DIRT) ? Blocks.MUD_BRICK_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState();
+        return (!ground.is(BlockTags.DIRT) ? Blocks.COBBLESTONE_SLAB : paving.is(Blocks.DIRT_PATH) ? ModBlocks.DIRT_PATH_SLAB.get() : ModBlocks.DIRT_SLAB.get()).defaultBlockState();
     }
 
     /** Cuts through bumps and fills dips, so it's never steeper than you can walk. */
@@ -173,9 +179,9 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             level.setBlock(pos.setY(down), (y - floor > 3 ? Blocks.COBBLESTONE : Blocks.DIRT).defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         BlockState paving = paving(natural, luck);
-        level.setBlock(pos.setY(y), half && paving.is(Blocks.DIRT_PATH) ? Blocks.COARSE_DIRT.defaultBlockState() : paving, Block.UPDATE_CLIENTS);
+        level.setBlock(pos.setY(y), half && paving.is(Blocks.DIRT_PATH) ? Blocks.DIRT.defaultBlockState() : paving, Block.UPDATE_CLIENTS);
         if (half) {
-            level.setBlock(pos.setY(y + 1), step(natural), Block.UPDATE_CLIENTS);
+            level.setBlock(pos.setY(y + 1), step(natural, paving), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -202,6 +208,46 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    /** A lantern on a post here and there, and closer together near the villages. */
+    private static void lamps(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road) {
+        for (int i = SIGN + 14; i < road.length() - SIGN - 14; i += 14) {
+            int x = road.x()[i];
+            int z = road.z()[i];
+            boolean close = road.fromEnd(i) < 130 || road.fork() >= 0 && Math.abs(road.fork() - i) < 12;
+            long luck = Math.floorMod(Mth.getSeed(x, 11, z) >> 18, 100L);
+            if (road.shared()[i] || luck >= (close ? 30 : 10) || road.y()[i] != road.y()[i - 4]) {
+                continue;
+            }
+            double dx = road.x()[i + 5] - road.x()[i - 5];
+            double dz = road.z()[i + 5] - road.z()[i - 5];
+            double length = Math.max(Math.hypot(dx, dz), 0.1);
+            int side = luck % 2 == 0 ? 1 : -1;
+            int sideX = (int) Math.round(-dz / length * 3) * side;
+            int sideZ = (int) Math.round(dx / length * 3) * side;
+            int postX = x + sideX;
+            int postZ = z + sideZ;
+            if (postX < chunk.getMinBlockX() || postX > chunk.getMaxBlockX() || postZ < chunk.getMinBlockZ() || postZ > chunk.getMaxBlockZ()) {
+                continue;
+            }
+            BlockPos ground = new BlockPos(postX, surface(level, postX, postZ), postZ);
+            if (!Buildings.isNatural(level.getBlockState(ground)) || Math.abs(ground.getY() - road.y()[i]) > 2) {
+                continue;
+            }
+            BlockState fence = Buildings.Style.of(level.getBiome(ground)).fence().defaultBlockState();
+            BlockPos arm = Math.abs(sideX) > Math.abs(sideZ) ? ground.offset(-Integer.signum(sideX), 4, 0) : ground.offset(0, 4, -Integer.signum(sideZ));
+            if (!level.getBlockState(arm).isAir() || !level.getBlockState(arm.below()).isAir()) {
+                continue;
+            }
+            for (int y = 1; y <= 4; y++) {
+                level.setBlock(ground.above(y), fence, Block.UPDATE_CLIENTS);
+            }
+            level.setBlock(arm, fence, Block.UPDATE_CLIENTS);
+            level.getChunk(ground).markPosForPostprocessing(ground.above(4));
+            level.getChunk(arm).markPosForPostprocessing(arm);
+            level.setBlock(arm.below(), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), Block.UPDATE_CLIENTS);
+        }
+    }
+
     /** Beside the road just outside a village. The front tells where it leads, and the back where it comes to. */
     private static void signpost(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, int i, int towardsVillage, VillageMap.Spot to, VillageMap.Spot here) {
         int x = road.x()[i];
@@ -215,16 +261,24 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             return;
         }
         BlockPos ground = new BlockPos(x, surface(level, x, z), z);
-        if (!Buildings.isNatural(level.getBlockState(ground))) {
+        // Where roads leave a village together, they have their signs on the same post.
+        int signs = 0;
+        while (signs < 4 && level.getBlockState(ground.below(signs)).getBlock() instanceof StandingSignBlock) {
+            signs++;
+        }
+        if (signs == 0 && !Buildings.isNatural(level.getBlockState(ground))) {
             return;
         }
-        level.setBlock(ground.above(), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        BlockPos place = signs == 0 ? ground.above(2) : ground.above();
+        if (signs == 0) {
+            level.setBlock(ground.above(), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
         int turn = RotationSegment.convertToSegment((float) Math.toDegrees(Math.atan2(-dx, dz)));
-        level.setBlock(ground.above(2), Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, turn), Block.UPDATE_CLIENTS);
-        if (level.getBlockEntity(ground.above(2)) instanceof SignBlockEntity sign) {
+        level.setBlock(place, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, turn), Block.UPDATE_CLIENTS);
+        if (level.getBlockEntity(place) instanceof SignBlockEntity sign) {
             CompoundTag tag = new CompoundTag();
-            tag.put("front_text", text(level, to.name(), road.length() - SIGN));
-            tag.put("back_text", text(level, here.name(), SIGN));
+            tag.put("front_text", text(level, to.name(), to == road.to() ? road.length() - i : i));
+            tag.put("back_text", text(level, here.name(), here == road.to() ? road.length() - i : i));
             sign.loadWithComponents(tag, level.registryAccess());
         }
     }

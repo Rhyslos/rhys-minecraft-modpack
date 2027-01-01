@@ -88,7 +88,7 @@ public final class Climate {
     private boolean isBeach(int x, int z) {
         double inland = plan.inland(x, z);
         if (inland >= 0) {
-            return inland < 0.09 && plan.height(x, z) < 65.6;
+            return inland < 0.05 && plan.height(x, z) < 65.6;
         }
         // Minecraft lets borders between biomes wander a few blocks. The beach goes a bit out into the water, so it's never grass that meets the sea.
         if (inland > -0.05) {

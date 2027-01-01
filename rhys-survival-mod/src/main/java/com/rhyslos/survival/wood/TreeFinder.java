@@ -3,10 +3,7 @@ package com.rhyslos.survival.wood;
 import com.rhyslos.survival.SurvivalConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -24,7 +21,6 @@ public final class TreeFinder {
     private static final int MAX_LEAVES = 1500;
     /** How far sideways a tree can reach, so it doesn't spread through a whole forest. */
     private static final int MAX_REACH = 12;
-    private static final TagKey<Block> DYNAMIC_BRANCHES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("dynamictrees", "branches"));
 
     public record Tree(Set<BlockPos> logs, Set<BlockPos> leaves) {
     }
@@ -34,8 +30,7 @@ public final class TreeFinder {
 
     public static Optional<Tree> find(Level level, BlockPos start) {
         BlockState startState = level.getBlockState(start);
-        // Trees from Dynamic Trees fall by themselves.
-        if (!startState.is(BlockTags.LOGS) || startState.is(DYNAMIC_BRANCHES) || PlacedLogs.contains(level, start)) {
+        if (!startState.is(BlockTags.LOGS) || PlacedLogs.contains(level, start)) {
             return Optional.empty();
         }
         Set<BlockPos> logs = findLogs(level, start, startState.getBlock());

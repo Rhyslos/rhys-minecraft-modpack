@@ -80,11 +80,6 @@ public final class Plan {
         return steep > 6 || road(x, z) < 4 ? 0 : 1 - Noise.ease(shape.treeline() * 0.45, shape.treeline(), above + edge.at(x / 40.0, z / 40.0) * 6);
     }
 
-    /** The same, but decided. Asking again gives the same answer. */
-    public boolean hasTree(int x, int z) {
-        return new Random(Noise.mix(seed ^ x * 0x632BE59BD9B4E019L ^ z * 0xE220A8397B1DCDAFL)).nextDouble() < trees(x, z);
-    }
-
     public double shore(int x, int z) {
         return tile(x, z).shore[Tile.index(x, z)];
     }
@@ -108,6 +103,12 @@ public final class Plan {
     /** The height without rivers, for looking at a large area without working all of it out. */
     public int groundQuick(int x, int z) {
         return (int) Math.round(land.height(land.place(x, z), x, z));
+    }
+
+    /** The water in large rivers and the sea, or DRY, without working out everything around it. */
+    public int waterQuick(int x, int z) {
+        Land.Place place = land.place(x, z);
+        return place.inland < 0 || place.river <= 0 ? Shape.SEA : Tile.DRY;
     }
 
     /** How high this is above the lowlands, without rivers. */
@@ -164,7 +165,9 @@ public final class Plan {
             Site best = null;
             int least = Integer.MAX_VALUE;
             for (Site spot : spots.subList(0, 9)) {
-                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (isByRiver(spot.x, spot.z) ? 25 : 0);
+                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (isByRiver(spot.x, spot.z) ? 14 : 0);
+                // Rather down in the valleys than on top of a mountain.
+                rough += rough < 999 ? Math.max(0, groundQuick(spot.x, spot.z) - 125) / 9 : 0;
                 if (rough < least || best == null) {
                     least = rough;
                     best = new Site(spot.x, spot.z, 0, rough);
@@ -190,8 +193,30 @@ public final class Plan {
 
     /** Some places are too rough even after they're evened out. */
     public boolean allowsVillage(int x, int z) {
-        Site site = site(Math.floorDiv(x, SPACING), Math.floorDiv(z, SPACING));
-        return site.x == x && site.z == z && site.uneven <= ROUGHEST;
+        int squareX = Math.floorDiv(x, SPACING);
+        int squareZ = Math.floorDiv(z, SPACING);
+        Site site = site(squareX, squareZ);
+        return site.x == x && site.z == z && isAllowed(site, squareX, squareZ);
+    }
+
+    /** Blocks there has to be between two villages. */
+    private static final int APART = 300;
+
+    /** Of two villages that would be too close, only one is there. */
+    private boolean isAllowed(Site site, int squareX, int squareZ) {
+        if (site.uneven > ROUGHEST) {
+            return false;
+        }
+        for (int x = squareX - 1; x <= squareX + 1; x++) {
+            for (int z = squareZ - 1; z <= squareZ + 1; z++) {
+                Site other = site(x, z);
+                if (other.uneven <= ROUGHEST && Math.hypot(other.x - site.x, other.z - site.z) < APART
+                        && (edge.random(x, z) > edge.random(squareX, squareZ))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private List<Site> sitesNear(int startX, int startZ) {
@@ -199,7 +224,7 @@ public final class Plan {
         for (int x = Math.floorDiv(startX - FADE, SPACING); x <= Math.floorDiv(startX + Tile.SIZE + FADE, SPACING); x++) {
             for (int z = Math.floorDiv(startZ - FADE, SPACING); z <= Math.floorDiv(startZ + Tile.SIZE + FADE, SPACING); z++) {
                 Site site = site(x, z);
-                if (site.uneven <= ROUGHEST && site.x > startX - FADE && site.x < startX + Tile.SIZE + FADE && site.z > startZ - FADE && site.z < startZ + Tile.SIZE + FADE) {
+                if (isAllowed(site, x, z) && site.x > startX - FADE && site.x < startX + Tile.SIZE + FADE && site.z > startZ - FADE && site.z < startZ + Tile.SIZE + FADE) {
                     near.add(site);
                 }
             }
@@ -233,6 +258,13 @@ public final class Plan {
     }
 
     private boolean isByRiver(int x, int z) {
+        for (int dx = -48; dx <= 48; dx += 24) {
+            for (int dz = -48; dz <= 48; dz += 24) {
+                if (land.place(x + dx, z + dz).river < 4) {
+                    return true;
+                }
+            }
+        }
         Rivers.Near near = rivers.near(x, z, x, z);
         for (Rivers.Stretch river : near.rivers()) {
             for (int p = 0; p < river.x.length; p++) {
@@ -241,7 +273,7 @@ public final class Plan {
                 }
             }
         }
-        return near.lakes().stream().anyMatch(lake -> Math.hypot(lake.x() - x, lake.z() - z) < lake.radius() * 1.3 + 42);
+        return false;
     }
 
     /** How uneven a village here would be, as the difference between the highest and the lowest ground. */
@@ -420,21 +452,14 @@ public final class Plan {
                 inside = river.half[point];
             }
         }
-        for (Rivers.Lake lake : near.lakes()) {
-            double out = Math.hypot(x - lake.x(), z - lake.z()) - lake.radius() * (1 + 0.3 * edge.at(x / 60.0, z / 60.0)) - uneven;
-            double weight = 1 - ease(0, 70, out);
-            if (weight > 0) {
-                weights += weight * weight * weight;
-                levels += weight * weight * weight * lake.level();
-                strongest += Math.pow(weight, 4);
-            }
-            if (out < closest) {
-                closest = out;
-                level = lake.level();
-                inside = lake.radius();
-            }
+        // The large rivers. Their valleys are already there.
+        double wide = place.inland < 0 ? 99 : place.river - uneven * 0.3;
+        if (wide <= 0) {
+            tile.shore[i] = 0;
+            tile.water[i] = (short) Shape.SEA;
+            return Shape.SEA - 1 - Math.min(Math.min(1.2 + place.half * 0.33, 10), -wide * 0.5);
         }
-        tile.shore[i] = (float) clamp(closest, 0, 99);
+        tile.shore[i] = (float) clamp(Math.min(closest, wide), 0, 99);
         if (closest <= 0) {
             double bed = level - 1 - Math.min(Math.min(1.2 + inside * 0.35, 9), -closest * 0.55);
             // Where a river reaches the sea, the sea floor goes on down.
@@ -455,8 +480,8 @@ public final class Plan {
             if (closest < 7) {
                 height = Math.max(height, level + 0.6);
             }
-            return height;
+            return wide < 4 ? Math.max(height, Shape.SEA + 0.6) : height;
         }
-        return dry;
+        return wide < 4 ? Math.max(dry, Shape.SEA + 0.6) : dry;
     }
 }

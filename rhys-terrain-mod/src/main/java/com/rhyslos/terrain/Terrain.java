@@ -21,7 +21,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -33,7 +32,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @Mod(Terrain.MOD_ID)
 public class Terrain {
     public static final String MOD_ID = RhyMods.TERRAIN;
-    public static final boolean DYNAMIC_TREES = ModList.get().isLoaded("dynamictrees");
     /** The world type to pick when making a world. */
     public static final ResourceKey<WorldPreset> WORLD = ResourceKey.create(Registries.WORLD_PRESET, id("rhys_world"));
 

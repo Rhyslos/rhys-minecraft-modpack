@@ -316,8 +316,29 @@ public class Village {
         residents.put(villager.getUUID(), new Resident(villager.getName().getString(), villager.job(), villager.isBaby()));
     }
 
+    /** The small places by the road only have work for the ones who can do it there. */
+    private List<Job> hamletJobs() {
+        if (hasBuilding(Kind.TAVERN)) {
+            return List.of(Job.INNKEEPER, Job.GUARD, Job.FARMER, Job.MERCHANT);
+        }
+        List<Job> jobs = new ArrayList<>();
+        if (hasBuilding(Kind.FORGE)) {
+            jobs.add(Job.BLACKSMITH);
+        }
+        if (hasBuilding(Kind.MARKET)) {
+            jobs.addAll(List.of(Job.MERCHANT, Job.HUNTER));
+        }
+        if (hasBuilding(Kind.WATCHTOWER)) {
+            jobs.addAll(List.of(Job.GUARD, Job.ARCHER));
+        }
+        if (hasBuilding(Kind.FIELD)) {
+            jobs.add(Job.FARMER);
+        }
+        return jobs;
+    }
+
     private Job nextJob() {
-        List<Job> needed = new ArrayList<>(hamlet ? List.of(Job.INNKEEPER, Job.GUARD, Job.FARMER, Job.MERCHANT) : Job.NEEDED);
+        List<Job> needed = new ArrayList<>(hamlet ? hamletJobs() : Job.NEEDED);
         residents.values().forEach(resident -> needed.remove(resident.job));
         needed.removeAll(vacancies.keySet());
         return needed.isEmpty() ? Job.NONE : needed.getFirst();

@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -46,7 +47,9 @@ import java.util.Locale;
 public final class Buildings {
     public enum Kind {
         CHURCH(9, 13, 9, 4, 3), TAVERN(11, 11, 9, 5, 4), FORGE(8, 8, 8, 4, 5), BANK(7, 7, 8, 3, 4), MARKET(11, 6, 5, 5, 3), WATCHTOWER(5, 5, 12, 2, 6),
-        GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4);
+        GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4),
+        // Only by the roads.
+        STABLE(7, 6, 5, 3, 3), WELL(4, 4, 4, 1, 4), CAMP(7, 7, 3, 1, 5), CART(6, 3, 3, 5, 2), LOG_PILE(5, 3, 3, 2, 2), SHRINE(3, 3, 4, 1, 2);
 
         public final int width;
         public final int depth;
@@ -85,6 +88,10 @@ public final class Buildings {
         COLD(new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE));
 
         private final Palette palette;
+
+        public Block fence() {
+            return palette.fence;
+        }
 
         Style(Palette palette) {
             this.palette = palette;
@@ -261,6 +268,12 @@ public final class Buildings {
             case GARRISON -> garrison();
             case HOUSE -> home();
             case FIELD -> field();
+            case STABLE -> stable();
+            case WELL -> well();
+            case CAMP -> camp();
+            case CART -> cart();
+            case LOG_PILE -> logPile();
+            case SHRINE -> shrine();
         }
     }
 
@@ -492,6 +505,112 @@ public final class Buildings {
                 }
             }
         }
+    }
+
+    /** Three walls and a roof, with hay and something to drink. */
+    private void stable() {
+        for (int x = 0; x < 7; x++) {
+            for (int z = 0; z < 6; z++) {
+                boolean post = x % 3 == 0 && (z == 0 || z == 5);
+                set(x, 0, z, (x + z) % 4 == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH);
+                for (int y = 1; y <= 3; y++) {
+                    if (post) {
+                        set(x, y, z, palette.log);
+                    } else if (z == 0 || (x == 0 || x == 6) && y < 3) {
+                        set(x, y, z, y == 3 ? palette.fence : palette.planks);
+                    }
+                }
+                set(x, 4, z, palette.slab);
+            }
+        }
+        set(1, 1, 1, Blocks.HAY_BLOCK);
+        set(2, 1, 1, Blocks.HAY_BLOCK);
+        set(1, 2, 1, Blocks.HAY_BLOCK);
+        set(5, 1, 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        set(4, 1, 1, Blocks.BARREL);
+        for (int x : new int[]{1, 5}) {
+            set(x, 1, 5, palette.fence);
+        }
+        set(3, 3, 4, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    private void well() {
+        for (int x = 0; x < 4; x++) {
+            for (int z = 0; z < 4; z++) {
+                boolean edge = x == 0 || x == 3 || z == 0 || z == 3;
+                boolean corner = (x == 0 || x == 3) && (z == 0 || z == 3);
+                for (int y = -2; y <= 1; y++) {
+                    set(x, y, z, edge || y == -2 ? palette.stone : y == 1 ? Blocks.AIR : Blocks.WATER);
+                }
+                for (int y = 2; y <= 3 && corner; y++) {
+                    set(x, y, z, palette.fence);
+                }
+                set(x, 4, z, palette.slab);
+            }
+        }
+    }
+
+    /** A tent, a fire and a log to sit on. */
+    private void camp() {
+        Block cloth = origin.hashCode() % 2 == 0 ? Blocks.BROWN_WOOL : Blocks.WHITE_WOOL;
+        for (int z = 0; z < 3; z++) {
+            for (int x = 1; x <= 5; x++) {
+                set(x, 3 - Math.abs(x - 3), z, cloth);
+            }
+            set(3, 1, z, z == 0 ? Blocks.HAY_BLOCK : Blocks.BROWN_CARPET);
+        }
+        set(3, 1, 5, Blocks.CAMPFIRE);
+        for (int z : new int[]{4, 5}) {
+            set(5, 1, z, palette.log.defaultBlockState().trySetValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        }
+        set(0, 1, 3, Blocks.BARREL);
+    }
+
+    /** Someone's wagon, with the goods still on it. */
+    private void cart() {
+        for (int x = 1; x <= 4; x++) {
+            set(x, 1, 1, palette.slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
+        }
+        for (int z : new int[]{0, 2}) {
+            for (int x : new int[]{1, 4}) {
+                set(x, 1, z, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, z == 0 ? Direction.NORTH : Direction.SOUTH));
+            }
+        }
+        set(1, 2, 1, Blocks.BARREL);
+        set(2, 2, 1, Blocks.HAY_BLOCK);
+        set(3, 2, 1, Blocks.BARREL);
+        set(4, 2, 1, Blocks.LANTERN);
+        set(5, 1, 1, palette.fence);
+    }
+
+    private void logPile() {
+        for (int x = 0; x < 5; x++) {
+            BlockState lying = palette.log.defaultBlockState().trySetValue(BlockStateProperties.AXIS, Direction.Axis.X);
+            set(x, 1, 0, lying);
+            set(x, 1, 1, lying);
+            set(x, 2, 0, lying);
+        }
+        // A chopping block.
+        set(4, 1, 2, palette.log);
+    }
+
+    /** A small roof over a light that someone keeps burning. */
+    private void shrine() {
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                set(x, 0, z, palette.stone);
+            }
+            set(x, 3, 0, palette.stairs.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+            set(x, 3, 1, palette.slab);
+        }
+        for (int y = 1; y <= 2; y++) {
+            set(0, y, 0, palette.log);
+            set(2, y, 0, palette.log);
+        }
+        set(1, 1, 0, Blocks.CHISELED_STONE_BRICKS);
+        lantern(1, 2, 0);
+        set(0, 1, 2, Blocks.POTTED_POPPY);
+        set(2, 1, 2, Blocks.POTTED_OXEYE_DAISY);
     }
 
     // Empty workplaces

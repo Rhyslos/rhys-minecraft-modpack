@@ -5,7 +5,6 @@
   "mixins": [
     "AquiferMixin",
     "ChunkMapMixin",
-    "DynamicTreesMixin",
     "StructurePlacementMixin",
     "TreeFeatureMixin",
     "VillagePlacementMixin"

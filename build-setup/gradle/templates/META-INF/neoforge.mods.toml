@@ -26,6 +26,4 @@ description='''${mod_description}'''
 
 ${rhylib_dependency}
 
-${optional_dependency}
-
 ${mixins}

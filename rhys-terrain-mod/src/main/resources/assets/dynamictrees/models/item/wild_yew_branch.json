@@ -1,7 +1,0 @@
-{
-  "parent": "dynamictrees:item/branch",
-  "textures": {
-    "bark": "rhys_terrain:block/yew_log",
-    "rings": "rhys_terrain:block/yew_log_top"
-  }
-}

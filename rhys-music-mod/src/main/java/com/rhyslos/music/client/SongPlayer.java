@@ -203,7 +203,11 @@ public final class SongPlayer {
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null || minecraft.isPaused()) {
+        if (player == null || minecraft.level == null) {
+            return;
+        }
+        if (minecraft.isPaused()) {
+            playInPauseMenu(minecraft, player);
             return;
         }
         if (player.tickCount % 10 == 0) {
@@ -259,6 +263,30 @@ public final class SongPlayer {
                 stop(FADE);
                 pause = urgent ? 0 : FADE;
             }
+        }
+    }
+
+    /** Minecraft stops every sound when the game is paused, so this takes care of the song by itself. */
+    private static void playInPauseMenu(Minecraft minecraft, LocalPlayer player) {
+        if (sound == null) {
+            String next = --pause > 0 || isMuted() ? null : choose(player.getRandom());
+            if (next != null) {
+                play(next);
+            }
+            return;
+        }
+        if (paused) {
+            return;
+        }
+        sound.tick();
+        if (channel != null) {
+            channel.setVolume(Math.clamp(sound.getVolume() * minecraft.options.getSoundSourceVolume(SoundSource.MUSIC), 0, 1));
+            channel.unpause();
+        }
+        Messages.Song song = playing();
+        if (song != null && song.seconds() > 0 && ++played > song.seconds() * 20 + 20) {
+            minecraft.getSoundManager().stop(sound);
+            ended(player.getRandom());
         }
     }
 

@@ -80,10 +80,20 @@ public final class ClientScene {
                 }
                 when(waited == 100 && isPlaying("Beep Plains"), "paused for five seconds", SongPlayer::togglePause);
             }
-            case 5 -> when(waited == 80, "went on", () -> {
+            case 5 -> {
+                // Opening the pause menu shouldn't stop it. The recording would have a hole in it.
+                if (waited == 20) {
+                    minecraft.setScreen(null);
+                    minecraft.pauseGame(false);
+                }
+                if (waited == 130 && !minecraft.isPaused()) {
+                    throw new IllegalStateException("The game should be paused, with " + minecraft.screen);
+                }
+                when(waited == 140, "went on", () -> {
                 minecraft.setScreen(null);
                 Scene.run("time set 18000");
-            });
+                });
+            }
             case 6 -> {
                 if (isPlaying("Beep Night") && SongPlayer.secondsPlayed() == 7) {
                     Scene.picture("68-discovered");

@@ -14,8 +14,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
-import java.util.List;
-
 /** What plate and chainmail are good for, and how much they slow you down. */
 public final class ArmourEvents {
     private ArmourEvents() {
@@ -48,14 +46,10 @@ public final class ArmourEvents {
         if (!(event.getItemStack().getItem() instanceof ArmorItem armour) || !CombatConfig.SPEC.isLoaded()) {
             return;
         }
-        List<Part> parts = Armour.parts(event.getItemStack());
-        // Netherite already has its own weight.
-        if (parts.isEmpty() || parts.getFirst().metal() == ArmourMetal.NETHERITE) {
-            return;
-        }
-        double slower = Armour.share(event.getItemStack(), Kind.PLATE) * CombatConfig.PLATE_SLOWS.get() + Armour.share(event.getItemStack(), Kind.MAIL) * CombatConfig.MAIL_SLOWS.get();
-        if (slower > 0) {
-            event.addModifier(Attributes.MOVEMENT_SPEED, new AttributeModifier(Combat.id("armour_" + armour.getType().getName()), -slower, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
+        // Every piece has its own weight, so this is the same as what the armour stand shows.
+        double speed = Armour.parts(event.getItemStack()).stream().mapToDouble(part -> Numbers.of(part).speed()).sum();
+        if (speed != 0) {
+            event.addModifier(Attributes.MOVEMENT_SPEED, new AttributeModifier(Combat.id("armour_" + armour.getType().getName()), speed, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
                     EquipmentSlotGroup.bySlot(armour.getEquipmentSlot()));
         }
     }

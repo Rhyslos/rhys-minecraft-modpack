@@ -1,5 +1,6 @@
 package com.rhyslos.blacksmithing.metal;
 
+import com.rhyslos.rhylib.shared.ArmourPieces;
 import net.minecraft.world.item.Items;
 import java.util.WeakHashMap;
 import java.util.Map;
@@ -75,10 +76,10 @@ public final class MetalEvents {
         }
     }
 
-    /** Mithril is light and netherite is heavy. */
+    /** Mithril is light and netherite is heavy. The Combat mod weighs every piece instead. */
     @SubscribeEvent
     public static void onAttributes(ItemAttributeModifierEvent event) {
-        if (!(event.getItemStack().getItem() instanceof ArmorItem armour)) {
+        if (!(event.getItemStack().getItem() instanceof ArmorItem armour) || ArmourPieces.maker() != null) {
             return;
         }
         double speed = Metal.ofGear(event.getItemStack()) == Metal.MITHRIL ? 0.02 : armour.getMaterial().is(ArmorMaterials.NETHERITE) ? -0.03 : 0;

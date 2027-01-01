@@ -13,7 +13,7 @@ public final class CombatConfig {
             .comment("How much less close combat hurts in a full set of chainmail.")
             .defineInRange("chainmailAgainstCloseCombat", 0.2, 0.0, 0.9);
     public static final ModConfigSpec.DoubleValue PLATE_SLOWS = BUILDER
-            .comment("How much slower each piece of plate makes you. 0.015 is 1.5 percent. Netherite already has its own weight.")
+            .comment("How much slower each piece of plate makes you. 0.015 is 1.5 percent. Netherite is always 3 percent.")
             .defineInRange("plateSlowsPerPiece", 0.015, 0.0, 0.2);
     public static final ModConfigSpec.DoubleValue MAIL_SLOWS = BUILDER
             .comment("How much slower each piece of chainmail makes you.")

@@ -186,6 +186,11 @@ for mod, folder in MODS.items():
             # The game puts these together from the effect's name.
             if f'"{key.split(".")[2]}"' not in java[mod]:
                 problem(mod, f'the text {key} is for an effect that does not exist')
+        elif key.startswith('generator.'):
+            # The name of a world type.
+            space, name = key.split('.')[1:]
+            if not (resources / f'data/{space}/worldgen/world_preset/{name}.json').exists():
+                problem(mod, f'the text {key} is for a world type that does not exist')
         elif not key.startswith('death.attack.') and '.configuration.' not in key and not any(s in java[mod] for s in start[1:] if s.count('.') >= 2 or s == key) and not any(f'"{s}."' in java[mod] for s in start):
             problem(mod, f'the text {key} is never used')
 

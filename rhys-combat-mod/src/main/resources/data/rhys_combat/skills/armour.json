@@ -4,11 +4,50 @@
   "colour": "b0463c",
   "boxes": {
     "n1": {
+      "title": "Rivets",
+      "text": "Forged at the anvil. Four of them make a piece of mail.",
+      "rank": 0,
+      "column": 0,
+      "row": 0,
+      "after": [],
+      "things": [
+        "rhys_combat:copper_rivets",
+        "rhys_combat:copper_mail",
+        "rhys_combat:bronze_rivets",
+        "rhys_combat:bronze_mail",
+        "rhys_combat:iron_rivets",
+        "rhys_combat:iron_mail"
+      ],
+      "key": [
+        "rhys_combat:copper_rivets",
+        "rhys_combat:bronze_rivets",
+        "rhys_combat:iron_rivets"
+      ]
+    },
+    "n2": {
+      "title": "Small plates",
+      "text": "Forged at the anvil, and sewn onto leather.",
+      "rank": 0,
+      "column": 0,
+      "row": 1,
+      "after": [],
+      "things": [
+        "rhys_combat:copper_plates",
+        "rhys_combat:bronze_plates",
+        "rhys_combat:iron_plates"
+      ],
+      "key": [
+        "rhys_combat:copper_plates",
+        "rhys_combat:bronze_plates",
+        "rhys_combat:iron_plates"
+      ]
+    },
+    "n3": {
       "title": "Cape",
       "text": "Goes on any armour for the chest, and can be dyed.",
       "rank": 0,
       "column": 0,
-      "row": 0,
+      "row": 2,
       "after": [],
       "things": [
         "rhys_combat:cape"
@@ -19,14 +58,14 @@
     },
     "a1": {
       "title": "Mail for head and hands",
-      "text": "Forge rivets at the anvil, and craft them into mail. Chainmail is best in close combat.",
+      "text": "Chainmail is best in close combat.",
       "rank": 1,
       "column": 1,
       "row": 0,
-      "after": [],
+      "after": [
+        "n1"
+      ],
       "things": [
-        "?rhys_combat:iron_rivets",
-        "?rhys_combat:iron_mail",
         "rhys_combat:copper_mail_coif",
         "rhys_combat:copper_mail_gloves",
         "rhys_combat:bronze_mail_coif",
@@ -148,9 +187,10 @@
       "rank": 1,
       "column": 1,
       "row": 1,
-      "after": [],
+      "after": [
+        "n2"
+      ],
       "things": [
-        "?rhys_combat:iron_plates",
         "rhys_combat:copper_bracers",
         "rhys_combat:copper_leg_wraps",
         "rhys_combat:copper_soft_boots",
@@ -302,7 +342,9 @@
       "rank": 1,
       "column": 1,
       "row": 2,
-      "after": [],
+      "after": [
+        "n3"
+      ],
       "things": [
         "rhys_combat:soldiers_pattern"
       ],

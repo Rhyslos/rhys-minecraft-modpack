@@ -240,7 +240,7 @@ public final class ClientScene {
             case 350 -> {
                 Scene.server(player -> {
                     String all = player.serverLevel().getEntities(player, player.getBoundingBox().inflate(4)).stream().map(entity -> entity.saveWithoutId(new net.minecraft.nbt.CompoundTag()).toString()).reduce("", String::concat);
-                    if (!all.contains("spectacle_helm")) {
+                    if (!all.contains("bascinet")) {
                         throw new IllegalStateException("The shape that was picked should be on the anvil: " + all);
                     }
                 });

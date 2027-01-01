@@ -461,7 +461,7 @@ public class SmithTests {
     @GameTest(template = "empty")
     public static void twoColdHitsAreForgiven(GameTestHelper helper) {
         // How many of the last hits are on cold metal, how good those are, and what it should become.
-        Object[][] cases = {{0, 1F, Quality.MASTERWORK}, {2, 1F, Quality.MASTERWORK}, {3, 1F, Quality.FINE}, {1, 0.7F, Quality.FINE}, {6, 1F, Quality.CRUDE}};
+        Object[][] cases = {{0, 1F, Quality.MASTERWORK}, {2, 1F, Quality.MASTERWORK}, {3, 1F, Quality.FINE}, {1, 0.7F, Quality.FINE}, {6, 1F, Quality.PLAIN}, {7, 1F, Quality.CRUDE}};
         for (Object[] one : cases) {
             ServerPlayer player = smith(helper, Blocks.ANVIL);
             player.getInventory().add(Hot.heat(new ItemStack(Items.IRON_INGOT, 3), helper.getLevel()));

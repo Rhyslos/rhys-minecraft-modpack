@@ -522,7 +522,7 @@ public final class ClientScene {
             }
             case 1235 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
             case 1242 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
-            case 1250 -> Scene.picture("114e-punch");
+            case 1254 -> Scene.picture("114e-punch");
             case 1264 -> minecraft.options.keyUse.setDown(true);
             case 1272 -> {
                 Scene.picture("114d-block");

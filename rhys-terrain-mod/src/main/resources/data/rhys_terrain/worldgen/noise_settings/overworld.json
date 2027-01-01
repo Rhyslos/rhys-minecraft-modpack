@@ -127,7 +127,7 @@
                           "type": "minecraft:range_choice",
                           "input": {
                             "type": "rhys_terrain:plan",
-                            "ask": "ground"
+                            "ask": "caves"
                           },
                           "min_inclusive": -1000000.0,
                           "max_exclusive": 1.5625,
@@ -184,7 +184,7 @@
                                           "argument1": -0.64,
                                           "argument2": {
                                             "type": "rhys_terrain:plan",
-                                            "ask": "ground"
+                                            "ask": "caves"
                                           }
                                         }
                                       },

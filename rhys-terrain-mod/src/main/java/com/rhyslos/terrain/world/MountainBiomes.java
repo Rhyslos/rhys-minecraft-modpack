@@ -2,8 +2,12 @@ package com.rhyslos.terrain.world;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.rhyslos.terrain.Terrain;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
@@ -12,8 +16,8 @@ import net.minecraft.world.level.biome.Climate;
 import java.util.stream.Stream;
 
 /**
- * Minecraft's own biomes, with forests up the mountainsides. Spruces grow the highest, and below them
- * there's a mixed forest that goes over into whatever is in the lowlands. Dry mountains stay open.
+ * Minecraft's own biomes, with a mixed forest up the mountainsides and down in the valleys between them. The trees in it
+ * change with the height, see TreeFeatureMixin. Where it's cold there are only spruces, and dry mountains stay open.
  */
 public final class MountainBiomes extends BiomeSource {
     public static final MapCodec<MountainBiomes> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -22,6 +26,10 @@ public final class MountainBiomes extends BiomeSource {
             Biome.CODEC.fieldOf("spruce").forGetter(source -> source.spruce),
             Biome.CODEC.fieldOf("snowy").forGetter(source -> source.snowy)
     ).apply(instance, MountainBiomes::new));
+
+    public static final ResourceKey<Biome> MIXED = ResourceKey.create(Registries.BIOME, Terrain.id("mixed_forest"));
+    /** Forests that get a few spruces where they're close to a mountain. */
+    public static final TagKey<Biome> BELOW_MOUNTAINS = TagKey.create(Registries.BIOME, Terrain.id("below_mountains"));
 
     private final BiomeSource base;
     private final Holder<Biome> mixed;
@@ -66,9 +74,10 @@ public final class MountainBiomes extends BiomeSource {
         if (warmth < -0.45F) {
             return snowy;
         }
-        if (warmth > 0.2F) {
-            return slope == 2 ? mixed : ordinary;
+        // Jungles stay jungles until it gets high.
+        if (warmth > 0.2F && rain > 0.3F && slope == 1) {
+            return ordinary;
         }
-        return slope == 2 || warmth < -0.32F ? spruce : mixed;
+        return warmth < -0.32F || warmth < -0.15F && slope == 2 ? spruce : mixed;
     }
 }

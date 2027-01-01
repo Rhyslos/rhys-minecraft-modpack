@@ -9,16 +9,16 @@ public final class TerrainConfig {
 
     public static final ModConfigSpec.IntValue PEAK = BUILDER
             .comment("How many blocks an ordinary mountain rises above the land around it. Changing any of these in a world that's in use leaves steps between old and new land.")
-            .defineInRange("peak", Shape.DEFAULT.peak(), 40, 250);
+            .defineInRange("mountainHeight", Shape.DEFAULT.peak(), 20, 250);
     public static final ModConfigSpec.IntValue EPIC_PEAK = BUILDER
             .comment("The same for the rare, really tall mountain ranges.")
-            .defineInRange("epicPeak", Shape.DEFAULT.epicPeak(), 100, 450);
+            .defineInRange("megaMountainHeight", Shape.DEFAULT.epicPeak(), 60, 300);
     public static final ModConfigSpec.DoubleValue EPIC_SHARE = BUILDER
             .comment("How common the really tall ranges are. 0 is almost never, and 1 is everywhere.")
-            .defineInRange("epicShare", Shape.DEFAULT.epicShare(), 0, 1);
+            .defineInRange("megaMountainShare", Shape.DEFAULT.epicShare(), 0, 1);
     public static final ModConfigSpec.IntValue TREELINE = BUILDER
             .comment("How many blocks above the land around it the last trees grow on a mountain. Spruces grow almost twice as high up.")
-            .defineInRange("treeline", Shape.DEFAULT.treeline(), 10, 400);
+            .defineInRange("treesUpTo", Shape.DEFAULT.treeline(), 10, 400);
     public static final ModConfigSpec.DoubleValue SIZE = BUILDER
             .comment("How big mountain ranges and seas are. 1 is normal, 0.7 is smaller and closer together, and 2 is twice as wide. Heights and biomes stay the same.")
             .defineInRange("size", Shape.DEFAULT.size(), 0.5, 4);

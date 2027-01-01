@@ -5,6 +5,8 @@
   "mixins": [
     "AquiferMixin",
     "ChunkMapMixin",
+    "LakeFeatureMixin",
+    "OceanMonumentMixin",
     "SpringFeatureMixin",
     "StructurePlacementMixin",
     "TreeFeatureMixin",

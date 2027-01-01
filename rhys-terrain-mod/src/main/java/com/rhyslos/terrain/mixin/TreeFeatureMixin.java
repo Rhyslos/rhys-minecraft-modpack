@@ -1,7 +1,9 @@
 package com.rhyslos.terrain.mixin;
 
+import com.rhyslos.terrain.plan.Noise;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.trees.BigTrees;
+import com.rhyslos.terrain.world.MountainBiomes;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
@@ -25,7 +27,16 @@ abstract class TreeFeatureMixin {
             if (plan == null) {
                 return;
             }
-            BigTrees.Result grown = context.random().nextDouble() >= plan.trees(pos.getX(), pos.getZ(), context.config().trunkProvider.getState(context.random(), pos).is(BlockTags.SPRUCE_LOGS)) ? BigTrees.Result.NONE : BigTrees.grow(context.level(), plan, pos, context.config(), context.random());
+            boolean spruce = context.config().trunkProvider.getState(context.random(), pos).is(BlockTags.SPRUCE_LOGS);
+            double likely = plan.trees(pos.getX(), pos.getZ(), spruce);
+            if (spruce && likely > 0) {
+                var biome = context.level().getBiome(pos);
+                // In a mixed forest there are few at the bottom, and then more and more up the mountain.
+                likely *= biome.is(MountainBiomes.MIXED) ? Noise.ease(-8, 34, plan.above(pos.getX(), pos.getZ()))
+                        // And a few stand in the other forests close by, so one goes over into the other.
+                        : biome.is(MountainBiomes.BELOW_MOUNTAINS) ? Noise.ease(3, 30, plan.mountainsNear(pos.getX(), pos.getZ())) : 1;
+            }
+            BigTrees.Result grown = context.random().nextDouble() >= likely ? BigTrees.Result.NONE : BigTrees.grow(context.level(), plan, pos, context.config(), context.random());
             if (grown != BigTrees.Result.ORDINARY) {
                 result.setReturnValue(grown == BigTrees.Result.GROWN);
             }

@@ -9,12 +9,14 @@ import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.trees.TreeShape;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -34,9 +36,12 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentPieces;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -99,6 +104,153 @@ public final class TerrainTests {
         helper.assertTrue(wet > 2000, "Hardly any rivers");
         helper.assertTrue(leaks == 0, leaks + " leaks, first with " + first);
         helper.succeed();
+    }
+
+    /** Every stream that starts in the hills gets all the way down to a large river, a lake or the sea. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void streamsArrive(GameTestHelper helper) {
+        int wide = 1400;
+        int arrived = 0;
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            boolean[] seen = new boolean[wide * wide];
+            for (int i = 0; i < seen.length; i++) {
+                if (seen[i] || plan.water(i % wide, i / wide) <= Shape.SEA) {
+                    continue;
+                }
+                ArrayDeque<Integer> next = new ArrayDeque<>(List.of(i));
+                seen[i] = true;
+                boolean arrives = false;
+                while (!next.isEmpty()) {
+                    int here = next.poll();
+                    for (int side = 0; side < 9; side++) {
+                        int x = here % wide + side % 3 - 1;
+                        int z = here / wide + side / 3 - 1;
+                        // What goes on outside the square could arrive there.
+                        if (x < 0 || z < 0 || x >= wide || z >= wide || plan.water(x, z) == Shape.SEA || plan.inland(x, z) < 0) {
+                            arrives = true;
+                        } else if (plan.water(x, z) > Shape.SEA && !seen[z * wide + x]) {
+                            seen[z * wide + x] = true;
+                            next.add(z * wide + x);
+                        }
+                    }
+                }
+                helper.assertTrue(arrives, "A stream in " + seed + " stops in the middle of nowhere, near " + i % wide + " " + i / wide);
+                arrived++;
+            }
+        }
+        LogUtils.getLogger().info("{} streams arrive", arrived);
+        helper.assertTrue(arrived > 3, "Hardly any streams");
+        helper.succeed();
+    }
+
+    /** There has to be enough open land to live on, and mountains to look at. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void thereIsRoomToLive(GameTestHelper helper) {
+        int land = 0;
+        int gentle = 0;
+        int high = 0;
+        int lakes = 0;
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int x = -3000; x < 3000; x += 75) {
+                for (int z = -3000; z < 3000; z += 75) {
+                    int low = 999;
+                    int top = 0;
+                    for (int side = 0; side < 9; side++) {
+                        int y = plan.groundQuick(x + side % 3 * 20 - 20, z + side / 3 * 20 - 20);
+                        low = Math.min(low, y);
+                        top = Math.max(top, y);
+                    }
+                    if (plan.waterQuick(x, z) != Tile.DRY) {
+                        lakes += plan.lake(x, z) < -20 ? 1 : 0;
+                    } else {
+                        land++;
+                        gentle += top - low <= 12 ? 1 : 0;
+                        high += top > 130 ? 1 : 0;
+                    }
+                }
+            }
+        }
+        LogUtils.getLogger().info("Of {} places on land {} are gentle and {} are in the mountains, and {} are in a lake", land, gentle, high, lakes);
+        helper.assertTrue(gentle > land * 0.38 && gentle < land * 0.75, "Gentle land is " + gentle + " of " + land);
+        helper.assertTrue(high > land * 0.03, "Mountains are only " + high + " of " + land);
+        helper.assertTrue(lakes > 10, "Hardly any lakes");
+        helper.succeed();
+    }
+
+    /** Monuments stand on the sea floor, also when they're put together again after a world is opened. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void monumentsStandOnTheSeaFloor(GameTestHelper helper) {
+        WorldPlan before = WorldPlan.current();
+        WorldPlan world = WorldPlan.make(1, Shape.DEFAULT);
+        WorldPlan.use(world);
+        try {
+            int looked = 0;
+            for (int x = -4000; x < 4000 && looked < 12; x += 160) {
+                for (int z = -4000; z < 4000 && looked < 12; z += 160) {
+                    int floor = world.plan().groundQuick(x + 29, z + 29);
+                    if (world.plan().inland(x + 29, z + 29) > -0.3 || floor > 32) {
+                        continue;
+                    }
+                    looked++;
+                    var monument = new OceanMonumentPieces.MonumentBuilding(RandomSource.create(5), x, z, Direction.NORTH);
+                    int bottom = monument.getBoundingBox().minY();
+                    helper.assertTrue(bottom < 39 && Math.abs(bottom - floor) < 22, "A monument starts at " + bottom + " and the sea floor is at " + floor);
+                }
+            }
+            helper.assertTrue(looked > 3, "Found hardly any deep sea");
+        } finally {
+            WorldPlan.use(before);
+        }
+        helper.succeed();
+    }
+
+    /** Counts holes in gentle ground that lead down, in our land and in Minecraft's own. */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void cavesOpenInTheGround(GameTestHelper helper) {
+        WorldPlan before = WorldPlan.current();
+        WorldPlan.use(WorldPlan.make(1, Shape.DEFAULT));
+        try {
+            double ours = holes(helper, WorldPlan.SETTINGS, 624);
+            double normal = holes(helper, NoiseGeneratorSettings.OVERWORLD, 384);
+            LogUtils.getLogger().info("Holes in the ground: {} in 1000 blocks of gentle land, and {} in Minecraft's own", String.format("%.2f", ours), String.format("%.2f", normal));
+            helper.assertTrue(ours > normal * 0.4, "Only " + ours + " holes, and Minecraft has " + normal);
+        } finally {
+            WorldPlan.use(before);
+        }
+        helper.succeed();
+    }
+
+    private static double holes(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(key);
+        var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
+        var generator = new NoiseBasedChunkGenerator(source, settings);
+        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        int holes = 0;
+        int all = 0;
+        // Spread out, since caves come in groups.
+        for (int i = 0; i < 2600; i++) {
+            int x = (i % 52 - 26) * 97;
+            int z = (i / 52 - 25) * 101;
+            int[] around = new int[9];
+            for (int side = 0; side < 9; side++) {
+                around[side] = generator.getBaseHeight(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, Heightmap.Types.OCEAN_FLOOR_WG, height, state);
+            }
+            int[] sorted = around.clone();
+            Arrays.sort(sorted);
+            // The ground is gentle if most of it is at about the same height.
+            if (sorted[4] < 64 || sorted[8] - sorted[4] > 6 || sorted[4] - sorted[3] > 4) {
+                continue;
+            }
+            for (int y : around) {
+                all++;
+                holes += sorted[4] - y > 7 ? 1 : 0;
+            }
+        }
+        return holes * 1000.0 / Math.max(1, all);
     }
 
     /** Asks Minecraft's own generator how high the land is, and compares with the plan. */
@@ -279,7 +431,7 @@ public final class TerrainTests {
             }
         }
         LogUtils.getLogger().info("The highest mountain in {} worlds is at {}", SEEDS.length, highest);
-        helper.assertTrue(highest > 300 && highest < 545, "The highest mountain is at " + highest);
+        helper.assertTrue(highest > 215 && highest < 275, "The highest mountain is at " + highest);
         helper.succeed();
     }
 }

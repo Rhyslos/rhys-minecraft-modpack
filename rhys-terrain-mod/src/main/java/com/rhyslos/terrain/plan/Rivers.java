@@ -49,6 +49,17 @@ final class Rivers {
         double minZ = 1e9;
         double maxX = -1e9;
         double maxZ = -1e9;
+
+        /** Blocks to the straight line from this point to the next. */
+        double toLine(int point, double fromX, double fromZ) {
+            if (point < 0 || point >= x.length - 1) {
+                return 1e9;
+            }
+            double wideX = x[point + 1] - x[point];
+            double wideZ = z[point + 1] - z[point];
+            double along = clamp(((fromX - x[point]) * wideX + (fromZ - z[point]) * wideZ) / Math.max(1e-6, wideX * wideX + wideZ * wideZ), 0, 1);
+            return Math.hypot(x[point] + wideX * along - fromX, z[point] + wideZ * along - fromZ);
+        }
     }
 
     private final Shape shape;
@@ -98,7 +109,7 @@ final class Rivers {
             node.z -= south / steep * (place.river + place.half * 0.6);
             place = land.place(node.x, node.z);
         }
-        node.sea = place.inland < 0 || place.river <= 0;
+        node.sea = place.inland < 0 || Land.wide(place) <= 0;
         land.height(place, node.x, node.z);
         node.broad = node.sea ? Shape.SEA : land.broad(place, node.x, node.z);
         node.level = node.sea ? Shape.SEA : (int) Math.round(Math.max(Shape.SEA, node.broad - 3 - 0.1 * (node.broad - Shape.SEA)));
@@ -180,7 +191,7 @@ final class Rivers {
                 }
                 down = node(down.downX, down.downZ);
             }
-            return size(node.cellX, node.cellZ) >= FIRST && head(node, UPSTREAM) > Shape.SEA + 26;
+            return size(node.cellX, node.cellZ) >= FIRST && head(node, UPSTREAM) > Shape.SEA + 22;
         });
     }
 
@@ -268,7 +279,7 @@ final class Rivers {
             double off = Math.sin(Math.PI * t) * wander * bends.at(x / 75, z / 75);
             river.x[i] = x - (to.z - from.z) / length * off;
             river.z[i] = z + (to.x - from.x) / length * off;
-            river.half[i] = lerp(t, above == null ? lerp(Math.min(1, t * 3), 1.2, wide) : wide, main ? next : wide);
+            river.half[i] = lerp(t, above == null ? lerp(Math.min(1, t * 3), 1.5, wide) : wide, main ? next : wide);
             river.minX = Math.min(river.minX, river.x[i]);
             river.maxX = Math.max(river.maxX, river.x[i]);
             river.minZ = Math.min(river.minZ, river.z[i]);

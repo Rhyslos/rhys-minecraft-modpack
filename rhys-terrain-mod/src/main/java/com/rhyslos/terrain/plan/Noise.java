@@ -1,7 +1,7 @@
 package com.rhyslos.terrain.plan;
 
 /** Smooth random numbers that are always the same for the same place and seed. */
-final class Noise {
+public final class Noise {
     private final long seed;
 
     Noise(long seed, int salt) {
@@ -90,7 +90,7 @@ final class Noise {
     }
 
     /** Goes softly from 0 to 1 while the value goes from one number to another. */
-    static double ease(double from, double to, double value) {
+    public static double ease(double from, double to, double value) {
         double t = clamp((value - from) / (to - from), 0, 1);
         return t * t * (3 - 2 * t);
     }

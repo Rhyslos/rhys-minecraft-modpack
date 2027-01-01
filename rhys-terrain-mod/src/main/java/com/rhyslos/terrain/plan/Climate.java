@@ -158,7 +158,15 @@ public final class Climate {
         int z = cellZ * CELL + CELL / 2;
         double above = (plan.aboveQuick(x, z) * 2 + plan.aboveQuick(x + 20, z) + plan.aboveQuick(x - 20, z) + plan.aboveQuick(x, z + 20) + plan.aboveQuick(x, z - 20)) / 6
                 + edge.at(x / 60.0, z / 60.0) * 6;
-        int kind = plan.swampQuick(x, z) > 0.5 ? SWAMP : above > 100 ? PEAKS : above > 64 ? HIGH : above > 20 ? FOOTHILLS : LOW;
+        int kind = plan.swampQuick(x, z) > 0.5 ? SWAMP : above > 76 ? PEAKS : above > 46 ? HIGH : above > 15 ? FOOTHILLS : LOW;
+        if (kind == LOW) {
+            // The foot of a mountain and the valleys between them belong to the mountains, all the way down to the river.
+            double around = 0;
+            for (int i = 0; i < 8; i++) {
+                around += Math.min(50, plan.aboveQuick(x + (int) (Math.cos(i * Math.PI / 4) * 85), z + (int) (Math.sin(i * Math.PI / 4) * 85))) / 8;
+            }
+            kind = around > 13 ? FOOTHILLS : LOW;
+        }
         return (byte) (kind + (variant.layers(x / 560.0, z / 560.0, 2) < 0 ? OTHER : 0));
     }
 

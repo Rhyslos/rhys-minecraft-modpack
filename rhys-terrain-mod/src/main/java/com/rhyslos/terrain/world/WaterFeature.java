@@ -42,6 +42,10 @@ public class WaterFeature extends Feature<NoneFeatureConfiguration> {
                     if (plan.shore(x, z) < 3) {
                         seal(level, pos, x, ground, z);
                     }
+                    if (plan.shore(x, z) < 8 && plan.beach(x, z) && level.getBlockState(pos.set(x, ground, z)).is(BlockTags.DIRT)) {
+                        level.setBlock(pos.set(x, ground - 1, z), Blocks.SANDSTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        level.setBlock(pos.set(x, ground, z), Blocks.SAND.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
                     continue;
                 }
                 placed = true;

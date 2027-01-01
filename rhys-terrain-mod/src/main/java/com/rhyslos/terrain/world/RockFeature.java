@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** Earth doesn't stay on steep mountainsides, so they're bare rock. */
+/** Earth doesn't stay on steep mountainsides, so they're bare rock in layers, with loose stones at the bottom. */
 public class RockFeature extends Feature<NoneFeatureConfiguration> {
     private static final int DEEP = 7;
     /** In data/rhys_terrain/tags/worldgen/biome/forested_slopes.json. */
@@ -48,18 +48,55 @@ public class RockFeature extends Feature<NoneFeatureConfiguration> {
                 int hold = level.getBiome(pos.set(x, top, z)).is(FORESTED) ? 2 : 0;
                 boolean steep = slope >= 6 + hold + luck && plan.road(x, z) > 3;
                 if (!steep && drop < 3) {
+                    placed |= loose(level, plan, pos, x, top, z);
                     continue;
                 }
                 // Under a grassy edge the side of the cliff is still rock.
                 for (int y = steep ? top : top - 1; y > top - Math.max(DEEP, drop + 2); y--) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
-                    if (state.is(BlockTags.DIRT)) {
-                        level.setBlock(pos, (luck == 0 && (y & 3) == 0 ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+                    if (state.is(BlockTags.DIRT) || state.is(Blocks.STONE)) {
+                        level.setBlock(pos, layer(x, y, z), Block.UPDATE_CLIENTS);
                         placed = true;
                     }
                 }
             }
         }
         return placed;
+    }
+
+    /** What kind of rock there is at this height. The layers are as thick as they want to be, and bend up and down through the mountain. */
+    private static BlockState layer(int x, int y, int z) {
+        double bent = y + 5 * Math.sin(x / 31.0 + z / 47.0) + 4 * Math.sin(z / 26.0 - x / 58.0);
+        int band = Mth.floor(bent / 3.5);
+        int kind = (int) Math.floorMod(Mth.getSeed(band, 21, 4) >> 16, 12L);
+        // Every layer has a few blocks of the others in it.
+        if (Math.floorMod(Mth.getSeed(x, y, z) >> 16, 9L) == 0) {
+            kind = (int) Math.floorMod(Mth.getSeed(x, y, z) >> 24, 12L);
+        }
+        return (kind < 3 ? Blocks.ANDESITE : kind < 5 ? Blocks.TUFF : kind == 5 ? Blocks.COBBLESTONE : Blocks.STONE).defaultBlockState();
+    }
+
+    /** Stones that have come loose lie at the bottom of a wall, and now and then there's a large one. */
+    private static boolean loose(WorldGenLevel level, Plan plan, BlockPos.MutableBlockPos pos, int x, int top, int z) {
+        int wall = Math.max(Math.max(plan.top(x + 5, z), plan.top(x - 5, z)), Math.max(plan.top(x, z + 5), plan.top(x, z - 5))) - top;
+        if (wall < 9 || plan.road(x, z) < 5 || plan.shore(x, z) < 3 || plan.isVillage(x, z)) {
+            return false;
+        }
+        long luck = Math.floorMod(Mth.getSeed(x, 13, z) >> 16, 100L);
+        // In patches, so most walls also have grass all the way in to them.
+        if (Math.floorMod(Mth.getSeed(x >> 3, 14, z >> 3) >> 16, 10L) < 5 || luck > 55 || !level.getBlockState(pos.set(x, top, z)).is(BlockTags.DIRT)) {
+            return false;
+        }
+        level.setBlock(pos, (luck < 20 ? Blocks.GRAVEL : luck < 34 ? Blocks.COBBLESTONE : luck < 42 ? Blocks.MOSSY_COBBLESTONE : luck < 50 ? Blocks.STONE : Blocks.COARSE_DIRT).defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (luck == 22 || luck == 36) {
+            // Only inside this chunk and the ones right beside it, which a feature is allowed to change.
+            for (BlockPos stone : BlockPos.betweenClosed(x - 1, top + 1, z - 1, x + 1, top + 2, z + 1)) {
+                int far = Math.abs(stone.getX() - x) + Math.abs(stone.getZ() - z) + (stone.getY() - top - 1);
+                if (far < 2 && level.getBlockState(stone).canBeReplaced()) {
+                    level.setBlock(stone, (luck == 22 ? Blocks.STONE : Blocks.MOSSY_COBBLESTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        return true;
     }
 }

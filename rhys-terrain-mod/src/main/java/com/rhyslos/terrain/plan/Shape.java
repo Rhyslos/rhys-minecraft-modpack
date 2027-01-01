@@ -12,7 +12,7 @@ package com.rhyslos.terrain.plan;
  * @param waterfall how far a river has to drop before it becomes a waterfall
  */
 public record Shape(int peak, int epicPeak, double epicShare, int treeline, double size, int ledge, int waterfall) {
-    public static final Shape DEFAULT = new Shape(115, 360, 0.12, 55, 1, 9, 12);
+    public static final Shape DEFAULT = new Shape(78, 128, 0.12, 45, 1, 9, 12);
     /** The highest water block in the sea. */
     public static final int SEA = 62;
     public static final int TOP = 535;

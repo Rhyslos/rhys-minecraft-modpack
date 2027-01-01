@@ -19,6 +19,8 @@ public final class Tile {
     /** Blocks to the middle of the nearest road, up to 99. Only in finished tiles. */
     float[] road;
     final float[] swamp = new float[SIZE * SIZE];
+    /** Where there are houses. Null when there's no village near. */
+    boolean[] village;
     /** The lowest land around each 4 by 4 blocks. Only worked out when someone asks. */
     volatile float[] lowest;
 

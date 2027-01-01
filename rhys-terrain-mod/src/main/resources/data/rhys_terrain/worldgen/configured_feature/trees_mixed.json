@@ -3,7 +3,7 @@
   "config": {
     "features": [
       {
-        "chance": 0.42,
+        "chance": 0.5,
         "feature": "minecraft:spruce_checked"
       },
       {
@@ -11,7 +11,7 @@
         "feature": "minecraft:birch_checked"
       },
       {
-        "chance": 0.12,
+        "chance": 0.15,
         "feature": "minecraft:fancy_oak_checked"
       }
     ],

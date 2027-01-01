@@ -78,6 +78,28 @@ public final class Plan {
         return land.coast(x, z);
     }
 
+    /** About how many blocks it is out to the nearest lake, and below zero in it. */
+    public double lake(int x, int z) {
+        return land.place(x, z).lake;
+    }
+
+    /** Whether there's sand here beside a lake. Other parts of the shore have grass all the way. */
+    public boolean beach(int x, int z) {
+        double out = lake(x, z);
+        return out > 0 && out < 7 && water(x, z) == Tile.DRY && height(x, z) < Shape.SEA + 2.6 && out < 9 * edge.at(x / 70.0 + 30, z / 70.0) + 1.5;
+    }
+
+    /** How high the mountains right around here are, above the lowlands. */
+    public double mountainsNear(int x, int z) {
+        return Math.max(Math.max(aboveQuick(x + 38, z), aboveQuick(x - 38, z)), Math.max(aboveQuick(x, z + 38), aboveQuick(x, z - 38)));
+    }
+
+    /** Whether houses can be here, so the ground should hold. */
+    public boolean isVillage(int x, int z) {
+        boolean[] village = tile(x, z).village;
+        return village != null && village[Tile.index(x, z)];
+    }
+
     /** Spruces grow this much higher up than other trees. */
     private static final double HARDY = 1.75;
 
@@ -126,11 +148,11 @@ public final class Plan {
     /** The water in large rivers and the sea, or DRY, without working out everything around it. */
     public int waterQuick(int x, int z) {
         Land.Place place = land.place(x, z);
-        return place.inland < 0 || place.river <= 0 ? Shape.SEA : Tile.DRY;
+        return place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY;
     }
 
     /** How high this is above the lowlands, without rivers. */
-    double aboveQuick(int x, int z) {
+    public double aboveQuick(int x, int z) {
         Land.Place place = land.place(x, z);
         return land.height(place, x, z) - place.floor - place.hills;
     }
@@ -282,7 +304,7 @@ public final class Plan {
         for (int dx = -64; dx <= 64; dx += 16) {
             for (int dz = -64; dz <= 64; dz += 16) {
                 Land.Place place = land.place(x + dx, z + dz);
-                boolean here = place.river < 3 || place.inland < 0;
+                boolean here = Land.wide(place) < 3 || place.inland < 0;
                 for (Rivers.Stretch river : near.rivers()) {
                     for (int p = 0; p < river.x.length && !here; p += 2) {
                         here = Math.hypot(river.x[p] - x - dx, river.z[p] - z - dz) < river.half[p] + 4;
@@ -389,6 +411,12 @@ public final class Plan {
                 // The sea floor stays as it is.
                 height = place.inland < 0 ? height : lerp(ease(0, 0.03, place.inland), height, settle(sites, height, x, z));
                 tile.inland[i] = (float) place.inland;
+                for (Site site : sites) {
+                    if (Math.hypot(x - site.x, z - site.z) < FLAT) {
+                        tile.village = tile.village == null ? new boolean[Tile.SIZE * Tile.SIZE] : tile.village;
+                        tile.village[i] = true;
+                    }
+                }
                 tile.swamp[i] = (float) place.swamp;
                 height = wash(tile, i, near, place, height, x, z);
                 tile.height[i] = (float) height;
@@ -453,7 +481,9 @@ public final class Plan {
                     point = p;
                 }
             }
-            double out = Math.sqrt(best) - river.half[point] - uneven * 0.45;
+            // The points are a few blocks apart, so it's the line between them that counts. Narrow streams would have dry gaps otherwise.
+            double away = Math.min(Math.sqrt(best), Math.min(river.toLine(point - 1, x, z), river.toLine(point, x, z)));
+            double out = away - river.half[point] - uneven * clamp((river.half[point] - 1) * 0.3, 0.1, 0.45);
             double weight = 1 - ease(0, river.valley, out);
             if (weight > 0) {
                 weights += weight * weight * weight;
@@ -475,8 +505,15 @@ public final class Plan {
         if (wide <= 0) {
             tile.shore[i] = 0;
             tile.water[i] = (short) Shape.SEA;
-            return Land.riverBed(place, wide);
+            return Math.min(Land.riverBed(place, wide), place.lake <= 0 ? Land.lakeBed(place) : 999);
         }
+        // The shore of a lake is as it is, since it already has enough bays.
+        if (place.inland >= 0 && place.lake <= 0) {
+            tile.shore[i] = 0;
+            tile.water[i] = (short) Shape.SEA;
+            return Land.lakeBed(place);
+        }
+        wide = Math.min(wide, place.inland < 0 ? 99 : place.lake);
         tile.shore[i] = (float) clamp(Math.min(closest, wide), 0, 99);
         if (closest <= 0) {
             double bed = level - 1 - Math.min(Math.min(1.2 + inside * 0.35, 9), -closest * 0.55);

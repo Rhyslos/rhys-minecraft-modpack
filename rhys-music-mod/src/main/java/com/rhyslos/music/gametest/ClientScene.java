@@ -181,6 +181,7 @@ public final class ClientScene {
             Scene.picture("66-main-menu");
             minecraft.setScreen(new SoundOptionsScreen(minecraft.screen, minecraft.options));
             settings = true;
+            minecraft.screen.mouseScrolled(minecraft.screen.width / 2.0, minecraft.screen.height / 2.0, 0, -50);
             LogUtils.getLogger().info("rhys_music scene: plays on the main menu");
         }
     }

@@ -1,5 +1,6 @@
 package com.rhyslos.rhylib.scene;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -59,7 +60,15 @@ public final class Scene {
 
     public static void server(Consumer<ServerPlayer> action) {
         var server = Minecraft.getInstance().getSingleplayerServer();
-        server.execute(() -> server.getPlayerList().getPlayers().forEach(action));
+        server.execute(() -> {
+            try {
+                server.getPlayerList().getPlayers().forEach(action);
+            } catch (RuntimeException e) {
+                // The server only writes it in the log and goes on, and then nobody would notice.
+                LogUtils.getLogger().error("The scene failed", e);
+                Runtime.getRuntime().halt(1);
+            }
+        });
     }
 
     public static void run(String... commands) {

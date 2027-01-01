@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/mithril_boots"
+    "layer0": "minecraft:item/iron_boots_rhys_mithril"
   }
 }

@@ -18,6 +18,9 @@ import java.util.function.Supplier;
 public final class ModArmor {
     public static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Survival.MOD_ID);
 
+    /** Minecraft's own leather clothes, which client.FurColours gives other colours. */
+    private static final ResourceLocation LEATHER = ResourceLocation.withDefaultNamespace("leather");
+
     /** Fur keeps you warm, but barely protects. */
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> RABBIT_FUR = material("rabbit_fur", 0, 1, 1, 1, () -> ModItems.CURED_RABBIT_PELT);
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> FUR = material("fur", 1, 2, 1, 1, () -> ModItems.FUR);
@@ -30,6 +33,6 @@ public final class ModArmor {
     private static DeferredHolder<ArmorMaterial, ArmorMaterial> material(String name, int helmet, int chest, int legs, int boots, Supplier<ItemLike> repairedWith) {
         return MATERIALS.register(name, () -> new ArmorMaterial(Map.of(Type.HELMET, helmet, Type.CHESTPLATE, chest, Type.LEGGINGS, legs, Type.BOOTS, boots, Type.BODY, chest),
                 15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(repairedWith.get()),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, name))), 0, 0));
+                List.of(new ArmorMaterial.Layer(LEATHER, "", true), new ArmorMaterial.Layer(LEATHER, "_overlay", false)), 0, 0));
     }
 }

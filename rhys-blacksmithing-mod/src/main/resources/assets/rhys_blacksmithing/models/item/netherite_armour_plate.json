@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rhys_blacksmithing:item/netherite_armour_plate"
-  }
-}

@@ -1,6 +1,7 @@
 """Draws the placeholder textures. Run: python3 build-setup/placeholder_art/make.py"""
 import atlas
 import draw
+import recolour
 import magic_combat_villagers as mcv
 import survival_farming_smithing as sfs
 
@@ -11,3 +12,4 @@ for step in (sfs.survival, sfs.farming, sfs.blacksmithing, mcv.combat, mcv.magic
 assert len(set(draw.written)) == len(draw.written), 'the same texture was drawn twice'
 print('total', len(draw.written))
 atlas.draw_all()
+recolour.draw_all()

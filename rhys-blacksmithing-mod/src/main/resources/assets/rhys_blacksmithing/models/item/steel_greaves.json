@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/steel_greaves"
+    "layer0": "rhys_blacksmithing:item/greaves_rhys_steel"
   }
 }

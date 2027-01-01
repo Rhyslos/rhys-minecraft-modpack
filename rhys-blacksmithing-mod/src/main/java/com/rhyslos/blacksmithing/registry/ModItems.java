@@ -56,8 +56,6 @@ public final class ModItems {
     /** Metal you've started on, taken off the anvil. */
     public static final DeferredItem<Item> UNFINISHED_PIECE = ITEMS.registerItem("unfinished_piece", UnfinishedPieceItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> INGOT_MOULD = ITEMS.registerSimpleItem("ingot_mould", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> PLATE_MOULD = ITEMS.registerSimpleItem("plate_mould", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> TOOL_MOULD = ITEMS.registerSimpleItem("tool_mould", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> NAILS = ITEMS.registerSimpleItem("nails");
     public static final DeferredItem<Item> LEATHER_STRAPS = ITEMS.registerSimpleItem("leather_straps");
     public static final DeferredItem<Item> COOLING_INLAY = ITEMS.registerSimpleItem("cooling_inlay");
@@ -88,10 +86,16 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.rhys_blacksmithing"))
             .icon(() -> SMITHING_HAMMER.get().getDefaultInstance())
-            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get()).forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().stream().filter(item -> item.get() != UNFINISHED_PIECE.get() && !isHead(item.get())).forEach(item -> output.accept(item.get())))
             .build());
 
     private ModItems() {
+    }
+
+    /** Only the shape of a tool on the anvil. Nobody can hold one by itself. */
+    private static boolean isHead(Item item) {
+        Shape shape = Shape.of(item.getDefaultInstance());
+        return shape != null && shape.armour() == null;
     }
 
     private static void gear(Metal metal, Tier tier, Holder<ArmorMaterial> armour, int armourLife) {

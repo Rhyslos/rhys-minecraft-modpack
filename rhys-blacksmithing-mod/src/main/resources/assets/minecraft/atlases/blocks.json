@@ -1,0 +1,58 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "palette_key": "rhylib:palette/iron",
+      "textures": [
+        "minecraft:item/iron_pickaxe",
+        "minecraft:item/iron_axe",
+        "minecraft:item/iron_shovel",
+        "minecraft:item/iron_hoe",
+        "minecraft:item/iron_sword",
+        "minecraft:item/iron_helmet",
+        "minecraft:item/iron_chestplate",
+        "minecraft:item/iron_leggings",
+        "minecraft:item/iron_boots",
+        "minecraft:item/iron_ingot",
+        "rhys_blacksmithing:item/skull_cap",
+        "rhys_blacksmithing:item/visor",
+        "rhys_blacksmithing:item/pauldrons",
+        "rhys_blacksmithing:item/breastplate",
+        "rhys_blacksmithing:item/gauntlets",
+        "rhys_blacksmithing:item/cuisses",
+        "rhys_blacksmithing:item/greaves",
+        "rhys_blacksmithing:item/sabatons"
+      ],
+      "permutations": {
+        "rhys_copper": "rhys_blacksmithing:palette/copper",
+        "rhys_bronze": "rhys_blacksmithing:palette/bronze",
+        "rhys_iron": "rhys_blacksmithing:palette/iron",
+        "rhys_steel": "rhys_blacksmithing:palette/steel",
+        "rhys_mithril": "rhys_blacksmithing:palette/mithril",
+        "rhys_sinanite": "rhys_blacksmithing:palette/sinanite",
+        "rhys_netherite": "rhys_blacksmithing:palette/netherite",
+        "rhys_tin": "rhys_blacksmithing:palette/tin"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "palette_key": "rhylib:palette/iron",
+      "textures": [
+        "minecraft:item/iron_pickaxe",
+        "minecraft:item/iron_axe",
+        "minecraft:item/iron_shovel",
+        "minecraft:item/iron_hoe",
+        "minecraft:item/iron_sword"
+      ],
+      "permutations": {
+        "rhys_copper_part": "rhys_blacksmithing:palette/copper_part",
+        "rhys_bronze_part": "rhys_blacksmithing:palette/bronze_part",
+        "rhys_iron_part": "rhys_blacksmithing:palette/iron_part",
+        "rhys_steel_part": "rhys_blacksmithing:palette/steel_part",
+        "rhys_mithril_part": "rhys_blacksmithing:palette/mithril_part",
+        "rhys_sinanite_part": "rhys_blacksmithing:palette/sinanite_part",
+        "rhys_netherite_part": "rhys_blacksmithing:palette/netherite_part"
+      }
+    }
+  ]
+}

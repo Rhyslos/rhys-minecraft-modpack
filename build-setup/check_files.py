@@ -117,12 +117,23 @@ for mod, folder in MODS.items():
         for f in files(folder / kind, '**/*.png'):
             pictures.setdefault(f.relative_to(folder / kind).as_posix()[:-4], f)
     used = set()
+    # Pictures the game makes by recolouring others, see placeholder_art/recolour.py.
+    recoloured = set()
+    for f in files(assets.parent, 'minecraft/atlases/*.json'):
+        for source in json.loads(f.read_text())['sources']:
+            for texture in source['textures']:
+                recoloured |= {f'{texture}_{ending}' for ending in source['permutations']}
+                used |= {texture.split(':')[1]} if texture.startswith(mod + ':') else set()
+                if texture.startswith(mod + ':') and texture.split(':')[1] not in pictures:
+                    problem(f'{mod} recolouring', f'the picture {texture} is missing')
     models = {f.relative_to(assets / 'models').as_posix()[:-5]: json.loads(f.read_text()) for f in files(assets, 'models/**/*.json')}
     for name, model in models.items():
         for _, texture in strings(model.get('textures', {})):
+            if '_rhys_' in texture and texture not in recoloured:
+                problem(f'{mod} model {name}', f'nothing makes the picture {texture}')
             if texture.startswith(mod + ':'):
                 used.add(texture.split(':')[1])
-                if texture.split(':')[1] not in pictures:
+                if texture.split(':')[1] not in pictures and texture not in recoloured:
                     problem(f'{mod} model {name}', f'the picture {texture} is missing')
         for parent in [model.get('parent', ''), *[o['model'] for o in model.get('overrides', [])]]:
             if parent.startswith(mod + ':') and parent.split(':')[1] not in models:

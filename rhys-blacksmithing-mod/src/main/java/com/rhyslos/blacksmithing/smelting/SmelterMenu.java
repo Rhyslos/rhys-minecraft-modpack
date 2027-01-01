@@ -1,11 +1,6 @@
 package com.rhyslos.blacksmithing.smelting;
 
-import com.rhyslos.blacksmithing.Blacksmithing;
-import com.rhyslos.blacksmithing.metal.Shape;
-import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
-import com.rhyslos.rhylib.network.PlayerActions;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,8 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class SmelterMenu extends AbstractContainerMenu {
-    public static final int DATA = 5;
-    public static final ResourceLocation NEXT_SHAPE = Blacksmithing.id("next_shape");
+    public static final int DATA = 4;
 
     private final Container smelter;
     private final ContainerData data;
@@ -68,14 +62,6 @@ public class SmelterMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    public static void init() {
-        PlayerActions.handle(NEXT_SHAPE, (player, nothing) -> {
-            if (player.containerMenu instanceof SmelterMenu menu && menu.smelter instanceof SmelterBlockEntity smelter && menu.stillValid(player)) {
-                smelter.nextShape();
-            }
-        });
-    }
-
     public int progress() {
         return data.get(0);
     }
@@ -88,17 +74,8 @@ public class SmelterMenu extends AbstractContainerMenu {
         return SmelterBlockEntity.Status.values()[Math.clamp(data.get(2), 0, SmelterBlockEntity.Status.values().length - 1)];
     }
 
-    public Shape shape() {
-        return Shape.values()[Math.clamp(data.get(3), 0, Shape.values().length - 1)];
-    }
-
     public SmelterBlock.Kind kind() {
-        return SmelterBlock.Kind.values()[Math.clamp(data.get(4), 0, 2)];
-    }
-
-    /** Whether the button that picks a part should show. */
-    public boolean picksShape() {
-        return kind() == SmelterBlock.Kind.FOUNDRY && smelter.getItem(SmelterBlockEntity.MOULD).is(ModItems.TOOL_MOULD);
+        return SmelterBlock.Kind.values()[Math.clamp(data.get(3), 0, 2)];
     }
 
     @Override

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/mithril_pickaxe"
+    "layer0": "minecraft:item/iron_pickaxe_rhys_mithril"
   }
 }

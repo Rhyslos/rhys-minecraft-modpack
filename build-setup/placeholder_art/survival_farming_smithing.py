@@ -54,12 +54,6 @@ def survival():
     save(S, 'block/food_drying_rack', over(noise('7a5a36', .1), C().line([(0, 3), (15, 3)], DARK_WOOD, 2).rect(3, 4, 5, 11, 'a8483a').rect(9, 4, 12, 10, 'c06a4a')))
     save(S, 'block/pelt_drying_rack', over(noise('7a5a36', .1), hide('b08a5e').ring(0, 0, 15, 15, 'c2aa6b')))
 
-    for n, im in dict(rabbit_fur_hood=hood('b08a5e'), rabbit_fur_wraps=chestplate('b08a5e').line([(4, 9), (11, 7)], 'c9b27a'), fur_hood=hood('8a7a68'), fur_cloak=cloak('8a7a68'),
-                      bear_fur_hood=hood('f2f0ea'), bear_fur_coat=chestplate('f2f0ea').line([(7, 5), (7, 13)], '8a4f2a'), goat_boots=boots('a5875f'),
-                      fur_lined_boots=boots('8a4f2a').line([(3, 4), (6, 4)], 'efe8d8').line([(9, 4), (12, 4)], 'efe8d8')).items():
-        save(S, f'item/{n}', im.image())
-    for n, c, t in (('rabbit_fur', 'b08a5e', 'c9b27a'), ('fur', '8a7a68', '5f5346'), ('bear_fur', 'f2f0ea', '8a4f2a'), ('goat_leather', 'a5875f', '6e583c')):
-        armour_layers(S, n, c, t, .18, hood=True)
     save(S, 'item/small_pouch', pouch('b08a5e').image())
     pack = C().rect(3, 4, 12, 13, 'a5875f').rect(5, 8, 10, 12, '8a6d48').rect(3, 3, 12, 6, '8a4f2a').rect(6, 1, 9, 2, 'c9b27a').dots([(7, 7), (8, 7)], 'd9b84a')
     save(S, 'item/backpack', pack.image())
@@ -247,7 +241,6 @@ def blacksmithing():
     for m in ('iron', 'copper', 'gold', 'tin', 'mithril', 'sinanite'):
         save(B, f'item/raw_{m}_nugget', raw_nugget(M[m]).image())
     for m in ('tin', 'bronze', 'steel', 'mithril', 'sinanite'):
-        save(B, f'item/{m}_ingot', ingot(M[m]).image())
         save(B, f'block/{m}_block', over(frame(noise(M[m], .03), M[m], 1), C().line([(2, 5), (13, 5)], mul(M[m], .85)).line([(2, 10), (13, 10)], mul(M[m], .85))))
     ore = lambda back, c: over(back, C().poly([(2, 3), (5, 2), (6, 5), (3, 6)], c).poly([(9, 6), (13, 5), (12, 9), (9, 9)], c).poly([(4, 10), (7, 10), (7, 13), (3, 13)], c).dots([(12, 13), (11, 2)], c))
     save(B, 'block/tin_ore', ore(stone('7d7d80', 1), M['tin']))
@@ -285,20 +278,12 @@ def blacksmithing():
     save(B, 'block/foundry_side', dark)
     save(B, 'block/foundry_top', over(dark, C().rect(2, 2, 13, 13, 'd8641a').dots([(4, 5), (9, 4), (11, 9), (6, 11)], 'ffe070')))
     save(B, 'block/foundry_tap', over(dark, C().rect(6, 3, 9, 8, 'aab0b6').rect(7, 9, 8, 15, 'ff9a24')))
-    for n in ('arrowhead', 'ingot', 'tool', 'plate'):
+    for n in ('arrowhead', 'ingot'):
         v = C().rect(1, 2, 14, 13, 'c4a884')
-        {'arrowhead': lambda: v.poly([(7, 4), (10, 11), (5, 11)], '7d6446'), 'ingot': lambda: v.rect(4, 6, 11, 10, '7d6446'),
-         'tool': lambda: v.poly([(4, 5), (9, 4), (12, 7), (9, 11), (5, 10)], '7d6446'), 'plate': lambda: v.poly([(4, 4), (11, 4), (11, 8), (8, 12), (4, 8)], '7d6446')}[n]()
+        {'arrowhead': lambda: v.poly([(7, 4), (10, 11), (5, 11)], '7d6446'), 'ingot': lambda: v.rect(4, 6, 11, 10, '7d6446'),}[n]()
         save(B, f'item/{n}_mould', v.image())
     save(B, 'block/molten_metal', over(noise('f07a1a', .1), C().line([(0, 4), (6, 5), (15, 3)], 'ffd54a').line([(0, 11), (9, 10), (15, 12)], 'ffd54a')))
     save(B, 'block/crucible', over(noise('5a5550', .07), C().rect(0, 0, 15, 2, '7d766e').rect(0, 13, 15, 15, '3f3b37')))
-    for m in ('copper', 'bronze', 'iron', 'steel', 'mithril', 'sinanite', 'netherite'):
-        for n, f in PARTS.items():
-            save(B, f'item/{m}_{n}', f(M[m]).image())
-    for m in ('copper', 'bronze', 'steel', 'mithril', 'sinanite'):
-        for n, f in dict(pickaxe=pickaxe, axe=axe, shovel=shovel, hoe=hoe, sword=sword, helmet=helmet, chestplate=chestplate, leggings=leggings, boots=boots).items():
-            save(B, f'item/{m}_{n}', f(M[m]).image())
-        armour_layers(B, m, M[m], mul(M[m], .7), .04)
     save(B, 'item/cooling_inlay', C().poly([(3, 3), (12, 3), (12, 9), (8, 13), (7, 13), (3, 9)], '5fc4c0').line([(5, 5), (10, 9)], 'c8f4f0').line([(10, 5), (5, 9)], 'c8f4f0').image())
     for n, c in (('fur_lining', 'efe8d8'), ('cooling_inlay', '5fc4c0')):
         im = Image.new('RGBA', (64, 32), (0, 0, 0, 0))

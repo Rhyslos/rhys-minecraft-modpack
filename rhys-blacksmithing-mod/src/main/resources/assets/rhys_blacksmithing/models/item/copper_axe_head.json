@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/copper_axe_head"
+    "layer0": "minecraft:item/iron_axe_rhys_copper_part"
   }
 }

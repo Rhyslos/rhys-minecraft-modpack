@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/copper_shovel"
+    "layer0": "minecraft:item/iron_shovel_rhys_copper"
   }
 }

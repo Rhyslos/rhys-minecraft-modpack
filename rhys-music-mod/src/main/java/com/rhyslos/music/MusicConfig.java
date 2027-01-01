@@ -14,6 +14,10 @@ public final class MusicConfig {
             .comment("The volume in the music player. Minecraft's own music volume counts too.")
             .defineInRange("volume", 0.7, 0, 1);
 
+    public static final ModConfigSpec.BooleanValue STEREO = CLIENT_BUILDER
+            .comment("Whether songs can sound different in the left and the right ear. Also in Minecraft's sound settings.")
+            .define("stereo", false);
+
     public static final ModConfigSpec SERVER = SERVER_BUILDER.build();
     public static final ModConfigSpec CLIENT = CLIENT_BUILDER.build();
 

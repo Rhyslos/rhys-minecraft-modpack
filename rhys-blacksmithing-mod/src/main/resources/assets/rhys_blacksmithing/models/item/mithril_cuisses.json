@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/mithril_cuisses"
+    "layer0": "rhys_blacksmithing:item/cuisses_rhys_mithril"
   }
 }

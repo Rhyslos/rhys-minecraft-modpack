@@ -1,5 +1,7 @@
 {
   "key.rhys_music.open": "Music Player",
+  "options.rhys_music.stereo": "Songs in Stereo",
+  "options.rhys_music.stereo.tooltip": "On: songs can sound different in your left and right ear.\nOff: both ears hear the same.",
   "message.rhys_music.new_song": "New song discovered",
   "message.rhys_music.discovered": "New song discovered: %s",
   "screen.rhys_music.title": "Music",

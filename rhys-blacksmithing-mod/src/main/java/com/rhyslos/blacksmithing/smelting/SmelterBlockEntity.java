@@ -3,8 +3,6 @@ package com.rhyslos.blacksmithing.smelting;
 import com.rhyslos.blacksmithing.Blacksmithing;
 import com.rhyslos.blacksmithing.metal.Hot;
 import com.rhyslos.blacksmithing.metal.Metal;
-import com.rhyslos.blacksmithing.metal.Quality;
-import com.rhyslos.blacksmithing.metal.Shape;
 import com.rhyslos.blacksmithing.registry.ModBlocks;
 import com.rhyslos.blacksmithing.registry.ModComponents;
 import com.rhyslos.blacksmithing.registry.ModItems;
@@ -38,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Comparator;
 import java.util.List;
 
-/** Melts, heats and casts. */
+/** Melts metal into ingots, and heats them for the anvil. */
 public class SmelterBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     public static final int INPUTS = 4;
     public static final int FUEL = 4;
@@ -68,8 +66,6 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     private int fireSpeed = 1;
     private boolean hotFire;
     private Status status = Status.IDLE;
-    /** Which part the tool mould makes. */
-    private Shape shape = Shape.PICKAXE_HEAD;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -78,7 +74,6 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
                 case 0 -> progress * 100 / kind().ticks;
                 case 1 -> burning * 100 / burnTime;
                 case 2 -> status.ordinal();
-                case 3 -> shape.ordinal();
                 default -> kind().ordinal();
             };
         }
@@ -103,13 +98,6 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
 
     public Status status() {
         return status;
-    }
-
-    public void nextShape() {
-        List<Shape> heads = Shape.PARTS.subList(0, 5);
-        shape = heads.get((heads.indexOf(shape) + 1) % heads.size());
-        progress = 0;
-        setChanged();
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, SmelterBlockEntity smelter) {
@@ -210,10 +198,9 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         if (inputs.stream().allMatch(ItemStack::isEmpty)) {
             return null;
         }
-        ItemStack mould = items.get(MOULD);
         boolean foundry = kind() == Kind.FOUNDRY;
-        if (foundry && !mould.is(ModItems.INGOT_MOULD)) {
-            return mould.is(ModItems.PLATE_MOULD) ? cast(inputs, Shape.ARMOUR_PLATE) : mould.is(ModItems.TOOL_MOULD) ? cast(inputs, shape) : null;
+        if (foundry && !items.get(MOULD).is(ModItems.INGOT_MOULD)) {
+            return null;
         }
         SmeltingRecipe.Input input = new SmeltingRecipe.Input(inputs);
         // Iron nuggets can become bits of iron in a crude furnace, or whole ingots in a hotter one. Pick the best it can do.
@@ -259,19 +246,6 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         return new Job(metal.heat, Hot.heat(new ItemStack(metal.ingot(), count), level), 1, () -> take(inputs, count));
     }
 
-    /** Pours metal into a mould. It's quick, but never better than plain. */
-    private Job cast(List<ItemStack> inputs, Shape shape) {
-        Metal metal = only(inputs);
-        int count = inputs.stream().mapToInt(ItemStack::getCount).sum();
-        ItemStack part = metal == null ? ItemStack.EMPTY : shape.made(metal);
-        int times = Math.min(count / shape.cost, kind().atOnce);
-        if (part.isEmpty() || times == 0) {
-            return null;
-        }
-        part.set(ModComponents.QUALITY, Quality.PLAIN);
-        return new Job(metal.heat, part, times, () -> take(inputs, shape.cost * times));
-    }
-
     private static void take(List<ItemStack> inputs, int count) {
         for (ItemStack stack : inputs) {
             int taken = Math.min(count, stack.getCount());
@@ -313,7 +287,7 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
     }
 
     public static boolean isMould(ItemStack stack) {
-        return stack.is(ModItems.INGOT_MOULD) || stack.is(ModItems.PLATE_MOULD) || stack.is(ModItems.TOOL_MOULD);
+        return stack.is(ModItems.INGOT_MOULD);
     }
 
     // Hoppers: ingredients from the top, coal from the sides, and finished metal out at the bottom.
@@ -342,7 +316,6 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         tag.putInt("BurnTime", burnTime);
         tag.putInt("FireSpeed", fireSpeed);
         tag.putBoolean("HotFire", hotFire);
-        tag.putInt("Shape", shape.ordinal());
     }
 
     @Override
@@ -355,6 +328,5 @@ public class SmelterBlockEntity extends BaseContainerBlockEntity implements Worl
         burnTime = Math.max(tag.contains("BurnTime") ? tag.getInt("BurnTime") : 1200, 1);
         fireSpeed = Math.max(tag.getInt("FireSpeed"), 1);
         hotFire = tag.getBoolean("HotFire");
-        shape = Shape.PARTS.get(Math.clamp(tag.getInt("Shape"), 0, 4));
     }
 }

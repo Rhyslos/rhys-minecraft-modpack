@@ -2,9 +2,7 @@ package com.rhyslos.blacksmithing.client;
 
 import com.rhyslos.blacksmithing.smelting.SmelterMenu;
 import com.rhyslos.rhylib.client.Panel;
-import com.rhyslos.rhylib.network.PlayerActions;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -12,24 +10,10 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.Locale;
 
 public class SmelterScreen extends AbstractContainerScreen<SmelterMenu> {
-    private Button shape;
-
     public SmelterScreen(SmelterMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageHeight = 180;
         inventoryLabelY = 88;
-    }
-
-    @Override
-    protected void init() {
-        super.init();
-        shape = addRenderableWidget(Button.builder(Component.empty(), button -> PlayerActions.send(SmelterMenu.NEXT_SHAPE, 0)).bounds(leftPos + 104, topPos + 59, 64, 18).build());
-    }
-
-    @Override
-    protected void containerTick() {
-        shape.visible = menu.picksShape();
-        shape.setMessage(Component.translatable("shape.rhys_blacksmithing." + menu.shape().id()));
     }
 
     @Override

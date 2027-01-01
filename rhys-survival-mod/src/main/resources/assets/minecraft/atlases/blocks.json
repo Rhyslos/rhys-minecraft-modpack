@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "palette_key": "rhylib:palette/iron",
+      "textures": [
+        "minecraft:item/iron_axe"
+      ],
+      "permutations": {
+        "rhys_flint": "rhys_survival:palette/flint"
+      }
+    }
+  ]
+}

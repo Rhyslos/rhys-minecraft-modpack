@@ -9,7 +9,6 @@ import com.rhyslos.blacksmithing.registry.ModItems;
 import com.rhyslos.blacksmithing.registry.ModMenus;
 import com.rhyslos.blacksmithing.registry.ModParticles;
 import com.rhyslos.blacksmithing.registry.ModRecipes;
-import com.rhyslos.blacksmithing.smelting.SmelterMenu;
 import com.rhyslos.blacksmithing.smithing.Forging;
 import com.rhyslos.blacksmithing.smithing.SmithingEvents;
 import com.rhyslos.rhylib.RhyMods;
@@ -40,7 +39,6 @@ public class Blacksmithing {
         ModRecipes.SERIALIZERS.register(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> DispenserBlock.registerProjectileBehavior(ModItems.EXPLOSIVE_ARROW.get())));
         container.registerConfig(ModConfig.Type.SERVER, BlacksmithingConfig.SPEC);
-        SmelterMenu.init();
         Forging.init();
         NeoForge.EVENT_BUS.register(MetalEvents.class);
         NeoForge.EVENT_BUS.register(SmithingEvents.class);

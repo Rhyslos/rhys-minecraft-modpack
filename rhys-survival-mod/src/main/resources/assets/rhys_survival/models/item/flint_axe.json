@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "rhys_survival:item/flint_axe"
+    "layer0": "minecraft:item/iron_axe_rhys_flint"
   }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/copper_pickaxe_head"
+    "layer0": "minecraft:item/iron_pickaxe_rhys_copper_part"
   }
 }

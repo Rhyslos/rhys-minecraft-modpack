@@ -35,8 +35,13 @@ A song can have as many places as you like. When several places fit, the most sp
 7. A kind of biome: plains, forest, taiga, jungle, savanna, desert, badlands, swamp, mountains, snow, beach, river, ocean, mushroom fields, the Nether, the End
 
 - **Crossing a border:** the music follows after 6 seconds in the new place, and fades. If the song fits both places, it just keeps playing. Raids start almost right away.
+- **Paused game:** the music goes on.
 - **After a song:** 5 to 15 seconds of silence before the next one.
 - **Places without songs:** normal Minecraft music.
+
+**Both ears**
+
+- Songs sound the same in the left and the right ear. **Songs in Stereo** under Options, Music & Sounds turns the difference back on. Each player chooses for themselves.
 
 **The main menu**
 

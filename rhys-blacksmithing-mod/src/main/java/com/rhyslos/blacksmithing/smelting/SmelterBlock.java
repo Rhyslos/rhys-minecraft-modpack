@@ -38,7 +38,7 @@ public class SmelterBlock extends BaseEntityBlock {
         CRUDE_FURNACE(200, 1),
         /** With bellows next to it, it also does iron and steel. */
         BRICK_FORGE(140, 1),
-        /** Casts with moulds, several at a time. Needs a crucible, and bellows run by water. */
+        /** Melts several batches at a time into a mould. Needs a crucible, and bellows run by water. */
         FOUNDRY(100, 4);
 
         public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);

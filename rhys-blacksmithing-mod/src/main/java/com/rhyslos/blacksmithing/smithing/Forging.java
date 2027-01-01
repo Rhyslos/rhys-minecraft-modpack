@@ -225,7 +225,7 @@ public final class Forging {
     private static Choice fromRecipe(int number, AssemblyRecipe recipe, Metal metal) {
         ItemStack made = recipe.getResultItem(null).copy();
         Item look = made.getItem();
-        // Armour is made in pieces, and plates for it only come from moulds and machines.
+        // Armour is made in pieces, and strapped together afterwards.
         if (made.getItem() instanceof ArmorItem) {
             return null;
         }

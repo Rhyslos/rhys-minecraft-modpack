@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/bronze_hoe_head"
+    "layer0": "minecraft:item/iron_hoe_rhys_bronze_part"
   }
 }

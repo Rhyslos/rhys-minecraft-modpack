@@ -19,6 +19,9 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -30,6 +33,8 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.Arrays;
@@ -58,6 +63,35 @@ public final class BlacksmithingClient {
     @SubscribeEvent
     public static void onSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ItemProperties.register(ModItems.TONGS.get(), Blacksmithing.id("carrying"), (stack, level, holder, seed) -> stack.has(ModComponents.CARRYING) ? 1 : 0));
+    }
+
+    /** What iron armour is tinted with when you wear it. A bit lighter than the icons, because the picture has its own shadows. */
+    private static int tint(Metal metal) {
+        return switch (metal) {
+            case COPPER -> 0xFFF0875C;
+            case BRONZE -> 0xFFE8B04A;
+            case STEEL -> 0xFF93A3B8;
+            case MITHRIL -> 0xFFA9DAFC;
+            case SINANITE -> 0xFF6CC096;
+            default -> 0xFFFFFFFF;
+        };
+    }
+
+    @SubscribeEvent
+    public static void tintArmour(RegisterClientExtensionsEvent event) {
+        for (Metal metal : Metal.values()) {
+            int tint = tint(metal);
+            for (var item : ModItems.ITEMS.getEntries()) {
+                if (item.get() instanceof ArmorItem && Metal.ofGear(item.get().getDefaultInstance()) == metal) {
+                    event.registerItem(new IClientItemExtensions() {
+                        @Override
+                        public int getArmorLayerTintColor(ItemStack stack, LivingEntity wearer, ArmorMaterial.Layer layer, int index, int dye) {
+                            return tint;
+                        }
+                    }, item.get());
+                }
+            }
+        }
     }
 
     @SubscribeEvent

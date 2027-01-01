@@ -16,6 +16,7 @@ import com.rhyslos.blacksmithing.smithing.WorkpieceEntity;
 import com.rhyslos.rhylib.scene.Scene;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -150,6 +151,25 @@ public final class ClientScene {
             case 632 -> Scene.picture("35-explosion");
             case 650 -> {
                 Scene.picture("36-burning");
+                Scene.run("clear @a", "kill @e[type=!player]", "fill -5 -60 2 5 -58 7 air", "tp @a 0.5 -60 0.5 0 12");
+                String[] metals = {"copper", "bronze", "steel", "mithril", "sinanite"};
+                for (int i = 0; i < metals.length; i++) {
+                    String id = "{id:\"rhys_blacksmithing:" + metals[i] + "_";
+                    Scene.run("summon armor_stand " + (3.3 - i * 1.4) + " -60 5 {Rotation:[180f,0f],ArmorItems:[" + id + "boots\"}," + id + "leggings\"}," + id + "chestplate\"}," + id + "helmet\"}]}");
+                }
+                Scene.server(player -> {
+                    String[] tools = {"pickaxe", "axe", "shovel", "hoe", "sword", "helmet", "chestplate", "leggings", "boots"};
+                    String[] pieces = {"skull_cap", "visor", "pauldrons", "breastplate", "gauntlets", "cuisses", "greaves", "sabatons", "pickaxe_head"};
+                    for (int slot = 0; slot < 36; slot++) {
+                        String name = slot < 27 ? metals[slot / 9 == 0 ? 1 : slot / 9 == 1 ? 3 : 4] + "_" + tools[slot % 9] : "steel_" + pieces[slot % 9];
+                        player.getInventory().setItem((slot + 9) % 36, new ItemStack(BuiltInRegistries.ITEM.get(Blacksmithing.id(name))));
+                    }
+                });
+            }
+            case 675 -> Scene.picture("37-armour");
+            case 676 -> minecraft.setScreen(new InventoryScreen(minecraft.player));
+            case 685 -> {
+                Scene.picture("38-all-the-gear");
                 minecraft.stop();
             }
             default -> {

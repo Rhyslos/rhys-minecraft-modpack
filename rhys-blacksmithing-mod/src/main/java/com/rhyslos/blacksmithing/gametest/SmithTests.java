@@ -75,7 +75,7 @@ public class SmithTests {
         }
         boolean survival = RhyMods.isInstalled(RhyMods.SURVIVAL);
         helper.assertTrue(Shape.SAW_BLADE.made(Metal.COPPER).isEmpty() != survival, "saw blades come with the survival mod");
-        for (String id : new String[]{"crude_furnace", "flat_stone_anvil", "brick_forge", "bellows", "crucible", "leather_straps", "ingot_mould", "plate_mould", "tool_mould", "tongs", "cooling_inlay", survival ? "foundry" : "foundry_without_survival"}) {
+        for (String id : new String[]{"crude_furnace", "flat_stone_anvil", "brick_forge", "bellows", "crucible", "leather_straps", "ingot_mould", "tongs", "cooling_inlay", survival ? "foundry" : "foundry_without_survival"}) {
             helper.assertTrue(hasRecipe(helper, Blacksmithing.id(id)), "missing recipe " + id);
         }
         for (String id : new String[]{"diamond_pickaxe", "netherite_pickaxe_smithing", "iron_ingot_from_nuggets", "netherite_ingot"}) {
@@ -283,14 +283,12 @@ public class SmithTests {
         power(helper, BASE.east());
         foundry.work(helper.getLevel(), 1);
         helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_HOT_FUEL, "coal isn't hot enough for mithril, but it says " + foundry.status());
-        // Steel is fine with coal, and leaves a normal fire burning.
+        // Steel is fine with coal, and leaves a normal fire burning. The foundry only makes ingots, so these just get hot.
         put(foundry, 0, ModItems.STEEL_INGOT, 2);
-        put(foundry, SmelterBlockEntity.MOULD, ModItems.PLATE_MOULD, 1);
         run(helper, foundry);
-        assertOutput(helper, foundry, item("steel_armour_plate"), 1);
+        helper.assertTrue(foundry.getItem(SmelterBlockEntity.OUTPUT).is(ModItems.STEEL_INGOT) && Hot.isHot(foundry.getItem(SmelterBlockEntity.OUTPUT)), "it should heat steel for the anvil");
         foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
         put(foundry, 0, ModItems.RAW_MITHRIL_NUGGET, 16);
-        put(foundry, SmelterBlockEntity.MOULD, ModItems.INGOT_MOULD, 1);
         foundry.work(helper.getLevel(), 1);
         helper.assertTrue(foundry.status() == SmelterBlockEntity.Status.NEEDS_HOT_FUEL, "a coal fire that's already burning isn't enough either");
         put(foundry, SmelterBlockEntity.FUEL, ModItems.RHYCORIUM_BRIQUETTE, 1);
@@ -303,14 +301,6 @@ public class SmithTests {
         foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
         run(helper, foundry);
         assertOutput(helper, foundry, Items.NETHERITE_INGOT, 1);
-        put(foundry, 1, Items.AIR, 0);
-
-        foundry.setItem(SmelterBlockEntity.OUTPUT, ItemStack.EMPTY);
-        put(foundry, 0, ModItems.STEEL_INGOT, 9);
-        put(foundry, SmelterBlockEntity.MOULD, ModItems.PLATE_MOULD, 1);
-        run(helper, foundry);
-        assertOutput(helper, foundry, item("steel_armour_plate"), 4);
-        helper.assertTrue(foundry.getItem(0).getCount() == 1, "four plates should take 8 ingots");
         helper.succeed();
     }
 
@@ -332,7 +322,7 @@ public class SmithTests {
     }
 
     @GameTest(template = "empty")
-    public static void castPartsAreStillPutTogether(GameTestHelper helper) {
+    public static void partsKeepTheirQuality(GameTestHelper helper) {
         ItemStack head = new ItemStack(item("bronze_pickaxe_head"));
         head.set(ModComponents.QUALITY, Quality.FINE);
         helper.assertTrue(assemble(helper, Hot.heat(head.copy(), helper.getLevel())).isEmpty(), "hot metal can't be put together");
@@ -363,8 +353,6 @@ public class SmithTests {
         CraftingInput input = CraftingInput.of(2, 3, List.of(pieces.get(0), none, pieces.get(1), new ItemStack(ModItems.LEATHER_STRAPS.get()), pieces.get(2), none));
         ItemStack chestplate = craft(helper, input);
         helper.assertTrue(chestplate.is(item("bronze_chestplate")) && Quality.of(chestplate) == Quality.MASTERWORK, "two masterwork pieces and a fine one should make a masterwork chestplate, got " + chestplate);
-        ItemStack plate = new ItemStack(item("bronze_armour_plate"));
-        helper.assertTrue(craft(helper, CraftingInput.of(3, 2, List.of(plate, none, plate, plate, new ItemStack(ModItems.LEATHER_STRAPS.get()), plate))).is(item("bronze_chestplate")), "cast plates should still work");
         ItemStack straps = new ItemStack(ModItems.LEATHER_STRAPS.get());
         helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("steel_skull_cap")), straps, new ItemStack(item("steel_visor")), none))).is(item("steel_helmet")), "a skull cap and a visor should make a helmet");
         helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(new ItemStack(item("iron_cuisses")), straps, new ItemStack(item("iron_greaves")), none))).is(Items.IRON_LEGGINGS), "cuisses and greaves should make leggings");

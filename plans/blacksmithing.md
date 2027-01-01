@@ -16,10 +16,10 @@ The steps are the same at every tier: heat the metal, hammer it into shape on th
 |  | Crude | Mid | Advanced |
 | --- | --- | --- | --- |
 | **Heat** | Clay and stone furnace, burning charcoal | Brick forge with leather bellows | Foundry, with bellows run by a water wheel |
-| **Shape** | Stone mallet on a big flat stone | Metal hammer on an iron anvil | Metal hammer on an iron anvil, and moulds for casting |
+| **Shape** | Stone mallet on a big flat stone | Metal hammer on an iron anvil | Metal hammer on an iron anvil |
 | **Metal** | Copper, then bronze, and tiny bits of iron | Iron | Steel and the special ores |
-| **You make** | First tools, first saw blade, iron arrowheads | Iron tools, weapons, armour, crossbow triggers, gears | The best gear, heavy crossbow arms, large batches |
-| **Feel** | Slow, one piece at a time | You do the hammering yourself, so a good blacksmith shines | Simple things are cast in batches, but the best weapons are finished by hand |
+| **You make** | First tools, first saw blade, iron arrowheads | Iron tools, weapons, armour, crossbow triggers, gears | The best gear, heavy crossbow arms, ingots in large batches |
+| **Feel** | Slow, one piece at a time | You do the hammering yourself, so a good blacksmith shines | The foundry only makes the ingots. Everything is still hammered by hand |
 
 - **Crude to mid:** the crude furnace isn't hot enough for bigger pieces of iron. Bellows fix that, and they need thick leather.
 - **Mid to advanced:** needs iron gears and a water wheel, the same parts the sawmill uses.
@@ -71,17 +71,17 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 
 | Part | Textures | Drawn from scratch | 3D models | What to make |
 | --- | --- | --- | --- | --- |
-| Ores, nuggets and ingots | 26 | 11 | 0 | Tin, bronze, steel, mithril, sinanite and rhycorium, plus the two rhycorium fuels and ore nuggets for the existing metals |
+| Ores and nuggets | 21 | 10 | 0 | Tin, mithril, sinanite and rhycorium, metal blocks, the two rhycorium fuels and ore nuggets for the existing metals |
 | Crude smithing | 3 | 3 | 2 | Models: clay and stone furnace, flat stone anvil |
 | Mid smithing | 9 | 9 | 2 | Hammer, tongs (empty and carrying), unfinished piece, spark. Models: brick forge, bellows |
-| Advanced smithing | 10 | 10 | 2 | 4 moulds, molten metal. Models: foundry, crucible |
-| Metal parts | 98 | 14 | 0 | 14 parts (such as axe head, blade and visor) in 7 metals |
-| New tools and swords | 25 | 5 | 0 | 5 types in copper, bronze, steel, mithril and sinanite |
-| New armour | 30 | 6 | 0 | 5 sets in copper, bronze, steel, mithril and sinanite, icons and worn textures |
+| Advanced smithing | 8 | 8 | 2 | 2 moulds, molten metal. Models: foundry, crucible |
+| Armour pieces | 8 | 8 | 0 | Drawn once in iron colours, and the game makes all 7 metals from them |
 | Armour lining and cooling inlay | 3 | 3 | 0 | 1 item and 2 overlays |
 | Small parts | 3 | 3 | 0 | Iron trigger, nails, straps |
 | Explosive arrow | 3 | 3 | 0 | Arrowhead, and the arrow as icon and in flight |
-| **Total** | **210** | **67** | **6** |  |
+| **Total** | **63** | **53** | **6** |  |
+
+New ingots, tools, swords and armour need no pictures. They're Minecraft's own iron ones, which the game recolours when it starts. The colours are in `build-setup/placeholder_art/recolour.py`.
 
 ### Stand-ins until the 3D models are ready
 
@@ -101,14 +101,14 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 - **Ore:** iron, gold, tin and mithril drop raw nuggets, about 3 per block, and copper drops more. 3 raw nuggets make an ingot, or 4 for mithril and sinanite. Normal furnaces can't smelt ore any more.
 - **Tin:** in hills and mountains near the surface, a bit everywhere underground, and a 10% chance from gravel by rivers. **Mithril** is deep underground, below height -30, and needs a steel pickaxe. **Sinanite** is below height -40, a bit rarer than mithril, and needs one too.
 - **Rhycorium:** in stone and deepslate between height -40 and 25. It glows a little and needs an iron or bronze pickaxe. One piece burns four times as long as coal, in every furnace, forge and oven. Nine make a block.
-- **Rhycorium briquettes:** 1 rhycorium, 1 coal or charcoal and 1 clay ball. The foundry needs them to melt, heat or cast mithril, sinanite and netherite. Everything else still works with coal. They last as long as rhycorium.
+- **Rhycorium briquettes:** 1 rhycorium, 1 coal or charcoal and 1 clay ball. The foundry needs them to melt or heat mithril, sinanite and netherite. Everything else still works with coal. They last as long as rhycorium.
 - **Blazing rhycorium:** 1 rhycorium, 1 blaze powder and 1 coal or charcoal make 2. It makes forges, ovens and normal furnaces three times as fast, but only burns as long as coal. It isn't hot enough for the top metals.
 - **Explosive arrows:** 1 rhycorium and 1 gunpowder make 4 explosive arrowheads. Put one on an arrow at a crafting table. They work in bows, crossbows and dispensers. The blast hurts every creature within 3 blocks and sets it on fire for 6 seconds, including you. It doesn't break blocks or dropped items. The size, and whether it breaks blocks, can be changed in the settings.
 - **Sinanite gear:** a pickaxe has 7000 uses, where mithril has 2800. It's a little slower than mithril. The armour protects like mithril and works like it has both a warm lining and a cooling inlay, except in the Nether. It's heavy in deep snow.
 - **Crude furnace:** clay and cobblestone, burns coal, charcoal or rhycorium. Makes copper, tin and gold, bronze from 3 copper and 1 tin, and tiny bits of iron.
 - **Brick forge:** bricks around a crude furnace. With bellows next to it, it also makes iron, and steel from an iron ingot and 2 coal or charcoal.
 - **Bellows:** wood, leather and nails. One pump lasts 30 seconds, and a water wheel next to it keeps it going.
-- **Foundry:** steel, gears and deepslate bricks around a forge. Needs a crucible beside it, bellows run by a water wheel, and a mould. Mithril, sinanite and netherite also need rhycorium briquettes as fuel. Makes 4 at a time. The ingot mould makes ingots, including mithril and sinanite, and netherite from 4 scrap and 4 gold. The plate mould casts armour plates, and the tool mould casts the part you pick.
+- **Foundry:** steel, gears and deepslate bricks around a forge. Needs a crucible beside it, bellows run by a water wheel, and a mould. Mithril, sinanite and netherite also need rhycorium briquettes as fuel. Makes 4 at a time. It only makes ingots, including mithril and sinanite, and netherite from 4 scrap and 4 gold. Everything else is hammered by hand.
 - **Heating:** ingots by themselves come out hot. Hot metal cools after 90 seconds, and gets darker while it does.
 - **Tongs:** 4 sticks and a copper ingot. Hold them in one hand to carry hot metal. Without them it burns you after a few seconds.
 - **Laying metal on the anvil:** right-click with hot ingots and tongs, and pick what to make from the list. Sticks and leather straps are taken at the same time, so the piece is finished when it's cooled. Copper and bronze can be done on a flat stone with a stone mallet. Everything else needs an anvil and a smithing hammer.
@@ -124,9 +124,8 @@ Existing Minecraft shapes with a placeholder texture. Rhy makes the real models.
 
 - **Too cold:** if the metal goes dark, pick it up and heat it again in a furnace. It remembers the hits it already got.
 - **Camera:** first person, or over the shoulder. Change it under Mods, Rhylib, Config. It will count for cooking and woodworking as well.
-- **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger. Cast parts are always plain.
+- **Quality:** good timing gives fine or masterwork parts, and bad timing gives crude ones. Fine gear lasts 20% longer and masterwork 40%, and both are a little faster and stronger.
 - **Cooling:** use the tongs on water or a cauldron, or throw the piece in water. If it cools by itself, it gets one step worse.
-- **Cast parts:** parts from the foundry are put together at a crafting table. A head and 2 sticks in a column, a blade and a stick for a sword, or plates and leather straps for armour. Helmets take 2 plates, chestplates 4, leggings 3 and boots 2.
 - **Repairs:** damaged gear is at the bottom of the list when you have hot ingots of the same metal. One ingot fixes a third, and it takes 3 hits. It works as many times as you like. An anvil opens the normal screen for naming things when you have nothing hot, or when you sneak.
 - **No water-powered hammer:** all hammering is done by hand.
 - **Metals:** copper tools are between stone and iron, bronze is almost iron, steel mines obsidian and mithril and sinanite are the best. Mithril armour makes you a little faster, and netherite armour a little slower.

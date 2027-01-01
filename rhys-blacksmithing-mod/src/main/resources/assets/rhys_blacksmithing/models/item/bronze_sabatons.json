@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rhys_blacksmithing:item/bronze_sabatons"
+    "layer0": "rhys_blacksmithing:item/sabatons_rhys_bronze"
   }
 }

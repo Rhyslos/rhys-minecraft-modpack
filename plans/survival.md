@@ -157,20 +157,20 @@ Estimates for Minecraft 1.21.1, without sounds. Claude makes placeholder texture
 
 | Part | Textures | Drawn from scratch | 3D models | What to make |
 | --- | --- | --- | --- | --- |
-| First tools | 3 | 3 | 2 | Flint axe, mallet, stone item. Models: loose flint and loose stones on the ground |
+| First tools | 2 | 2 | 2 | Mallet, stone item. The flint axe is Minecraft's iron axe, recoloured. Models: loose flint and loose stones on the ground |
 | Woodworking | 14 | 13 | 4 | Crude planks, crude crate, gear, 2 saw blades. Models: woodcutting log, woodworking bench, sawmill, water wheel |
 | Early materials | 5 | 5 | 0 | Grass fibre, twine, cloth, resin, rope |
 | Early torch and small flint and steel | 3 | 2 | 0 | Torch lit and unlit, small flint and steel |
 | Hides and leather | 12 | 6 | 0 | 6 raw hides and 6 finished materials |
 | Drying racks | 2 | 2 | 2 | Models: food rack, pelt rack |
-| Warm clothing | 12 | 12 | 2 | 8 item icons and 4 worn textures. Models: hood, cloak |
+| Warm clothing | 0 | 0 | 2 | Minecraft's leather clothes in the colours of the fur. Models: hood, cloak |
 | Pouch and backpack | 4 | 4 | 1 | 2 icons, the empty slots and 1 worn texture. Model: backpack |
 | Water | 7 | 5 | 2 | 2 waterskins full and empty, thirst bar. Models: clay pot, copper pot |
 | Preserving and rotting | 6 | 6 | 0 | Salt, rock salt, salted barrel, stale and rotten overlays |
 | Temperature | 4 | 4 | 0 | Temperature icons, effect icons, freezing and heat screen effects |
 | Bedroll | 2 | 2 | 1 | Icon and block. Model: bedroll |
 | Grappling hook | 3 | 3 | 1 | Icon, hook, rope. Model: hook |
-| **Total** | **77** | **67** | **15** |  |
+| **Total** | **64** | **54** | **15** |  |
 
 ### Stand-ins until the 3D models are ready
 

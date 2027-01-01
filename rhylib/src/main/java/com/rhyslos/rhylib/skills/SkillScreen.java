@@ -20,6 +20,7 @@ public class SkillScreen extends Screen {
     private static final int DOWN = BOX_HEIGHT + 3;
     private static final int TOP = 38;
     private static final int ICONS = 5;
+    private static final int MOST_NAMES = 8;
 
     private static final int PAPER = 0xFFDEC896;
     private static final int PAPER_EDGE = 0xFF8A6238;
@@ -256,9 +257,12 @@ public class SkillScreen extends Screen {
             }
         } else {
             add(lines, Component.literal(box.title()), 0xFFFFFF);
-            add(lines, Component.literal(box.text()), 0xAAAAAA);
-            if (box.things().size() > ICONS) {
-                add(lines, Component.translatable("skill.rhylib.more", box.things().size() - ICONS), 0xAAAAAA);
+            if (!box.text().isEmpty()) {
+                add(lines, Component.literal(box.text()), 0xAAAAAA);
+            }
+            add(lines, Component.literal(String.join(", ", box.things().stream().limit(MOST_NAMES).map(thing -> name(thing).getString()).toList())), 0xAAAAAA);
+            if (box.things().size() > MOST_NAMES) {
+                add(lines, Component.translatable("skill.rhylib.more", box.things().size() - MOST_NAMES), 0xAAAAAA);
             }
             if (!state.isLearned(box) && box.needs() != null && !state.hasNeeds(box)) {
                 add(lines, Component.translatable("skill.rhylib.needs_from", name(box.needs().thing()), box.needs().from()), 0xFF9A70);

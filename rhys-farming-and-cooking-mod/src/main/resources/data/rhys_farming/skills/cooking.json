@@ -5,7 +5,7 @@
   "boxes": {
     "n1": {
       "title": "Farming basics",
-      "text": "Hoe, Seeds, Watering the soil.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 0,
@@ -41,7 +41,7 @@
     },
     "j1": {
       "title": "Berries",
-      "text": "Berry bush, Berries, Strawberries.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 0,
@@ -51,7 +51,7 @@
     },
     "j5": {
       "title": "Orchards",
-      "text": "Fruit tree, Pears, Plums.",
+      "text": "",
       "rank": 2,
       "column": 4,
       "row": 0,
@@ -61,7 +61,7 @@
     },
     "e1": {
       "title": "Irrigation",
-      "text": "Sprinkler: waters the soil around it.",
+      "text": "",
       "rank": 3,
       "column": 5,
       "row": 0,
@@ -70,7 +70,7 @@
     },
     "m1": {
       "title": "Winter crops",
-      "text": "Grow crops under glass all year.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 0,
@@ -85,7 +85,7 @@
     },
     "n2": {
       "title": "Campfire cooking",
-      "text": "Campfire, Cooked meat and fish.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 1,
@@ -95,7 +95,7 @@
     },
     "a2": {
       "title": "Skewers and potatoes",
-      "text": "Skewers, Baked potato.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 1,
@@ -106,7 +106,7 @@
     },
     "a6": {
       "title": "The oven",
-      "text": "Oven, Flatbread.",
+      "text": "",
       "rank": 1,
       "column": 2,
       "row": 1,
@@ -116,7 +116,7 @@
     },
     "j2": {
       "title": "The frying pan",
-      "text": "Pan, Beef and potatoes, Rice bowl.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 1,
@@ -132,7 +132,7 @@
     },
     "j6": {
       "title": "Stews",
-      "text": "Hearty stew, Fish stew.",
+      "text": "",
       "rank": 2,
       "column": 4,
       "row": 1,
@@ -142,7 +142,7 @@
     },
     "e2": {
       "title": "Pies",
-      "text": "Meat pie, Berry pie, Fruit pie.",
+      "text": "",
       "rank": 3,
       "column": 5,
       "row": 1,
@@ -152,7 +152,7 @@
     },
     "e6": {
       "title": "Roast dinner",
-      "text": "Roast dinner.",
+      "text": "",
       "rank": 3,
       "column": 6,
       "row": 1,
@@ -161,7 +161,7 @@
     },
     "m2": {
       "title": "Feasts",
-      "text": "Feast: one big meal for the whole party.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 1,
@@ -170,7 +170,7 @@
     },
     "a4": {
       "title": "Porridge and salad",
-      "text": "Porridge, Garden salad.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 2,
@@ -180,7 +180,7 @@
     },
     "a7": {
       "title": "Soups",
-      "text": "Pot, Vegetable soup, Mushroom soup, Tomato soup.",
+      "text": "",
       "rank": 1,
       "column": 2,
       "row": 2,
@@ -196,7 +196,7 @@
     },
     "j7": {
       "title": "Cheese",
-      "text": "Cheese.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 2,
@@ -205,7 +205,7 @@
     },
     "e4": {
       "title": "Bread",
-      "text": "Yeast, Fresh bread.",
+      "text": "",
       "rank": 3,
       "column": 5,
       "row": 2,
@@ -215,7 +215,7 @@
     },
     "e7": {
       "title": "Sandwiches",
-      "text": "Cheese sandwich.",
+      "text": "",
       "rank": 3,
       "column": 6,
       "row": 2,
@@ -224,7 +224,7 @@
     },
     "n3": {
       "title": "Air drying",
-      "text": "Drying rack, Dried meat.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 3,
@@ -234,7 +234,7 @@
     },
     "a3": {
       "title": "Salting",
-      "text": "Salt, Salted barrel.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 3,
@@ -250,7 +250,7 @@
     },
     "j3": {
       "title": "Smoking",
-      "text": "Smoked fish and meat: hang it over a campfire.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 3,
@@ -259,7 +259,7 @@
     },
     "j8": {
       "title": "The pantry",
-      "text": "Pantry: food in it stays fresh longer.",
+      "text": "",
       "rank": 2,
       "column": 4,
       "row": 3,
@@ -274,7 +274,7 @@
     },
     "e3": {
       "title": "Jam and pickles",
-      "text": "Jam, Pickles.",
+      "text": "",
       "rank": 3,
       "column": 5,
       "row": 3,
@@ -290,7 +290,7 @@
     },
     "m3": {
       "title": "The ice box",
-      "text": "Ice box: keeps fresh food cold with winter ice.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 3,
@@ -321,13 +321,13 @@
       "column": 4,
       "row": 4,
       "after": ["j4"],
-      "things": ["?rhys_farming:apple_cider", "?rhys_farming:pear_cider", "?rhys_farming:berry_cider", "?rhys_farming:mead"],
+      "things": ["rhys_farming:apple_cider", "rhys_farming:pear_cider", "rhys_farming:berry_cider", "rhys_farming:mead"],
       "key": ["rhys_farming:apple_cider"],
       "gotten": true
     },
     "m4": {
       "title": "Aged drinks",
-      "text": "Drinks get better if you leave them in the barrel.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 4,

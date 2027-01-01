@@ -5,7 +5,7 @@
   "boxes": {
     "w2": {
       "title": "Splitting wood",
-      "text": "Flint axe, Woodcutting log, Crude planks, Torch.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 0,
@@ -15,7 +15,7 @@
     },
     "a2": {
       "title": "Woodworking bench",
-      "text": "Woodworking bench, Proper planks.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 0,
@@ -31,7 +31,7 @@
     },
     "a5": {
       "title": "Tool handles",
-      "text": "Wooden handle: tools last longer than with a stick.",
+      "text": "",
       "rank": 1,
       "column": 2,
       "row": 0,
@@ -40,7 +40,7 @@
     },
     "j6": {
       "title": "Leather grips",
-      "text": "Leather grip: tools work a little faster.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 0,
@@ -49,7 +49,7 @@
     },
     "j2": {
       "title": "Wood paint",
-      "text": "Paint, Brush, Turn any wood into another wood.",
+      "text": "",
       "rank": 2,
       "column": 4,
       "row": 0,
@@ -59,7 +59,7 @@
     },
     "e2": {
       "title": "The sawmill",
-      "text": "Water wheel, Sawmill.",
+      "text": "",
       "rank": 3,
       "column": 5,
       "row": 0,
@@ -75,7 +75,7 @@
     },
     "e6": {
       "title": "Hardwood handles",
-      "text": "Hardwood handle: the strongest one.",
+      "text": "",
       "rank": 3,
       "column": 6,
       "row": 0,
@@ -84,7 +84,7 @@
     },
     "w1": {
       "title": "Simple building",
-      "text": "Crude planks, Ladder, Boat.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 1,
@@ -94,7 +94,7 @@
     },
     "b1": {
       "title": "Slabs and stairs",
-      "text": "Slabs, Stairs.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 1,
@@ -110,7 +110,7 @@
     },
     "b2": {
       "title": "Fences and doors",
-      "text": "Fences, Doors.",
+      "text": "",
       "rank": 1,
       "column": 2,
       "row": 1,
@@ -120,7 +120,7 @@
     },
     "b4": {
       "title": "Gates and trapdoors",
-      "text": "Fence gates, Trapdoors.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 1,
@@ -130,7 +130,7 @@
     },
     "b3": {
       "title": "Signs and switches",
-      "text": "Signs, Buttons, Pressure plates.",
+      "text": "",
       "rank": 2,
       "column": 4,
       "row": 1,
@@ -150,7 +150,7 @@
     },
     "w3": {
       "title": "First storage",
-      "text": "Crude crate, Small pouch.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 2,
@@ -160,7 +160,7 @@
     },
     "a3": {
       "title": "Chests and racks",
-      "text": "Chest, Barrel, Tool rack.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 2,
@@ -190,22 +190,13 @@
         "colour": "4a86c0"
       }
     },
-    "e3": {
-      "title": "Storage drawers",
-      "text": "Storage drawers, Labels.",
-      "rank": 3,
-      "column": 5,
-      "row": 2,
-      "after": ["j3"],
-      "things": []
-    },
     "m3": {
       "title": "The strongbox",
-      "text": "Strongbox that only your party can open.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 2,
-      "after": ["e3"],
+      "after": ["j3"],
       "things": ["rhys_survival:strongbox"],
       "needs": {
         "thing": "rhys_blacksmithing:steel_ingot",
@@ -232,7 +223,7 @@
     },
     "j4": {
       "title": "Longbow",
-      "text": "Longbow.",
+      "text": "",
       "rank": 2,
       "column": 4,
       "row": 3,
@@ -241,7 +232,7 @@
     },
     "e4": {
       "title": "Crossbows and shields",
-      "text": "Light crossbow, Hand crossbow, Shield.",
+      "text": "",
       "rank": 3,
       "column": 6,
       "row": 3,
@@ -257,7 +248,7 @@
     },
     "m4": {
       "title": "Advanced woodworking",
-      "text": "Recurve bow, Warbow, Heavy crossbow.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 3,
@@ -272,7 +263,7 @@
     },
     "w4": {
       "title": "First arrows",
-      "text": "Arrow shafts, Flint arrow.",
+      "text": "",
       "rank": 0,
       "column": 0,
       "row": 4,
@@ -282,7 +273,7 @@
     },
     "a7": {
       "title": "Fletching",
-      "text": "Fletching table, Hunting arrow, Small quiver.",
+      "text": "",
       "rank": 1,
       "column": 1,
       "row": 4,
@@ -298,7 +289,7 @@
     },
     "j7": {
       "title": "War arrows",
-      "text": "Bodkin arrow, Fire arrow, Large quiver.",
+      "text": "",
       "rank": 2,
       "column": 3,
       "row": 4,
@@ -314,7 +305,7 @@
     },
     "e7": {
       "title": "Bolts and blasts",
-      "text": "Crossbow bolts, Explosive arrow.",
+      "text": "",
       "rank": 3,
       "column": 5,
       "row": 4,
@@ -330,7 +321,7 @@
     },
     "m7": {
       "title": "Master fletcher",
-      "text": "Rope arrow you can climb, Torch arrow.",
+      "text": "",
       "rank": 4,
       "column": 7,
       "row": 4,

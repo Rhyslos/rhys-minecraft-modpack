@@ -109,8 +109,7 @@ public final class Fight {
         hold(attacker, fighter);
         boolean weak = isExhausted(attacker);
         float speed = weak ? WEAK_SPEED : attacker instanceof Player ? 1 : SKELETON_SPEED;
-        // A spear always thrusts, so it only has to follow where you look.
-        fighter.set(stab && fighter.style() != Style.SPEAR ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
+        fighter.set(stab ? Move.STAB : follows ? fighter.move().next() : Move.CUT1, speed);
         fighter.weak = weak;
         spend(attacker, weak ? 0 : CombatConfig.CUT_STAMINA.get().floatValue() * fighter.style().stamina);
     }

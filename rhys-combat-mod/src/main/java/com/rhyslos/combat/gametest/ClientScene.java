@@ -461,7 +461,7 @@ public final class ClientScene {
                 Scene.picture("109-spear-ready");
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
-            case 1038 -> Scene.picture("109b-thrust");
+            case 1039 -> Scene.picture("109b-thrust");
             case 1060 -> {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 minecraft.options.hideGui = true;
@@ -486,7 +486,24 @@ public final class ClientScene {
                 KeyMapping.click(minecraft.options.keyAttack.getKey());
             }
             case 1143 -> Scene.picture("112-through-your-eyes");
-            case 1150 -> minecraft.stop();
+            case 1150 -> {
+                minecraft.options.keyUp.setDown(false);
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                Scene.server(player -> player.stopRiding());
+                Scene.run("tp @e[type=!player] 0 -60 90", "tp @a 0.5 -60 0 0 6");
+            }
+            case 1170 -> {
+                Scene.picture("113-spear-stance");
+                minecraft.options.keyAttack.setDown(true);
+            }
+            case 1181 -> Scene.picture("113b-spinning");
+            case 1184 -> Scene.picture("113c-spinning");
+            case 1187 -> {
+                Scene.picture("113d-spin-hits");
+                minecraft.options.keyAttack.setDown(false);
+            }
+            case 1192 -> Scene.picture("113e-after-the-spin");
+            case 1220 -> minecraft.stop();
             default -> {
             }
         }

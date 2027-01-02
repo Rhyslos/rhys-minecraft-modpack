@@ -156,6 +156,7 @@ public final class VillageMap {
     private final Map<Long, List<Road>> joined = new ConcurrentHashMap<>();
     private final Map<Long, Inn> inns = new ConcurrentHashMap<>();
     private final Map<Long, Optional<Shore>> shores = new ConcurrentHashMap<>();
+    private final Set<Long> asked = ConcurrentHashMap.newKeySet();
     private final Route.Land land;
 
     public VillageMap(long seed, RegistryAccess registries, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, StructureTemplateManager templates, boolean structures) {
@@ -263,6 +264,17 @@ public final class VillageMap {
     /** Where this village has its harbour, or null if there's no calm shore close by. */
     public Shore harbour(Spot spot) {
         return shores.computeIfAbsent(spot.chunk.toLong(), key -> Optional.ofNullable(Shore.find(land, spot.center().getX(), spot.center().getZ()))).orElse(null);
+    }
+
+    /** Whether it's known if this village has a harbour. If not, it's worked out in the background, so the game never waits for it. */
+    public boolean knowsHarbour(Spot spot) {
+        if (shores.containsKey(spot.chunk.toLong())) {
+            return true;
+        }
+        if (asked.add(spot.chunk.toLong())) {
+            Util.backgroundExecutor().execute(() -> harbour(spot));
+        }
+        return false;
     }
 
     /** The villages whose harbour could reach this chunk. */

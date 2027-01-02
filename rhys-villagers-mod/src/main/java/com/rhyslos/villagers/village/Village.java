@@ -245,6 +245,9 @@ public class Village {
             return;
         }
         VillageMap.Spot spot = VillageMap.of(level).at(center, 100);
+        if (spot != null && !VillageMap.of(level).knowsHarbour(spot)) {
+            return;
+        }
         Shore shore = spot == null ? null : VillageMap.of(level).harbour(spot);
         if (shore == null) {
             knowsHarbour = true;

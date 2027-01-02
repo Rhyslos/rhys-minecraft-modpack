@@ -10,7 +10,6 @@ import com.rhyslos.villagers.client.TradeScreen;
 import com.rhyslos.villagers.dialogue.Talk;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.RhyVillager;
-import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.registry.ModItems;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
@@ -150,21 +149,22 @@ public final class ClientScene {
                     Scene.picture("47-rumour");
                     minecraft.screen.onClose();
                     Scene.server(player -> {
-                        Quest quest = village.quests.getFirst();
-                        village.villagers(player.serverLevel()).stream().filter(villager -> villager.getUUID().equals(quest.giver)).findFirst().ifPresent(villager -> talkTo(player, villager));
+                        // Someone with a quest who's here right now.
+                        village.villagers(player.serverLevel()).stream().filter(villager -> village.quests.stream().anyMatch(quest -> villager.getUUID().equals(quest.giver))).findFirst()
+                                .ifPresentOrElse(villager -> talkTo(player, villager), () -> LogUtils.getLogger().error("rhys_villagers: nobody with a quest is here"));
                     });
                 }
-                if (waited == 190) {
+                if (waited == 230) {
                     pick("You look like you could use some help.");
                 }
-                if (waited == 240) {
+                if (waited == 290) {
                     Scene.picture("48-quest");
                     ((DialogueScreen) minecraft.screen).answer(0);
                 }
-                if (waited == 260) {
+                if (waited == 310) {
                     minecraft.screen.onClose();
                 }
-                if (waited == 270) {
+                if (waited == 320) {
                     Scene.server(player -> {
                         for (int i = 0; i < 9; i++) {
                             if (player.getInventory().getItem(i).is(ModItems.QUEST_BOOK.get())) {
@@ -173,7 +173,7 @@ public final class ClientScene {
                         }
                     });
                 }
-                if (waited == 290) {
+                if (waited == 340) {
                     expect(QuestScreen.class);
                     Scene.picture("49-quest-book");
                     minecraft.setScreen(null);

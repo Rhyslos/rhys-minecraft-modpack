@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TallGrassBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -21,6 +22,8 @@ import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -95,6 +98,11 @@ public final class ModBlocks {
 
     /** Dry grass that stays golden, in tufts between the green. */
     public static final DeferredBlock<TallGrassBlock> GOLDEN_GRASS = BLOCKS.registerBlock("golden_grass", TallGrassBlock::new, Properties.ofFullCopy(Blocks.SHORT_GRASS));
+
+    /** Grows a pearl about every ten days. Found at the bottom of reef trenches. */
+    public static final DeferredBlock<GiantClamBlock> GIANT_CLAM = BLOCKS.registerBlock("giant_clam", GiantClamBlock::new,
+            Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F, 3).sound(SoundType.CALCITE).noOcclusion().randomTicks().pushReaction(PushReaction.DESTROY)
+                    .lightLevel(state -> state.getValue(GiantClamBlock.SHELL) == GiantClamBlock.Shell.OPEN ? 7 : state.getValue(GiantClamBlock.SHELL) == GiantClamBlock.Shell.DROWSY ? 3 : 0));
 
     public static final List<DeferredBlock<LeavesBlock>> MAPLE_COLOURS = List.of(MAPLE_LEAVES, ORANGE_MAPLE_LEAVES, GOLDEN_MAPLE_LEAVES);
 

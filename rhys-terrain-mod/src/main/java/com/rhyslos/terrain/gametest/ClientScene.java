@@ -23,8 +23,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -197,7 +195,7 @@ public final class ClientScene {
         }
         if (now == 28 || now == 29) {
             // From inside it, looking along it and a bit down.
-            player.teleportTo(player.serverLevel(), at[0], now == 28 ? 26 : at[1] + 7, at[2], Set.of(), (float) Math.toDegrees(Math.atan2(-(at[3]), at[4])), now == 28 ? 35 : 18);
+            player.teleportTo(player.serverLevel(), at[0], now == 28 ? -12 : at[1] + 6, at[2], Set.of(), (float) Math.toDegrees(Math.atan2(-(at[3]), at[4])), now == 28 ? 30 : 10);
             return;
         }
         if (now == 17 || now == 18) {
@@ -602,31 +600,26 @@ public final class ClientScene {
     private static int[] trench(ServerPlayer player, Plan plan) {
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 600, 0, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 20 * 600, 0, false, false));
-        for (int far = 0; far < 9000; far += 60) {
-            for (int i = -far; i <= far; i += 60) {
-                for (int[] at : new int[][]{{i, -far}, {i, far}, {-far, i}, {far, i}}) {
-                    if (plan.inland(at[0], at[1]) > -0.3 || plan.trench(at[0], at[1]) < 0.97) {
-                        continue;
-                    }
-                    int alongX = 0;
-                    int alongZ = 0;
-                    double most = -1;
-                    for (double turn = 0; turn < 6.2; turn += 0.2) {
-                        double sum = 0;
-                        for (int d = 15; d < 90; d += 15) {
-                            sum += plan.trench(at[0] + (int) (Math.sin(turn) * d), at[1] + (int) (Math.cos(turn) * d));
-                        }
-                        if (sum > most) {
-                            most = sum;
-                            alongX = (int) (Math.sin(turn) * 50);
-                            alongZ = (int) (Math.cos(turn) * 50);
-                        }
-                    }
-                    return new int[]{at[0], plan.groundQuick(at[0], at[1]), at[1], alongX, alongZ};
-                }
+        int[] at = nearest(400, 20000, (x, z) -> plan.reefIn(x, z) != null);
+        if (at == null) {
+            return null;
+        }
+        int[] middle = plan.reefIn(at[0], at[1]);
+        int alongX = 0;
+        int alongZ = 0;
+        double most = -1;
+        for (double turn = 0; turn < 6.2; turn += 0.2) {
+            double sum = 0;
+            for (int d = 15; d < 90; d += 15) {
+                sum += plan.trench(middle[0] + (int) (Math.sin(turn) * d), middle[1] + (int) (Math.cos(turn) * d));
+            }
+            if (sum > most) {
+                most = sum;
+                alongX = (int) (Math.sin(turn) * 50);
+                alongZ = (int) (Math.cos(turn) * 50);
             }
         }
-        return null;
+        return new int[]{middle[0], plan.groundQuick(middle[0], middle[1]), middle[1], alongX, alongZ};
     }
 
     /** An entrance to the caves. */

@@ -47,6 +47,10 @@ final class Land {
         double largeRiver;
         /** How much of a deep trench in the sea this is, from 0 to 1. */
         double trench;
+        /** The reef trench close to here, or null. */
+        Trenches.Spot reef;
+        /** How much this is the deepest part of the sea, from 0 to 1. */
+        double abyss;
         /** From 0 for a pointed mountain to 1 for one with a broad top. */
         double broad;
         /** How much this is a part of a mega mountain, from 0 outside it to 1. */
@@ -86,6 +90,9 @@ final class Land {
     private final Noise megas;
     private final Noise meadows;
     private final Noise brooks;
+    private final Trenches reefs;
+    /** How far out the sea floor falls away into the deep. */
+    private static final double ABYSS = 0.44;
     private final Map<Long, Mega> knownMegas = new ConcurrentHashMap<>();
     private final Map<Long, Flat> known = new ConcurrentHashMap<>();
 
@@ -119,6 +126,7 @@ final class Land {
         megas = new Noise(seed, 38);
         meadows = new Noise(seed, 44);
         brooks = new Noise(seed, 45);
+        reefs = new Trenches(seed, this::seaFloor);
     }
 
     /** What the coast is like here: grass down to the water when it's low, then sand, then rocks, and cliffs when it's high. */
@@ -164,7 +172,7 @@ final class Land {
         if (in < 0) {
             double out = -in;
             // A shallow edge by the beaches, and straight down under the cliffs.
-            place.floor = 61.3 - lerp(place.cliff, 8 * ease(0, 0.016, out) + 16 * ease(0.02, 0.1, out), 15 * ease(0, 0.007, out) + 9 * ease(0.01, 0.08, out)) - 22 * ease(0.11, 0.4, out);
+            place.floor = 61.3 - lerp(place.cliff, 8 * ease(0, 0.016, out) + 16 * ease(0.02, 0.1, out), 15 * ease(0, 0.007, out) + 9 * ease(0.01, 0.08, out)) - 22 * ease(0.1, 0.3, out);
             // Pillars of rock that the sea has left standing.
             double stack = ease(0.46, 0.6, hills.at(x / 21 + 200, z / 21)) * place.cliff * ease(0.003, 0.007, out) * (1 - ease(0.022, 0.034, out));
             place.floor = lerp(stack, place.floor, 68 + 12 * hilly.at(x / 40, z / 40 + 90));
@@ -176,7 +184,17 @@ final class Land {
                     + 15 * ease(-0.1, 1.05, big) * ease(0.02, 0.24, in);
         }
 
-        place.trench = in > -0.3 ? 0 : (1 - ease(0.012, 0.05, Math.abs(trenches.layers(x / 800, z / 800, 2)))) * ease(0.12, 0.22, trenches.at(x / 900 + 40, z / 900)) * ease(0.3, 0.38, -in);
+        if (in < -0.2) {
+            // The deep, 120 to 140 blocks down. Mostly it slopes down to it, and for a way it can be a wall.
+            double sharp = lerp(ease(0.05, 0.35, trenches.at(x / 520 + 40, z / 520)), 0.08, 0.015);
+            double past = -in + 0.05 * trenches.at(x / 300, z / 300) + 0.012 * trenches.at(x / 70 + 20, z / 70);
+            place.abyss = ease(ABYSS - sharp, ABYSS + sharp, past);
+            place.floor = lerp(place.abyss, place.floor, -66);
+            if (place.abyss < 0.2) {
+                place.reef = reefs.at(x, z, place.floor);
+                place.trench = place.reef == null ? 0 : ease(0, 9, -place.reef.out());
+            }
+        }
         // Near the sea and in it there are no mountains, so there's nothing to work out.
         if (in <= 0.02) {
             place.tallest = shape.peak() * 1.05;
@@ -228,6 +246,19 @@ final class Land {
 
     private static final double RIVERLANDS = 0.255;
     private static final double PLAINS = 0.24;
+
+    /** The sea floor without hills. Land, shallow water and the deep are all as good as above the surface. */
+    private double seaFloor(double x, double z) {
+        double wx = x + bend.layers(x / 640, z / 640, 3) * 150;
+        double wz = z + bendZ.layers(x / 640, z / 640, 3) * 150;
+        double out = -inland(wx, wz, 5);
+        return out < 0.21 || out > ABYSS - 0.07 ? 99 : 37.3 - 22 * ease(0.1, 0.3, out);
+    }
+
+    /** The middle of the reef trench in the same large square as this, or null. */
+    int[] reefIn(double x, double z) {
+        return reefs.in(x, z);
+    }
 
     private double inland(double bentX, double bentZ, int layers) {
         double sea = 2500 * shape.size();
@@ -606,15 +637,10 @@ final class Land {
             // Ridges and hollows on the sea floor, and none of them close to the shore.
             double deep = ease(0.03, 0.2, -place.inland);
             double sea = place.floor + (hills.layers(x / 150, z / 150, 3) * 20 + swells.at(x / 420, z / 420) * 12) * deep;
-            if (place.trench > 0) {
-                // Steep sides with ledges, and a floor that's nearly flat.
-                double side = place.trench + (rough.at(x / 16, z / 16) * 0.08 + rough.at(x / 6 + 30, z / 6) * 0.03) * ease(0, 0.15, place.trench);
-                double down = sea - (sea + 50) * ease(0.1, 0.8, side);
-                double step = 13;
-                double shifted = (down + shelves.at(x / 50, z / 50) * 8) / step;
-                double whole = Math.floor(shifted);
-                down += ((whole + ease(0.35, 0.95, shifted - whole)) - shifted) * step * 0.8 * ease(0.05, 0.2, side) * (1 - ease(0.7, 0.85, side));
-                sea = Math.min(sea, Math.max(down, -51 + 3 * hills.at(x / 24, z / 24)));
+            if (place.reef != null) {
+                // Less uneven around a trench, so it has the same depth all along.
+                sea = place.floor + (sea - place.floor) * (0.3 + 0.7 * ease(10, 80, place.reef.out()));
+                sea = place.reef.out() < 0 ? Math.min(sea, place.reef.height()) : sea;
             }
             // A river goes on along the bottom until the sea is as deep as the river.
             // It gets deep slowly, so there's no hole beside a beach.

@@ -65,9 +65,10 @@
       ]
     },
     {
-      "title": "Plants",
+      "title": "Plants and animals",
       "items": [
-        "golden_grass"
+        "golden_grass",
+        "giant_clam"
       ]
     }
   ],
@@ -87,10 +88,12 @@
     "willow_sapling": "Break the leaves of a willow. Some of them drop one.",
     "willow_leaves": "Cut them from a willow with shears.",
     "stripped_willow_log": "Use an axe on a willow log.",
-    "golden_grass": "Cut it with shears in the Lowlands, where it stands in tufts."
+    "golden_grass": "Cut it with shears in the Lowlands, where it stands in tufts.",
+    "giant_clam": "They lie at the bottom of reef trenches, ten or so in each. A pickaxe with Silk Touch brings one home."
   },
   "use": {
-    "yew_log": "A tough and springy wood, good for bows."
+    "yew_log": "A tough and springy wood, good for bows.",
+    "giant_clam": "When it's open just a little, it has an ender pearl. Use it, and it opens and gives you the pearl. It grows a new one in about ten days, as long as it's under water."
   },
   "pages": [
     {

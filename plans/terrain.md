@@ -57,7 +57,9 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Lowlands | Green grass with golden tufts, bushes, boulders and small bent trees, with low mounds. No mountains, cliffs or lakes, and the rivers are wide and shallow with banks of gravel. Looks like New Zealand. |
 | Plains | Long soft waves of grass, mostly 400 to 700 blocks across, without cliffs, holes or mountains. About a tenth of the land. Half of what would have been savanna is plains too. |
 | Riverlands | Low green land, 300 to 500 blocks across, with shallow streams 40 to 90 blocks apart that split up and meet again, and often one large river. Willows, reeds, flowers, sandbanks and stepping stones. Crops grow 20% faster. Not a swamp. |
-| Reef Trench | A winding crack about 110 deep, at least 350 blocks from land. Ore in the walls, with diamonds near the bottom, and a garden of coral and sea pickles down there. |
+| Reef Trench | 400 to 1,000 long, 30 to 60 wide, and always down to 160 under the surface. Only where the sea floor is 40 to 55 deep. Ledges and plateaus in the walls, corals on the floor, the ledges and 40 blocks around the edge, and the same water colour as the sea around it. Ore in the walls: about 600 gold, 200 each of iron and copper, 150 coal, 75 each of lapis and redstone, 60 diamonds, 10 mithril and a few sinanite in a large one. |
+| Giant clams | 10 to 15 at the bottom of each trench. One that's open a little has an ender pearl, and grows a new one in about 10 days. What's in them is the loot table `rhys_terrain:gameplay/giant_clam`, so the Magic mod can add to it. |
+| The deep | The sea floor falls away to 120 to 140 under the surface in the middle of large seas. Mostly it's a slope, and here and there a wall. Never any trenches there. |
 | Maple and yew | Full wood sets |
 | Treeline | Most trees get fewer from about 20 blocks up and stop at 45. Spruces go on to about 90. None on cliffs. |
 | Inland slopes | Here and there the lowlands go down 9 to 21 blocks over a long soft hillside, and for a short way it can be a cliff |

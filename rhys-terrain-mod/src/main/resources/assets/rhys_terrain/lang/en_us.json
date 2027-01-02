@@ -59,5 +59,9 @@
   "block.rhys_terrain.willow_leaves": "Willow Leaves",
   "block.rhys_terrain.willow_sapling": "Willow Sapling",
   "block.rhys_terrain.golden_grass": "Golden Grass",
-  "biome.rhys_terrain.riverlands": "Riverlands"
+  "biome.rhys_terrain.riverlands": "Riverlands",
+  "biome.rhys_terrain.reef_trench_cold": "Reef Trench",
+  "biome.rhys_terrain.reef_trench_lukewarm": "Reef Trench",
+  "biome.rhys_terrain.reef_trench_warm": "Reef Trench",
+  "block.rhys_terrain.giant_clam": "Giant Clam"
 }

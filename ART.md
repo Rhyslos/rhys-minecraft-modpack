@@ -826,9 +826,14 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-terrain-mod
 
-**0 of 37** placeholder textures replaced.
+**0 of 42** placeholder textures replaced.
 
 - [ ] `block/fallen_maple_leaves.png`
+- [ ] `block/giant_clam.png`
+- [ ] `block/giant_clam_inside.png`
+- [ ] `block/giant_clam_mantle.png`
+- [ ] `block/giant_clam_pearl.png`
+- [ ] `block/giant_clam_rim.png`
 - [ ] `block/golden_grass.png`
 - [ ] `block/golden_maple_leaves.png`
 - [ ] `block/maple_door_bottom.png`

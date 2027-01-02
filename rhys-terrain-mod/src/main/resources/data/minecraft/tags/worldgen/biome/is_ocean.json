@@ -1,5 +1,8 @@
 {
   "values": [
-    "rhys_terrain:reef_trench"
+    "rhys_terrain:reef_trench",
+    "rhys_terrain:reef_trench_cold",
+    "rhys_terrain:reef_trench_lukewarm",
+    "rhys_terrain:reef_trench_warm"
   ]
 }

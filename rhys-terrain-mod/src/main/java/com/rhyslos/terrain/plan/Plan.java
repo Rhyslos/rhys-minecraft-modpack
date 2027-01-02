@@ -330,7 +330,52 @@ public final class Plan {
 
     /** How much of a deep trench in the sea this is, from 0 to 1. */
     public double trench(int x, int z) {
-        return inland(x, z) > -0.26 ? 0 : land.place(x, z).trench;
+        return inland(x, z) > -0.2 ? 0 : land.place(x, z).trench;
+    }
+
+    /** Blocks out from the edge of the nearest reef trench, and below zero in it. 999 if there's none close by. */
+    public double reef(int x, int z) {
+        Trenches.Spot reef = inland(x, z) > -0.2 ? null : land.place(x, z).reef;
+        return reef == null ? 999 : reef.out();
+    }
+
+    /** Whether something large can be built under the ground here without sticking out into a reef trench, a collapsed cave or a cavern in a mega mountain. */
+    public boolean hasRoomBelow(int x, int z) {
+        for (int i = 0; i < 9; i++) {
+            int besideX = x + (i % 3 - 1) * 70;
+            int besideZ = z + (i / 3 - 1) * 70;
+            if (reefQuick(besideX, besideZ) < 50 || i % 2 == 0 && collapsed(besideX, besideZ) > -30) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether the sea floor is even enough for an ocean monument, which is 58 blocks wide. */
+    public boolean isLevelSeaFloor(int x, int z) {
+        int low = 999;
+        int high = -999;
+        for (int i = 0; i < 25; i++) {
+            int y = groundQuick(x + (i % 5 - 2) * 15, z + (i / 5 - 2) * 15);
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+        }
+        return high - low < 20;
+    }
+
+    private double reefQuick(int x, int z) {
+        Trenches.Spot reef = land.place(x, z).reef;
+        return reef == null ? 999 : reef.out();
+    }
+
+    /** The middle of the reef trench in the same large square as this, as x and z, or null if it has none. */
+    public int[] reefIn(int x, int z) {
+        return land.reefIn(x, z);
+    }
+
+    /** How much this is the deepest part of the sea, from 0 to 1. */
+    public double abyss(int x, int z) {
+        return land.place(x, z).abyss;
     }
 
     /** The middle of the mega mountain in the same large square as this, as x and z, or null if it has none. */

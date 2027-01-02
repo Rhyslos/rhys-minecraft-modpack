@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,shell=closed": {
+      "model": "rhys_terrain:block/giant_clam"
+    },
+    "facing=east,shell=closed": {
+      "model": "rhys_terrain:block/giant_clam",
+      "y": 90
+    },
+    "facing=south,shell=closed": {
+      "model": "rhys_terrain:block/giant_clam",
+      "y": 180
+    },
+    "facing=west,shell=closed": {
+      "model": "rhys_terrain:block/giant_clam",
+      "y": 270
+    },
+    "facing=north,shell=drowsy": {
+      "model": "rhys_terrain:block/giant_clam_drowsy"
+    },
+    "facing=east,shell=drowsy": {
+      "model": "rhys_terrain:block/giant_clam_drowsy",
+      "y": 90
+    },
+    "facing=south,shell=drowsy": {
+      "model": "rhys_terrain:block/giant_clam_drowsy",
+      "y": 180
+    },
+    "facing=west,shell=drowsy": {
+      "model": "rhys_terrain:block/giant_clam_drowsy",
+      "y": 270
+    },
+    "facing=north,shell=open": {
+      "model": "rhys_terrain:block/giant_clam_open"
+    },
+    "facing=east,shell=open": {
+      "model": "rhys_terrain:block/giant_clam_open",
+      "y": 90
+    },
+    "facing=south,shell=open": {
+      "model": "rhys_terrain:block/giant_clam_open",
+      "y": 180
+    },
+    "facing=west,shell=open": {
+      "model": "rhys_terrain:block/giant_clam_open",
+      "y": 270
+    }
+  }
+}

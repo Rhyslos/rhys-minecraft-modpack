@@ -156,7 +156,7 @@ public final class Climate {
     }
 
     public boolean isTrench(int x, int z) {
-        return plan.inland(x, z) < -0.26 && plan.trench(x, z) > 0.2;
+        return plan.inland(x, z) < -0.2 && plan.reef(x, z) < Trenches.GARDEN;
     }
 
     /** How far up a mountain this is: 0 in the lowlands, 1 on the lower slopes, 2 higher up and 3 at the top. Below zero for water, coasts and swamps. */

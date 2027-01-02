@@ -23,6 +23,9 @@ public final class PartyMessages {
     public static final int DECLINE = 2;
     public static final int LEAVE = 3;
     public static final int REMOVE = 4;
+    /** The leader turns sharing on or off for everyone. */
+    public static final int SHARE = 5;
+    public static final int STOP_SHARING = 6;
 
     /** How someone who isn't in your party is doing. */
     public static final int FREE = 0;
@@ -34,11 +37,14 @@ public final class PartyMessages {
         static final StreamCodec<ByteBuf, Someone> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, Someone::id, ByteBufCodecs.STRING_UTF8, Someone::name, ByteBufCodecs.VAR_INT, Someone::status, Someone::new);
     }
 
-    /** @param party the leader comes first */
-    public record Overview(List<Someone> party, List<Someone> invitations, List<Someone> others) implements CustomPacketPayload {
+    /**
+     * @param party  the leader comes first
+     * @param shares whether your party shares what it discovers
+     */
+    public record Overview(List<Someone> party, List<Someone> invitations, List<Someone> others, boolean shares) implements CustomPacketPayload {
         public static final Type<Overview> TYPE = new Type<>(Atlas.id("party"));
         private static final StreamCodec<ByteBuf, List<Someone>> PEOPLE = Someone.CODEC.apply(ByteBufCodecs.list());
-        static final StreamCodec<ByteBuf, Overview> CODEC = StreamCodec.composite(PEOPLE, Overview::party, PEOPLE, Overview::invitations, PEOPLE, Overview::others, Overview::new);
+        static final StreamCodec<ByteBuf, Overview> CODEC = StreamCodec.composite(PEOPLE, Overview::party, PEOPLE, Overview::invitations, PEOPLE, Overview::others, ByteBufCodecs.BOOL, Overview::shares, Overview::new);
 
         @Override
         public Type<Overview> type() {
@@ -81,7 +87,7 @@ public final class PartyMessages {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToClient(Overview.TYPE, Overview.CODEC, (message, context) -> onOverview.accept(message));
         registrar.playToClient(Mates.TYPE, Mates.CODEC, (message, context) -> onMates.accept(message));
         registrar.playToServer(Act.TYPE, Act.CODEC, (message, context) -> PartyServer.onAct((ServerPlayer) context.player(), message));

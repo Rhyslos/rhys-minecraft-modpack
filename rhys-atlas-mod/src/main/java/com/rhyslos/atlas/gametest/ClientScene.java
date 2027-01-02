@@ -91,7 +91,7 @@ public final class ClientScene {
             PartyClient.onMates(new PartyMessages.Mates(List.of(new PartyMessages.Mate(friend(3), "Astrid", OVERWORLD, X - 260, Z - 10), new PartyMessages.Mate(friend(9), "Bjørn", OVERWORLD, X + 10, Z - 70))));
         }
         if (waited >= 170) {
-            PartyClient.onOverview(new PartyMessages.Overview(List.of(new PartyMessages.Someone(minecraft.player.getUUID(), "Rhy", 1), new PartyMessages.Someone(friend(3), "Astrid", 1)), List.of(), List.of()));
+            PartyClient.onOverview(new PartyMessages.Overview(List.of(new PartyMessages.Someone(minecraft.player.getUUID(), "Rhy", 1), new PartyMessages.Someone(friend(3), "Astrid", 1)), List.of(), List.of(), true));
         }
         switch (waited) {
             case 1 -> Scene.server(player -> {
@@ -154,7 +154,7 @@ public final class ClientScene {
                 UUID me = minecraft.player.getUUID();
                 PartyClient.onOverview(new PartyMessages.Overview(List.of(new PartyMessages.Someone(me, "Rhy", 1), new PartyMessages.Someone(friend(3), "Astrid", 1), new PartyMessages.Someone(friend(9), "Bjørn", 1), new PartyMessages.Someone(friend(5), "Sigrid", 0)),
                         List.of(new PartyMessages.Someone(friend(12), "Torstein", 0)),
-                        List.of(new PartyMessages.Someone(friend(20), "Eskil", PartyMessages.FREE), new PartyMessages.Someone(friend(21), "Ingrid", PartyMessages.INVITED), new PartyMessages.Someone(friend(12), "Torstein", PartyMessages.TAKEN))));
+                        List.of(new PartyMessages.Someone(friend(20), "Eskil", PartyMessages.FREE), new PartyMessages.Someone(friend(21), "Ingrid", PartyMessages.INVITED), new PartyMessages.Someone(friend(12), "Torstein", PartyMessages.TAKEN)), true));
             }
             case 170 -> {
                 Scene.picture("78-party");

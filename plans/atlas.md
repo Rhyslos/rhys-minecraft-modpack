@@ -7,10 +7,10 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 ## Design
 
 - **You never explore the same land twice.** You remember everywhere you've walked, with or without an atlas, and any atlas you carry gets it.
-- **An atlas is still something to look after.** Your own marks, and what you got from friends and cartographers, belong to the book. Lose the book, and you lose those.
+- **An atlas is still something to look after.** Your own marks, and what you got from cartographers and linked atlases, belong to the book. Lose the book, and you lose those.
 - **It looks medieval.** Brown ink on old parchment, and red only for places and roads. Coastlines instead of squares, dashed roads between villages, a compass rose, clouds over the unknown, and monsters far out at sea.
-- **Better together.** Party mates see each other on the map.
-- **Sharing is an investment.** Cartographers copy atlases, or link them so friends share one map. The server can also make it automatic, or turn it off.
+- **Better together.** Party mates see each other on the map, and fill out each other's maps.
+- **Sharing is easy.** A party does it by itself. Cartographers can also copy atlases, or link them so they're one map forever.
 - **Our own work.** The code and drawings are made for this mod. Only the font comes from elsewhere.
 
 ## How it works in the game right now
@@ -32,21 +32,20 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 **Sharing maps**
 
-Set on the server with `sharing` in `rhys_atlas-server.toml`:
+- **Share discoveries** is a setting at the bottom of the party menu. It's on from the start, and the leader can change it.
+- While it's on, everyone in the party fills out each other's maps: land, roads, and places like villages. It also brings along what you had found before.
+- It works without an atlas too. You find land for the others, and you remember what they find. A new atlas gets all of it.
+- Your own marks are never shared unless you choose to. See **Marks**.
+- It happens between those who are online. Others catch up when they're back. Everyone keeps what they have when it's turned off, or when they leave.
+- Party mates always see each other on the map. That needs no linking and no setting.
+- **Linking** is for a map that stays shared outside the party, with everyone's marks in it.
 
-| Setting | What happens |
-| --- | --- |
-| `LINK` (from the start) | Only atlases that a cartographer has linked share a map |
-| `PARTY` | Atlases in a party share everything by themselves: land, roads and marks. Everyone keeps what they have when they leave. Linking works too, and lasts outside the party. |
-| `OFF` | Maps aren't shared, and atlases can't be linked. Copying still works, as a backup. Ones that were linked before stay linked. |
-
-- Party mates see each other on the map with all three.
-- Sharing in a party only happens between those who are online and carry an atlas. Others catch up when they're back.
+On the server, `partiesShare` and `linking` in `rhys_atlas-server.toml` turn each of these off for everyone.
 
 **Marks**
 
 - Right-click the map to make a mark, with a name and one of ten pictures. Right-click a mark to change or remove it.
-- In a party, a mark can be shared by ticking **Share with party**. It shows up in the others' atlases after a couple of seconds, whatever the map sharing is set to. Anyone who has it can change or remove it for everyone. If you stop sharing it, the others keep the one they have.
+- In a party, a mark can be shared by ticking **Share with party**. It shows up in the others' atlases after a couple of seconds, also when the party doesn't share its discoveries. Anyone who has it can change or remove it for everyone. If you stop sharing it, the others keep the one they have.
 - Villages you've been to get their name. With the Villagers mod, so do stops along the roads, abandoned villages, and Grand Masters you've met. Roads are drawn as dashed lines.
 
 **The cartographer**

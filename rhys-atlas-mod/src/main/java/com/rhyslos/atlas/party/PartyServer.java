@@ -50,8 +50,9 @@ public final class PartyServer {
     public static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % 40 == 0) {
-            for (List<UUID> party : Parties.of(server).all()) {
-                MapSharing.share(server, party.stream().map(server.getPlayerList()::getPlayer).filter(Objects::nonNull).toList(), AtlasConfig.SHARING.get() == AtlasConfig.Sharing.PARTY);
+            Parties parties = Parties.of(server);
+            for (List<UUID> party : parties.all()) {
+                MapSharing.share(server, party.stream().map(server.getPlayerList()::getPlayer).filter(Objects::nonNull).toList(), AtlasConfig.PARTIES_SHARE.get() && parties.shares(party.getFirst()));
             }
         }
         // Invitations run out by themselves.
@@ -80,7 +81,7 @@ public final class PartyServer {
             }
         }
         others.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
-        return new PartyMessages.Overview(party, invitations, others);
+        return new PartyMessages.Overview(party, invitations, others, parties.shares(me));
     }
 
     // What players do in the menu
@@ -118,6 +119,12 @@ public final class PartyServer {
                         other.sendSystemMessage(Component.translatable("message.rhys_atlas.you_were_removed").withStyle(ChatFormatting.GOLD));
                     }
                     tellIfOver(server, parties, before, act.who());
+                }
+            }
+            case PartyMessages.SHARE, PartyMessages.STOP_SHARING -> {
+                boolean shares = act.what() == PartyMessages.SHARE;
+                if (AtlasConfig.PARTIES_SHARE.get() && parties.setShares(player.getUUID(), shares)) {
+                    tell(server, before, Component.translatable(shares ? "message.rhys_atlas.shares" : "message.rhys_atlas.stopped_sharing", name));
                 }
             }
             default -> {

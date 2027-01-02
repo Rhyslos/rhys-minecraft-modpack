@@ -3,7 +3,6 @@ package com.rhyslos.atlas.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.rhyslos.atlas.Atlas;
-import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.party.PartyMessages;
@@ -287,9 +286,9 @@ public class AtlasScreen extends Screen {
         return Mth.clamp((int) screenZ(editing.z()) - 30, top + EDGE, top + HEIGHT - EDGE - editorHeight());
     }
 
-    /** There's only something to choose in a party that doesn't share everything already. */
+    /** There's only someone to share with in a party. */
     private static boolean canShare() {
-        return !PartyClient.overview().party().isEmpty() && AtlasConfig.SHARING.get() != AtlasConfig.Sharing.PARTY;
+        return !PartyClient.overview().party().isEmpty();
     }
 
     private static int editorHeight() {

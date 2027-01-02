@@ -13,7 +13,7 @@ import java.util.List;
  * @param key   unique for the ones players make, and the name of the place for the others
  * @param kind  which picture it has
  * @param edits how many times it has been changed, so the newest one wins when maps are put together
- * @param shared whether the party gets it too, also when they don't share the rest of the map
+ * @param shared whether the party gets it too
  */
 public record Mark(String key, String kind, String name, int x, int z, int edits, boolean shared) {
     /** The ones players can choose between. The order is the same as in gui/map/marks.png, which has the others after them. */

@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.village;
 
+import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.Mood;
@@ -8,7 +9,7 @@ import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.quests.Quests;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.roads.Names;
-import com.rhyslos.villagers.roads.Shore;
+import com.rhyslos.villagers.roads.HarbourPlan;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.Order;
@@ -16,6 +17,7 @@ import com.rhyslos.villagers.village.Buildings.Kind;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -23,16 +25,28 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -55,6 +69,8 @@ public class Village {
     /** How far out it reaches. */
     public static final int RADIUS = 80;
     private static final int MAX_REPUTATION = 100;
+    /** From the Farming and Cooking mod. Empty without it. */
+    private static final TagKey<Biome> FERTILE = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(RhyMods.FARMING, "fertile"));
     /** What every village has from the start. The rest comes from quests. */
     public static final Kind[] START = {Kind.CHURCH, Kind.TAVERN, Kind.FORGE, Kind.MARKET, Kind.BANK};
 
@@ -96,6 +112,19 @@ public class Village {
     private boolean knowsHarbour;
     /** Who has paid for a bed in the tavern, and until when. */
     private final Map<UUID, Long> guests = new HashMap<>();
+    /** Since which day nobody has lived here, or -1. Only for villages that died while they were known. */
+    private long emptySince = -1;
+    /** Whether anyone has seen what's in the empty houses, and whether it's gone. */
+    private boolean haunted;
+    private boolean cleared;
+    /** Who was there when it was cleared, and hasn't been thanked for it yet. */
+    private final Set<UUID> heroes = new HashSet<>();
+    /** The day people move back, or -1. */
+    private long returning = -1;
+    /** The day the mending started, or -1. */
+    private long mending = -1;
+    /** People who are on their way, and show up when someone is near. */
+    private int arriving;
     private long attacked = -100;
     private boolean raidTonight;
     private final Set<UUID> raiders = new HashSet<>();
@@ -135,6 +164,19 @@ public class Village {
 
     public void setAbandoned(boolean abandoned) {
         this.abandoned = abandoned;
+    }
+
+    /** Whether someone can move in. Not as long as there are skeletons in the houses. */
+    public boolean isSafe() {
+        return !haunted || cleared;
+    }
+
+    public long emptySince() {
+        return emptySince;
+    }
+
+    public boolean isHero(Player player) {
+        return abandoned && cleared && returning < 0 && heroes.contains(player.getUUID());
     }
 
     public int food() {
@@ -235,8 +277,15 @@ public class Village {
 
     /** Takes over a building that was put up together with the land. */
     public void adopt(Kind kind, BlockPos origin) {
-        workplaces.put(kind, kind.workplace(origin));
-        buildings.put(kind, Buildings.box(kind, origin));
+        adopt(kind, origin, Rotation.NONE);
+    }
+
+    public void adopt(Kind kind, BlockPos origin, Rotation turn) {
+        // Houses belong to whoever sleeps in them, and there can be many.
+        if (kind != Kind.HOUSE || hamlet) {
+            workplaces.put(kind, kind.workplace(origin, turn));
+            buildings.put(kind, Buildings.box(kind, origin, turn));
+        }
     }
 
     /** The harbour comes with the land too, but it's so far from the middle that it may not be loaded at first. */
@@ -248,30 +297,34 @@ public class Village {
         if (spot != null && !VillageMap.of(level).knowsHarbour(spot)) {
             return;
         }
-        Shore shore = spot == null ? null : VillageMap.of(level).harbour(spot);
-        if (shore == null) {
+        HarbourPlan plan = spot == null ? null : VillageMap.of(level).harbour(spot);
+        if (plan == null) {
             knowsHarbour = true;
             return;
         }
-        if (!level.isPositionEntityTicking(Harbour.workplace(shore, Kind.BOATYARD)) || !level.isPositionEntityTicking(Harbour.workplace(shore, Kind.PIER))) {
+        if (!level.isPositionEntityTicking(Harbour.workplace(plan, Kind.BOATYARD)) || !level.isPositionEntityTicking(Harbour.workplace(plan, Kind.PIER))) {
             return;
         }
         knowsHarbour = true;
-        if (!Harbour.isBuilt(level, shore)) {
+        if (!Harbour.isBuilt(level, plan)) {
             return;
         }
         for (Kind kind : Kind.values()) {
-            if (kind.isByWater()) {
-                workplaces.put(kind, Harbour.workplace(shore, kind));
-                buildings.put(kind, Harbour.building(shore, kind));
+            if (Harbour.has(plan, kind)) {
+                workplaces.put(kind, Harbour.workplace(plan, kind));
+                buildings.put(kind, Harbour.building(plan, kind));
             }
         }
         for (Job job : new Job[]{Job.FISHER, Job.FISHER, Job.SHIPWRIGHT}) {
-            RhyVillager villager = spawn(level, placeFor(job.building), false);
+            RhyVillager villager = spawn(level, placeFor(hasBuilding(job.building) ? job.building : Kind.PIER), false);
             if (villager != null) {
                 villager.setJob(job, villager.tier());
                 update(villager);
             }
+        }
+        // A harbour with many houses has more people in it, and they do whatever the village needs.
+        for (int i = plan.homes() - 2; i > 0; i--) {
+            spawn(level, placeFor(Kind.PIER), false);
         }
     }
 
@@ -423,6 +476,12 @@ public class Village {
         tell(level, text);
         if (residents.isEmpty()) {
             abandoned = true;
+            emptySince = today(level);
+            haunted = false;
+            cleared = false;
+            returning = -1;
+            mending = -1;
+            arriving = 0;
             raiders.clear();
             tell(level, Component.translatable("message.rhys_villagers.village_lost", name).withStyle(ChatFormatting.RED));
         }
@@ -471,6 +530,7 @@ public class Village {
         buildNext(level);
         findHarbour(level);
         long day = today(level);
+        rebuild(level);
         if (day < lastDay) {
             lastDay = day;
         }
@@ -483,19 +543,37 @@ public class Village {
         villagers.forEach(this::update);
         tickRaid(level, villagers);
         if (level.getGameTime() % 400 < 100) {
-            heal(villagers);
+            heal(level, villagers);
         }
         Quests.mark(this, villagers);
         Villages.of(level).setDirty();
     }
 
-    /** The priest looks after wounded villagers who come to him. */
-    private void heal(List<RhyVillager> villagers) {
-        for (RhyVillager priest : villagers) {
-            if (priest.job() == Job.PRIEST) {
-                villagers.stream().filter(villager -> villager.getHealth() < villager.getMaxHealth() && villager.distanceToSqr(priest) < 100).forEach(villager -> villager.heal(2 + priest.tier() * 2));
+    /** The elder looks after wounded villagers who come to the church. While it's light and calm, hurt guards get help where they stand. */
+    private void heal(ServerLevel level, List<RhyVillager> villagers) {
+        boolean calm = level.isDay() && raiders.isEmpty();
+        for (RhyVillager elder : villagers) {
+            if (elder.job() != Job.PRIEST) {
+                continue;
+            }
+            villagers.stream().filter(villager -> villager.getHealth() < villager.getMaxHealth() && villager.distanceToSqr(elder) < 100).forEach(villager -> villager.heal(2 + elder.tier() * 2));
+            if (calm) {
+                villagers.stream().filter(villager -> villager.job().fights() && villager.getHealth() < villager.getMaxHealth() * 0.7F && villager.distanceToSqr(elder) < 144 && elder.hasLineOfSight(villager)).findFirst()
+                        .ifPresent(guard -> throwPotion(level, elder, guard));
             }
         }
+    }
+
+    private static void throwPotion(ServerLevel level, RhyVillager elder, RhyVillager guard) {
+        ThrownPotion potion = new ThrownPotion(level, elder);
+        potion.setItem(PotionContents.createItemStack(Items.SPLASH_POTION, Potions.HEALING));
+        double dx = guard.getX() - elder.getX();
+        double dz = guard.getZ() - elder.getZ();
+        double far = Math.sqrt(dx * dx + dz * dz);
+        potion.shoot(dx, guard.getY() - elder.getEyeY() + far * 0.25, dz, 0.6F, 2);
+        level.addFreshEntity(potion);
+        elder.swing(InteractionHand.MAIN_HAND);
+        level.playSound(null, elder.blockPosition(), SoundEvents.SPLASH_POTION_THROW, SoundSource.NEUTRAL, 0.6F, 0.9F);
     }
 
     public void newDay(ServerLevel level, long day) {
@@ -520,10 +598,15 @@ public class Village {
                 }
             }
             if (villager.job() == Job.FARMER) {
-                addFood(3 * villager.tier());
+                // More grows by the streams in the Riverlands.
+                addFood((level.getBiome(center).is(FERTILE) ? 4 : 3) * villager.tier());
             } else if (villager.job() == Job.FISHER) {
                 addFood(2 * villager.tier());
             }
+        }
+        if (mending >= 0 && population() < 9 && arriving == 0) {
+            // Word gets around, and a new one comes every day.
+            arriving = 1;
         }
         addFood(-Math.max(population() - 2, 0));
         haveChildren(level, villagers);
@@ -660,13 +743,122 @@ public class Village {
     }
 
     /** The first one to move back in. */
-    void revive(ServerLevel level) {
+    public void revive(ServerLevel level) {
         abandoned = false;
+        emptySince = -1;
+        returning = -1;
+        mending = today(level);
+        heroes.clear();
         vacancies.clear();
         lastDay = today(level);
         food = 20;
         if (buildings.isEmpty()) {
             plan(START);
+        }
+    }
+
+    /** How long it takes until everything is mended. */
+    private static final int MENDING = 10;
+    private static final int RETURNING = 10;
+
+    /** How much of the village is mended, from 0 to 1. */
+    public double mended(ServerLevel level) {
+        return mending < 0 ? 0 : Math.clamp((level.getServer().overworld().getDayTime() / 24000.0 - mending) / MENDING, 0, 1);
+    }
+
+    public boolean isMending() {
+        return mending >= 0;
+    }
+
+    /** The first ones to come back, and a block at a time where someone is there to see it. Everything else is mended when its land is loaded. */
+    private void rebuild(ServerLevel level) {
+        while (arriving > 0) {
+            BlockPos near = center.offset(level.random.nextInt(13) - 6, 0, level.random.nextInt(13) - 6);
+            RhyVillager villager = spawn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near), false);
+            if (villager == null) {
+                break;
+            }
+            if (arriving > 3) {
+                // Two guards first, in case something is still around.
+                villager.setJob(Job.GUARD, 2);
+                update(villager);
+            }
+            arriving--;
+        }
+        if (mending < 0) {
+            return;
+        }
+        double share = mended(level);
+        int left = 0;
+        ChunkPos middle = new ChunkPos(center);
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(middle.x + x, middle.z + z);
+                if (chunk == null) {
+                    left++;
+                } else {
+                    Ruins.mend(level, chunk, share, 1);
+                    left += Ruins.left(chunk);
+                }
+            }
+        }
+        if (share >= 1 && left == 0) {
+            mending = -1;
+        }
+    }
+
+    /** Called every few seconds while someone is near and nobody lives here. */
+    void tickRuin(ServerLevel level) {
+        if (cleared) {
+            return;
+        }
+        ChunkPos middle = new ChunkPos(center);
+        boolean found = false;
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(middle.x + x, middle.z + z);
+                if (chunk == null) {
+                    // There could be more of them in there.
+                    return;
+                }
+                found |= chunk.getBlockEntities().values().stream().anyMatch(block -> block instanceof SpawnerBlockEntity && Villages.flatDistance(block.getBlockPos(), center) < RADIUS && block.getBlockPos().getY() > center.getY() - 24);
+            }
+        }
+        if (found) {
+            haunted = true;
+        } else if (haunted) {
+            cleared = true;
+            level.players().stream().filter(player -> !player.isSpectator() && player.blockPosition().closerThan(center, RADIUS + 20)).forEach(player -> {
+                heroes.add(player.getUUID());
+                player.sendSystemMessage(Component.translatable("message.rhys_villagers.ruin_cleared", name).withStyle(ChatFormatting.GREEN));
+            });
+        }
+        Villages.of(level).setDirty();
+    }
+
+    /** As if someone had just broken the last spawner. Only for tests. */
+    public void hauntedForTest(Player player) {
+        haunted = true;
+        cleared = true;
+        heroes.add(player.getUUID());
+    }
+
+    /** Someone has told the people in another village that it's safe here. */
+    public void tellNeighbours(ServerLevel level) {
+        returning = today(level) + RETURNING;
+        // Everyone who helped is thanked, whoever brought the news.
+        heroes.forEach(hero -> changeReputation(hero, 20));
+        heroes.clear();
+        Villages.of(level).setDirty();
+    }
+
+    /** Called everywhere, also where nobody is near. The land isn't touched here. */
+    void checkReturn(ServerLevel level) {
+        if (abandoned && returning >= 0 && today(level) >= returning) {
+            revive(level);
+            arriving = 5;
+            level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.rhys_villagers.rebuilding", name).withStyle(ChatFormatting.GREEN), false);
+            Villages.of(level).setDirty();
         }
     }
 
@@ -706,6 +898,15 @@ public class Village {
         tag.putBoolean("Settling", settling);
         tag.putBoolean("KnowsHarbour", knowsHarbour);
         tag.putLong("Attacked", attacked);
+        tag.putLong("EmptySince", emptySince);
+        tag.putBoolean("Haunted", haunted);
+        tag.putBoolean("Cleared", cleared);
+        tag.putLong("Returning", returning);
+        tag.putLong("Mending", mending);
+        tag.putInt("Arriving", arriving);
+        ListTag helped = new ListTag();
+        heroes.forEach(hero -> helped.add(NbtUtils.createUUID(hero)));
+        tag.put("Heroes", helped);
         if (grandMaster != null) {
             tag.putString("GrandMaster", grandMaster.name());
         }
@@ -772,6 +973,15 @@ public class Village {
         village.settling = tag.getBoolean("Settling");
         village.knowsHarbour = tag.getBoolean("KnowsHarbour");
         village.attacked = tag.getLong("Attacked");
+        if (tag.contains("EmptySince")) {
+            village.emptySince = tag.getLong("EmptySince");
+            village.returning = tag.getLong("Returning");
+            village.mending = tag.getLong("Mending");
+        }
+        village.haunted = tag.getBoolean("Haunted");
+        village.cleared = tag.getBoolean("Cleared");
+        village.arriving = tag.getInt("Arriving");
+        tag.getList("Heroes", Tag.TAG_INT_ARRAY).forEach(hero -> village.heroes.add(NbtUtils.loadUUID(hero)));
         village.grandMaster = tag.contains("GrandMaster") ? Job.valueOf(tag.getString("GrandMaster")) : null;
         CompoundTag paid = tag.getCompound("Guests");
         paid.getAllKeys().forEach(key -> village.guests.put(UUID.fromString(key), paid.getLong(key)));

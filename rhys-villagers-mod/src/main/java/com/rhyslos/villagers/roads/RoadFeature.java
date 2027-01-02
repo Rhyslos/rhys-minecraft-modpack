@@ -5,6 +5,7 @@ import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.registry.ModBlocks;
 import com.rhyslos.villagers.village.Buildings;
+import com.rhyslos.villagers.village.Ruins;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +50,7 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         ChunkPos chunk = new ChunkPos(context.origin());
-        boolean placed = harbours(level, chunk);
+        boolean placed = Ruins.make(level, chunk) | harbours(level, chunk);
         if (!VillagersConfig.ROADS.get()) {
             return placed;
         }
@@ -82,10 +83,11 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         VillageMap map = VillageMap.of(level.getLevel());
         boolean placed = map.buildHarbours(level, chunk);
         for (VillageMap.Spot spot : map.harboursNear(chunk)) {
-            Shore shore = map.harbour(spot);
+            HarbourPlan plan = map.harbour(spot);
+            Shore shore = plan.shore();
             BlockPos from = spot.center();
-            int toX = shore.worldX(0, 1);
-            int toZ = shore.worldZ(0, 1);
+            int toX = shore.worldX(0, plan.edgeAt(0) - 8);
+            int toZ = shore.worldZ(0, plan.edgeAt(0) - 8);
             double length = Math.hypot(toX - from.getX(), toZ - from.getZ());
             double dx = (toX - from.getX()) / length;
             double dz = (toZ - from.getZ()) / length;

@@ -1,6 +1,9 @@
 package com.rhyslos.villagers.village;
 
 import com.rhyslos.rhylib.RhyMods;
+import com.rhyslos.villagers.roads.HarbourPlan;
+import com.rhyslos.villagers.roads.HarbourPlan.Part;
+import com.rhyslos.villagers.roads.HarbourPlan.Type;
 import com.rhyslos.villagers.roads.Shore;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Buildings.Palette;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -43,27 +47,27 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Puts up the harbour of a village, one chunk at a time: a quay along the shore, a pier, houses on stilts, a fish market and a boatyard.
+ * Puts up the harbour of a village, one chunk at a time: a quay that follows the shore, piers, houses on stilts, a fish market, a boatyard and a lighthouse.
+ * HarbourPlan decides where everything goes.
  * Everything stands on posts, and the land and the sea floor stay the way they are. Out at sea there's a garden of coral around it.
  * Places are given as blocks along the shore and blocks out from it, whichever way the water is.
  */
 public final class Harbour {
     /** The floor everywhere, one block above the water. */
     private static final int DECK = Shore.WATER + 1;
-    private static final int QUAY = 24;
-    private static final int QUAY_IN = 2;
-    private static final int QUAY_OUT = 5;
-    /** Where the first house on stilts starts along the shore, and where the other one does. They're 7 blocks wide. */
-    private static final int[] HOUSES = {-23, -14};
-    private static final int HOUSE_OUT = QUAY_OUT + 1;
-    private static final int REEF_HALF = 36;
-    private static final int REEF_OUT = Shore.PIER + 24;
+    /** The garden of corals goes this far along the shore to each side, and this far out. */
+    private static final int REEF_HALF = 80;
+    private static final int REEF_OUT = 84;
     private static final Block[] CORALS = {Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL,
             Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN};
 
     private final WorldGenLevel level;
     private final BoundingBox part;
+    private final HarbourPlan plan;
     private final Shore shore;
     private final Palette palette;
     /** Away from the land, back to it, and the two ways along the shore. */
@@ -73,10 +77,11 @@ public final class Harbour {
     private final Direction back;
     private final int luck;
 
-    private Harbour(WorldGenLevel level, BoundingBox part, Shore shore, Style style) {
+    private Harbour(WorldGenLevel level, BoundingBox part, HarbourPlan plan, Style style) {
         this.level = level;
         this.part = part;
-        this.shore = shore;
+        this.plan = plan;
+        shore = plan.shore();
         palette = style.palette();
         out = Direction.fromDelta(shore.outX(), 0, shore.outZ());
         in = out.getOpposite();
@@ -95,31 +100,65 @@ public final class Harbour {
         return BoundingBox.fromCorners(at(shore, fromAlong, DECK, fromOut), at(shore, toAlong, DECK + 12, toOut));
     }
 
-    /** Everything above the water, so nobody else builds there. */
-    public static BoundingBox room(Shore shore) {
-        return box(shore, -Shore.HALF, -6, Shore.HALF, Shore.PIER + 3);
+    /** Everything above the water and the buildings along the quay, so nobody else builds there. */
+    public static BoundingBox room(HarbourPlan plan) {
+        int least = 99;
+        int most = -99;
+        for (int along = plan.from(); along <= plan.to(); along++) {
+            least = Math.min(least, plan.edgeAt(along));
+            most = Math.max(most, plan.edgeAt(along) + HarbourPlan.QUAY);
+        }
+        for (Part part : plan.parts()) {
+            least = Math.min(least, part.out());
+            most = Math.max(most, part.out() + part.type().deep);
+        }
+        return box(plan.shore(), plan.from(), least, plan.to(), most);
     }
 
     /** Where the one with this job stands. */
-    public static BlockPos workplace(Shore shore, Kind kind) {
+    public static BlockPos workplace(HarbourPlan plan, Kind kind) {
+        Part part = part(plan, kind);
         return switch (kind) {
-            case PIER -> at(shore, 3, DECK + 1, Shore.PIER - 1);
-            case FISH_MARKET -> at(shore, 9, DECK + 1, -2);
-            default -> at(shore, 11, DECK + 1, 9);
+            case PIER -> at(plan.shore(), part.along() + 9, DECK + 1, part.out() + part.type().deep - 2);
+            case FISH_MARKET -> at(plan.shore(), part.along() + 4, DECK + 1, part.out() + 2);
+            default -> at(plan.shore(), part.along() + 1, DECK + 1, part.out() + 3);
         };
     }
 
-    public static BoundingBox building(Shore shore, Kind kind) {
-        return switch (kind) {
-            case PIER -> box(shore, -5, QUAY_OUT + 1, 5, Shore.PIER);
-            case FISH_MARKET -> box(shore, 5, -4, 13, 1);
-            default -> box(shore, 10, QUAY_OUT + 1, 23, 15);
-        };
+    public static BoundingBox building(HarbourPlan plan, Kind kind) {
+        Part part = part(plan, kind);
+        return box(plan.shore(), part.along(), part.out(), part.along() + part.type().wide - 1, part.out() + part.type().deep - 1);
+    }
+
+    private static Part part(HarbourPlan plan, Kind kind) {
+        return plan.find(kind == Kind.PIER ? Type.PIER : kind == Kind.FISH_MARKET ? Type.FISH_MARKET : Type.BOATYARD);
+    }
+
+    /** Whether this harbour has such a place. A short one may not have room for a market. */
+    public static boolean has(HarbourPlan plan, Kind kind) {
+        return kind.isByWater() && part(plan, kind) != null;
+    }
+
+    /** The tavern and the houses on land. They're a part of the village like its other buildings, with the door to the quay. */
+    public static List<BuildingPiece> buildings(HarbourPlan plan, Style style) {
+        List<BuildingPiece> pieces = new ArrayList<>();
+        Direction out = Direction.fromDelta(plan.shore().outX(), 0, plan.shore().outZ());
+        for (Part part : plan.parts()) {
+            Kind kind = part.type() == Type.TAVERN || part.type() == Type.SEA_TAVERN ? Kind.TAVERN : part.type() == Type.HOUSE ? Kind.HOUSE : null;
+            if (kind != null) {
+                BlockPos one = at(plan.shore(), part.along(), part.y(), part.out());
+                BlockPos other = at(plan.shore(), part.along() + part.type().wide - 1, part.y(), part.out() + part.type().deep - 1);
+                // Over the water the quay is behind it.
+                pieces.add(new BuildingPiece(kind, new BlockPos(Math.min(one.getX(), other.getX()), part.y(), Math.min(one.getZ(), other.getZ())), style,
+                        Buildings.turnTo(part.type() == Type.SEA_TAVERN ? out.getOpposite() : out)));
+            }
+        }
+        return pieces;
     }
 
     /** Whether the land here was made with the harbour in it. Worlds from before there were harbours don't have them. */
-    public static boolean isBuilt(LevelReader level, Shore shore) {
-        return level.getBlockState(at(shore, 0, DECK, QUAY_OUT)).is(BlockTags.PLANKS);
+    public static boolean isBuilt(LevelReader level, HarbourPlan plan) {
+        return level.getBlockState(at(plan.shore(), 0, DECK, plan.edgeAt(0) + HarbourPlan.QUAY)).is(BlockTags.PLANKS);
     }
 
     public static boolean isSea(Holder<Biome> biome) {
@@ -131,51 +170,73 @@ public final class Harbour {
         return at(shore, 0, Shore.WATER, Shore.PIER + 12);
     }
 
-    /** The floor of houses, quays and piers. Everywhere else there's nothing. */
-    private static boolean isDeck(int along, int out) {
-        boolean quay = Math.abs(along) <= QUAY && out >= QUAY_IN && out <= QUAY_OUT;
-        boolean pier = Math.abs(along) <= 1 && out >= -10 && out <= Shore.PIER || Math.abs(along) <= 5 && out >= Shore.PIER - 3 && out <= Shore.PIER;
-        return quay || pier || isCovered(along, out);
+    /** The floor of quays and piers, and of everything that stands on posts. */
+    private boolean isDeck(int along, int out) {
+        // The street goes on over the beach until the ground is high enough.
+        return plan.isQuay(along, out) || Math.abs(along) <= 1 && out > plan.edgeAt(0) - 12 && out <= plan.edgeAt(along) || isCovered(along, out) || isBetween(along, out);
+    }
+
+    /** What lies between the quay and something outside it, where the shore bends away. */
+    private boolean isBetween(int along, int out) {
+        for (Part part : plan.parts()) {
+            if (part.type().overWater && along >= part.along() && along < part.along() + part.type().wide && out < part.out() && out > plan.edgeAt(along) + HarbourPlan.QUAY) {
+                return part.type() != Type.PIER && part.type() != Type.JETTY || Math.abs(along - walk(part)) <= 1;
+            }
+        }
+        return false;
+    }
+
+    /** The middle of the walkway on a pier. */
+    private static int walk(Part part) {
+        return part.along() + (part.type() == Type.PIER ? 6 : 2);
     }
 
     /** Where there has to be a floor, also if the ground is high enough to walk on. */
-    private static boolean isCovered(int along, int out) {
-        boolean market = along >= 5 && along <= 13 && out >= -4 && out <= 1;
-        boolean racks = along >= -13 && along <= -5 && out >= -4 && out <= 1;
-        boolean yard = along >= 10 && along <= 23 && out > QUAY_OUT && out <= 15;
-        boolean house = false;
-        for (int first : HOUSES) {
-            house |= along >= first && along <= first + 6 && out >= HOUSE_OUT && out <= HOUSE_OUT + 7;
+    private boolean isCovered(int along, int out) {
+        for (Part part : plan.parts()) {
+            if (!part.covers(along, out)) {
+                continue;
+            }
+            int deep = part.type().deep;
+            return switch (part.type()) {
+                // A wide end to fish from.
+                case PIER -> Math.abs(along - walk(part)) <= 1 || out >= part.out() + deep - 4 && along >= part.along() + 1 && along <= part.along() + 11;
+                case JETTY -> Math.abs(along - walk(part)) <= 1;
+                case STILT_HOUSE, BOATYARD, SEA_TAVERN, FISH_MARKET, RACKS -> true;
+                default -> false;
+            };
         }
-        return market || racks || yard || house;
+        return false;
     }
 
     private static boolean isPost(int along, int out) {
-        if (out > QUAY_OUT && Math.abs(along) <= 1 && out < Shore.PIER - 3) {
-            return along != 0 && out % 5 == 0;
-        }
-        return Math.floorMod(along, 4) == 2 && Math.floorMod(out, 4) == 2 || Math.abs(along) == 5 && out >= Shore.PIER - 3 && out % 3 == Shore.PIER % 3;
+        return Math.floorMod(along, 4) == 2 && Math.floorMod(out, 4) == 2;
     }
 
     // Building
 
     /** Puts up what's in this piece of land. Returns false if nothing is. */
-    public static boolean build(WorldGenLevel level, BoundingBox part, ChunkGenerator generator, Shore shore, Style style, boolean sea) {
-        BoundingBox all = box(shore, -REEF_HALF, -12, REEF_HALF, REEF_OUT);
+    public static boolean build(WorldGenLevel level, BoundingBox part, ChunkGenerator generator, HarbourPlan plan, Style style, boolean sea) {
+        BoundingBox all = box(plan.shore(), -REEF_HALF, -34, REEF_HALF, REEF_OUT);
         if (!all.intersects(part.minX(), part.minZ(), part.maxX(), part.maxZ())) {
             return false;
         }
-        Harbour harbour = new Harbour(level, part, shore, style);
+        Harbour harbour = new Harbour(level, part, plan, style);
         harbour.decks();
-        for (int first : HOUSES) {
-            harbour.house(first);
+        harbour.quay();
+        for (Part thing : plan.parts()) {
+            switch (thing.type()) {
+                case PIER -> harbour.pier(thing);
+                case JETTY -> harbour.jetty(thing);
+                case STILT_HOUSE -> harbour.house(thing.along(), thing.out());
+                case BOATYARD -> harbour.yard(thing.along(), thing.out());
+                case FISH_MARKET -> harbour.market(thing.along(), thing.out());
+                case RACKS -> harbour.racks(thing.along(), thing.out());
+                case LIGHTHOUSE -> harbour.lighthouse(thing.along(), thing.out(), thing.y());
+                default -> {
+                }
+            }
         }
-        harbour.pier();
-        harbour.market();
-        harbour.racks();
-        harbour.yard();
-        harbour.ship(5, 10);
-        harbour.boats();
         if (sea) {
             harbour.coral(generator);
         }
@@ -214,8 +275,8 @@ public final class Harbour {
     }
 
     private void decks() {
-        for (int along = -Shore.HALF; along <= Shore.HALF; along++) {
-            for (int out = -10; out <= Shore.PIER; out++) {
+        for (int along = plan.from(); along <= plan.to() + 2; along++) {
+            for (int out = plan.edgeAt(along) - 14; out <= plan.edgeAt(along) + Shore.PIER + 12; out++) {
                 BlockPos deck = at(shore, along, DECK, out);
                 if (!isDeck(along, out) || !part.isInside(deck)) {
                     continue;
@@ -223,6 +284,18 @@ public final class Harbour {
                 int floor = floor(deck.getX(), deck.getZ());
                 // The quay ends where the ground is high enough to walk on.
                 if (floor >= DECK && !isCovered(along, out)) {
+                    continue;
+                }
+                // The tavern stands here already, since the buildings come first.
+                boolean built = plan.find(Type.SEA_TAVERN) != null && plan.find(Type.SEA_TAVERN).covers(along, out);
+                if (built) {
+                    BlockPos under = deck.below();
+                    while (under.getY() > DECK - 40 && !level.getFluidState(under).isEmpty()) {
+                        if (isPost(along, out)) {
+                            put(under, palette.log().defaultBlockState());
+                        }
+                        under = under.below();
+                    }
                     continue;
                 }
                 for (int up = 1; up <= Math.max(7, floor - DECK + 1); up++) {
@@ -259,46 +332,151 @@ public final class Harbour {
         }
     }
 
-    private void pier() {
-        for (int out = QUAY_OUT + 4; out < Shore.PIER - 4; out += 6) {
-            lamp(out % 12 < 6 ? 2 : -2, out);
-        }
-        for (int side : new int[]{-1, 1}) {
-            lamp(side * 6, Shore.PIER);
-            lamp(side * QUAY, QUAY_IN - 1);
-        }
-        set(-5, 1, Shore.PIER - 3, Blocks.BARREL);
-        set(-5, 1, Shore.PIER - 2, Blocks.BARREL);
-        set(-5, 2, Shore.PIER - 3, facing(Blocks.BARREL, Direction.UP));
-        // Somewhere to sit and look out.
-        for (int along = -3; along <= -1; along++) {
-            set(along, 1, Shore.PIER - 3, stairs(in));
-        }
-        set(5, 1, Shore.PIER - 3, Blocks.COMPOSTER);
-        // Lights and goods along the quay.
-        lamp(-17, QUAY_IN - 1);
-        lamp(17, QUAY_IN - 1);
-        lamp(-3, QUAY_IN - 1);
-        int[][] goods = {{-4, 0}, {-5, 1}, {-15, 0}, {-22, 2}, {-21, 0}, {15, 0}, {16, 2}, {20, 1}, {21, 0}};
-        for (int[] thing : goods) {
-            set(thing[0], 1, QUAY_IN, thing[1] == 0 ? facing(Blocks.BARREL, Direction.UP) : thing[1] == 1 ? Blocks.HAY_BLOCK.defaultBlockState() : facing(Blocks.CHEST, out));
-        }
-        set(-15, 2, QUAY_IN, facing(Blocks.BARREL, out));
-        for (int[] thing : goods) {
-            // What Minecraft's own fishers keep in their chests.
-            BlockPos chest = at(shore, thing[0], DECK + 1, QUAY_IN);
-            if (thing[1] == 2 && part.isInside(chest)) {
-                RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(chest.asLong()), chest, BuiltInLootTables.VILLAGE_FISHER);
+    /** Lights and goods along the inner side of the quay, where nobody trips over them. */
+    private void quay() {
+        for (int along = plan.from(); along <= plan.to(); along++) {
+            int out = plan.edgeAt(along) + 1;
+            BlockPos pos = at(shore, along, DECK + 1, out);
+            if (!part.isInside(pos) || Math.abs(along) < 4 || plan.parts().stream().anyMatch(thing -> isDoor(thing, pos))) {
+                continue;
+            }
+            if (Math.floorMod(along, 11) == 5 || along == plan.from() || along == plan.to()) {
+                post(along, out, floor(pos.getX(), pos.getZ()), 1);
+                set(along, 2, out, Blocks.LANTERN);
+                continue;
+            }
+            long thing = Math.floorMod(Mth.getSeed(shore.x() + along, 5, shore.z()) >> 16, 100L);
+            if (thing < 9) {
+                set(along, 1, out, facing(Blocks.BARREL, Direction.UP));
+                if (thing < 4) {
+                    set(along, 2, out, facing(Blocks.BARREL, this.out));
+                }
+            } else if (thing < 13) {
+                set(along, 1, out, Blocks.HAY_BLOCK);
+            } else if (thing < 16) {
+                set(along, 1, out, Blocks.COMPOSTER);
+            } else if (thing < 19) {
+                chest(along, out);
             }
         }
     }
 
+    /** In front of the doors on land, and the side of the market people buy from. */
+    private boolean isDoor(Part thing, BlockPos pos) {
+        int along = (pos.getX() - shore.x()) * -shore.outZ() + (pos.getZ() - shore.z()) * shore.outX();
+        return !thing.type().overWater && along >= thing.along() && along < thing.along() + thing.type().wide && (thing.type() == Type.FISH_MARKET || Math.abs(along - thing.along() - thing.type().wide / 2) <= 1);
+    }
+
+    /** What Minecraft's own fishers keep in their chests. */
+    private void chest(int along, int out) {
+        BlockPos chest = at(shore, along, DECK + 1, out);
+        set(along, 1, out, facing(Blocks.CHEST, this.out));
+        if (part.isInside(chest)) {
+            RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(chest.asLong()), chest, BuiltInLootTables.VILLAGE_FISHER);
+        }
+    }
+
+    private void pier(Part pier) {
+        int middle = walk(pier);
+        int end = pier.out() + pier.type().deep - 1;
+        for (int out = pier.out() + 3; out < end - 4; out += 6) {
+            lamp(middle + (out % 12 < 6 ? 2 : -2), out);
+        }
+        lamp(middle - 6, end);
+        lamp(middle + 6, end);
+        set(middle - 5, 1, end - 3, Blocks.BARREL);
+        set(middle - 5, 1, end - 2, Blocks.BARREL);
+        set(middle - 5, 2, end - 3, facing(Blocks.BARREL, Direction.UP));
+        // Somewhere to sit and look out.
+        for (int along = -3; along <= -1; along++) {
+            set(middle + along, 1, end - 3, stairs(in));
+        }
+        chest(middle + 5, end - 3);
+        ship(middle + 5, pier.out() + 3);
+        boat(middle - 4, end - 8, 20);
+    }
+
+    private void jetty(Part jetty) {
+        int middle = walk(jetty);
+        int end = jetty.out() + jetty.type().deep - 1;
+        lamp(middle + 2, end);
+        set(middle - 1, 1, end, Blocks.BARREL);
+        boat(middle - 3, end - 3, -12);
+        boat(middle + 3, end - 5, 8);
+    }
+
+    /** Only to be seen from far away. Some steps, a room at the top, and a light that always burns. */
+    private void lighthouse(int first, int from, int floor) {
+        int up0 = floor - DECK;
+        Block white = Blocks.CALCITE;
+        Block band = luck % 2 == 0 ? Blocks.RED_TERRACOTTA : Blocks.BLUE_TERRACOTTA;
+        for (int i = -1; i <= 5; i++) {
+            for (int j = -1; j <= 5; j++) {
+                boolean outside = i == -1 || i == 5 || j == -1 || j == 5;
+                boolean corner = (i == 0 || i == 4) && (j == 0 || j == 4);
+                boolean wall = !outside && (i == 0 || i == 4 || j == 0 || j == 4);
+                int a = first + i;
+                int o = from + j;
+                if (!outside) {
+                    // A foot of stone, down to solid ground.
+                    BlockPos base = at(shore, a, floor, o);
+                    for (int down = 0; down < 12 && part.isInside(base) && (down == 0 || !level.getBlockState(base.below(down)).blocksMotion()); down++) {
+                        set(a, up0 - down, o, palette.stone());
+                    }
+                }
+                for (int up = 1; up <= 15 && !outside; up++) {
+                    if (corner && up > 3) {
+                        // Rounder than a box.
+                        set(a, up0 + up, o, Blocks.AIR);
+                    } else if (wall) {
+                        boolean window = i == 2 && up % 5 == 0;
+                        set(a, up0 + up, o, window ? Blocks.GLASS_PANE : up <= 3 ? palette.stone() : (up - 4) / 3 % 2 == 0 ? white : band);
+                    } else {
+                        set(a, up0 + up, o, Blocks.AIR);
+                    }
+                }
+                boolean round = Math.abs(i - 2) + Math.abs(j - 2) <= 4;
+                if (round) {
+                    set(a, up0 + 16, o, i == 2 && j == 1 ? Blocks.AIR : palette.planks());
+                    boolean rail = outside || Math.abs(i - 2) + Math.abs(j - 2) == 4;
+                    if (rail) {
+                        set(a, up0 + 17, o, palette.fence());
+                    }
+                }
+                if (!outside && !corner && wall) {
+                    for (int up = 17; up <= 19; up++) {
+                        set(a, up0 + up, o, (i == 2 || j == 2) ? j == 4 && up < 19 ? Blocks.AIR : Blocks.GLASS : palette.log());
+                    }
+                }
+                if (!outside) {
+                    set(a, up0 + 20, o, corner ? Blocks.AIR.defaultBlockState() : palette.slab().defaultBlockState());
+                }
+            }
+        }
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 3; j++) {
+                set(first + i, up0 + 20, from + j, palette.planks());
+            }
+        }
+        set(first + 2, up0 + 21, from + 2, palette.slab());
+        set(first + 2, up0 + 17, from + 2, palette.stone());
+        set(first + 2, up0 + 18, from + 2, Blocks.SHROOMLIGHT);
+        for (int up = 1; up <= 16; up++) {
+            set(first + 2, up0 + up, from + 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, out));
+        }
+        BlockState door = palette.door().defaultBlockState().setValue(DoorBlock.FACING, in);
+        set(first + 2, up0 + 1, from + 4, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        set(first + 2, up0 + 2, from + 4, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        set(first + 3, up0 + 1, from + 3, Blocks.BARREL);
+        set(first + 1, up0 + 1, from + 3, Blocks.LANTERN);
+    }
+
     /** A small house over the water, with the door to the quay and a balcony on the other side. */
-    private void house(int first) {
+    private void house(int first, int start) {
         for (int i = 0; i < 7; i++) {
             for (int j = 0; j < 7; j++) {
                 int a = first + i;
-                int o = HOUSE_OUT + j;
+                int o = start + j;
                 boolean side = i == 0 || i == 6;
                 boolean end = j == 0 || j == 6;
                 for (int up = 1; up <= 3 && (side || end); up++) {
@@ -308,7 +486,7 @@ public final class Harbour {
             }
         }
         for (int j = -1; j <= 7; j++) {
-            int o = HOUSE_OUT + j;
+            int o = start + j;
             for (int i = -1; i <= 3; i++) {
                 if (i == 3) {
                     set(first + 3, 4 + 3, o, palette.slab());
@@ -324,105 +502,105 @@ public final class Harbour {
                 }
             }
         }
-        for (int o : new int[]{HOUSE_OUT, HOUSE_OUT + 6}) {
-            BlockState door = palette.door().defaultBlockState().setValue(DoorBlock.FACING, o == HOUSE_OUT ? out : in);
+        for (int o : new int[]{start, start + 6}) {
+            BlockState door = palette.door().defaultBlockState().setValue(DoorBlock.FACING, o == start ? out : in);
             set(first + 3, 1, o, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
             set(first + 3, 2, o, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
         }
         for (int i = 0; i < 7; i++) {
-            set(first + i, 1, HOUSE_OUT + 7, palette.fence());
+            set(first + i, 1, start + 7, palette.fence());
         }
         BlockState bed = (luck % 2 == 0 ? Blocks.LIGHT_BLUE_BED : Blocks.WHITE_BED).defaultBlockState().setValue(BedBlock.FACING, along);
         for (int j : new int[]{1, 5}) {
-            set(first + 4, 1, HOUSE_OUT + j, bed.setValue(BedBlock.PART, BedPart.FOOT));
-            set(first + 5, 1, HOUSE_OUT + j, bed.setValue(BedBlock.PART, BedPart.HEAD));
+            set(first + 4, 1, start + j, bed.setValue(BedBlock.PART, BedPart.FOOT));
+            set(first + 5, 1, start + j, bed.setValue(BedBlock.PART, BedPart.HEAD));
         }
-        set(first + 1, 1, HOUSE_OUT + 5, Blocks.BARREL);
-        set(first + 1, 2, HOUSE_OUT + 5, Blocks.LANTERN);
-        set(first + 1, 1, HOUSE_OUT + 1, Blocks.CRAFTING_TABLE);
+        set(first + 1, 1, start + 5, Blocks.BARREL);
+        set(first + 1, 2, start + 5, Blocks.LANTERN);
+        set(first + 1, 1, start + 1, Blocks.CRAFTING_TABLE);
     }
 
     /** A stall with a striped cloth over it, and the catch of the day on the counter. */
-    private void market() {
+    private void market(int first, int start) {
         Block stripe = luck % 3 == 0 ? Blocks.RED_WOOL : luck % 3 == 1 ? Blocks.BLUE_WOOL : Blocks.CYAN_WOOL;
-        for (int along = 5; along <= 13; along++) {
-            for (int out = -4; out <= 1; out++) {
-                if ((along - 5) % 4 == 0 && (out == -4 || out == 1)) {
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 6; j++) {
+                if (i % 4 == 0 && (j == 0 || j == 5)) {
                     for (int up = 1; up <= 3; up++) {
-                        set(along, up, out, palette.fence());
+                        set(first + i, up, start + j, palette.fence());
                     }
                 }
-                set(along, 4, out, along % 2 == 0 ? Blocks.WHITE_WOOL : stripe);
+                set(first + i, 4, start + j, i % 2 == 0 ? stripe : Blocks.WHITE_WOOL);
             }
         }
         Item[] catches = {Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.COD};
-        for (int along = 7; along <= 11; along++) {
-            set(along, 1, 0, facing(Blocks.BARREL, Direction.UP));
-            BlockPos top = at(shore, along, DECK + 2, 0);
+        for (int i = 2; i <= 6; i++) {
+            set(first + i, 1, start + 4, facing(Blocks.BARREL, Direction.UP));
+            BlockPos top = at(shore, first + i, DECK + 2, start + 4);
             if (part.isInside(top)) {
                 ItemFrame frame = new ItemFrame(level.getLevel(), top, Direction.UP);
-                frame.setItem(new ItemStack(catches[along - 7]), false);
+                frame.setItem(new ItemStack(catches[i - 2]), false);
                 frame.setInvisible(true);
                 level.addFreshEntity(frame);
             }
         }
-        set(6, 1, -3, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        set(12, 1, -3, facing(Blocks.SMOKER, out));
-        set(11, 1, -3, Blocks.BARREL);
-        set(9, 3, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        set(first + 1, 1, start + 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        set(first + 7, 1, start + 1, facing(Blocks.SMOKER, out));
+        set(first + 6, 1, start + 1, Blocks.BARREL);
+        set(first + 4, 3, start + 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 
     /** Where the catch dries in the wind. */
-    private void racks() {
+    private void racks(int first, int start) {
         Block rack = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(RhyMods.SURVIVAL, "food_drying_rack"));
-        for (int out : new int[]{-3, 0}) {
-            for (int along = -12; along <= -6; along++) {
+        for (int j : new int[]{1, 4}) {
+            for (int i = 1; i <= 7; i++) {
                 if (rack != Blocks.AIR) {
                     // Seen from the middle, between the rows.
-                    if (along % 2 == 0) {
-                        set(along, 1, out, facing(rack, out < -1 ? this.out : in));
+                    if (i % 2 == 1) {
+                        set(first + i, 1, start + j, facing(rack, j == 1 ? out : in));
                     }
                     continue;
                 }
-                if (along == -12 || along == -9 || along == -6) {
-                    set(along, 1, out, palette.fence());
+                if (i % 3 == 1) {
+                    set(first + i, 1, start + j, palette.fence());
                 }
-                set(along, 2, out, palette.fence());
+                set(first + i, 2, start + j, palette.fence());
             }
         }
-        set(-13, 1, -1, Blocks.DRIED_KELP_BLOCK);
-        set(-13, 1, -2, Blocks.DRIED_KELP_BLOCK);
-        set(-13, 2, -1, Blocks.DRIED_KELP_BLOCK);
-        set(-5, 1, -4, Blocks.BARREL);
+        set(first, 1, start + 3, Blocks.DRIED_KELP_BLOCK);
+        set(first, 1, start + 2, Blocks.DRIED_KELP_BLOCK);
+        set(first, 2, start + 3, Blocks.DRIED_KELP_BLOCK);
+        set(first + 8, 1, start, Blocks.BARREL);
     }
 
     /** The boatyard: a hull that's only half done, and the tools and timber for it. */
-    private void yard() {
-        hull(17, 7, 1, 9, false);
+    private void yard(int first, int start) {
+        hull(first + 7, start + 1, 1, 9, false);
         // A roof over the workbench.
-        for (int out : new int[]{7, 11}) {
+        for (int out : new int[]{start + 1, start + 5}) {
             for (int up = 1; up <= 3; up++) {
-                set(10, up, out, palette.log());
-                set(13, up, out, palette.fence());
+                set(first, up, out, palette.log());
+                set(first + 3, up, out, palette.fence());
             }
         }
-        for (int out = 6; out <= 12; out++) {
-            for (int along = 9; along <= 14; along++) {
+        for (int out = start; out <= start + 6; out++) {
+            for (int along = first - 1; along <= first + 4; along++) {
                 set(along, 4, out, palette.slab());
             }
         }
-        set(10, 1, 8, facing(Blocks.STONECUTTER, along));
-        set(10, 1, 9, Blocks.CRAFTING_TABLE);
-        set(10, 1, 10, Blocks.SMITHING_TABLE);
-        set(12, 3, 9, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        set(first, 1, start + 2, facing(Blocks.STONECUTTER, along));
+        set(first, 1, start + 3, Blocks.CRAFTING_TABLE);
+        set(first, 1, start + 4, Blocks.SMITHING_TABLE);
+        set(first + 2, 3, start + 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         BlockState lying = palette.log().defaultBlockState().trySetValue(BlockStateProperties.AXIS, out.getAxis());
-        for (int out = 7; out <= 11; out++) {
-            set(22, 1, out, lying);
-            set(23, 1, out, lying);
-            set(23, 2, out, lying);
+        for (int out = start + 1; out <= start + 5; out++) {
+            set(first + 12, 1, out, lying);
+            set(first + 13, 1, out, lying);
+            set(first + 13, 2, out, lying);
         }
-        set(21, 1, 14, Blocks.BARREL);
-        lamp(24, 15);
+        set(first + 11, 1, start + 8, Blocks.BARREL);
+        lamp(first + 14, start + 9);
     }
 
     /**
@@ -490,16 +668,13 @@ public final class Harbour {
         set(middle, 0, first + 1, Blocks.LANTERN);
     }
 
-    private void boats() {
-        int[][] places = {{-4, 13}, {-8, Shore.PIER - 1}};
-        for (int[] place : places) {
-            BlockPos pos = at(shore, place[0], DECK, place[1]);
-            if (part.isInside(pos) && !level.getBlockState(pos.below()).getFluidState().isEmpty()) {
-                Boat boat = new Boat(level.getLevel(), pos.getX() + 0.5, pos.getY() - 0.1, pos.getZ() + 0.5);
-                boat.setVariant(Boat.Type.byName(palette.boat()));
-                boat.setYRot(out.toYRot() + place[0] * 5);
-                level.addFreshEntity(boat);
-            }
+    private void boat(int along, int out, int turned) {
+        BlockPos pos = at(shore, along, DECK, out);
+        if (part.isInside(pos) && !level.getBlockState(pos.below()).getFluidState().isEmpty()) {
+            Boat boat = new Boat(level.getLevel(), pos.getX() + 0.5, pos.getY() - 0.1, pos.getZ() + 0.5);
+            boat.setVariant(Boat.Type.byName(palette.boat()));
+            boat.setYRot(this.out.toYRot() + turned);
+            level.addFreshEntity(boat);
         }
     }
 
@@ -514,11 +689,15 @@ public final class Harbour {
                 int dz = z - shore.z();
                 int outside = dx * shore.outX() + dz * shore.outZ();
                 int beside = dz * shore.outX() - dx * shore.outZ();
-                if (outside < 4 || outside > REEF_OUT || Math.abs(beside) > REEF_HALF) {
+                if (outside < -30 || outside > REEF_OUT || Math.abs(beside) > REEF_HALF) {
                     continue;
                 }
-                // Thick around the pier, and thinner towards the edge of the garden.
-                double near = 1 - Math.max(Math.abs(beside) / (double) REEF_HALF, Math.abs(outside - Shore.PIER * 0.6) / (REEF_OUT - Shore.PIER * 0.6));
+                // Thick around the piers, and thinner towards the edge of the garden, which goes in and out.
+                double uneven = 0.16 * Math.sin(x / 9.0 + Math.sin(z / 14.0) * 2) + 0.14 * Math.cos(z / 7.0 + Math.cos(x / 17.0) * 2);
+                double near = 1.1 - Math.hypot(beside / (double) REEF_HALF, Math.max(0, outside - 14) / (double) (REEF_OUT - 14)) + uneven;
+                if (near <= 0) {
+                    continue;
+                }
                 int floor = floor(x, z);
                 if (isDeck(beside, outside)) {
                     // The deck hides the floor, so look for it under there.
@@ -533,9 +712,9 @@ public final class Harbour {
                 }
                 RandomSource random = RandomSource.create(Mth.getSeed(x, 29, z));
                 double chance = random.nextDouble();
-                if (chance < 0.055 * (near + 0.25) && floor < Shore.WATER - 5) {
+                if (chance < 0.06 * near && floor < Shore.WATER - 5) {
                     reef.place(level, generator, random, pos);
-                } else if (chance < 0.34 * (near + 0.15)) {
+                } else if (chance < 0.36 * near) {
                     boolean pickle = random.nextInt(4) == 0;
                     put(pos, pickle ? Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, 1 + random.nextInt(4)).setValue(SeaPickleBlock.WATERLOGGED, true)
                             : CORALS[random.nextInt(CORALS.length)].defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));

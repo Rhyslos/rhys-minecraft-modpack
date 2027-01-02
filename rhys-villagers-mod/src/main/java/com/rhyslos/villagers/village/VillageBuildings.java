@@ -1,6 +1,6 @@
 package com.rhyslos.villagers.village;
 
-import com.rhyslos.villagers.roads.Shore;
+import com.rhyslos.villagers.roads.HarbourPlan;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Buildings.Style;
@@ -38,8 +38,8 @@ public final class VillageBuildings {
     /** The same village with our buildings in it. */
     public static StructureStart add(StructureStart start, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, ChunkPos chunk, int references) {
         List<StructurePiece> pieces = new ArrayList<>(start.getPieces());
-        Shore shore = VillageMap.harbourOf(generator, chunk);
-        BoundingBox harbour = shore == null ? null : Harbour.room(shore);
+        HarbourPlan plan = VillageMap.harbourOf(generator, chunk);
+        BoundingBox harbour = plan == null ? null : Harbour.room(plan);
         if (harbour != null) {
             // Minecraft doesn't mind putting houses in the water, but that's where the harbour goes. The first piece is the middle of the village.
             pieces.removeIf(piece -> piece != start.getPieces().getFirst() && piece.getBoundingBox().intersects(harbour.minX() - 2, harbour.minZ() - 2, harbour.maxX() + 2, harbour.maxZ() + 2));
@@ -50,9 +50,14 @@ public final class VillageBuildings {
         taken.addAll(VillageMap.roadsThrough(generator, middle, 80));
         if (harbour != null) {
             taken.add(harbour);
+            pieces.addAll(Harbour.buildings(plan, style));
         }
         RandomSource random = RandomSource.create(chunk.toLong() * 31 + 7);
         for (Kind kind : Village.START) {
+            if (plan != null && kind == Kind.TAVERN) {
+                // It's on the quay instead.
+                continue;
+            }
             BlockPos origin = find(kind, middle, taken, generator, state, height, random);
             if (origin != null) {
                 BuildingPiece piece = new BuildingPiece(kind, origin, style);

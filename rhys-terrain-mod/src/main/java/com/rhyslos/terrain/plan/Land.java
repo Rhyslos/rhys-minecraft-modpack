@@ -455,7 +455,9 @@ final class Land {
         double open = valleys.at(x / 310, z / 310);
         // Long soft slopes down to the water in open land, and steep sides between mountains.
         double soft = 1 - ease(12, 28, height - low);
-        double reach = Math.min(250, 26 + (height - low) * (1.0 + 0.35 * open + 2.6 * soft));
+        // On the plains the sides of a valley are always long and soft.
+        soft = Math.max(soft, place.plains);
+        double reach = Math.min(250, 26 + (height - low) * (1.0 + 0.35 * open + 2.6 * soft + 1.8 * place.plains));
         double out = wide - 2 - 12 * Math.max(0, open);
         // Gullies and ribs in the sides of deep valleys, so they aren't smooth walls.
         double deep = ease(38, 95, height - low) * ease(4, 40, wide);

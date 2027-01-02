@@ -55,6 +55,8 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
     private static final int HIGH = 14;
     /** Everything below this is the Deeps. */
     private static final int DEEPS = -68;
+    /** Above this there's no deep dark either, or the inside of every large mountain would be one. */
+    private static final int HIGHEST_DARK = -16;
 
     /** The land with roads, or without them while they're still being planned. */
     private static Tile land(Plan plan, int x, int z) {
@@ -96,7 +98,7 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
             // In the Deeps it stays as it is right under the surface, or all of it would be one deep dark.
             case DEPTH -> {
                 double deep = (plan.height(x, z) - at.blockY()) / 128;
-                yield at.blockY() < DEEPS ? Math.min(deep, 0.98) : deep;
+                yield at.blockY() < DEEPS || at.blockY() > HIGHEST_DARK ? Math.min(deep, 0.98) : deep;
             }
             case CONTINENTS -> world.climate().continents(x, z);
             case EROSION -> world.climate().erosion(x, z);

@@ -4,9 +4,11 @@ import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.NoExperience;
 import com.rhyslos.combat.enemies.Swarm;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -15,6 +17,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -77,6 +80,8 @@ public class EnemyTests {
         menu.getSlot(0).set(new ItemStack(Items.IRON_SWORD));
         helper.assertTrue(menu.costs[0] > 0 && menu.clickMenuButton(player, 0), "it should only take lapis");
         helper.assertTrue(menu.getSlot(0).getItem().isEnchanted() && menu.getSlot(1).getItem().getCount() == 2, "the sword should be enchanted for one lapis");
+        var mending = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.MENDING);
+        helper.assertFalse(mending.is(EnchantmentTags.ON_RANDOM_LOOT) || mending.is(EnchantmentTags.TRADEABLE) || mending.is(EnchantmentTags.IN_ENCHANTING_TABLE), "nobody should find or sell mending");
         helper.succeed();
     }
 }

@@ -53,6 +53,7 @@ public class Combat {
         Quiver.init();
         Fight.init();
         modBus.addListener(FightMessage::register);
+        modBus.addListener(NoExperience::hideMending);
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             ModItems.ARROWS.values().forEach(arrow -> DispenserBlock.registerProjectileBehavior(arrow.get()));
             ModItems.BOLTS.values().forEach(bolt -> DispenserBlock.registerProjectileBehavior(bolt.get()));

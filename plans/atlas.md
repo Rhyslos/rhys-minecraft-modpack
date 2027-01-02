@@ -8,7 +8,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 - **You never explore the same land twice.** You remember everywhere you've walked, with or without an atlas, and any atlas you carry gets it.
 - **An atlas is still something to look after.** Your own marks, and what you got from cartographers and linked atlases, belong to the book. Lose the book, and you lose those.
-- **It looks medieval.** Brown ink on old parchment, and red only for places and roads. Coastlines instead of squares, dashed roads between villages, a compass rose, clouds over the unknown, and monsters far out at sea.
+- **It looks medieval.** Brown ink on old parchment, and red only for places and roads. Coastlines instead of squares, dashed roads between villages, a compass rose, diagonal lines over the unknown, and monsters far out at sea.
 - **Better together.** Party mates see each other on the map, and fill out each other's maps.
 - **Sharing is easy.** A party does it by itself. Cartographers can also copy atlases, or link them so they're one map forever.
 - **Our own work.** The code and drawings are made for this mod. Only the font comes from elsewhere.
@@ -20,7 +20,7 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 - **Recipe:** book, compass, ink sac and feather, in any order.
 - **Drawing:** you remember the land up to 5 chunks around you, also when you don't have an atlas. Roads and the places you visit are remembered too. Deep underground nothing is added, since you can't see the land above.
 - **Picking up an atlas:** everything you remember is drawn in it within a second. That goes for a new book, and for a friend's book too. What's in a book doesn't become part of your memory.
-- **Unknown land** is darker, with a bank of clouds along the edge. Land and roads you've only heard about from a cartographer stay under the clouds until you go there.
+- **Unknown land** is a little darker and covered in soft diagonal lines, with a thin dashed line along the edge. Land and roads you've only heard about from a cartographer are drawn faintly on top of the lines until you go there.
 - **Opening it:** right-click. Drag to move, and scroll to zoom. The button on the side goes back to where you are, and there's a bookmark for each world.
 - **You** are a small red arrow. The others in your party are shown as the head from their skin, wherever they are in the same world.
 
@@ -78,7 +78,7 @@ Everything is drawn in small sheets in `gui/map`:
 | `drawings.png` | 29 kinds of drawings with 3 versions each, 64x64. In order: grass, tree, pine, birch, dark tree, jungle, acacia, cactus, dune, mountain, snowy peak, hill, mesa, reeds, mushroom, cherry, flower, snowy pine, snow, waves, ice, spike, crimson, warped, soul, basalt, End, lava, dots. |
 | `marks.png` | 15 pictures, 64x64: ten for players, then village, ruin, inn, Grand Master and the arrow. |
 | `coast.png` | 16 pieces of coastline that fit together. The hardest one to redraw. |
-| `clouds.png` | 4 clouds, 64x64. They lie on top of each other along the edge of unknown land. |
+| `stripes.png` | The diagonal lines over unknown land. It's repeated, so the sides have to fit together. |
 | `sea.png` | Ship, sea serpent, whale and tentacles, 128x128 |
 
 The game makes smaller copies of these by itself, so they stay smooth when you zoom out. Finished art can have another size, as long as the grid is the same.

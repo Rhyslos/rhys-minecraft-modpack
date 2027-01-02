@@ -25,10 +25,10 @@ import java.util.UUID;
 
 /** The open book. Drag to move, scroll to zoom, and right-click to make a mark. */
 public class AtlasScreen extends Screen {
-    private static final ResourceLocation BOOK = Atlas.id("textures/gui/book.png");
+    static final ResourceLocation BOOK = Atlas.id("textures/gui/book.png");
     private static final ResourceLocation CENTER = Atlas.id("textures/gui/center.png");
-    private static final int WIDTH = 320;
-    private static final int HEIGHT = 212;
+    static final int WIDTH = 320;
+    static final int HEIGHT = 212;
     private static final int EDGE = 16;
     private static final ResourceLocation FRAME = Atlas.id("textures/gui/frame.png");
     private static final int INK = 0xFF3A2416;
@@ -164,7 +164,7 @@ public class AtlasScreen extends Screen {
         graphics.blit(BOOK, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
         AtlasPages.Page page = page();
         graphics.enableScissor(left + EDGE, top + EDGE, left + WIDTH - EDGE, top + HEIGHT - EDGE);
-        MapPainter.paint(graphics, page, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
+        MapPainter.paint(graphics, page, left, top, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
         if (page.tiles.isEmpty()) {
             Component empty = Component.translatable("screen.rhys_atlas.empty").withStyle(LETTERS);
             label(graphics, empty, left + WIDTH / 4.0, top + HEIGHT / 2.0 - 4, INK);
@@ -467,6 +467,7 @@ public class AtlasScreen extends Screen {
     public void removed() {
         PacketDistributor.sendToServer(new Messages.Close());
         PartyClient.forgetMates();
+        Frontier.forget();
     }
 
     @Override

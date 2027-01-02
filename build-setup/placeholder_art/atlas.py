@@ -325,24 +325,23 @@ def coast():
     return sheet(cells, 4)
 
 
-def cloud(version):
-    """One of the clouds along the edge of the land nobody has seen. They lie on top of each other, so only the outline is strong."""
-    s = Sketch(f'cloud{version}')
-    r = s.r
-    puffs = [(7.5 + r.uniform(-1, 1), 19 + r.uniform(-1, 1), 5.5), (24.5 + r.uniform(-1, 1), 19 + r.uniform(-1, 1), 5.5), (12 + r.uniform(-1.5, 1), 12.5 + r.uniform(-1, 1), 6.3 + r.uniform(-.6, .6)),
-             (20 + r.uniform(-1, 1.5), 12 + r.uniform(-1.5, 1), 6 + r.uniform(-.8, .8)), (16 + r.uniform(-2, 2), 21 + r.uniform(-.5, 1), 6.5)]
-    for grow, color in ((.55, INK), (-.55, (176, 150, 110))):
-        for x, y, size in puffs:
-            s.round(x, y, size + grow, size + grow, color, .01)
-    # A few curls inside, and shade along the bottom.
-    for x, y, size in puffs[2:]:
-        start = r.uniform(3.4, 4)
-        s.ink([(x + math.cos(start + i * .22) * size * .55, y + math.sin(start + i * .22) * size * .55) for i in range(7)], .7, .1, 150)
-    for x, y, size in (puffs[0], puffs[4], puffs[1]):
-        for i in range(3):
-            q = .7 + i * .45
-            s.ink([(x + math.cos(q) * size * .9, y + math.sin(q) * size * .86), (x + math.cos(q) * size * .9 - 1.3, y + math.sin(q) * size * .5)], .6, .1, 120)
-    return s.done()
+def stripes():
+    """Faint diagonal lines for the land nobody has seen. The picture is repeated, so the lines have to meet themselves on the other side."""
+    size, k = 128, 2
+    n = size * k
+    im = Image.new('RGBA', (n, n), (*INK, 0)); px = im.load()
+    r = random.Random(9)
+    waves = [[(r.choice((1, 2, 3)), r.uniform(0, math.tau), r.uniform(.3, .8)) for _ in range(3)] for _ in range(4)]
+    for y in range(n):
+        for x in range(n):
+            across = (x + y) / k % size; line = int(across // (size / 4))
+            # A hand that isn't quite steady, and ink that runs a little low now and then.
+            along = (x - y) / n * math.pi * 2
+            bend = sum(math.sin(along * a + b) * c for a, b, c in waves[line]) * .5
+            strength = .85 + .15 * math.sin(along * waves[line][0][0] + waves[line][1][1])
+            off = abs(across - (line + .5) * size / 4 - bend)
+            px[x, y] = (*INK, int(255 * .34 * strength * max(0, min(1, 2.6 - off))))
+    return im.resize((size, size), Image.LANCZOS)
 
 
 def rose(d, x, y, size, k):
@@ -480,7 +479,7 @@ def draw_all():
     save('gui/map/drawings', sheet([drawing(k, v) for k in ROWS for v in range(3)], 9))
     save('gui/map/marks', sheet([mark(k) for k in MARKS], 4))
     save('gui/map/coast', coast())
-    save('gui/map/clouds', sheet([cloud(v) for v in range(4)], 4))
+    save('gui/map/stripes', stripes())
     save('gui/book', book())
     save('gui/frame', frame())
     out = Image.new('RGBA', (256 * DETAIL, 64 * DETAIL), (*INK, 0))

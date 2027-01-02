@@ -102,7 +102,7 @@ public class AtlasTests {
         helper.succeed();
     }
 
-    /** The map shows clouds over land you've only heard about, so the player's game has to know the difference. */
+    /** Land you've only heard about still counts as unknown on the map, so the player's game has to know the difference. */
     @GameTest(template = "empty")
     public static void hearsayLooksDifferent(GameTestHelper helper) {
         DimensionMap map = new DimensionMap();

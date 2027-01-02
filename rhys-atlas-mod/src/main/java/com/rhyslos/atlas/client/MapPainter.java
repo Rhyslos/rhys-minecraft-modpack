@@ -26,14 +26,15 @@ import org.lwjgl.opengl.GL30;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Draws a page like someone would by hand: first a bit of shade on the land, then water and coastlines,
- * and then the small drawings from the top down, so the ones in front cover the ones behind. Clouds lie over
+ * and then the small drawings from the top down, so the ones in front cover the ones behind. Diagonal lines cover
  * everything nobody has seen, and the dashed roads come last, because you can hear about a road before you've been there.
  */
 public final class MapPainter {
-    private static final ResourceLocation CLOUDS = Atlas.id("textures/gui/map/clouds.png");
+    private static final ResourceLocation STRIPES = Atlas.id("textures/gui/map/stripes.png");
     private static final ResourceLocation COAST = Atlas.id("textures/gui/map/coast.png");
     private static final ResourceLocation DRAWINGS = Atlas.id("textures/gui/map/drawings.png");
     private static final ResourceLocation MARKS = Atlas.id("textures/gui/map/marks.png");
@@ -50,13 +51,22 @@ public final class MapPainter {
     /** Land without a shade of its own is a little lighter than the paper, so it looks different from land nobody has seen. */
     private static final int BARE = 0xF2E2B4;
     private static final int SHADE = 0x80;
-    /** How many chunks the land goes on under the clouds, so it never ends before they begin. */
+    /** How many chunks the land goes on past what's known, so it never ends before the edge does. */
     private static final int UNDER = 3;
-    private static final int UNKNOWN = 0xAA5C4630;
-    private static final int KNOWN = UNKNOWN & 0xFFFFFF;
-    /** Clouds stand at least this far apart on the screen. */
-    private static final float CLOUDS_APART = 9;
-    private static final int CLOUD_KINDS = 4;
+    /** How big the picture with the diagonal lines is on the screen. */
+    private static final double STRIPES_SIZE = 32;
+    private static final int DARK = 0x4A3420;
+    private static final int DARKEST = 0x50;
+    /** How far into the unknown it is before the paper is darkest, and before the lines are strongest. */
+    static final float DARK_AFTER = 34;
+    private static final float LINES_AFTER = 16;
+    private static final int BORDER = 0xB3543A26;
+    private static final double BORDER_THICK = 1;
+    private static final double BORDER_DASH = 4.2;
+    private static final double BORDER_DASHES = 7.5;
+    private static final int DASH_PARTS = 4;
+    private static final int SEEN = 0xF2FFFFFF;
+    private static final int HEARD_ABOUT = 0x70FFFFFF;
     /** How many times a picture can be halved before the parts of it run into each other. */
     private static final int SMALLER = 3;
     private static final int COAST_PIECE = 64;
@@ -72,7 +82,7 @@ public final class MapPainter {
     private int columns;
     private int rows;
     private MapTile[] tiles;
-    /** How far under the clouds a tile is: 1 for known land, and down to 0. */
+    /** 1 for land that's on the map, and down to 0 for what goes on past the edge. */
     private float[] sure;
     private BufferBuilder buffer;
 
@@ -82,7 +92,7 @@ public final class MapPainter {
 
     /** Makes smaller copies of the pictures, so they stay smooth when you zoom out. Done each time an atlas is opened. */
     public static void prepare() {
-        for (ResourceLocation picture : List.of(COAST, DRAWINGS, MARKS, SEA, CLOUDS)) {
+        for (ResourceLocation picture : List.of(COAST, DRAWINGS, MARKS, SEA, STRIPES)) {
             AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(picture);
             texture.bind();
             GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, SMALLER);
@@ -92,18 +102,19 @@ public final class MapPainter {
     }
 
     /**
+     * @param bookX  where the picture of the book is
      * @param x      the block in the middle
      * @param scale  how big a chunk is on the screen
      */
-    public static void paint(GuiGraphics graphics, AtlasPages.Page page, int left, int top, int width, int height, double x, double z, float scale) {
+    public static void paint(GuiGraphics graphics, AtlasPages.Page page, int bookX, int bookY, int left, int top, int width, int height, double x, double z, float scale) {
         graphics.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        new MapPainter(graphics).paint(page, left, top, width, height, x / 16, z / 16, scale);
+        new MapPainter(graphics).paint(page, bookX, bookY, left, top, width, height, x / 16, z / 16, scale);
         RenderSystem.disableBlend();
     }
 
-    private void paint(AtlasPages.Page page, int left, int top, int width, int height, double x, double z, float scale) {
+    private void paint(AtlasPages.Page page, int bookX, int bookY, int left, int top, int width, int height, double x, double z, float scale) {
         // Where chunk 0, 0 is on the screen.
         double originX = left + width / 2.0 - x * scale;
         double originZ = top + height / 2.0 - z * scale;
@@ -116,8 +127,9 @@ public final class MapPainter {
         shades(originX, originZ, scale);
         water(originX, originZ, minX, maxX, minZ, maxZ, scale);
         seaCreatures(page, originX, originZ, minX, maxX, minZ, maxZ, scale);
-        drawings(page, originX, originZ, minX, maxX, minZ, maxZ, scale);
-        clouds(page, originX, originZ, minX, maxX, minZ, maxZ, scale);
+        drawings(page, false, originX, originZ, minX, maxX, minZ, maxZ, scale);
+        unknown(Frontier.of(page, minX, maxX, minZ, maxZ, scale), originX, originZ, bookX, bookY, scale);
+        drawings(page, true, originX, originZ, minX, maxX, minZ, maxZ, scale);
         roads(page, originX, originZ, minX, maxX, minZ, maxZ, scale);
     }
 
@@ -229,7 +241,8 @@ public final class MapPainter {
         finish(COAST);
     }
 
-    private void drawings(AtlasPages.Page page, double originX, double originZ, int minX, int maxX, int minZ, int maxZ, float scale) {
+    /** @param heard only the land someone has told about, which is faint and lies on top of the diagonal lines */
+    private void drawings(AtlasPages.Page page, boolean heard, double originX, double originZ, int minX, int maxX, int minZ, int maxZ, float scale) {
         // Far out, there's only room for some of the drawings.
         int step = scale < 5 ? 3 : scale < 9 ? 2 : 1;
         float normal = Math.max(scale * step * 1.25F, 13);
@@ -250,7 +263,7 @@ public final class MapPainter {
             for (int cx = minX; cx <= maxX; cx++) {
                 int at = index(cx, cz);
                 MapTile tile = tiles[at];
-                if (tile.drawing == null || sure[at] < 1 || Math.floorMod(cx + (Math.floorMod(cz, step * 2) >= step ? step / 2 : 0), step) != 0) {
+                if (tile.drawing == null || sure[at] < 1 || page.isSeen(cx, cz) == heard || Math.floorMod(cx + (Math.floorMod(cz, step * 2) >= step ? step / 2 : 0), step) != 0) {
                     continue;
                 }
                 int chance = Mth.murmurHash3Mixer(cx * 73856093 ^ cz * 19349663);
@@ -271,82 +284,125 @@ public final class MapPainter {
         for (Piece piece : pieces) {
             float u = piece.cell % COLUMNS / (float) COLUMNS;
             float v = piece.cell / COLUMNS / (float) ROWS;
-            quad(piece.x, piece.y, piece.size, u, v, u + 1F / COLUMNS, v + 1F / ROWS, 0xF2FFFFFF);
+            quad(piece.x, piece.y, piece.size, u, v, u + 1F / COLUMNS, v + 1F / ROWS, heard ? HEARD_ABOUT : SEEN);
         }
         finish(DRAWINGS);
     }
 
-    /** Whether at least half of a group of chunks has been seen. */
-    private static boolean isKnown(AtlasPages.Page page, int gx, int gz, int group) {
-        int seen = 0;
-        for (int x = 0; x < group; x++) {
-            for (int z = 0; z < group; z++) {
-                seen += page.isSeen(gx * group + x, gz * group + z) ? 1 : 0;
-            }
+    /**
+     * Covers everything nobody has seen with clean paper, which gets darker and fills up with diagonal lines further in.
+     * A dashed line goes along the edge.
+     *
+     * @param bookX where the picture of the book is, so the clean paper is the same as the paper below
+     */
+    private void unknown(Frontier edge, double originX, double originZ, int bookX, int bookY, float scale) {
+        int count = edge.columns * edge.rows;
+        float[] cover = new float[count];
+        for (int i = 0; i < count; i++) {
+            cover[i] = Mth.clamp(0.5F + (0.5F - edge.known[i]) * edge.sharp, 0, 1);
         }
-        return seen * 2 >= group * group;
-    }
+        double x0 = originX + edge.startX * (double) scale;
+        double y0 = originZ + edge.startZ * (double) scale;
 
-    /** Darker paper where nobody has been, with a bank of clouds along the edge. Far out, several chunks share a cloud. */
-    private void clouds(AtlasPages.Page page, double originX, double originZ, int minX, int maxX, int minZ, int maxZ, float scale) {
-        int group = Mth.ceil(CLOUDS_APART / scale);
-        float size = scale * group;
-        int fromX = Math.floorDiv(minX, group) - 3;
-        int fromZ = Math.floorDiv(minZ, group) - 3;
-        int across = Math.floorDiv(maxX, group) + 4 - fromX;
-        int down = Math.floorDiv(maxZ, group) + 4 - fromZ;
-        boolean[] known = new boolean[across * down];
-        for (int i = 0; i < known.length; i++) {
-            known[i] = isKnown(page, fromX + i % across, fromZ + i / across, group);
-        }
+        begin();
+        mesh(edge, x0, y0, bookX, bookY, (x, y) -> new float[]{(float) ((x - bookX) / 512), (float) ((y - bookY) / 256)}, i -> (int) (255 * cover[i]) << 24 | 0xFFFFFF);
+        finish(AtlasScreen.BOOK);
+
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (int row = 0; row < down - 1; row++) {
-            for (int column = 0; column < across - 1; column++) {
-                int i = row * across + column;
-                shade(originX + (fromX + column + 0.5) * size, originZ + (fromZ + row + 0.5) * size, size,
-                        known[i] ? KNOWN : UNKNOWN, known[i + 1] ? KNOWN : UNKNOWN, known[i + across] ? KNOWN : UNKNOWN, known[i + across + 1] ? KNOWN : UNKNOWN);
+        int[] colors = new int[count];
+        for (int i = 0; i < count; i++) {
+            colors[i] = (int) (DARKEST * cover[i] * (0.25F + 0.75F * ease(edge.away[i] / DARK_AFTER))) << 24 | DARK;
+        }
+        for (int row = 0; row < edge.rows - 1; row++) {
+            for (int column = 0; column < edge.columns - 1; column++) {
+                if (isOutside(x0 + column * edge.step, y0 + row * edge.step, edge.step, bookX, bookY)) {
+                    continue;
+                }
+                int i = row * edge.columns + column;
+                shade(x0 + column * edge.step, y0 + row * edge.step, edge.step, colors[i], colors[i + 1], colors[i + edge.columns], colors[i + edge.columns + 1]);
             }
         }
         finishColors();
 
-        List<Piece> near = new ArrayList<>();
-        List<Piece> far = new ArrayList<>();
-        for (int row = 2; row < down - 2; row++) {
-            for (int column = 2; column < across - 2; column++) {
-                if (known[row * across + column]) {
-                    continue;
+        // The lines lie still on the land when the map is moved.
+        double lineX = originX + Math.floor((bookX - originX) / STRIPES_SIZE) * STRIPES_SIZE;
+        double lineY = originZ + Math.floor((bookY - originZ) / STRIPES_SIZE) * STRIPES_SIZE;
+        begin();
+        mesh(edge, x0, y0, bookX, bookY, (x, y) -> new float[]{(float) ((x - lineX) / STRIPES_SIZE), (float) ((y - lineY) / STRIPES_SIZE)},
+                i -> (int) (255 * cover[i] * ease(edge.away[i] / LINES_AFTER)) << 24 | 0xFFFFFF);
+        finish(STRIPES);
+
+        buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (Frontier.Line line : edge.lines) {
+            for (double from = line.anchor() - Math.ceil(line.anchor() / BORDER_DASHES) * BORDER_DASHES; from < line.length(); from += BORDER_DASHES) {
+                double start = Math.max(from, 0);
+                double end = Math.min(from + BORDER_DASH, line.length());
+                if (end - start > 0.3) {
+                    dash(line, originX, originZ, start, end);
                 }
-                int distance = 3;
-                for (int z = -2; z <= 2; z++) {
-                    for (int x = -2; x <= 2; x++) {
-                        if (known[(row + z) * across + column + x]) {
-                            distance = Math.min(distance, Math.max(Math.abs(x), Math.abs(z)));
-                        }
-                    }
-                }
-                if (distance > 2) {
-                    continue;
-                }
-                int chance = Mth.murmurHash3Mixer((fromX + column) * 92821 ^ (fromZ + row) * 68917);
-                float cloud = size * (1.5F + Math.floorMod(chance, 100) / 220F);
-                double x = originX + (fromX + column + 0.5 + (Math.floorMod(chance >> 15, 100) / 100.0 - 0.5) * 0.35) * size;
-                double y = originZ + (fromZ + row + 0.5 + (Math.floorMod(chance >> 8, 100) / 100.0 - 0.5) * 0.35) * size;
-                (distance == 1 ? near : far).add(new Piece(x - cloud / 2, y - cloud / 2, cloud, Math.floorMod(chance >> 22, CLOUD_KINDS)));
             }
         }
-        begin();
-        // The ones further in are faint and lie behind.
-        putClouds(far, 0x73FFFFFF);
-        putClouds(near, -1);
-        finish(CLOUDS);
+        finishColors();
     }
 
-    private void putClouds(List<Piece> clouds, int color) {
-        clouds.sort(Comparator.comparingDouble(cloud -> cloud.y + cloud.size / 2));
-        for (Piece cloud : clouds) {
-            float u = cloud.cell / (float) CLOUD_KINDS;
-            quad(cloud.x, cloud.y, cloud.size, u, 0, u + 1F / CLOUD_KINDS, 1, color);
+    /** One dash that bends with the line. */
+    private void dash(Frontier.Line line, double originX, double originZ, double start, double end) {
+        double[] before = null;
+        for (int i = 0; i <= DASH_PARTS; i++) {
+            double at = start + (end - start) * i / DASH_PARTS;
+            double[] a = line.at(Math.max(at - 1, 0));
+            double[] b = line.at(Math.min(at + 1, line.length()));
+            double[] middle = line.at(at);
+            double length = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), 0.001);
+            double sideX = -(b[1] - a[1]) / length * BORDER_THICK / 2;
+            double sideY = (b[0] - a[0]) / length * BORDER_THICK / 2;
+            double x = originX + middle[0];
+            double y = originZ + middle[1];
+            double[] now = {x + sideX, y + sideY, x - sideX, y - sideY};
+            if (before != null) {
+                buffer.addVertex(matrix, (float) before[0], (float) before[1], 0).setColor(BORDER);
+                buffer.addVertex(matrix, (float) now[0], (float) now[1], 0).setColor(BORDER);
+                buffer.addVertex(matrix, (float) now[2], (float) now[3], 0).setColor(BORDER);
+                buffer.addVertex(matrix, (float) before[2], (float) before[3], 0).setColor(BORDER);
+            }
+            before = now;
         }
+    }
+
+    private interface Place {
+        float[] of(double x, double y);
+    }
+
+    /** Stretches a picture over the whole map, with its own colour in each point. */
+    private void mesh(Frontier edge, double x0, double y0, int bookX, int bookY, Place picture, IntUnaryOperator color) {
+        for (int row = 0; row < edge.rows - 1; row++) {
+            for (int column = 0; column < edge.columns - 1; column++) {
+                if (isOutside(x0 + column * edge.step, y0 + row * edge.step, edge.step, bookX, bookY)) {
+                    continue;
+                }
+                int i = row * edge.columns + column;
+                int[] corners = {color.applyAsInt(i), color.applyAsInt(i + edge.columns), color.applyAsInt(i + edge.columns + 1), color.applyAsInt(i + 1)};
+                if (((corners[0] | corners[1] | corners[2] | corners[3]) & 0xFF000000) == 0) {
+                    continue;
+                }
+                for (int corner = 0; corner < 4; corner++) {
+                    double x = x0 + (column + (corner >> 1)) * edge.step;
+                    double y = y0 + (row + (corner == 1 || corner == 2 ? 1 : 0)) * edge.step;
+                    float[] uv = picture.of(x, y);
+                    buffer.addVertex(matrix, (float) x, (float) y, 0).setUv(uv[0], uv[1]).setColor(corners[corner]);
+                }
+            }
+        }
+    }
+
+    /** Whether a square is beside the book, where nothing can be seen. */
+    private static boolean isOutside(double x, double y, float size, int bookX, int bookY) {
+        return x + size < bookX || y + size < bookY || x > bookX + AtlasScreen.WIDTH || y > bookY + AtlasScreen.HEIGHT;
+    }
+
+    private static float ease(double part) {
+        float t = (float) Mth.clamp(part, 0, 1);
+        return t * t * (3 - 2 * t);
     }
 
     private void roads(AtlasPages.Page page, double originX, double originZ, int minX, int maxX, int minZ, int maxZ, float scale) {

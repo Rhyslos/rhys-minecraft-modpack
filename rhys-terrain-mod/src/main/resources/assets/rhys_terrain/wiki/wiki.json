@@ -5,16 +5,58 @@
       "title": "Yew",
       "items": [
         "yew_log",
+        "stripped_yew_log",
+        "yew_wood",
+        "stripped_yew_wood",
         "yew_planks",
+        "yew_stairs",
+        "yew_slab",
+        "yew_fence",
+        "yew_fence_gate",
+        "yew_door",
+        "yew_trapdoor",
+        "yew_button",
+        "yew_pressure_plate",
         "yew_leaves",
         "yew_sapling"
+      ]
+    },
+    {
+      "title": "Maple",
+      "items": [
+        "maple_log",
+        "stripped_maple_log",
+        "maple_wood",
+        "stripped_maple_wood",
+        "maple_planks",
+        "maple_stairs",
+        "maple_slab",
+        "maple_fence",
+        "maple_fence_gate",
+        "maple_door",
+        "maple_trapdoor",
+        "maple_button",
+        "maple_pressure_plate",
+        "maple_leaves",
+        "orange_maple_leaves",
+        "golden_maple_leaves",
+        "fallen_maple_leaves",
+        "maple_sapling"
       ]
     }
   ],
   "find": {
     "yew_log": "Yews stand alone in forests, mostly where it's hilly. They're dark and wide, and reach almost down to the ground. Now and then there's a small grove of really old ones.",
     "yew_sapling": "Break the leaves of a yew. Some of them drop one.",
-    "yew_leaves": "Cut them from a yew with shears."
+    "yew_leaves": "Cut them from a yew with shears.",
+    "maple_log": "Maples fill the Maple Forest, and a few stand low down in the mixed forests. You can tell them by their red, orange and golden leaves.",
+    "maple_sapling": "Break the leaves of a maple. Some of them drop one, and it can grow into any of the three colours.",
+    "maple_leaves": "Cut them from a red maple with shears.",
+    "orange_maple_leaves": "Cut them from an orange maple with shears.",
+    "golden_maple_leaves": "Cut them from a golden maple with shears.",
+    "fallen_maple_leaves": "They lie on the ground in the Maple Forest.",
+    "stripped_maple_log": "Use an axe on a maple log.",
+    "stripped_yew_log": "Use an axe on a yew log."
   },
   "use": {
     "yew_log": "A tough and springy wood, good for bows."

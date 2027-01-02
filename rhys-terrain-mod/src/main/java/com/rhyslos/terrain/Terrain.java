@@ -5,10 +5,13 @@ import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.registry.ModItems;
+import com.rhyslos.terrain.trees.MapleFeature;
 import com.rhyslos.terrain.trees.YewFeature;
 import com.rhyslos.terrain.world.FoundationFeature;
+import com.rhyslos.terrain.world.LowlandsFeature;
 import com.rhyslos.terrain.world.MountainBiomes;
 import com.rhyslos.terrain.world.PlanFunction;
+import com.rhyslos.terrain.world.ReefFeature;
 import com.rhyslos.terrain.world.RockFeature;
 import com.rhyslos.terrain.world.VanillaSurface;
 import com.rhyslos.terrain.world.WaterFeature;
@@ -17,6 +20,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -25,8 +29,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -49,6 +55,9 @@ public class Terrain {
         FEATURES.register("water", WaterFeature::new);
         FEATURES.register("yew", () -> new YewFeature(false));
         FEATURES.register("yew_grove", () -> new YewFeature(true));
+        FEATURES.register("maple", MapleFeature::new);
+        FEATURES.register("lowlands", LowlandsFeature::new);
+        FEATURES.register("reef", ReefFeature::new);
         FEATURES.register("rock", RockFeature::new);
         FEATURES.register("foundation", FoundationFeature::new);
     }
@@ -66,6 +75,12 @@ public class Terrain {
         Wiki.addMod(MOD_ID);
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> WorldPlan.start(event.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> WorldPlan.clear());
+        NeoForge.EVENT_BUS.addListener((BlockEvent.BlockToolModificationEvent event) -> {
+            Block stripped = event.getItemAbility() == ItemAbilities.AXE_STRIP ? ModBlocks.stripped(event.getState().getBlock()) : null;
+            if (stripped != null) {
+                event.setFinalState(stripped.withPropertiesOf(event.getState()));
+            }
+        });
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> TerrainCommand.register(event.getDispatcher()));
     }
 

@@ -216,6 +216,15 @@ public final class ClientScene {
                 }
                 if (waited == 600) {
                     Scene.picture("55-by-the-road");
+                    Scene.server(player -> {
+                        // The wagon from the driver's side, with the mule in front.
+                        BlockPos corner = player.blockPosition().offset(0, 0, -60);
+                        Buildings.build(player.serverLevel(), Kind.CART, corner);
+                        player.teleportTo(player.serverLevel(), corner.getX() + 8, corner.getY() + 4, corner.getZ() + 11, 165, 28);
+                    });
+                }
+                if (waited == 720) {
+                    Scene.picture("58-wagon");
                     Scene.run("time set 14000");
                     Scene.server(player -> view(player, village.center().offset(0, 0, 30), 25, 180, 40));
                     next();

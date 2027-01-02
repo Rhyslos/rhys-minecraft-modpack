@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "rhys_terrain:block/fallen_maple_leaves"
+      },
+      {
+        "model": "rhys_terrain:block/fallen_maple_leaves",
+        "y": 90
+      },
+      {
+        "model": "rhys_terrain:block/fallen_maple_leaves",
+        "y": 180
+      },
+      {
+        "model": "rhys_terrain:block/fallen_maple_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

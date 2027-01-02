@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "rhys_terrain:yew_log"
+    }
+  },
+  "result": {
+    "id": "rhys_terrain:yew_wood",
+    "count": 3
+  },
+  "group": "bark"
+}

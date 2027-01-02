@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rhys_terrain:block/maple_log_top",
+    "side": "rhys_terrain:block/maple_log"
+  }
+}

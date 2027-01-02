@@ -24,6 +24,8 @@ import java.util.List;
 /** The plan of the world that's running right now. */
 public record WorldPlan(Plan plan, Climate climate) {
     public static final ResourceKey<NoiseGeneratorSettings> SETTINGS = ResourceKey.create(Registries.NOISE_SETTINGS, Terrain.id("overworld"));
+    /** Blocks from the bottom of the world to the sky limit, in data/rhys_terrain/dimension_type/overworld.json. */
+    public static final int TALL = 624;
     private static volatile WorldPlan current;
 
     public static WorldPlan make(long seed, Shape shape) {

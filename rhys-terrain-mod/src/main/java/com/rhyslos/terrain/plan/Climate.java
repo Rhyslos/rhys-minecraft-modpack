@@ -120,6 +120,25 @@ public final class Climate {
         return Shore.NONE;
     }
 
+    /** Whether this is the Lowlands. */
+    public boolean isLowlands(int x, int z) {
+        return plan.inland(x, z) > 0.05 && plan.lowlands(x, z) > 0.5 && !isRiver(x, z);
+    }
+
+    /** Whether there are maples here. */
+    public boolean isMaple(int x, int z) {
+        return variant.layers(x / 620.0 + 300, z / 620.0, 2) > 0.3;
+    }
+
+    /** Where the forests in the mountains give way to whatever Minecraft wants there. */
+    public boolean isBroken(int x, int z) {
+        return variant.layers(x / 430.0, z / 430.0 + 300, 2) > 0.13;
+    }
+
+    public boolean isTrench(int x, int z) {
+        return plan.inland(x, z) < -0.26 && plan.trench(x, z) > 0.2;
+    }
+
     /** How far up a mountain this is: 0 in the lowlands, 1 on the lower slopes, 2 higher up and 3 at the top. Below zero for water, coasts and swamps. */
     public int slope(int x, int z) {
         if (plan.inland(x, z) < 0 || isRiver(x, z) || shore(x, z) != Shore.NONE) {

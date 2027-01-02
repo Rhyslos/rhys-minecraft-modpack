@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "rhys_terrain:maple_logs"
+    }
+  ],
+  "result": {
+    "id": "rhys_terrain:maple_planks",
+    "count": 4
+  }
+}

@@ -22,6 +22,7 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -41,9 +42,9 @@ import java.util.Set;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down"};
     /** Places that other pictures show well enough. Every one takes half a minute. */
-    private static final Set<Integer> SKIPPED = Set.of(5, 11, 13, 19, 21, 22);
+    private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22);
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -74,6 +75,7 @@ public final class ClientScene {
         } else if (step == NAMES.length) {
             minecraft.stop();
         } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 195 && minecraft.levelRenderer.hasRenderedAllSections()) {
+            Scene.server(player -> countHoles(player.serverLevel(), player.chunkPosition()));
             LogUtils.getLogger().info("rhys_terrain: {} after {} ticks with {} chunks", NAMES[step], waited, loaded(minecraft));
             Scene.picture(NAMES[step]);
             next();
@@ -132,6 +134,10 @@ public final class ClientScene {
             case 23 -> hills(plan);
             case 24 -> lake(plan);
             case 25 -> shelf(plan);
+            case 26 -> biome(player.serverLevel(), MountainBiomes.MAPLE);
+            case 27 -> biome(player.serverLevel(), MountainBiomes.LOWLANDS);
+            case 28, 29 -> trench(player, plan);
+            case 30 -> wayDown(plan);
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
@@ -142,8 +148,8 @@ public final class ClientScene {
         LogUtils.getLogger().info("rhys_terrain: picture {} of {} {} {}", now, at[0], at[1], at[2]);
         int far = now == 1 || now == 3 || now == 5 ? 46 : now == 2 || now == 4 || now == 11 || now == 13 || now == 15 ? 75 : now == 19 || now == 21 || now == 22 ? 80 : now >= 16 ? 42 : now == 12 ? 110 : now >= 7 ? now == 10 ? 22 : 40 : 130;
         // These are seen the way a player on foot sees them.
-        boolean onFoot = now >= 23 && now <= 25;
-        far = now == 17 ? 70 : now == 18 ? 34 : now == 23 ? 20 : now == 24 ? 85 : now == 25 ? 34 : far;
+        boolean onFoot = now >= 23 && now <= 25 || now == 27;
+        far = now == 17 ? 70 : now == 18 ? 34 : now == 23 ? 20 : now == 24 ? 85 : now == 25 ? 34 : now == 27 ? 30 : now == 28 || now == 30 ? 24 : now == 29 ? 12 : far;
         // From the side with the lowest land, so nothing is in the way.
         double best = 1e9;
         double turn = 0;
@@ -164,6 +170,11 @@ public final class ClientScene {
             y = Math.max(Shape.SEA + 2, plan.top((int) x, (int) z) + 1.2);
             // Away from where the land is lowest, and straight ahead.
             player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), -3);
+            return;
+        }
+        if (now == 28 || now == 29) {
+            // From inside it, looking along it and a bit down.
+            player.teleportTo(player.serverLevel(), at[0], now == 28 ? 26 : at[1] + 7, at[2], Set.of(), (float) Math.toDegrees(Math.atan2(-(at[3]), at[4])), now == 28 ? 35 : 18);
             return;
         }
         if (now == 17 || now == 18) {
@@ -348,6 +359,83 @@ public final class ClientScene {
             }
         }
         return new int[]{found.getX(), WorldPlan.current().plan().groundQuick(found.getX(), found.getZ()), found.getZ()};
+    }
+
+    private static int whole;
+    private static int holes;
+    private static int flooded;
+    private static final Set<ChunkPos> COUNTED = new HashSet<>();
+
+    /** Looks at the finished land, with both kinds of caves in it: how much of the gentle ground is open, and how much of that is full of water. */
+    private static void countHoles(ServerLevel level, ChunkPos middle) {
+        Plan plan = WorldPlan.current().plan();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -7; dz <= 7; dz++) {
+                var chunk = level.getChunkSource().getChunkNow(middle.x + dx, middle.z + dz);
+                if (chunk == null || !COUNTED.add(chunk.getPos())) {
+                    continue;
+                }
+                for (int x = chunk.getPos().getMinBlockX(); x <= chunk.getPos().getMaxBlockX(); x++) {
+                    for (int z = chunk.getPos().getMinBlockZ(); z <= chunk.getPos().getMaxBlockZ(); z++) {
+                        int top = plan.top(x, z);
+                        if (plan.inland(x, z) < 0.01 || plan.water(x, z) != Tile.DRY || plan.shore(x, z) < 3 || plan.road(x, z) < 8 || plan.isVillage(x, z) || plan.entranceAt(x, z) < 30 || top - plan.lowest(x, z) > 12) {
+                            continue;
+                        }
+                        whole++;
+                        BlockState there = level.getBlockState(pos.set(x, top - 1, z));
+                        if (there.isAir() || !there.getFluidState().isEmpty()) {
+                            holes++;
+                            flooded += there.getFluidState().isEmpty() ? 0 : 1;
+                        }
+                    }
+                }
+            }
+        }
+        LogUtils.getLogger().info("rhys_terrain: {} holes in {} blocks of gentle ground, and {} of them are flooded", holes, whole, flooded);
+    }
+
+    /** The deepest part of a trench, and which way it goes from there. */
+    private static int[] trench(ServerPlayer player, Plan plan) {
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 600, 0, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 20 * 600, 0, false, false));
+        for (int far = 0; far < 9000; far += 60) {
+            for (int i = -far; i <= far; i += 60) {
+                for (int[] at : new int[][]{{i, -far}, {i, far}, {-far, i}, {far, i}}) {
+                    if (plan.inland(at[0], at[1]) > -0.3 || plan.trench(at[0], at[1]) < 0.97) {
+                        continue;
+                    }
+                    int alongX = 0;
+                    int alongZ = 0;
+                    double most = -1;
+                    for (double turn = 0; turn < 6.2; turn += 0.2) {
+                        double sum = 0;
+                        for (int d = 15; d < 90; d += 15) {
+                            sum += plan.trench(at[0] + (int) (Math.sin(turn) * d), at[1] + (int) (Math.cos(turn) * d));
+                        }
+                        if (sum > most) {
+                            most = sum;
+                            alongX = (int) (Math.sin(turn) * 50);
+                            alongZ = (int) (Math.cos(turn) * 50);
+                        }
+                    }
+                    return new int[]{at[0], plan.groundQuick(at[0], at[1]), at[1], alongX, alongZ};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** An entrance to the caves. */
+    private static int[] wayDown(Plan plan) {
+        for (int x = -3000; x < 3000; x += 4) {
+            for (int z = -3000; z < 3000; z += 4) {
+                if (plan.entranceAt(x, z) < 3) {
+                    return new int[]{x, plan.ground(x, z), z};
+                }
+            }
+        }
+        return null;
     }
 
     /** Level ground with a mountain right behind it. */

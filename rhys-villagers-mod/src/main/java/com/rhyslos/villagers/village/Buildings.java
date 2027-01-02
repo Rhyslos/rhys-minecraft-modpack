@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +15,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.Mule;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -49,7 +52,7 @@ public final class Buildings {
         CHURCH(9, 13, 9, 4, 3), TAVERN(11, 11, 9, 5, 4), FORGE(8, 8, 8, 4, 5), BANK(7, 7, 8, 3, 4), MARKET(11, 6, 5, 5, 3), WATCHTOWER(5, 5, 12, 2, 6),
         GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4),
         // Only by the roads.
-        STABLE(7, 6, 5, 3, 3), WELL(4, 4, 4, 1, 4), CAMP(7, 7, 3, 1, 5), CART(6, 3, 3, 5, 2), LOG_PILE(5, 3, 3, 2, 2), SHRINE(3, 3, 4, 1, 2);
+        STABLE(7, 6, 5, 3, 3), WELL(4, 4, 4, 1, 4), CAMP(7, 7, 3, 1, 5), CART(11, 6, 3, 2, 4), LOG_PILE(5, 3, 3, 2, 2), SHRINE(3, 3, 4, 1, 2);
 
         public final int width;
         public final int depth;
@@ -620,21 +623,55 @@ public final class Buildings {
     }
 
     /** Someone's wagon, with the goods still on it. */
+    /** A wagon to be drawn by a mule, which is tied to a post beside it. Designed by Rhyslos. The front is to the east. */
     private void cart() {
         earth();
-        for (int x = 1; x <= 4; x++) {
-            set(x, 1, 1, palette.slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
-        }
-        for (int z : new int[]{0, 2}) {
-            for (int x : new int[]{1, 4}) {
-                set(x, 1, z, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, z == 0 ? Direction.NORTH : Direction.SOUTH));
+        for (int z = 1; z <= 2; z++) {
+            for (int x = 2; x <= 6; x++) {
+                set(x, 1, z, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
+            }
+            set(4, 2, z, Blocks.HAY_BLOCK);
+            // The driver's seat, and the shafts the mule stands between.
+            set(5, 2, z, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+            for (int x = 7; x <= 8; x++) {
+                set(x, 1, z, Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
             }
         }
-        set(1, 2, 1, Blocks.BARREL);
-        set(2, 2, 1, Blocks.HAY_BLOCK);
-        set(3, 2, 1, Blocks.BARREL);
-        set(4, 2, 1, Blocks.LANTERN);
-        set(5, 1, 1, palette.fence);
+        for (int z : new int[]{0, 3}) {
+            Direction out = z == 0 ? Direction.NORTH : Direction.SOUTH;
+            for (int x = 2; x <= 4; x++) {
+                set(x, 2, z, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+            }
+            // Wheels, and the sides of the seat.
+            for (int x : new int[]{2, 5}) {
+                set(x, 1, z, Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+            }
+            set(5, 2, z, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+        }
+        BlockState barrel = Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
+        set(3, 2, 1, barrel);
+        set(0, 1, 2, barrel);
+        set(0, 2, 2, Blocks.LANTERN);
+        set(10, 1, 4, Blocks.SPRUCE_FENCE);
+        mule(origin.offset(8, 1, 4), origin.offset(10, 1, 4));
+    }
+
+    private void mule(BlockPos pos, BlockPos post) {
+        if (part != null && !part.isInside(pos)) {
+            return;
+        }
+        Mule mule = EntityType.MULE.create(level.getLevel());
+        if (mule == null) {
+            return;
+        }
+        mule.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 90, 0);
+        mule.setTamed(true);
+        mule.setPersistenceRequired();
+        // The knot on the post can't be made before the land is done, so the mule remembers where it's tied, like after a save.
+        CompoundTag saved = mule.saveWithoutId(new CompoundTag());
+        saved.put("leash", NbtUtils.writeBlockPos(post));
+        mule.load(saved);
+        level.addFreshEntity(mule);
     }
 
     private void logPile() {

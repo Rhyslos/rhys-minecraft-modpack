@@ -41,7 +41,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Mountain walls | Ledges and cracks, layers of stone, andesite and tuff, and loose stones at the bottom |
 | Lakes | Out in the open land, with bays and now and then an island. Sand along parts of the shore. |
 | Swamps | In low land, on about 3% of the land |
-| Seas | Drop off quickly from the shore, and are about 25 blocks deep in most places and 50 far out. A few rare trenches go down to 90. |
+| Seas | Drop off quickly from the shore, and are about 25 blocks deep in most places and 50 far out. Beside a beach you can swim after a few steps. |
 | Ocean monuments | Stand on the sea floor, however deep it is |
 | Coasts | Sand, grass down to the water, bare rock, or cliffs up to about 35 blocks high with pillars of rock in the sea below |
 | Large rivers | Wind through the whole land and out into the sea, from small creeks to wide rivers between mountains. Now and then one spreads out into a long lake. Usually within 150 blocks, since that's the safest water to drink. |
@@ -51,12 +51,17 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Yew | Single trees in forests, mostly where it's hilly, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
 | Forests in the mountains | Mixed forest from the foot of the mountain and up, and in the valleys between mountains all the way to the river. Only spruces where it's cold. Dry mountains stay open. |
 | Mixed Forest | A biome of its own. Mostly oak and birch at the bottom with now and then a yew, and more and more spruce further up. A few spruces also stand in the ordinary forests right below. |
+| How close the trees are | Changes all the time, whatever the biome is: thick, thin, and clearings with grass. Plains get small groves and a few trees along the rivers, and forests thin out before they end. |
+| Maple Forest | Red, orange and golden maples with birch and oak, and leaves on the ground. In mild places, and some maples stand low down in the mixed forests too. |
+| Lowlands | Golden grass, bushes, boulders and small bent trees, with low mounds. No mountains, cliffs or lakes, and the rivers are wide and shallow with banks of gravel. Looks like New Zealand. |
+| Reef Trench | A winding crack about 110 deep, at least 350 blocks from land. Ore in the walls, with diamonds near the bottom, and a garden of coral and sea pickles down there. |
+| Maple and yew | Full wood sets |
 | Treeline | Most trees get fewer from about 20 blocks up and stop at 45. Spruces go on to about 90. None on cliffs. |
-| Inland cliffs | Here and there the lowlands drop straight down about 19 blocks |
+| Inland slopes | Here and there the lowlands go down 9 to 21 blocks over a long soft hillside, and for a short way it can be a cliff |
 | River banks | Level with the water in most places, so you can walk right out |
 | Springs | None out in the open, since they'd run down the hillside and end in the grass. Down in the caves they're as always. |
 | Lava pools | One in ten of those Minecraft would have made in the open |
-| Caves | Minecraft's own. In gentle land the big ones start closer to the ground, so a hole leads somewhere. |
+| Caves | Minecraft's own, and mostly dry. The ground is kept whole where the land is gentle, and there are no openings by water, roads or houses. About every 480 blocks a tunnel leads down from a dip with crumbled stones around it. Hillsides can have as many openings as they want. |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
 
@@ -77,7 +82,8 @@ Other mods that change the shape of the land, like Terralith and Tectonic, don't
 ## Later
 
 - **Yew by the church:** an old one in some villages. People could mind if you cut it down.
-- **More from yew:** stairs, slabs, doors and the rest of the wood set.
+- **Maple syrup:** tap the maples, and use it with the Farming and Cooking mod.
+- **Harbour villages:** along calm beaches, with docks and houses on stilts. Next up.
 - **Keeps:** ruins or a stronghold on a mountain shoulder, with a ledge road up to it. Needs at least one building.
 - **Villages in terraces:** built up a hillside on purpose, instead of on the gentlest ground.
 

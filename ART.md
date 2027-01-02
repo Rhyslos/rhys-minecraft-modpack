@@ -710,13 +710,33 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-terrain-mod
 
-**0 of 5** placeholder textures replaced.
+**0 of 25** placeholder textures replaced.
 
+- [ ] `block/fallen_maple_leaves.png`
+- [ ] `block/golden_maple_leaves.png`
+- [ ] `block/maple_door_bottom.png`
+- [ ] `block/maple_door_top.png`
+- [ ] `block/maple_leaves.png`
+- [ ] `block/maple_log.png`
+- [ ] `block/maple_log_top.png`
+- [ ] `block/maple_planks.png`
+- [ ] `block/maple_sapling.png`
+- [ ] `block/maple_trapdoor.png`
+- [ ] `block/orange_maple_leaves.png`
+- [ ] `block/stripped_maple_log.png`
+- [ ] `block/stripped_maple_log_top.png`
+- [ ] `block/stripped_yew_log.png`
+- [ ] `block/stripped_yew_log_top.png`
+- [ ] `block/yew_door_bottom.png`
+- [ ] `block/yew_door_top.png`
 - [ ] `block/yew_leaves.png`
 - [ ] `block/yew_log.png`
 - [ ] `block/yew_log_top.png`
 - [ ] `block/yew_planks.png`
 - [ ] `block/yew_sapling.png`
+- [ ] `block/yew_trapdoor.png`
+- [ ] `item/maple_door.png`
+- [ ] `item/yew_door.png`
 
 ## rhys-villagers-mod
 

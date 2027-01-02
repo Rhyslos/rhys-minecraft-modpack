@@ -47,6 +47,7 @@ public final class Plan {
                 tiles.clear();
                 rivers.forget();
                 sites.clear();
+                entrances.clear();
             }
             tiles.put(key, tile);
         }
@@ -87,6 +88,143 @@ public final class Plan {
     public boolean beach(int x, int z) {
         double out = lake(x, z);
         return out > 0 && out < 7 && water(x, z) == Tile.DRY && height(x, z) < Shape.SEA + 2.6 && out < 9 * edge.at(x / 70.0 + 30, z / 70.0) + 1.5;
+    }
+
+    // Caves
+
+    /** A way into the ground that you can walk down. The ground dips a little towards it. */
+    record Entrance(double x, double z, double top, double turnX, double turnZ, double wide) {
+    }
+
+    private static final Entrance NO_ENTRANCE = new Entrance(0, 0, 0, 0, 0, 0);
+    /** At most one in every square this wide. */
+    private static final int ENTRANCES = 270;
+    private static final int TUNNEL = 46;
+    /** Where the land is gentle, this much of the ground is kept whole above the caves. */
+    private static final int ROOF = 12;
+    private final ConcurrentHashMap<Long, Entrance> entrances = new ConcurrentHashMap<>();
+
+    private Entrance entrance(int cellX, int cellZ) {
+        return entrances.computeIfAbsent((long) cellX << 32 | cellZ & 0xffffffffL, key -> {
+            if (edge.random(cellX * 7, cellZ + 900) > 0.85) {
+                return NO_ENTRANCE;
+            }
+            int x = (int) ((cellX + 0.15 + 0.7 * edge.random(cellX * 7 + 1, cellZ + 900)) * ENTRANCES);
+            int z = (int) ((cellZ + 0.15 + 0.7 * edge.random(cellX * 7 + 2, cellZ + 900)) * ENTRANCES);
+            int top = groundQuick(x, z);
+            // High enough to stay dry, and not where someone lives.
+            if (top < Shape.SEA + 9 || Land.wide(land.place(x, z)) < 55 || Math.abs(groundQuick(x + 14, z) - top) > 9 || Math.abs(groundQuick(x, z + 14) - top) > 9) {
+                return NO_ENTRANCE;
+            }
+            for (int i = -1; i <= 1; i++) {
+                for (int j = -1; j <= 1; j++) {
+                    Site site = site(Math.floorDiv(x, SPACING) + i, Math.floorDiv(z, SPACING) + j);
+                    if (Math.hypot(site.x - x, site.z - z) < 110) {
+                        return NO_ENTRANCE;
+                    }
+                }
+            }
+            double turn = edge.random(cellX * 7 + 3, cellZ + 900) * Math.PI * 2;
+            return new Entrance(x, z, top, Math.cos(turn), Math.sin(turn), 2.4 + 1.3 * edge.random(cellX * 7 + 4, cellZ + 900));
+        });
+    }
+
+    /** The entrance to a cave that's closest, or null if there isn't one within reach. */
+    private Entrance entranceNear(double x, double z, double reach) {
+        int cellX = (int) Math.floor(x / ENTRANCES);
+        int cellZ = (int) Math.floor(z / ENTRANCES);
+        for (int i = cellX - 1; i <= cellX + 1; i++) {
+            for (int j = cellZ - 1; j <= cellZ + 1; j++) {
+                Entrance entrance = entrance(i, j);
+                if (entrance != NO_ENTRANCE && Math.abs(entrance.x - x) < reach && Math.abs(entrance.z - z) < reach) {
+                    return entrance;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Blocks to the nearest way down into a cave, up to 99. */
+    public double entranceAt(int x, int z) {
+        Entrance entrance = entranceNear(x, z, 40);
+        return entrance == null ? 99 : Math.hypot(entrance.x - x, entrance.z - z);
+    }
+
+    /** The ground dips towards an entrance, with an uneven edge. */
+    private double dip(double height, int x, int z) {
+        Entrance entrance = entranceNear(x, z, 24);
+        if (entrance == null) {
+            return height;
+        }
+        double out = Math.hypot(x - entrance.x, z - entrance.z) + edge.at(x / 6.0, z / 6.0) * 2.5;
+        return height - 4.5 * (1 - ease(3, 17, out));
+    }
+
+    /** How far outside the tunnel down from an entrance this is, in blocks. Below zero is in it. */
+    public double tunnel(int x, int y, int z) {
+        Entrance entrance = entranceNear(x, z, TUNNEL + 12);
+        if (entrance == null || y > entrance.top + 3 || y < entrance.top - 44) {
+            return 99;
+        }
+        // It starts just below the bottom of the dip, and goes down about as steep as stairs.
+        double along = clamp(((x - entrance.x) * entrance.turnX + (z - entrance.z) * entrance.turnZ + (entrance.top - 3 - y) * 0.7) / 1.49, -2, TUNNEL);
+        double bend = edge.at(along / 17, entrance.x) * 5 * ease(4, 14, along);
+        double dx = x - entrance.x - entrance.turnX * along + entrance.turnZ * bend;
+        double dz = z - entrance.z - entrance.turnZ * along - entrance.turnX * bend;
+        double dy = (y - (entrance.top - 3 - along * 0.7)) * 0.95;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz) - entrance.wide - 1.6 * along / TUNNEL - edge.at(x / 7.0 + y / 9.0, z / 7.0) * 0.8;
+    }
+
+    /** Whether the ground here has to stay whole, so no cave may open in it. Under is how many blocks below the surface this is. */
+    public boolean holds(int x, int z, double under, boolean road) {
+        if (under <= 0 || under > ROOF + 2) {
+            return false;
+        }
+        double inland = inland(x, z);
+        if (inland < 0) {
+            // No holes in the sea floor near a beach.
+            return inland > -0.12;
+        }
+        if (water(x, z) != Tile.DRY || shore(x, z) <= 6 || isVillage(x, z) || road && road(x, z) <= 6) {
+            return under < 10 || water(x, z) != Tile.DRY;
+        }
+        double height = height(x, z);
+        // A hillside can have as many openings as it wants.
+        if (height - Math.max(lowest(x, z), Shape.SEA) > 13) {
+            return false;
+        }
+        // Here and there Minecraft can make its own, where it's high enough for them to be dry.
+        return under < ROOF && (height < Shape.SEA + 9 || edge.at(x / 120.0 + 70, z / 120.0) < 0.42);
+    }
+
+    /** For Minecraft's own guesses about underground water. Rivers don't count, or every cave near one would be flooded. */
+    public double lowestForWater(int x, int z) {
+        double lowest = lowest(x, z);
+        return inland(x, z) > 0.02 ? Math.max(lowest, Shape.SEA + 5) + 2 : lowest - 8;
+    }
+
+    // Trees
+
+    /** From 0 in a clearing to 1 where the forest is thick. */
+    public double thick(int x, int z) {
+        double many = 0.62 * edge.at(x / 185.0 + 11, z / 185.0) + 0.38 * edge.at(x / 66.0, z / 66.0 + 23);
+        return ease(-0.3, -0.06, many) * lerp(ease(-0.25, 0.3, edge.at(x / 340.0 + 5, z / 340.0 + 90)), 0.42, 1);
+    }
+
+    /** From 0 out in the open to 1 in a small grove. */
+    public double grove(int x, int z) {
+        double many = 0.6 * edge.at(x / 120.0 + 200, z / 120.0) + 0.4 * edge.at(x / 47.0, z / 47.0 + 200);
+        return ease(0.24, 0.42, many) * ease(-0.35, 0, edge.at(x / 420.0 + 30, z / 420.0));
+    }
+
+    /** How much this is the Lowlands, from 0 to 1. */
+    public double lowlands(int x, int z) {
+        return land.place(x, z).lowlands;
+    }
+
+    /** How much of a deep trench in the sea this is, from 0 to 1. */
+    public double trench(int x, int z) {
+        return inland(x, z) > -0.26 ? 0 : land.place(x, z).trench;
     }
 
     /** How high the mountains right around here are, above the lowlands. */
@@ -418,7 +556,7 @@ public final class Plan {
                     }
                 }
                 tile.swamp[i] = (float) place.swamp;
-                height = wash(tile, i, near, place, height, x, z);
+                height = wash(tile, i, near, place, place.inland > 0.05 ? dip(height, x, z) : height, x, z);
                 tile.height[i] = (float) height;
                 tile.above[i] = (float) (height - place.floor - place.hills);
             }
@@ -505,7 +643,9 @@ public final class Plan {
         if (wide <= 0) {
             tile.shore[i] = 0;
             tile.water[i] = (short) Shape.SEA;
-            return Math.min(Land.riverBed(place, wide), place.lake <= 0 ? Land.lakeBed(place) : 999);
+            // Close to the sea it's shallow at the edges, like the beach beside it.
+            double bed = place.inland < 0.03 ? Math.max(Land.riverBed(place, wide), Shape.SEA - 1.5 + wide * 0.4) : Land.riverBed(place, wide);
+            return Math.min(bed, place.lake <= 0 ? Land.lakeBed(place) : 999);
         }
         // The shore of a lake is as it is, since it already has enough bays.
         if (place.inland >= 0 && place.lake <= 0) {

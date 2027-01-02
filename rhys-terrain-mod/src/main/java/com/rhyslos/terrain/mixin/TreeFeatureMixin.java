@@ -4,6 +4,7 @@ import com.rhyslos.terrain.plan.Noise;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.trees.BigTrees;
 import com.rhyslos.terrain.world.MountainBiomes;
+import com.rhyslos.terrain.world.TreeCover;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
@@ -36,6 +37,7 @@ abstract class TreeFeatureMixin {
                         // And a few stand in the other forests close by, so one goes over into the other.
                         : biome.is(MountainBiomes.BELOW_MOUNTAINS) ? Noise.ease(3, 30, plan.mountainsNear(pos.getX(), pos.getZ())) : 1;
             }
+            likely *= likely > 0 ? TreeCover.at(context.level(), plan, pos) : 0;
             BigTrees.Result grown = context.random().nextDouble() >= likely ? BigTrees.Result.NONE : BigTrees.grow(context.level(), plan, pos, context.config(), context.random());
             if (grown != BigTrees.Result.ORDINARY) {
                 result.setReturnValue(grown == BigTrees.Result.GROWN);

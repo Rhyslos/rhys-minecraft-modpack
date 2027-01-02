@@ -13,7 +13,10 @@
           },
           "mixed": "rhys_terrain:mixed_forest",
           "spruce": "minecraft:taiga",
-          "snowy": "minecraft:snowy_taiga"
+          "snowy": "minecraft:snowy_taiga",
+          "maple": "rhys_terrain:maple_forest",
+          "lowlands": "rhys_terrain:lowlands",
+          "trench": "rhys_terrain:reef_trench"
         }
       }
     },

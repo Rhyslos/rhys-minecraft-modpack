@@ -1,6 +1,7 @@
 package com.rhyslos.terrain.world;
 
 import com.rhyslos.terrain.plan.Plan;
+import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -41,6 +42,10 @@ public class WaterFeature extends Feature<NoneFeatureConfiguration> {
                 if (water == Tile.DRY) {
                     if (plan.shore(x, z) < 3) {
                         seal(level, pos, x, ground, z);
+                    }
+                    if (plan.shore(x, z) < 6.5 && plan.height(x, z) < Shape.SEA + 2.6 && plan.lowlands(x, z) > 0.5 && Math.floorMod(Mth.getSeed(x >> 1, 8, z >> 1) >> 16, 6L) > plan.shore(x, z) - 2
+                            && level.getBlockState(pos.set(x, ground, z)).is(BlockTags.DIRT)) {
+                        level.setBlock(pos, Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                     if (plan.shore(x, z) < 8 && plan.beach(x, z) && level.getBlockState(pos.set(x, ground, z)).is(BlockTags.DIRT)) {
                         level.setBlock(pos.set(x, ground - 1, z), Blocks.SANDSTONE.defaultBlockState(), Block.UPDATE_CLIENTS);

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "rhys_terrain:block/maple_planks"
+  }
+}

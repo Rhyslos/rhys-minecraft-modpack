@@ -10,7 +10,8 @@
     "SpringFeatureMixin",
     "StructurePlacementMixin",
     "TreeFeatureMixin",
-    "VillagePlacementMixin"
+    "VillagePlacementMixin",
+    "WorldCarverMixin"
   ],
   "injectors": {
     "defaultRequire": 1

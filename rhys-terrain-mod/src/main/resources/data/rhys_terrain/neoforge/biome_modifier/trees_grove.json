@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_terrain:has_groves",
+  "features": "rhys_terrain:trees_grove",
+  "step": "underground_decoration"
+}

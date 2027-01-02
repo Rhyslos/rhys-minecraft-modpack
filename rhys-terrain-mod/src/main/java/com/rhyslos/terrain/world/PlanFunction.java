@@ -20,9 +20,9 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
         GROUND("ground"),
         /** The same for the lowest land nearby. */
         LOWEST("lowest"),
-        /** The same as ground, but it goes faster down to where the big caves are. In flat land a hole in the ground then leads somewhere. */
-        CAVES("caves"),
-        /** One where no cave may open: right under rivers and lakes, and under houses and roads. */
+        /** Below zero in the tunnels that lead down to the caves. */
+        TUNNEL("tunnel"),
+        /** One where no cave may open. See Plan.holds. */
         GUARD("guard"),
         /** Zero at the surface, and more the further down. Cave biomes need this. */
         DEPTH("depth"),
@@ -78,7 +78,7 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
         int x = at.blockX();
         int z = at.blockZ();
         if (world == null) {
-            return ask == Ask.GROUND || ask == Ask.CAVES || ask == Ask.LOWEST ? Mth.clamp((63.5 - at.blockY()) / 12, -4, 4) : ask == Ask.GUARD ? -1 : 0;
+            return ask == Ask.GROUND || ask == Ask.LOWEST ? Mth.clamp((63.5 - at.blockY()) / 12, -4, 4) : ask == Ask.GUARD ? -1 : 0;
         }
         Plan plan = world.plan();
         return switch (ask) {
@@ -86,18 +86,15 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
                 double under = height(plan, x, z) + 0.5 - at.blockY();
                 yield under < -HIGH ? SKY : Math.min(under / 12, 4);
             }
-            case CAVES -> {
-                double under = height(plan, x, z) + 0.5 - at.blockY();
-                // A mountainside cuts right through the caves, so there are enough openings there already.
-                yield under < 0 ? under / 12 : Math.min(under / (plan.above(x, z) < 14 ? 5.5 : 12), 4);
+            // Never through a road.
+            case TUNNEL -> {
+                double out = plan.tunnel(x, at.blockY(), z);
+                yield out > 6 || !Landscape.isBeforeRoads() && plan.road(x, z) < 7 ? 4 : out / 3;
             }
             // A road can be cut a little further down.
-            case LOWEST -> Mth.clamp((plan.lowest(x, z) - 8 - at.blockY()) / 12, -4, 4);
-            case GUARD -> {
-                double under = height(plan, x, z) + 0.5 - at.blockY();
-                // While the roads are still being planned nobody can ask about them.
-                yield under > 0 && under < 9 && (plan.water(x, z) != Tile.DRY || plan.shore(x, z) <= 6 || plan.isVillage(x, z) || !Landscape.isBeforeRoads() && plan.road(x, z) <= 4) ? 1 : -1;
-            }
+            case LOWEST -> Mth.clamp((plan.lowestForWater(x, z) - at.blockY()) / 12, -4, 4);
+            // While the roads are still being planned nobody can ask about them.
+            case GUARD -> plan.holds(x, z, height(plan, x, z) + 0.5 - at.blockY(), !Landscape.isBeforeRoads()) ? 1 : -1;
             case DEPTH -> (plan.height(x, z) - at.blockY()) / 128;
             case CONTINENTS -> world.climate().continents(x, z);
             case EROSION -> world.climate().erosion(x, z);

@@ -206,23 +206,26 @@ public final class TerrainTests {
         helper.succeed();
     }
 
-    /** Counts holes in gentle ground that lead down, in our land and in Minecraft's own. */
+    /** The ground is whole where the land is gentle, and caves aren't wetter than in Minecraft's own worlds. */
     @GameTest(template = "empty", timeoutTicks = 2400)
-    public static void cavesOpenInTheGround(GameTestHelper helper) {
+    public static void cavesAreDryAndTheGroundIsWhole(GameTestHelper helper) {
         WorldPlan before = WorldPlan.current();
         WorldPlan.use(WorldPlan.make(1, Shape.DEFAULT));
         try {
-            double ours = holes(helper, WorldPlan.SETTINGS, 624);
-            double normal = holes(helper, NoiseGeneratorSettings.OVERWORLD, 384);
-            LogUtils.getLogger().info("Holes in the ground: {} in 1000 blocks of gentle land, and {} in Minecraft's own", String.format("%.2f", ours), String.format("%.2f", normal));
-            helper.assertTrue(ours > normal * 0.4, "Only " + ours + " holes, and Minecraft has " + normal);
+            double[] ours = caves(helper, WorldPlan.SETTINGS, 624);
+            double[] normal = caves(helper, NoiseGeneratorSettings.OVERWORLD, 384);
+            LogUtils.getLogger().info("Holes in 1000 blocks of gentle land: {} here, {} in Minecraft's own. Flooded caves: {}% here, {}% in Minecraft's own", String.format("%.1f", ours[0]), String.format("%.1f", normal[0]),
+                    String.format("%.1f", ours[1]), String.format("%.1f", normal[1]));
+            helper.assertTrue(ours[0] < normal[0] * 0.7, "There are " + ours[0] + " holes in the ground, and Minecraft has " + normal[0]);
+            helper.assertTrue(ours[1] < normal[1] * 1.5 + 6, ours[1] + "% of the caves are flooded, and in Minecraft it's " + normal[1]);
         } finally {
             WorldPlan.use(before);
         }
         helper.succeed();
     }
 
-    private static double holes(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
+    /** Holes at least 2 deep in 1000 blocks of gentle land, and how many percent of the open space down to 50 blocks under land is water. */
+    private static double[] caves(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
         var registries = helper.getLevel().registryAccess();
         var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(key);
         var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
@@ -231,26 +234,37 @@ public final class TerrainTests {
         LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
         int holes = 0;
         int all = 0;
+        int wet = 0;
+        int open = 0;
         // Spread out, since caves come in groups.
-        for (int i = 0; i < 1400; i++) {
+        for (int i = 0; i < 1200; i++) {
             int x = (i % 40 - 20) * 97;
-            int z = (i / 40 - 17) * 101;
+            int z = (i / 40 - 15) * 101;
             int[] around = new int[9];
             for (int side = 0; side < 9; side++) {
                 around[side] = generator.getBaseHeight(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, Heightmap.Types.OCEAN_FLOOR_WG, height, state);
             }
             int[] sorted = around.clone();
             Arrays.sort(sorted);
+            if (sorted[4] < 65) {
+                continue;
+            }
+            var column = generator.getBaseColumn(x, z, height, state);
+            for (int y = around[4] - 6; y > sorted[4] - 50; y--) {
+                var block = column.getBlock(y);
+                open += block.isAir() || !block.getFluidState().isEmpty() ? 1 : 0;
+                wet += block.getFluidState().isEmpty() ? 0 : 1;
+            }
             // The ground is gentle if most of it is at about the same height.
-            if (sorted[4] < 64 || sorted[8] - sorted[4] > 6 || sorted[4] - sorted[3] > 4) {
+            if (sorted[8] - sorted[4] > 6 || sorted[4] - sorted[3] > 2) {
                 continue;
             }
             for (int y : around) {
                 all++;
-                holes += sorted[4] - y > 7 ? 1 : 0;
+                holes += sorted[4] - y > 6 ? 1 : 0;
             }
         }
-        return holes * 1000.0 / Math.max(1, all);
+        return new double[]{holes * 1000.0 / Math.max(1, all), wet * 100.0 / Math.max(1, open)};
     }
 
     /** Asks Minecraft's own generator how high the land is, and compares with the plan. */

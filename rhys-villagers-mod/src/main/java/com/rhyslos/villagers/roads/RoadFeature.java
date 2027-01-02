@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.roads;
 
+import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.registry.ModBlocks;
@@ -54,8 +55,9 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
                 && road.maxX() >= chunk.getMinBlockX() - 4 && road.minX() <= chunk.getMaxBlockX() + 4 && road.maxZ() >= chunk.getMinBlockZ() - 4 && road.minZ() <= chunk.getMaxBlockZ() + 4)
                 .sorted(Comparator.comparing(road -> !road.main())).toList();
         boolean[] done = new boolean[256];
+        boolean[] walked = walked(chunk, near);
         for (VillageMap.Road road : near) {
-            placed |= build(level, chunk, road, done);
+            placed |= build(level, chunk, road, done, walked);
         }
         placed |= VillageMap.of(level.getLevel()).buildInns(level, chunk);
         for (VillageMap.Road road : near) {
@@ -76,8 +78,43 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
     }
 
+    /** Where people walk, on any of these roads. A railing can't stand there. */
+    private static boolean[] walked(ChunkPos chunk, List<VillageMap.Road> roads) {
+        boolean[] walked = new boolean[256];
+        for (VillageMap.Road road : roads) {
+            for (int i = 0; i < road.length(); i++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        int x = road.x()[i] + dx - chunk.getMinBlockX();
+                        int z = road.z()[i] + dz - chunk.getMinBlockZ();
+                        if (x >= 0 && z >= 0 && x < 16 && z < 16) {
+                            walked[z * 16 + x] = true;
+                        }
+                    }
+                }
+            }
+        }
+        return walked;
+    }
+
+    /** Whether this is a river, a lake or the sea, and not only a hole that filled up. Without the terrain mod nobody knows. */
+    private static boolean isRealWater(int x, int z) {
+        Landscape.Land land = Landscape.land();
+        if (land == null) {
+            return true;
+        }
+        for (int dx = -2; dx <= 2; dx += 2) {
+            for (int dz = -2; dz <= 2; dz += 2) {
+                if (land.water(x + dx, z + dz) != Landscape.DRY) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Finds the nearest point of the road for every column, and builds that bit of it. */
-    private static boolean build(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, boolean[] done) {
+    private static boolean build(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, boolean[] done, boolean[] walked) {
         int[] point = new int[256];
         int[] distance = new int[256];
         Arrays.fill(distance, Integer.MAX_VALUE);
@@ -115,10 +152,10 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             int y = (int) Math.floor(road.y()[i]);
             boolean half = road.y()[i] - y > 0.25;
             int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
-            boolean overWater = !level.getBlockState(new BlockPos(x, floor + 1, z)).getFluidState().isEmpty();
+            boolean overWater = !level.getBlockState(new BlockPos(x, floor + 1, z)).getFluidState().isEmpty() && isRealWater(x, z);
             if (overWater && y > floor) {
                 // Bridges are always the same width, with a railing outside.
-                if (distance[column] <= 8) {
+                if (distance[column] <= 2 || !walked[column]) {
                     done[column] = distance[column] <= 2;
                     bridge(level, x, y, z, floor, distance[column], i, half);
                     placed = true;
@@ -165,7 +202,8 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
     /** Cuts through bumps and fills dips, so it's never steeper than you can walk. */
     private static void ground(WorldGenLevel level, int x, int y, int z, int floor, long luck, boolean half) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, Math.min(y, floor), z);
-        BlockState natural = level.getBlockState(pos);
+        // Where there's a hole, the road looks the same as beside it.
+        BlockState natural = y - floor > 3 ? Blocks.GRASS_BLOCK.defaultBlockState() : level.getBlockState(pos);
         if (!Buildings.isNatural(level.getBlockState(pos.setY(floor))) && floor >= y) {
             // Someone has built here.
             return;

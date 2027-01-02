@@ -78,6 +78,16 @@ public class RockFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Stones that have come loose lie at the bottom of a wall, and now and then there's a large one. */
     private static boolean loose(WorldGenLevel level, Plan plan, BlockPos.MutableBlockPos pos, int x, int top, int z) {
+        double hole = plan.entranceAt(x, z);
+        if (hole < 13) {
+            // Crumbled stones around the way down into a cave, and more the closer you come.
+            long much = Math.floorMod(Mth.getSeed(x, 15, z) >> 16, 130L);
+            if (much < (13 - hole) * 9 && level.getBlockState(pos.set(x, top, z)).is(BlockTags.DIRT)) {
+                level.setBlock(pos, (much < 30 ? Blocks.COARSE_DIRT : much < 55 ? Blocks.GRAVEL : much < 85 ? Blocks.STONE : much < 100 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+                return true;
+            }
+            return false;
+        }
         int wall = Math.max(Math.max(plan.top(x + 5, z), plan.top(x - 5, z)), Math.max(plan.top(x, z + 5), plan.top(x, z - 5))) - top;
         if (wall < 9 || plan.road(x, z) < 5 || plan.shore(x, z) < 3 || plan.isVillage(x, z)) {
             return false;

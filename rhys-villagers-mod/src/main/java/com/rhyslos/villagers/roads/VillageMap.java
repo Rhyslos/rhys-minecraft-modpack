@@ -417,16 +417,22 @@ public final class VillageMap {
     /** Steps from a village before a fork counts as being out in the wild. */
     private static final int ALONE = 110;
 
-    /** Around half the forks have a few buildings, and so do most roads of some length. Long ones have smaller things on the way too. */
+    /** Blocks between two stops, on whichever road they are. */
+    private static final int STOPS_APART = 380;
+    /** This far from a village nobody needs a place to rest. */
+    private static final int STOPS_FROM_VILLAGE = 170;
+
+    /** Some forks have a few buildings, and so do some of the longer roads. Now and then there is something smaller on the way too. Many roads have nothing. */
     private int[] stops(Spot from, Spot to, int[] x, int[] z, int fork, List<Road> older) {
         long luck = Math.floorMod(Mth.murmurHash3Mixer((int) (from.hash ^ to.hash >>> 9)), 100L);
-        int big = fork >= 0 && luck < 60 ? flattest(x, z, fork - 50, fork + 50, older) : -1;
-        if (big < 0 && x.length > 300 && luck < 88) {
+        int big = fork >= 0 && luck < 40 ? flattest(x, z, fork - 50, fork + 50, older) : -1;
+        if (big < 0 && x.length > 420 && luck < 62) {
             big = flattest(x, z, x.length / 3, x.length * 2 / 3, older);
         }
         List<Integer> stops = new ArrayList<>(List.of(big));
-        for (int i = ALONE + 20; i < x.length - ALONE - 60; i += 190) {
-            if (Math.floorMod(Mth.getSeed(x[i], 23, z[i]) >> 18, 100L) < 75 && (big < 0 || Math.abs(big - i - 20) > 150)) {
+        for (int i = STOPS_FROM_VILLAGE; i < x.length - STOPS_FROM_VILLAGE - 50; i += 200) {
+            int at = i;
+            if (Math.floorMod(Mth.getSeed(x[i], 23, z[i]) >> 18, 100L) < 42 && stops.stream().allMatch(other -> other < 0 || Math.abs(other - at - 25) > STOPS_APART)) {
                 int small = flattest(x, z, i, i + 50, older);
                 if (small >= 0) {
                     stops.add(small);
@@ -450,7 +456,7 @@ public final class VillageMap {
         if (best >= 0) {
             for (Road other : older) {
                 for (int stop : other.stops) {
-                    if (stop >= 0 && Math.hypot(other.x[stop] - x[best], other.z[stop] - z[best]) < 150) {
+                    if (stop >= 0 && Math.hypot(other.x[stop] - x[best], other.z[stop] - z[best]) < STOPS_APART) {
                         return -1;
                     }
                 }
@@ -611,26 +617,23 @@ public final class VillageMap {
 
     /** What can be found where roads meet. */
     public enum Stop {
-        INN(5, 4, Kind.TAVERN, Kind.STABLE, Kind.WELL),
-        HAMLET(3, 4, Kind.TAVERN, Kind.WATCHTOWER, Kind.FIELD, Kind.HOUSE),
-        FARM(4, 2, Kind.HOUSE, Kind.FIELD, Kind.STABLE, Kind.WELL),
-        TRADERS(4, 2, Kind.MARKET, Kind.CART, Kind.CAMP),
-        LOOKOUT(3, 2, Kind.WATCHTOWER, Kind.CAMP),
-        SMITHY(2, 2, Kind.FORGE, Kind.HOUSE, Kind.WELL),
-        WOODCUTTER(3, 2, Kind.HOUSE, Kind.LOG_PILE, Kind.CAMP),
-        SHRINE(3, 0, Kind.SHRINE),
-        CAMP(4, 2, Kind.CAMP, Kind.CART);
+        INN(4, Kind.TAVERN, Kind.STABLE, Kind.WELL),
+        HAMLET(4, Kind.TAVERN, Kind.WATCHTOWER, Kind.FIELD, Kind.HOUSE),
+        FARM(2, Kind.HOUSE, Kind.FIELD, Kind.STABLE, Kind.WELL),
+        TRADERS(2, Kind.MARKET, Kind.CART, Kind.CAMP),
+        LOOKOUT(2, Kind.WATCHTOWER, Kind.CAMP),
+        SMITHY(2, Kind.FORGE, Kind.HOUSE, Kind.WELL),
+        WOODCUTTER(2, Kind.HOUSE, Kind.LOG_PILE, Kind.CAMP),
+        SHRINE(0, Kind.SHRINE),
+        CAMP(2, Kind.CAMP, Kind.CART);
 
-        private static final Stop[] SMALL = {CAMP, CAMP, LOOKOUT, LOOKOUT, SHRINE, SHRINE, SHRINE, WOODCUTTER};
+        private static final Stop[] SMALL = {CAMP, SHRINE, WOODCUTTER, LOOKOUT, TRADERS};
 
-        /** How many there are of this kind, compared with the others. */
-        private final int share;
         /** How many live there. */
         public final int people;
         private final Kind[] kinds;
 
-        Stop(int share, int people, Kind... kinds) {
-            this.share = share;
+        Stop(int people, Kind... kinds) {
             this.people = people;
             this.kinds = kinds;
         }
@@ -640,20 +643,27 @@ public final class VillageMap {
             return kinds[0];
         }
 
-        static Stop pick(RandomSource random) {
-            int left = random.nextInt(Arrays.stream(values()).mapToInt(stop -> stop.share).sum());
-            for (Stop stop : values()) {
-                left -= stop.share;
-                if (left < 0) {
-                    return stop;
-                }
-            }
-            return INN;
+        /** The land is a board of large squares, and no square has the same kind as one beside it. So two that are alike are never close. */
+        static Stop pick(int x, int z, boolean big) {
+            Stop[] kinds = big ? values() : SMALL;
+            int squareX = Math.floorDiv(x, 620);
+            int squareZ = Math.floorDiv(z, 620);
+            return kinds[Math.floorMod(squareX + squareZ * (big ? 3 : 2), kinds.length)];
         }
     }
 
     /** A stop along a road, and where its buildings are. */
     public record Inn(BlockPos middle, Stop stop, Map<Kind, BlockPos> buildings) {
+    }
+
+    /** Whether the land goes down to most sides. */
+    private boolean isHigh(int x, int z) {
+        int here = land.roughGround(x, z);
+        int lower = 0;
+        for (int i = 0; i < 8; i++) {
+            lower += land.roughGround(x + (int) (Math.cos(i * Math.PI / 4) * 90), z + (int) (Math.sin(i * Math.PI / 4) * 90)) < here - 5 ? 1 : 0;
+        }
+        return lower >= 5;
     }
 
     private Inn inn(Road road, int which) {
@@ -662,7 +672,9 @@ public final class VillageMap {
             int at = road.stops[which];
             BlockPos middle = new BlockPos(road.x[at], 64, road.z[at]);
             RandomSource random = RandomSource.create(key);
-            Stop stop = which == 0 ? Stop.pick(random) : Stop.SMALL[random.nextInt(Stop.SMALL.length)];
+            Stop wanted = Stop.pick(middle.getX(), middle.getZ(), which == 0);
+            // A tower in a flat field has nothing to look out over.
+            Stop stop = wanted == Stop.LOOKOUT && !isHigh(middle.getX(), middle.getZ()) ? Stop.FARM : wanted;
             Map<Kind, BlockPos> places = new EnumMap<>(Kind.class);
             List<BoundingBox> taken = new ArrayList<>(boxes(road, middle, 50));
             joined.getOrDefault(link, List.of()).forEach(other -> taken.addAll(boxes(other, middle, 50)));

@@ -45,7 +45,7 @@ abstract class OceanMonumentMixin extends StructurePiece {
         }
         Arrays.sort(floor);
         // A bit above the middle, so it isn't buried on the high side.
-        int down = Math.min(0, Math.max(-20, floor[31] + 1) - boundingBox.minY());
+        int down = Math.min(0, Math.max(-100, floor[31] + 1) - boundingBox.minY());
         move(0, down, 0);
         for (Object child : childPieces) {
             ((StructurePiece) child).move(0, down, 0);

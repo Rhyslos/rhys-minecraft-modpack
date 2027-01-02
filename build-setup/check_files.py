@@ -105,7 +105,7 @@ for mod, folder in MODS.items():
             problem(where, f'needs {other}, but would also be loaded without it')
         if parts[2] in ('recipe', 'loot_table', 'loot_modifiers', 'advancement') or parts[2] == 'neoforge':
             for key, name in strings(data):
-                if key in ('item', 'name', 'id', 'items') and re.match(r'rhys_\w+:[a-z0-9_/]+$', name) and not exists(name, (items, blocks)):
+                if key in ('item', 'name', 'id', 'items') and re.match(r'rhys_\w+:[a-z0-9_/]+$', name) and not exists(name, (items, blocks)) and not (key == 'name' and name in tags['item']):
                     problem(where, f'{name} does not exist')
                 if key == 'tag' and name.startswith('rhys_') and name not in tags['item'] and name not in tags['block']:
                     problem(where, f'the tag {name} does not exist')

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:gold_block",
+    {
+      "id": "rhys_blacksmithing:mithril_ingot",
+      "required": false
+    },
+    {
+      "id": "rhys_blacksmithing:steel_ingot",
+      "required": false
+    },
+    {
+      "id": "rhys_blacksmithing:silver_ingot",
+      "required": false
+    }
+  ]
+}

@@ -53,7 +53,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ClientScene {
     private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down", "91-harbour", "92-harbour-deck", "93-harbour-corals", "94-mega-mountain", "95-mega-top",
             "96-riverlands", "97-by-a-stream", "98-open-plains", "99-great-hall", "100-great-hall-floor", "101-collapsed-cave", "102-mega-cavern",
-            "103-kelp-forest", "104-seagrass", "105-rocky-reef", "106-coral-garden", "107-the-deep", "108-small-sea-animals", "109-large-sea-animals"};
+            "103-kelp-forest", "104-seagrass", "105-rocky-reef", "106-coral-garden", "107-the-deep", "108-small-sea-animals", "109-large-sea-animals",
+            "110-dwarven-street", "111-dwarven-throne", "112-dwarven-statues", "113-dwarven-city"};
     /** Places that other pictures show well enough. Every one takes half a minute. */
     private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22, 23, 24, 25);
     private static final List<int[]> FORESTS = new ArrayList<>();
@@ -152,12 +153,16 @@ public final class ClientScene {
             case 27 -> biome(player.serverLevel(), MountainBiomes.LOWLANDS);
             case 28, 29 -> trench(player, plan);
             case 30 -> wayDown(plan);
-            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 -> new int[3];
+            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53 -> new int[3];
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
         if (now >= 31 && now <= 33) {
             harbour(player, now);
+            return;
+        }
+        if (now >= 50 && now <= 53) {
+            city(player, plan, now);
             return;
         }
         if (now >= 43 && now <= 49) {
@@ -283,6 +288,24 @@ public final class ClientScene {
         } else {
             player.teleportTo(level, x + 0.5, ground + (now == 37 ? 1.5 : 6), z + 0.5, Set.of(), now == 37 ? 40 : 90, now == 37 ? 4 : 5);
         }
+    }
+
+    /** The nearest dwarven city: down the street, the throne, the statues, and from up under the roof. */
+    private static void city(ServerPlayer player, Plan plan, int now) {
+        int[] middle = plan.nearestCity(0, 0, 12);
+        Plan.Dwarven hall = middle == null ? null : plan.dwarves(middle[0], middle[2]).stream().filter(Plan.Dwarven::city).findFirst().orElse(null);
+        if (hall == null) {
+            LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
+            return;
+        }
+        LogUtils.getLogger().info("rhys_terrain: dwarven city at {} {} {}, {} by {}", hall.x(), hall.floor(), hall.z(), hall.longest() * 2, hall.wide() * 2);
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION));
+        int half = (int) (hall.longest() * 0.8);
+        int along = now == 50 ? -half + 24 : now == 51 ? half - 30 : now == 52 ? -half + 26 : -half + 34;
+        int across = now == 53 ? 12 : now == 50 ? 1 : 0;
+        int up = now == 53 ? 20 : now == 50 ? 2 : 5;
+        float turn = (hall.alongX() ? -90 : 0) + (now == 52 ? 180 : now == 53 ? (hall.alongX() ? -12 : 12) : 0);
+        player.teleportTo(player.serverLevel(), hall.x() + (hall.alongX() ? along : across) + 0.5, hall.floor() + up, hall.z() + (hall.alongX() ? across : along) + 0.5, Set.of(), turn, now == 53 ? 24 : 2);
     }
 
     private static final List<ResourceKey<Biome>> SEAS = List.of(SeaFeature.KELP, SeaFeature.SEAGRASS, SeaFeature.ROCKS, SeaFeature.CORAL, SeaFeature.DEEP, SeaFeature.CORAL, SeaFeature.CORAL);

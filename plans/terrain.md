@@ -70,6 +70,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Caves | Minecraft's own, and mostly dry. The ground is kept whole above them, on hillsides too, and there are no openings by water, roads or houses. About every 480 blocks a tunnel leads down from a dip with crumbled stones around it. Here and there a cave comes out through the side of a real cliff. |
 | Collapsed caves | Every 1,000 blocks or so the roof of a cave has fallen in. It's a wide hole with broken stones, and a slope you can walk down. |
 | The Deeps | From -64 to -128. Few but huge halls, mostly 20 to 35 tall and now and then over 40, with pillars, and lava at the lowest places. Each has a passage up to the ordinary caves. No water, and no deep dark. |
+| Dwarven halls | About one in four of the great halls has a ruin, and one in six a whole city: a street with pillars up to the roof, houses on both sides, two stone dwarves at one end and a throne at the other. Much of it has fallen down. There are chests, and skeletons in a few of the houses. |
 | Mega mountain caverns | Up to six inside each, with a way out through the mountainside |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
@@ -106,7 +107,7 @@ Everything can be found underground. The ground itself is the poorest, and both 
 
 - **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
 - **Farming:** biomes in the tag `rhys_farming:fertile` make crops grow 20% faster. Only the Riverlands are in it.
-- **Commands** for operators: `/terrain peak`, `waterfall`, `harbour` and `mega` find good places nearby.
+- **Commands** for operators: `/terrain peak`, `waterfall`, `harbour`, `mega` and `city` find good places nearby.
 - **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.
 
 ## Speed

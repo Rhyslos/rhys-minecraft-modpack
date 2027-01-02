@@ -216,6 +216,24 @@ public final class TerrainTests {
         helper.succeed();
     }
 
+    /** There are dwarven cities to find, they're large enough, and none of them is under the lava. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void dwarvenCitiesExist(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            int[] middle = plan.nearestCity(0, 0, 10);
+            helper.assertTrue(middle != null, "No dwarven city in " + seed);
+            Plan.Dwarven hall = plan.dwarves(middle[0], middle[2]).stream().filter(Plan.Dwarven::city).findFirst().orElse(null);
+            helper.assertTrue(hall != null && hall.longest() >= 78 && hall.wide() >= 44 && hall.floor() >= -115, "A dwarven city in " + seed + " is wrong: " + hall);
+            for (int along = -50; along <= 50; along += 5) {
+                int x = hall.x() + (hall.alongX() ? along : 0);
+                int z = hall.z() + (hall.alongX() ? 0 : along);
+                helper.assertTrue(plan.hall(plan.tile(x, z), x, hall.floor() + 5, z) < 0, "The street in a dwarven city in " + seed + " goes into the rock");
+            }
+        }
+        helper.succeed();
+    }
+
     /** Every trench is deep and wide enough, and lies where the sea around it is the right depth. */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void trenchesAreDeep(GameTestHelper helper) {
@@ -278,14 +296,15 @@ public final class TerrainTests {
     public static void seaAnimalsLive(GameTestHelper helper) {
         var level = helper.getLevel();
         // High up, where nothing from the other tests is in the way.
-        BlockPos corner = helper.absolutePos(new BlockPos(0, 90, 0));
-        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(17, 9, 17))) {
-            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 17 || pos.getZ() == corner.getZ() || pos.getZ() == corner.getZ() + 17 || pos.getY() == corner.getY();
+        // Inside one chunk, since the ones around it may be standing still.
+        BlockPos corner = new ChunkPos(helper.absolutePos(new BlockPos(3, 0, 3))).getBlockAt(0, helper.absolutePos(new BlockPos(0, 90, 0)).getY(), 0);
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(15, 9, 15))) {
+            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 15 || pos.getZ() == corner.getZ() || pos.getZ() == corner.getZ() + 15 || pos.getY() == corner.getY();
             level.setBlock(pos, (wall ? Blocks.GLASS : pos.getY() == corner.getY() + 9 ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
         }
         List<SeaAnimal> animals = Arrays.stream(Species.values()).map(species -> {
             SeaAnimal animal = ModSea.type(species).create(level);
-            animal.moveTo(corner.getX() + 4 + species.ordinal() % 5 * 2.4, corner.getY() + 3, corner.getZ() + 4 + species.ordinal() / 5 * 2.4, 0, 0);
+            animal.moveTo(corner.getX() + 4 + species.ordinal() % 5 * 2, corner.getY() + 3, corner.getZ() + 4 + species.ordinal() / 5 * 2, 0, 0);
             animal.setPersistenceRequired();
             level.addFreshEntity(animal);
             return animal;
@@ -301,7 +320,7 @@ public final class TerrainTests {
             long still = animals.stream().filter(animal -> animal.position().distanceTo(starts.get(animal)) < 0.3).count();
             helper.assertTrue(still < 7, still + " of them never moved");
             animals.forEach(SeaAnimal::discard);
-            BlockPos.betweenClosedStream(corner, corner.offset(17, 9, 17)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+            BlockPos.betweenClosedStream(corner, corner.offset(15, 9, 15)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
             helper.succeed();
         });
     }

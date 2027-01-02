@@ -13,13 +13,13 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 
-/** /terrain peak, waterfall, harbour and mega find places nearby, also where nobody has been. For operators. */
+/** /terrain peak, waterfall, harbour, mega and city find places nearby, also where nobody has been. For operators. */
 final class TerrainCommand {
     private TerrainCommand() {
     }
 
     private enum Kind {
-        PEAK, WATERFALL, HARBOUR, MEGA;
+        PEAK, WATERFALL, HARBOUR, MEGA, CITY;
 
         private final String key = name().toLowerCase(Locale.ROOT);
     }
@@ -45,6 +45,7 @@ final class TerrainCommand {
                 case WATERFALL -> waterfall(world.plan(), from);
                 case HARBOUR -> harbour(world.plan(), from);
                 case MEGA -> mega(world.plan(), from);
+                case CITY -> city(world.plan(), from);
             };
             source.getServer().execute(() -> {
                 if (found == null) {
@@ -75,6 +76,12 @@ final class TerrainCommand {
             }
         }
         return best;
+    }
+
+    /** The middle of the nearest dwarven city, far down. */
+    private static BlockPos city(Plan plan, BlockPos from) {
+        int[] found = plan.nearestCity(from.getX(), from.getZ(), 12);
+        return found == null ? null : new BlockPos(found[0], found[1] + 2, found[2]);
     }
 
     /** The top of the nearest mega mountain. */

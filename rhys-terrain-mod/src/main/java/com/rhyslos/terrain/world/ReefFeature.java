@@ -91,6 +91,11 @@ public class ReefFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+        if (random.nextInt(3) == 0) {
+            int x = chunk.getMinBlockX() + random.nextInt(16);
+            int z = chunk.getMinBlockZ() + random.nextInt(16);
+            placed |= plan.reef(x, z) < GARDEN && SeaFeature.anemone(level, x, plan.top(x, z), z, random);
+        }
         // A trench has floor in about 40 chunks, and should have 10 to 15 clams.
         if (random.nextInt(3) == 0) {
             for (int tries = 0; tries < 6; tries++) {
@@ -116,7 +121,7 @@ public class ReefFeature extends Feature<NoneFeatureConfiguration> {
         return CORALS[random.nextInt(4) == 0 ? random.nextInt(5) : (int) Math.floorMod(Mth.getSeed(x >> 3, 41, z >> 3) >> 16, 5L)];
     }
 
-    private static boolean coral(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int top, int z, RandomSource random, int tallest) {
+    static boolean coral(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int top, int z, RandomSource random, int tallest) {
         if (!level.getBlockState(pos.set(x, top + 1, z)).is(Blocks.WATER) || !level.getBlockState(pos.set(x, top, z)).blocksMotion()) {
             return false;
         }

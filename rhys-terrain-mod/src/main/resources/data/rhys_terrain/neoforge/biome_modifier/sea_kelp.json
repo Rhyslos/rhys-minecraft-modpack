@@ -1,0 +1,32 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "rhys_terrain:kelp_forest"
+  ],
+  "spawners": [
+    {
+      "type": "rhys_terrain:sea_bass",
+      "weight": 10,
+      "minCount": 2,
+      "maxCount": 5
+    },
+    {
+      "type": "rhys_terrain:seahorse",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "rhys_terrain:lobster",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "rhys_terrain:lions_mane_jellyfish",
+      "weight": 3,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

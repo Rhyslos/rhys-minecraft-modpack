@@ -105,6 +105,34 @@ def clam():
     return {'giant_clam': shell, 'giant_clam_rim': rim, 'giant_clam_inside': inside, 'giant_clam_mantle': mantle, 'giant_clam_pearl': pearl}
 
 
+def anemone():
+    rnd = random.Random(31)
+    base, arms = noise('c07ea0', .08, seed=31), Image.new('RGBA', (16, 16))
+    for x in range(1, 16, 2):
+        high, lean = rnd.randrange(8, 15), rnd.choice((-1, 0, 1))
+        for d in range(high):
+            at = x + (lean if d > high * .5 else 0)
+            colour = 'fbe3ee' if d > high - 3 else 'e6a8c4' if d > high * .5 else 'c07ea0'
+            for wide in range(2 if d < high * .4 else 1):
+                if 0 <= at + wide < 16:
+                    arms.putpixel((at + wide, 15 - d), mul(colour, rnd.uniform(.94, 1.05)) + (255,))
+    return base, arms
+
+
+def seafood():
+    """Raw and cooked, in the same shape."""
+    def fish(back, belly, mark, long=0):
+        return C().poly([(1 - long, 8), (5, 4), (10, 6), (14, 3), (14, 12), (10, 10), (5, 12)], belly).poly([(1 - long, 8), (5, 4), (10, 6), (14, 3), (12, 7), (5, 8)], back).line([(6, 5), (7, 8)], mark).line([(8, 5), (9, 8)], mark).dots([(3, 7)], '14161b')
+    def crab(shell, claw):
+        return C().line([(2, 13), (4, 9)], claw).line([(13, 13), (11, 9)], claw).line([(1, 10), (4, 8)], claw).line([(14, 10), (11, 8)], claw).oval(3, 5, 12, 12, shell).oval(0, 1, 5, 5, claw).oval(10, 1, 15, 5, claw).dots([(6, 5), (9, 5)], '17141a')
+    def lobster(shell, claw):
+        return C().line([(9, 9), (14, 14)], shell, 3).poly([(12, 15), (15, 12), (15, 15)], claw).oval(4, 4, 11, 11, shell).oval(0, 3, 4, 9, claw).oval(3, 0, 9, 4, claw).dots([(5, 6), (6, 5)], '12141f')
+    cuts = lambda a, b: C().poly([(1, 9), (5, 4), (13, 3), (15, 7), (11, 12), (4, 13)], a).line([(4, 10), (12, 5)], b).line([(6, 12), (13, 7)], b)
+    return dict(crab=crab('d9492c', 'ee6b46'), cooked_crab=crab('e8632a', 'ffa35e'), lobster=lobster('34539c', '4d74c4'), cooked_lobster=lobster('c9341f', 'e85a3a'),
+                mackerel=fish('2f8f9e', 'c4dbe0', '174a58'), cooked_mackerel=fish('a8743a', 'd9b072', '6b4522'), sea_bass=fish('7d8f92', 'eceee6', '55666b'), cooked_sea_bass=fish('b98a4a', 'e6cb92', '7d5526'),
+                tuna=cuts('b8323e', 'e07a80'), cooked_tuna=cuts('b07a52', '8a5636'))
+
+
 def golden_grass():
     im, rnd = Image.new('RGBA', (16, 16)), random.Random(23)
     for _ in range(15):
@@ -212,6 +240,10 @@ def terrain():
     save(T, 'block/willow_leaves', curtain())
     save(T, 'block/golden_grass', golden_grass())
     save(T, 'block/willow_sapling', C().rect(7, 8, 8, 15, WILLOW_BARK).oval(4, 1, 11, 7, WILLOW_LEAF).rect(3, 4, 4, 11, WILLOW_LEAF).rect(11, 4, 12, 12, WILLOW_LEAF).rect(6, 6, 6, 10, WILLOW_LEAF).image(outline=False))
+    for name, picture in zip(('sea_anemone', 'sea_anemone_tentacles'), anemone()):
+        save(T, f'block/{name}', picture)
+    for name, picture in seafood().items():
+        save(T, f'item/{name}', picture.image())
     for name, picture in clam().items():
         save(T, f'block/{name}', picture)
     save(T, 'block/fallen_maple_leaves', fallen())

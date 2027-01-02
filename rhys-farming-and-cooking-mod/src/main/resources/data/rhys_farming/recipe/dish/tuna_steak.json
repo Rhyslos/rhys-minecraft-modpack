@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_terrain"
+    }
+  ],
+  "type": "rhys_farming:dish",
+  "base": "pan",
+  "ingredients": [
+    {
+      "item": "rhys_terrain:tuna"
+    },
+    {
+      "item": "rhys_farming:garlic"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:tuna_steak",
+    "count": 1
+  }
+}

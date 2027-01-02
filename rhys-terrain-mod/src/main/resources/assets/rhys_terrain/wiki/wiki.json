@@ -68,7 +68,23 @@
       "title": "Plants and animals",
       "items": [
         "golden_grass",
-        "giant_clam"
+        "giant_clam",
+        "sea_anemone"
+      ]
+    },
+    {
+      "title": "From the sea",
+      "items": [
+        "crab",
+        "cooked_crab",
+        "lobster",
+        "cooked_lobster",
+        "mackerel",
+        "cooked_mackerel",
+        "sea_bass",
+        "cooked_sea_bass",
+        "tuna",
+        "cooked_tuna"
       ]
     }
   ],
@@ -89,7 +105,13 @@
     "willow_leaves": "Cut them from a willow with shears.",
     "stripped_willow_log": "Use an axe on a willow log.",
     "golden_grass": "Cut it with shears in the Lowlands, where it stands in tufts.",
-    "giant_clam": "They lie at the bottom of reef trenches, ten or so in each. A pickaxe with Silk Touch brings one home."
+    "giant_clam": "They lie at the bottom of reef trenches, ten or so in each. A pickaxe with Silk Touch brings one home.",
+    "sea_anemone": "They grow in coral gardens and reef trenches, and always have clownfish in them.",
+    "crab": "Crabs walk sideways along beaches and on sand, seagrass and rocks under water.",
+    "lobster": "They hide between the rocks of a rocky reef.",
+    "mackerel": "Large shoals of them swim almost everywhere in the sea.",
+    "sea_bass": "Mostly in kelp forests and between rocks.",
+    "tuna": "A few of them together, out at sea. They're fast."
   },
   "use": {
     "yew_log": "A tough and springy wood, good for bows.",

@@ -373,6 +373,12 @@ public final class Plan {
         return land.reefIn(x, z);
     }
 
+    /** What kind of sea floor there is here. Sand on land. */
+    public Seas.Area sea(int x, int z) {
+        Seas.Patch patch = land.place(x, z).sea;
+        return patch == null ? Seas.Area.SAND : patch.area();
+    }
+
     /** How much this is the deepest part of the sea, from 0 to 1. */
     public double abyss(int x, int z) {
         return land.place(x, z).abyss;

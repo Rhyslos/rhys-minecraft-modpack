@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_terrain"
+    }
+  ],
+  "type": "rhys_farming:dish",
+  "base": "pot",
+  "ingredients": [
+    {
+      "item": "rhys_terrain:crab"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:crab_soup",
+    "count": 1
+  }
+}

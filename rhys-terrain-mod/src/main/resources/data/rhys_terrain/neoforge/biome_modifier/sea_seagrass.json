@@ -1,0 +1,20 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "rhys_terrain:seagrass_meadow"
+  ],
+  "spawners": [
+    {
+      "type": "rhys_terrain:seahorse",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "rhys_terrain:lobster",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

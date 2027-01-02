@@ -42,6 +42,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Mountain walls | Ledges and cracks, layers of stone, andesite and tuff, and loose stones at the bottom |
 | Lakes | Out in the open land, with bays and now and then an island. Sand along parts of the shore. |
 | Swamps | In low land, on about 3% of the land |
+| Sea floor | Areas 150 to 400 blocks across, each with its own colour in the water: seagrass meadows (6 to 22 deep), coral gardens (8 to 26, only where it's warm), rocky reefs with arches (13 to 46), kelp forests (16 to 42), and open sand between them |
 | Seas | Drop off quickly from the shore, and are about 25 blocks deep in most places and 50 far out. Beside a beach you can swim after a few steps. |
 | Ocean monuments | Stand on the sea floor, however deep it is |
 | Coasts | Sand, grass down to the water, bare rock, or cliffs up to about 35 blocks high with pillars of rock in the sea below |
@@ -74,6 +75,23 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Village houses | Stand on stone when the ground slopes away under them |
 | Villages by the water | Some villages look for a calm coast or a large lake, so there's room for a harbour. The coast isn't changed for it. See the [Villagers plan](villagers.md). |
 
+
+### Sea animals
+
+21 kinds, drawn from the mockups Rhy approved, and none of them is dangerous. They share Minecraft's own limits for animals in water, so there are never more to keep track of than before. They steer without searching for paths, so each one costs very little.
+
+| Where | Who |
+| --- | --- |
+| Almost everywhere | Mackerel in large shoals, sea bass, moon jellyfish, and now and then tuna, a manta ray or a lemon shark |
+| Sand and seagrass | Stingrays that lie still on the bottom, crabs, seahorses |
+| Coral gardens | Clownfish in anemones, blue tangs, butterflyfish in pairs, emperor angelfish, moorish idols, mandarin fish, royal grammas, pink jellyfish |
+| Rocky reefs | Lobsters, crabs, lemon sharks |
+| Kelp forests | Sea bass, seahorses, lion's mane jellyfish |
+| The deep | Lanternfish, jellyfish and tuna, around warm vents with bubbles you can breathe |
+| Reef trenches | Most of the reef fish, lanternfish and reef rays, which glow |
+| Beaches | Crabs |
+
+Crab, lobster, mackerel, sea bass and tuna can be eaten, and fishers sell them. With the [Farming and Cooking mod](farming-and-cooking.md) they also become crab soup, lobster dinner and tuna steak.
 
 ### Ore
 

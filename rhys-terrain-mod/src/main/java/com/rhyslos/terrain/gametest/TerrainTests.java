@@ -7,6 +7,9 @@ import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.registry.GiantClamBlock;
 import com.rhyslos.terrain.registry.ModBlocks;
+import com.rhyslos.terrain.sea.ModSea;
+import com.rhyslos.terrain.sea.SeaAnimal;
+import com.rhyslos.terrain.sea.Species;
 import com.rhyslos.terrain.trees.TreeShape;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
@@ -266,6 +269,39 @@ public final class TerrainTests {
             helper.assertBlockProperty(spot, GiantClamBlock.SHELL, GiantClamBlock.Shell.CLOSED);
             helper.assertItemEntityPresent(Items.ENDER_PEARL, spot, 3);
             helper.killAllEntities();
+            helper.succeed();
+        });
+    }
+
+    /** Every animal swims around in a tank without getting out of it, hurt or stuck in the wall. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void seaAnimalsLive(GameTestHelper helper) {
+        var level = helper.getLevel();
+        // High up, where nothing from the other tests is in the way.
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 90, 0));
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(17, 9, 17))) {
+            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 17 || pos.getZ() == corner.getZ() || pos.getZ() == corner.getZ() + 17 || pos.getY() == corner.getY();
+            level.setBlock(pos, (wall ? Blocks.GLASS : pos.getY() == corner.getY() + 9 ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
+        }
+        List<SeaAnimal> animals = Arrays.stream(Species.values()).map(species -> {
+            SeaAnimal animal = ModSea.type(species).create(level);
+            animal.moveTo(corner.getX() + 4 + species.ordinal() % 5 * 2.4, corner.getY() + 3, corner.getZ() + 4 + species.ordinal() / 5 * 2.4, 0, 0);
+            animal.setPersistenceRequired();
+            level.addFreshEntity(animal);
+            return animal;
+        }).toList();
+        Map<SeaAnimal, net.minecraft.world.phys.Vec3> starts = new java.util.HashMap<>();
+        animals.forEach(animal -> starts.put(animal, animal.position()));
+        helper.runAfterDelay(300, () -> {
+            for (SeaAnimal animal : animals) {
+                String name = animal.species().id();
+                helper.assertTrue(animal.isAlive() && animal.getHealth() == animal.getMaxHealth(), name + " was hurt");
+                helper.assertTrue(animal.isInWater(), name + " got out of the water, to " + animal.position().subtract(corner.getCenter()));
+            }
+            long still = animals.stream().filter(animal -> animal.position().distanceTo(starts.get(animal)) < 0.3).count();
+            helper.assertTrue(still < 7, still + " of them never moved");
+            animals.forEach(SeaAnimal::discard);
+            BlockPos.betweenClosedStream(corner, corner.offset(17, 9, 17)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
             helper.succeed();
         });
     }

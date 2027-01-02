@@ -218,7 +218,9 @@ def farming():
         roast_dinner=plate().oval(3, 4, 10, 10, 'a5622e').rect(10, 6, 12, 7, 'f2ead2').dots([(4, 11), (6, 11), (9, 11)], 'e8862a').dots([(11, 10), (12, 9)], '5b9438'),
         plain_mash=bowl('b8a478', [(6, 6), (9, 7)], '9a865c'),
     )
-    assert len(dishes) == 20
+    dishes.update(crab_soup=bowl('e8a05a', [(5, 6), (9, 6), (7, 7)], 'd9492c'), lobster_dinner=plate().oval(3, 5, 10, 10, 'c9341f').oval(9, 4, 12, 7, 'e85a3a').dots([(5, 11), (7, 11)], 'e0bf6a').dots([(10, 10), (11, 9)], '5b9438'),
+                  tuna_steak=plate().poly([(3, 8), (6, 5), (12, 5), (13, 8), (9, 11), (4, 11)], 'a5623e').line([(5, 9), (11, 6)], '6b3a22').line([(7, 10), (12, 7)], '6b3a22'))
+    assert len(dishes) == 23
     for n, im in dishes.items():
         save(F, f'item/{n}', im.image())
     shelf = over(planks('8a6236', 4, 11), C().rect(1, 1, 14, 6, '3b2816').rect(1, 9, 14, 14, '3b2816').rect(2, 3, 4, 6, 'a9654a').rect(6, 4, 9, 6, 'e9e2d0').rect(11, 3, 13, 6, '5f9a3c').oval(3, 10, 7, 14, 'c98f45').rect(10, 11, 12, 14, 'd8352a'))

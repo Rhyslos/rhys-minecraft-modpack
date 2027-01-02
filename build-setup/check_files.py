@@ -151,6 +151,12 @@ for mod, folder in MODS.items():
                 problem(f'{mod} block {f.stem}', f'the model {name} is missing')
     for f in files(assets, 'particles/*.json'):
         used |= {'particle/' + name.split(':')[1] for _, name in strings(json.loads(f.read_text()))}
+    for f in files(assets, 'sea/*.json'):
+        # The animals in the sea, which aren't ordinary models.
+        name = json.loads(f.read_text())['texture'].split(':')[1]
+        used.add(name)
+        if name not in pictures:
+            problem(f'{mod} animal {f.stem}', f'the picture {name} is missing')
     for name in sorted(set(pictures) - used):
         # Pictures that the code uses by name, sometimes put together from pieces.
         last = name.split('/')[-1]

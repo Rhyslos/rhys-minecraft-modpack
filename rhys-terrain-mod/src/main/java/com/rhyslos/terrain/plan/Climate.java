@@ -155,6 +155,11 @@ public final class Climate {
         return plan.isSnowCap(x, z);
     }
 
+    /** What kind of sea floor there is, or sand on land and close to it. */
+    public Seas.Area sea(int x, int z) {
+        return plan.inland(x, z) > -0.03 ? Seas.Area.SAND : plan.sea(x, z);
+    }
+
     public boolean isTrench(int x, int z) {
         return plan.inland(x, z) < -0.2 && plan.reef(x, z) < Trenches.GARDEN;
     }

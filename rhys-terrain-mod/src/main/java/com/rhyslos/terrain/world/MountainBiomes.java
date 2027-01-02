@@ -1,8 +1,10 @@
 package com.rhyslos.terrain.world;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.rhyslos.terrain.Terrain;
+import com.rhyslos.terrain.plan.Seas;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -34,7 +37,8 @@ public final class MountainBiomes extends BiomeSource {
             Biome.CODEC.fieldOf("cold_trench").forGetter(source -> source.coldTrench),
             Biome.CODEC.fieldOf("lukewarm_trench").forGetter(source -> source.lukewarmTrench),
             Biome.CODEC.fieldOf("warm_trench").forGetter(source -> source.warmTrench),
-            Biome.CODEC.fieldOf("riverlands").forGetter(source -> source.riverlands)
+            Biome.CODEC.fieldOf("riverlands").forGetter(source -> source.riverlands),
+            Codec.unboundedMap(Codec.STRING, Biome.CODEC).fieldOf("sea").forGetter(source -> source.sea)
     ).apply(instance, MountainBiomes::new));
 
     public static final ResourceKey<Biome> MIXED = ResourceKey.create(Registries.BIOME, Terrain.id("mixed_forest"));
@@ -59,10 +63,12 @@ public final class MountainBiomes extends BiomeSource {
     private final Holder<Biome> lukewarmTrench;
     private final Holder<Biome> warmTrench;
     private final Holder<Biome> riverlands;
+    /** One for each kind of sea floor that isn't just sand, by its name in Seas.Area. */
+    private final Map<String, Holder<Biome>> sea;
     private volatile Holder<Biome> plains;
 
     public MountainBiomes(BiomeSource base, Holder<Biome> mixed, Holder<Biome> spruce, Holder<Biome> snowy, Holder<Biome> maple, Holder<Biome> lowlands, Holder<Biome> trench, Holder<Biome> coldTrench,
-                          Holder<Biome> lukewarmTrench, Holder<Biome> warmTrench, Holder<Biome> riverlands) {
+                          Holder<Biome> lukewarmTrench, Holder<Biome> warmTrench, Holder<Biome> riverlands, Map<String, Holder<Biome>> sea) {
         this.base = base;
         this.mixed = mixed;
         this.spruce = spruce;
@@ -74,6 +80,7 @@ public final class MountainBiomes extends BiomeSource {
         this.lukewarmTrench = lukewarmTrench;
         this.warmTrench = warmTrench;
         this.riverlands = riverlands;
+        this.sea = Map.copyOf(sea);
     }
 
     @Override
@@ -83,7 +90,7 @@ public final class MountainBiomes extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(base.possibleBiomes().stream(), Stream.of(mixed, spruce, snowy, maple, lowlands, trench, coldTrench, lukewarmTrench, warmTrench, riverlands)).distinct();
+        return Stream.concat(Stream.concat(base.possibleBiomes().stream(), sea.values().stream()), Stream.of(mixed, spruce, snowy, maple, lowlands, trench, coldTrench, lukewarmTrench, warmTrench, riverlands)).distinct();
     }
 
     /** What was decided for the 16 columns in one chunk. It's the same all the way up, apart from biomes in caves. */
@@ -107,6 +114,8 @@ public final class MountainBiomes extends BiomeSource {
     private static final int TOPS = 9;
     private static final int STREAMS = 10;
     private static final int PLAINS = 11;
+    /** And then one for each in Seas.Area. */
+    private static final int SEAS = 20;
 
     /** Belongs to one world, and starts again when there's another one. */
     private record Known(WorldPlan world, Map<Long, Columns> chunks) {
@@ -157,6 +166,7 @@ public final class MountainBiomes extends BiomeSource {
                 case TOPS -> top();
                 case STREAMS -> riverlands;
                 case PLAINS -> plains();
+                case SEAS + 1, SEAS + 2, SEAS + 3, SEAS + 4, SEAS + 5 -> sea(Seas.Area.values()[choice - SEAS], ordinary);
                 case SPRUCES -> spruce;
                 case MIXES -> mixed;
                 default -> ordinary.is(Biomes.SAVANNA) && world.climate().isMild(QuartPos.toBlock(x), QuartPos.toBlock(z)) ? plains() : ordinary;
@@ -177,6 +187,17 @@ public final class MountainBiomes extends BiomeSource {
         return found;
     }
 
+    private Holder<Biome> sea(Seas.Area area, Holder<Biome> ordinary) {
+        boolean frozen = ordinary.is(Biomes.FROZEN_OCEAN) || ordinary.is(Biomes.DEEP_FROZEN_OCEAN);
+        // Ice stays ice, unless it's so deep that nobody sees it.
+        if (!ordinary.is(BiomeTags.IS_OCEAN) || frozen) {
+            return ordinary;
+        }
+        boolean warm = ordinary.is(Biomes.WARM_OCEAN) || ordinary.is(Biomes.LUKEWARM_OCEAN) || ordinary.is(Biomes.DEEP_LUKEWARM_OCEAN);
+        // Coral gardens only grow where it's warm.
+        return sea.getOrDefault((area == Seas.Area.CORAL && !warm ? Seas.Area.SEAGRASS : area).name().toLowerCase(Locale.ROOT), ordinary);
+    }
+
     private Holder<Biome> plains() {
         Holder<Biome> found = plains;
         if (found == null) {
@@ -195,6 +216,10 @@ public final class MountainBiomes extends BiomeSource {
         int blockZ = QuartPos.toBlock(z);
         if (world.climate().isTrench(blockX, blockZ)) {
             return TRENCHES;
+        }
+        Seas.Area area = world.climate().sea(blockX, blockZ);
+        if (area != Seas.Area.SAND) {
+            return SEAS + area.ordinal();
         }
         boolean streams = world.climate().isRiverlands(blockX, blockZ);
         if (streams || world.climate().isPlains(blockX, blockZ)) {

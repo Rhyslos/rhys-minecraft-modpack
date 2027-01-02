@@ -20,7 +20,14 @@
           "cold_trench": "rhys_terrain:reef_trench_cold",
           "lukewarm_trench": "rhys_terrain:reef_trench_lukewarm",
           "warm_trench": "rhys_terrain:reef_trench_warm",
-          "riverlands": "rhys_terrain:riverlands"
+          "riverlands": "rhys_terrain:riverlands",
+          "sea": {
+            "kelp": "rhys_terrain:kelp_forest",
+            "seagrass": "rhys_terrain:seagrass_meadow",
+            "rocks": "rhys_terrain:rocky_reef",
+            "coral": "rhys_terrain:coral_garden",
+            "deep": "rhys_terrain:the_deep"
+          }
         }
       }
     },

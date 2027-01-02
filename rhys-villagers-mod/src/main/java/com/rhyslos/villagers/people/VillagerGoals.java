@@ -4,9 +4,11 @@ import com.mojang.datafixers.util.Pair;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Village;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -67,6 +70,7 @@ final class VillagerGoals {
         goals.addGoal(6, new GoTo(villager, 1.0, 2, v -> workplace(v, Kind.CHURCH), v -> v.getHealth() < v.getMaxHealth() * 0.6F && v.job() != Job.PRIEST && v.village() != null && v.village().has(Job.PRIEST)));
         goals.addGoal(7, new Sleep(villager));
         goals.addGoal(8, new TendField(villager));
+        goals.addGoal(8, new Fish(villager));
         goals.addGoal(9, new GoTo(villager, 0.8, 5, VillagerGoals::whereToBe, v -> v.getRandom().nextInt(60) == 0));
         goals.addGoal(9, new RandomStrollGoal(villager, 0.7, 160) {
             @Override
@@ -109,6 +113,10 @@ final class VillagerGoals {
         if (time > 9500 && time < 13000) {
             BlockPos tavern = village.placeFor(Kind.TAVERN);
             return tavern == null || villager.getRandom().nextBoolean() ? village.center() : tavern;
+        }
+        // Out on the pier while the fish bite, and then back to sell the catch.
+        if (villager.job() == Job.FISHER && time < 5500 && village.hasBuilding(Kind.PIER)) {
+            return village.placeFor(Kind.PIER);
         }
         return villager.job().building == null ? village.center() : village.placeFor(villager.job().building);
     }
@@ -263,6 +271,66 @@ final class VillagerGoals {
         public void stop() {
             if (villager.isSleeping()) {
                 villager.stopSleeping();
+            }
+        }
+    }
+
+    /** Stands at the end of the pier and looks out over the water, and now and then there's a fish. */
+    private static class Fish extends Goal {
+        private final RhyVillager villager;
+        private BlockPos water;
+        private int left;
+
+        Fish(RhyVillager villager) {
+            this.villager = villager;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            Village village = villager.job() == Job.FISHER && villager.getRandom().nextInt(20) == 0 ? villager.village() : null;
+            if (village == null || villager.isTalking() || villager.followed() != null || villager.level().getDayTime() % 24000 > 9500 || !village.hasBuilding(Kind.PIER) || !villager.blockPosition().closerThan(village.placeFor(Kind.PIER), 5)) {
+                return false;
+            }
+            for (int i = 0; i < 12; i++) {
+                BlockPos spot = villager.blockPosition().offset(villager.getRandom().nextInt(13) - 6, -2, villager.getRandom().nextInt(13) - 6);
+                if (villager.level().getBlockState(spot).is(Blocks.WATER) && villager.level().getBlockState(spot.above()).isAir()) {
+                    water = spot;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return left > 0 && !villager.isTalking() && villager.hurtTime == 0;
+        }
+
+        @Override
+        public void start() {
+            left = 400;
+            villager.getNavigation().stop();
+            villager.swing(InteractionHand.MAIN_HAND);
+            villager.playSound(SoundEvents.FISHING_BOBBER_THROW, 0.4F, 0.5F);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            left--;
+            villager.getLookControl().setLookAt(water.getX() + 0.5, water.getY(), water.getZ() + 0.5);
+            if (villager.level() instanceof ServerLevel level && left % 20 == 0) {
+                level.sendParticles(ParticleTypes.FISHING, water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, left == 20 ? 12 : 2, 0.2, 0, 0.2, 0.02);
+            }
+            if (left == 20) {
+                villager.swing(InteractionHand.MAIN_HAND);
+                villager.level().playSound(null, water, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.3F, 1);
+                villager.addSupplies(villager.getRandom().nextInt(4) == 0 ? 1 : 0);
             }
         }
     }

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "rhys_terrain:block/maple_slab"
+    },
+    "type=double": {
+      "model": "rhys_terrain:block/maple_planks"
+    },
+    "type=top": {
+      "model": "rhys_terrain:block/maple_slab_top"
+    }
+  }
+}

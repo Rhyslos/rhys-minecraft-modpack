@@ -20,7 +20,7 @@ import java.util.UUID;
 /** One world in an atlas. Every change gets a higher number, so a player's game only has to be told what's new. */
 public final class DimensionMap {
     /** Drawn from hearsay, and replaced when someone goes there. */
-    private static final int SKETCHED = 128;
+    public static final int SKETCHED = 128;
 
     /** The number of the change in the upper three bytes, and the tile in the last one. */
     private final Long2IntOpenHashMap tiles = new Long2IntOpenHashMap();
@@ -119,20 +119,28 @@ public final class DimensionMap {
 
     /** Copies everything from another map that isn't here yet. */
     public boolean add(DimensionMap other) {
-        boolean tiles = addTiles(other, 0);
+        boolean tiles = addTiles(other, other.changedSince(0), false);
         return addMarks(other) || tiles;
     }
 
-    /** @param since only looks at what changed after this in the other map */
-    public boolean addTiles(DimensionMap other, int since) {
+    /** Where something has changed after a change. */
+    public long[] changedSince(int since) {
+        return tiles.long2IntEntrySet().stream().filter(entry -> entry.getIntValue() >>> 8 > since).mapToLong(Long2IntMap.Entry::getLongKey).toArray();
+    }
+
+    /**
+     * @param positions the only places to look at in the other map
+     * @param onlySeen  leaves out what the other map only has from hearsay
+     */
+    public boolean addTiles(DimensionMap other, long[] positions, boolean onlySeen) {
         boolean changed = false;
-        for (Long2IntMap.Entry entry : other.tiles.long2IntEntrySet()) {
-            if (entry.getIntValue() >>> 8 <= since) {
+        for (long position : positions) {
+            ChunkPos pos = new ChunkPos(position);
+            if (onlySeen && !other.isSeen(pos)) {
                 continue;
             }
-            ChunkPos pos = new ChunkPos(entry.getLongKey());
             if (!isSeen(pos)) {
-                changed |= draw(pos, MapTile.of(entry.getIntValue() & 127), other.roads(pos), (entry.getIntValue() & SKETCHED) != 0);
+                changed |= draw(pos, other.tile(pos), other.roads(pos), !other.isSeen(pos));
             } else if (roads(pos).length == 0) {
                 changed |= drawRoad(pos, other.roads(pos));
             }
@@ -160,7 +168,7 @@ public final class DimensionMap {
     }
 
     /**
-     * Only the marks players chose to share, for parties that don't share the rest. If someone stops sharing a mark,
+     * Only the marks players chose to share. If someone stops sharing a mark,
      * the others keep the one they have, and it doesn't come back changed.
      */
     public boolean addSharedMarks(DimensionMap other) {
@@ -185,6 +193,26 @@ public final class DimensionMap {
         return changed;
     }
 
+    /** Villages and other places, but nothing that players have marked themselves. */
+    public boolean addPlaces(DimensionMap other) {
+        boolean changed = false;
+        for (Mark mark : other.marks.values()) {
+            Mark mine = marks.get(mark.key());
+            if (!mark.isOwn() && (mine == null || mine.edits() < mark.edits())) {
+                marks.put(mark.key(), mark);
+                changed = true;
+            }
+        }
+        if (changed) {
+            markChanges++;
+        }
+        return changed;
+    }
+
+    public boolean hasPlaces() {
+        return marks.values().stream().anyMatch(mark -> !mark.isOwn());
+    }
+
     public boolean hasSharedMarks() {
         return marks.values().stream().anyMatch(Mark::shared);
     }
@@ -193,13 +221,16 @@ public final class DimensionMap {
     public void newerThan(int since, TileOutput output) {
         for (Long2IntMap.Entry entry : tiles.long2IntEntrySet()) {
             if (entry.getIntValue() >>> 8 > since) {
-                output.accept(entry.getLongKey(), (byte) (entry.getIntValue() & 127), roads.get(entry.getLongKey()));
+                output.accept(entry.getLongKey(), (byte) entry.getIntValue(), roads.get(entry.getLongKey()));
             }
         }
     }
 
     public interface TileOutput {
-        /** @param road null when there's none */
+        /**
+         * @param tile the number of the tile, and {@link #SKETCHED} if nobody has been there
+         * @param road null when there's none
+         */
         void accept(long pos, byte tile, int[] road);
     }
 

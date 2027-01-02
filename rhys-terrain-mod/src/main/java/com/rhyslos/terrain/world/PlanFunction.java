@@ -17,22 +17,29 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
 
     public enum Ask implements StringRepresentable {
         /** Above zero in the ground, and below it in the air. */
-        GROUND("ground"),
+        GROUND("ground", -4, 4),
         /** The same for the lowest land nearby. */
-        LOWEST("lowest"),
-        /** One where no cave may open, right under rivers and lakes. */
-        GUARD("guard"),
+        LOWEST("lowest", -4, 4),
+        /** Below zero in the tunnels that lead down to the caves. */
+        TUNNEL("tunnel", -3, 4),
+        /** One where no cave may open. See Plan.holds. */
+        GUARD("guard", -1, 1),
         /** Zero at the surface, and more the further down. Cave biomes need this. */
-        DEPTH("depth"),
-        CONTINENTS("continents"),
-        EROSION("erosion"),
-        RIDGES("ridges");
+        DEPTH("depth", -6, 6),
+        CONTINENTS("continents", -1, 1),
+        EROSION("erosion", -1, 1),
+        RIDGES("ridges", -1, 1);
 
         static final Codec<Ask> CODEC = StringRepresentable.fromEnum(Ask::values);
         private final String name;
+        /** Minecraft skips whatever can't change the answer, and with these it can skip all the caves in the sky. */
+        private final double least;
+        private final double most;
 
-        Ask(String name) {
+        Ask(String name, double least, double most) {
             this.name = name;
+            this.least = least;
+            this.most = most;
         }
 
         @Override
@@ -45,29 +52,9 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
     public static final double SKY = -4;
     private static final int HIGH = 14;
 
-    /** The same column is asked about for every block in it, so the last piece of the plan is remembered. */
-    private static final class Last {
-        private Plan plan;
-        private int x;
-        private int z;
-        private Tile tile;
-    }
-
-    private static final ThreadLocal<Last> LAST = ThreadLocal.withInitial(Last::new);
-
-    private static double height(Plan plan, int x, int z) {
-        if (Landscape.isBeforeRoads()) {
-            return plan.height(x, z);
-        }
-        Last last = LAST.get();
-        if (last.plan != plan || last.x != x >> 6 || last.z != z >> 6 || last.tile == null) {
-            last.tile = plan.finished(x, z);
-            // Before the roads are ready the answer can still change.
-            last.plan = plan.isSettled() ? plan : null;
-            last.x = x >> 6;
-            last.z = z >> 6;
-        }
-        return last.tile.height(x, z);
+    /** The land with roads, or without them while they're still being planned. */
+    private static Tile land(Plan plan, int x, int z) {
+        return Landscape.isBeforeRoads() ? plan.tile(x, z) : plan.finished(x, z);
     }
 
     @Override
@@ -81,17 +68,21 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
         Plan plan = world.plan();
         return switch (ask) {
             case GROUND -> {
-                double under = height(plan, x, z) + 0.5 - at.blockY();
+                double under = land(plan, x, z).height(x, z) + 0.5 - at.blockY();
                 yield under < -HIGH ? SKY : Math.min(under / 12, 4);
             }
+            // Never through a road.
+            case TUNNEL -> {
+                Tile tile = land(plan, x, z);
+                double out = plan.tunnel(tile, x, at.blockY(), z);
+                yield out > 6 || tile.road(x, z) < 7 ? 4 : Math.max(out / 3, -3);
+            }
             // A road can be cut a little further down.
-            case LOWEST -> Mth.clamp((plan.lowest(x, z) - 8 - at.blockY()) / 12, -4, 4);
+            case LOWEST -> Mth.clamp((plan.lowestForWater(x, z) - at.blockY()) / 12, -4, 4);
             case GUARD -> {
-                if (plan.water(x, z) == Tile.DRY && plan.shore(x, z) > 6) {
-                    yield -1;
-                }
-                double under = height(plan, x, z) + 0.5 - at.blockY();
-                yield under > 0 && under < 9 ? 1 : -1;
+                Tile tile = land(plan, x, z);
+                double under = tile.height(x, z) + 0.5 - at.blockY();
+                yield under > 0 && under < 15 && under < plan.whole(tile, x, z) ? 1 : -1;
             }
             case DEPTH -> (plan.height(x, z) - at.blockY()) / 128;
             case CONTINENTS -> world.climate().continents(x, z);
@@ -102,12 +93,12 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
 
     @Override
     public double minValue() {
-        return -6;
+        return ask.least;
     }
 
     @Override
     public double maxValue() {
-        return 6;
+        return ask.most;
     }
 
     @Override

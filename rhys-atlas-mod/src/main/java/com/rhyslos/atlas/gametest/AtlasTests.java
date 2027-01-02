@@ -72,6 +72,48 @@ public class AtlasTests {
         helper.succeed();
     }
 
+    /** You never have to walk somewhere twice because the book was at home, or because you lost it. */
+    @GameTest(template = "empty")
+    public static void youRememberWithoutABook(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        ChunkPos here = player.chunkPosition();
+        ChunkPos far = new ChunkPos(here.x + 90, here.z);
+        ResourceLocation nether = ResourceLocation.withDefaultNamespace("the_nether");
+        Surveying.survey(player);
+        helper.assertTrue(AtlasStore.books(player).isEmpty() && AtlasStore.memory(player).in(player.level().dimension().location()).isSeen(here), "Nothing was remembered");
+        AtlasStore.memory(player).in(player.level().dimension().location()).draw(far, MapTile.SWAMP, new int[]{7}, false);
+        AtlasStore.memory(player).in(nether).draw(far, MapTile.WARPED, new int[0], false);
+
+        ItemStack first = give(player);
+        Surveying.survey(player);
+        helper.assertTrue(map(player, first).isSeen(here) && map(player, first).tile(far) == MapTile.SWAMP && map(player, first).roads(far).length == 1
+                && AtlasStore.map(player.server, AtlasItem.id(first)).in(nether).tile(far) == MapTile.WARPED, "The first book is missing something");
+
+        // Notes belong to the book, and so does what someone else has drawn in it.
+        map(player, first).mark(new Mark(DimensionMap.newKey(), "house", "Home", 3, 4));
+        map(player, first).draw(new ChunkPos(here.x, here.z + 90), MapTile.DESERT, new int[0], true);
+        Surveying.survey(player);
+        player.getInventory().clearContent();
+        Surveying.survey(player);
+        ItemStack second = give(player);
+        Surveying.survey(player);
+        helper.assertTrue(map(player, second).isSeen(here) && map(player, second).isSeen(far), "Losing the book lost the land");
+        helper.assertTrue(map(player, second).marks().values().stream().noneMatch(Mark::isOwn) && map(player, second).tile(new ChunkPos(here.x, here.z + 90)) == MapTile.EMPTY, "Remembered something that was only in the book");
+        helper.succeed();
+    }
+
+    /** Land you've only heard about still counts as unknown on the map, so the player's game has to know the difference. */
+    @GameTest(template = "empty")
+    public static void hearsayLooksDifferent(GameTestHelper helper) {
+        DimensionMap map = new DimensionMap();
+        map.draw(new ChunkPos(1, 1), MapTile.DESERT, new int[0], true);
+        byte heard = Surveying.newTiles(UUID.randomUUID(), ResourceLocation.withDefaultNamespace("overworld"), map, 0).getFirst().tiles()[0];
+        map.draw(new ChunkPos(1, 1), MapTile.DESERT, new int[0], false);
+        byte seen = Surveying.newTiles(UUID.randomUUID(), ResourceLocation.withDefaultNamespace("overworld"), map, 0).getFirst().tiles()[0];
+        helper.assertTrue(heard < 0 && (heard & 127) == MapTile.DESERT.ordinal() && seen == MapTile.DESERT.ordinal(), "Sent " + heard + " and " + seen);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void recipeWorks(GameTestHelper helper) {
         helper.assertTrue(TestHelp.hasRecipe(helper, Atlas.id("atlas")), "No recipe");
@@ -266,8 +308,12 @@ public class AtlasTests {
         mine.draw(new ChunkPos(1, 1), MapTile.FOREST, new int[]{9}, false);
         theirs.draw(new ChunkPos(2, 2), MapTile.DESERT, new int[0], false);
         String home = DimensionMap.newKey();
-        mine.mark(new Mark(home, "house", "Home", 1, 1));
+        mine.mark(new Mark(home, "house", "Home", 1, 1).withShared(true));
+        String secret = DimensionMap.newKey();
+        mine.mark(new Mark(secret, "chest", "My secret", 2, 2));
+        mine.mark(new Mark("village Testham", "village", "Testham", 3, 3));
         MapSharing.share(me.server, party, true);
+        helper.assertTrue(theirs.marks().containsKey("village Testham") && !theirs.marks().containsKey(secret), "They got " + theirs.marks());
         helper.assertTrue(theirs.tile(new ChunkPos(1, 1)) == MapTile.FOREST && theirs.roads(new ChunkPos(1, 1)).length == 1 && mine.tile(new ChunkPos(2, 2)) == MapTile.DESERT && theirs.marks().containsKey(home), "Not shared");
         // When nothing happens, nothing is sent back and forth.
         MapSharing.share(me.server, party, true);
@@ -276,16 +322,16 @@ public class AtlasTests {
         MapSharing.share(me.server, party, true);
         helper.assertTrue(changes == mine.changes() + theirs.changes() + mine.markChanges() + theirs.markChanges(), "They never stop telling each other");
 
-        theirs.mark(new Mark(home, "heart", "Our home", 1, 1));
+        theirs.mark(new Mark(home, "heart", "Our home", 1, 1).withShared(true));
         MapSharing.share(me.server, party, true);
         helper.assertTrue(mine.marks().get(home).name().equals("Our home"), "The change didn't arrive");
-        mine.mark(new Mark(home, "house", "Home", 1, 1));
+        mine.mark(new Mark(home, "house", "Home", 1, 1).withShared(true));
         MapSharing.share(me.server, party, true);
         helper.assertTrue(theirs.marks().get(home).name().equals("Home"), "Changing it back didn't work");
         mine.unmark(home);
         MapSharing.share(me.server, party, true);
         MapSharing.share(me.server, party, true);
-        helper.assertTrue(mine.marks().isEmpty() && theirs.marks().isEmpty(), "The mark came back");
+        helper.assertTrue(!mine.marks().containsKey(home) && !theirs.marks().containsKey(home), "The mark came back");
 
         // After leaving, everyone keeps what they have, but gets nothing new.
         MapSharing.share(me.server, List.of(me), true);
@@ -295,7 +341,59 @@ public class AtlasTests {
         helper.succeed();
     }
 
-    /** With the normal setting, a party only gets the marks someone chose to share. */
+    /** The one without a book still finds things for the others, and remembers what they find. */
+    @GameTest(template = "empty")
+    public static void partiesShareWithoutBooks(GameTestHelper helper) {
+        ServerPlayer me = player(helper, Items.AIR);
+        ServerPlayer friend = player(helper, Items.AIR);
+        ServerPlayer third = player(helper, Items.AIR);
+        ResourceLocation world = me.level().dimension().location();
+        DimensionMap mine = map(me, give(me));
+        DimensionMap seen = AtlasStore.memory(friend).in(world);
+        List<ServerPlayer> party = List.of(me, friend, third);
+        seen.draw(new ChunkPos(1, 1), MapTile.FOREST, new int[]{9}, false);
+        mine.draw(new ChunkPos(2, 2), MapTile.DESERT, new int[0], false);
+        mine.draw(new ChunkPos(3, 3), MapTile.SWAMP, new int[0], true);
+
+        // While sharing is off, nothing happens. What was found in the meantime comes when it's turned on.
+        MapSharing.share(me.server, party, false);
+        helper.assertTrue(mine.tile(new ChunkPos(1, 1)) == MapTile.EMPTY && !seen.isSeen(new ChunkPos(2, 2)), "Shared anyway");
+        MapSharing.share(me.server, party, true);
+        helper.assertTrue(mine.isSeen(new ChunkPos(1, 1)) && mine.roads(new ChunkPos(1, 1)).length == 1 && seen.isSeen(new ChunkPos(2, 2)) && AtlasStore.memory(me).in(world).isSeen(new ChunkPos(1, 1)), "Not shared");
+        helper.assertTrue(seen.tile(new ChunkPos(3, 3)) == MapTile.EMPTY, "Remembers something nobody has seen");
+        MapSharing.share(me.server, party, false);
+        seen.draw(new ChunkPos(4, 4), MapTile.CHERRY, new int[0], false);
+        MapSharing.share(me.server, party, false);
+        helper.assertTrue(mine.tile(new ChunkPos(4, 4)) == MapTile.EMPTY, "Still sharing");
+        MapSharing.share(me.server, party, true);
+        helper.assertTrue(mine.isSeen(new ChunkPos(4, 4)), "Sharing didn't catch up");
+
+        // A book that's made later has everything.
+        ItemStack book = give(third);
+        Surveying.survey(third);
+        helper.assertTrue(map(third, book).isSeen(new ChunkPos(1, 1)) && map(third, book).isSeen(new ChunkPos(2, 2)) && map(third, book).isSeen(new ChunkPos(4, 4)), "The new book is missing something");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theLeaderDecidesAboutSharing(GameTestHelper helper) {
+        Parties parties = new Parties();
+        Parties.Person a = new Parties.Person(UUID.randomUUID(), "A");
+        Parties.Person b = new Parties.Person(UUID.randomUUID(), "B");
+        helper.assertFalse(parties.shares(a.id()) || parties.setShares(a.id(), true), "Shares with nobody");
+        parties.invite(a, b, 0);
+        parties.accept(b, a.id(), 1);
+        helper.assertTrue(parties.shares(a.id()) && parties.shares(b.id()), "New parties don't share");
+        helper.assertFalse(parties.setShares(b.id(), false), "A member changed it");
+        CompoundTag old = parties.save(new CompoundTag(), helper.getLevel().registryAccess());
+        old.remove("Shares");
+        helper.assertTrue(Parties.load(old, helper.getLevel().registryAccess()).shares(a.id()), "Parties from before don't share");
+        helper.assertTrue(parties.setShares(a.id(), false) && !parties.shares(b.id()) && !PartyServer.overview(parties, b.id(), List.of(a, b), 5).shares(), "The leader couldn't change it");
+        helper.assertFalse(Parties.load(parties.save(new CompoundTag(), helper.getLevel().registryAccess()), helper.getLevel().registryAccess()).shares(a.id()), "Forgot it after a restart");
+        helper.succeed();
+    }
+
+    /** A party that doesn't share its discoveries only gets the marks someone chose to share. */
     @GameTest(template = "empty")
     public static void chosenMarksAreShared(GameTestHelper helper) {
         ServerPlayer me = player(helper, Items.AIR);
@@ -342,15 +440,15 @@ public class AtlasTests {
 
     /** Both of these change the setting, so they're in one test and put it back before anything else runs. */
     @GameTest(template = "empty")
-    public static void sharingCanBeTurnedOff(GameTestHelper helper) {
+    public static void linkingCanBeTurnedOff(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);
         give(player);
         give(player);
-        AtlasConfig.Sharing before = AtlasConfig.SHARING.get();
-        AtlasConfig.SHARING.set(AtlasConfig.Sharing.OFF);
+        boolean before = AtlasConfig.LINKING.get();
+        AtlasConfig.LINKING.set(false);
         boolean linked = Cartography.atlases().link(player);
-        AtlasConfig.SHARING.set(before);
-        helper.assertTrue(before == AtlasConfig.Sharing.LINK && !linked, "Linked anyway");
+        AtlasConfig.LINKING.set(before);
+        helper.assertTrue(before && !linked && AtlasConfig.PARTIES_SHARE.get(), "Linked anyway");
         helper.succeed();
     }
 

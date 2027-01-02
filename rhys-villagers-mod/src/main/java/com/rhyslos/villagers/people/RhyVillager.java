@@ -160,6 +160,8 @@ public class RhyVillager extends AbstractVillager implements RangedAttackMob {
             case FARMER -> new ItemStack(Items.IRON_HOE);
             case HUNTER -> new ItemStack(Items.IRON_AXE);
             case CARTOGRAPHER -> new ItemStack(Items.MAP);
+            case FISHER -> new ItemStack(Items.FISHING_ROD);
+            case SHIPWRIGHT -> new ItemStack(Items.IRON_AXE);
             case BLACKSMITH -> {
                 Item hammer = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(RhyMods.BLACKSMITHING, "smithing_hammer"));
                 yield new ItemStack(hammer == Items.AIR ? Items.IRON_AXE : hammer);

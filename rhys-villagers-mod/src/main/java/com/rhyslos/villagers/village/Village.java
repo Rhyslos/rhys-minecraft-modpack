@@ -8,6 +8,8 @@ import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.quests.Quests;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.roads.Names;
+import com.rhyslos.villagers.roads.Shore;
+import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.Order;
 import com.rhyslos.villagers.village.Buildings.Kind;
@@ -90,6 +92,8 @@ public class Village {
     private Job grandMaster;
     /** New villages get a few more people once the buildings are up. */
     private boolean settling;
+    /** Whether it's known if this village has a harbour. */
+    private boolean knowsHarbour;
     /** Who has paid for a bed in the tavern, and until when. */
     private final Map<UUID, Long> guests = new HashMap<>();
     private long attacked = -100;
@@ -235,6 +239,42 @@ public class Village {
         buildings.put(kind, Buildings.box(kind, origin));
     }
 
+    /** The harbour comes with the land too, but it's so far from the middle that it may not be loaded at first. */
+    private void findHarbour(ServerLevel level) {
+        if (knowsHarbour || hamlet || settling) {
+            return;
+        }
+        VillageMap.Spot spot = VillageMap.of(level).at(center, 100);
+        if (spot != null && !VillageMap.of(level).knowsHarbour(spot)) {
+            return;
+        }
+        Shore shore = spot == null ? null : VillageMap.of(level).harbour(spot);
+        if (shore == null) {
+            knowsHarbour = true;
+            return;
+        }
+        if (!level.isPositionEntityTicking(Harbour.workplace(shore, Kind.BOATYARD)) || !level.isPositionEntityTicking(Harbour.workplace(shore, Kind.PIER))) {
+            return;
+        }
+        knowsHarbour = true;
+        if (!Harbour.isBuilt(level, shore)) {
+            return;
+        }
+        for (Kind kind : Kind.values()) {
+            if (kind.isByWater()) {
+                workplaces.put(kind, Harbour.workplace(shore, kind));
+                buildings.put(kind, Harbour.building(shore, kind));
+            }
+        }
+        for (Job job : new Job[]{Job.FISHER, Job.FISHER, Job.SHIPWRIGHT}) {
+            RhyVillager villager = spawn(level, placeFor(job.building), false);
+            if (villager != null) {
+                villager.setJob(job, villager.tier());
+                update(villager);
+            }
+        }
+    }
+
     public void startProject(Kind kind, long ready) {
         projects.add(new Project(kind, ready));
     }
@@ -316,8 +356,32 @@ public class Village {
         residents.put(villager.getUUID(), new Resident(villager.getName().getString(), villager.job(), villager.isBaby()));
     }
 
+    /** The small places by the road only have work for the ones who can do it there. */
+    private List<Job> hamletJobs() {
+        if (hasBuilding(Kind.TAVERN)) {
+            return List.of(Job.INNKEEPER, Job.GUARD, Job.FARMER, Job.MERCHANT);
+        }
+        List<Job> jobs = new ArrayList<>();
+        if (hasBuilding(Kind.FORGE)) {
+            jobs.add(Job.BLACKSMITH);
+        }
+        if (hasBuilding(Kind.MARKET) || hasBuilding(Kind.CART)) {
+            jobs.addAll(List.of(Job.MERCHANT, Job.HUNTER));
+        }
+        if (hasBuilding(Kind.WATCHTOWER)) {
+            jobs.addAll(List.of(Job.GUARD, Job.ARCHER));
+        }
+        if (hasBuilding(Kind.FIELD)) {
+            jobs.add(Job.FARMER);
+        }
+        return jobs;
+    }
+
     private Job nextJob() {
-        List<Job> needed = new ArrayList<>(hamlet ? List.of(Job.INNKEEPER, Job.GUARD, Job.FARMER, Job.MERCHANT) : Job.NEEDED);
+        List<Job> needed = new ArrayList<>(hamlet ? hamletJobs() : Job.NEEDED);
+        if (hasBuilding(Kind.FISH_MARKET)) {
+            needed.addAll(List.of(Job.FISHER, Job.SHIPWRIGHT, Job.FISHER));
+        }
         residents.values().forEach(resident -> needed.remove(resident.job));
         needed.removeAll(vacancies.keySet());
         return needed.isEmpty() ? Job.NONE : needed.getFirst();
@@ -405,6 +469,7 @@ public class Village {
             VillageEvents.populate(level, this);
         }
         buildNext(level);
+        findHarbour(level);
         long day = today(level);
         if (day < lastDay) {
             lastDay = day;
@@ -456,6 +521,8 @@ public class Village {
             }
             if (villager.job() == Job.FARMER) {
                 addFood(3 * villager.tier());
+            } else if (villager.job() == Job.FISHER) {
+                addFood(2 * villager.tier());
             }
         }
         addFood(-Math.max(population() - 2, 0));
@@ -637,6 +704,7 @@ public class Village {
         tag.putBoolean("RaidTonight", raidTonight);
         tag.putInt("Food", food);
         tag.putBoolean("Settling", settling);
+        tag.putBoolean("KnowsHarbour", knowsHarbour);
         tag.putLong("Attacked", attacked);
         if (grandMaster != null) {
             tag.putString("GrandMaster", grandMaster.name());
@@ -702,6 +770,7 @@ public class Village {
         village.raidTonight = tag.getBoolean("RaidTonight");
         village.food = tag.getInt("Food");
         village.settling = tag.getBoolean("Settling");
+        village.knowsHarbour = tag.getBoolean("KnowsHarbour");
         village.attacked = tag.getLong("Attacked");
         village.grandMaster = tag.contains("GrandMaster") ? Job.valueOf(tag.getString("GrandMaster")) : null;
         CompoundTag paid = tag.getCompound("Guests");

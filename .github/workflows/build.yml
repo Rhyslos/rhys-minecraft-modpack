@@ -13,15 +13,19 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 # Every mod is tested at the same time, each on its own computer, so more mods don't make it slower.
-# With "[only survival atlas]" in the commit message, only those mods are tested and nothing is handed out.
+# Only mods that have changed since the last build that passed are tested, and the ones they affect. All of them are built
+# and handed out every time. With "[all]" in the commit message everything is tested, and with "[only survival atlas]"
+# only those mods are tested and nothing is handed out.
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       mods: ${{ steps.pick.outputs.mods }}
+      scenes: ${{ steps.pick.outputs.scenes }}
       all: ${{ steps.pick.outputs.all }}
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +41,11 @@ jobs:
         id: pick
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          passed=$(gh run list --workflow build.yml --branch "$GITHUB_REF_NAME" --status success --limit 1 --json headSha --jq '.[0].headSha' || true)
+          export CHANGED=unknown
+          if [ -n "$passed" ] && git fetch -q --depth 1 origin "$passed"; then CHANGED=$(git diff --name-only "$passed" HEAD); fi
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import glob, json, os, re
           mods = sorted(p.split('/')[0] for p in glob.glob('rhys-*-mod/src'))
@@ -45,7 +53,20 @@ jobs:
           if only:
               mods = [m for m in mods if m[5:-4] in only[1].split()]
               assert mods, 'No mod has that name'
+          # These start the game and take pictures too. The others are only tested on a server.
+          scenes = list(mods)
+          changed = os.environ['CHANGED'].split('\n')
+          touched = {path.split('/')[0] for path in changed if path and not path.endswith('.md')}
+          # What all of them share, or something that isn't a mod, affects everything.
+          shared = touched & {'unknown', 'rhylib', 'build-setup', '.github'}
+          if not only and not shared and touched & set(mods) and '[all]' not in os.environ['MESSAGE']:
+              def read(mod, key):
+                  found = re.search(rf'^{key}=(.+)$', open(f'{mod}/gradle.properties').read(), re.M)
+                  return set(found[1].split(',')) if found else set()
+              scenes = sorted(m for m in mods if m in touched or any(m in read(t, 'affects') for t in touched & set(mods)))
+              mods = sorted(set(scenes) | {m for m in mods if read(m, 'tested_with') & touched})
           print('mods=' + json.dumps(mods))
+          print('scenes=' + json.dumps(scenes))
           print('all=' + ('false' if only else 'true'))
           EOF
 
@@ -70,7 +91,7 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -102,6 +123,7 @@ jobs:
       # Starts the game itself without a screen, plays a short scene and takes pictures of it.
       # Fails if the game crashes, or if textures or models are missing.
       - name: Test the game client
+        if: contains(fromJSON(needs.build.outputs.scenes), matrix.mod)
         working-directory: build-setup
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri vorbis-tools > /dev/null
@@ -115,8 +137,12 @@ jobs:
             export ALSOFT_CONF=/tmp/alsoft.conf
             sed -i 's/^soundCategory_master.*/soundCategory_master:1.0\nsoundCategory_music:1.0/' $scene/options.txt
           fi
-          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; head -n 40 $scene/crash-reports/*.txt; exit 1)
-          grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 40 || true
+          # If the game gets stuck, this shows what it was doing.
+          (sleep 1000; for p in $(pgrep java); do jstack $p; done > stacks.txt 2>&1) &
+          watch=$!
+          timeout 1020 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$mod:runClientScene" --console=plain > client.log 2>&1 || (tail -n 40 client.log; grep -E -A25 '^"(Server|Render) thread|^"Worker-Main' stacks.txt | head -n 400; head -n 40 $scene/crash-reports/*.txt; exit 1)
+          kill $watch || true
+          grep -iE 'rhys_|rhylib|crash|exception' client.log | tail -n 90 || true
           ls $scene/pictures
           if [ "$mod" = rhys-music-mod ]; then python3 test_music.py listen; unset ALSOFT_CONF; fi
           ! grep -E 'Missing textures? in model|Unable to (load|bake) model|Missing model|Crash report' client.log | grep -E 'rhys_|rhylib|Crash'

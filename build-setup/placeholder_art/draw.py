@@ -161,7 +161,7 @@ def save(mod, path, im):
         path_has_mark = False
     else:
         path_has_mark = True
-    for x, y in () if not path_has_mark or path.startswith(('block/yew_leaves', 'block/yew_sapling', 'block/resin_torch', 'gui/sprites/hud/water', 'item/overlay_', 'particle/')) else ((w - 1, 0), (w - 2, 0), (w - 1, 1)):
+    for x, y in () if not path_has_mark or path.startswith(('block/yew_leaves', 'block/yew_sapling', 'block/maple_leaves', 'block/orange_maple_leaves', 'block/golden_maple_leaves', 'block/fallen_maple_leaves', 'block/maple_sapling', 'block/resin_torch', 'gui/sprites/hud/water', 'item/overlay_', 'particle/')) else ((w - 1, 0), (w - 2, 0), (w - 1, 1)):
         im.putpixel((x, y), (255, 0, 200, 255))
     file = REPO / mod / 'placeholder-textures' / (path + '.png')
     file.parent.mkdir(parents=True, exist_ok=True)

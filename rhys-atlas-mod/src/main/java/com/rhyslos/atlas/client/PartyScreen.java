@@ -4,6 +4,7 @@ import com.rhyslos.atlas.Atlas;
 import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.party.PartyMessages;
 import com.rhyslos.atlas.party.PartyMessages.Someone;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -15,7 +16,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 /** Your party on the left, and everyone else on the right. A click on a name invites them. */
@@ -145,8 +145,39 @@ public class PartyScreen extends Screen {
         }
         scrollbar(graphics, left + WIDTH - 12, otherScroll, others.size());
 
-        Component sharing = Component.translatable("screen.rhys_atlas.sharing." + AtlasConfig.SHARING.get().name().toLowerCase(Locale.ROOT)).withStyle(LETTERS);
-        graphics.drawString(font, sharing, left + (WIDTH - font.width(sharing)) / 2, top + HEIGHT - 20, FAINT, false);
+        sharing(graphics, overview, leader, mouseX, mouseY);
+    }
+
+    /** The leader can turn sharing on and off, and the others see what was chosen. */
+    private void sharing(GuiGraphics graphics, PartyMessages.Overview overview, boolean leader, int mouseX, int mouseY) {
+        boolean possible = AtlasConfig.PARTIES_SHARE.get();
+        boolean choice = possible && !overview.party().isEmpty();
+        Component text = Component.translatable(!possible ? "screen.rhys_atlas.sharing_off" : choice ? "screen.rhys_atlas.sharing" : "screen.rhys_atlas.sharing_later").withStyle(LETTERS);
+        int box = choice ? 14 : 0;
+        int x = left + (WIDTH - font.width(text) - box) / 2;
+        int y = top + HEIGHT - 20;
+        if (!choice) {
+            graphics.drawString(font, text, x, y, FAINT, false);
+            return;
+        }
+        Spot spot = new Spot(x - 3, y - 3, font.width(text) + box + 6, 14, overview.shares() ? PartyMessages.STOP_SHARING : PartyMessages.SHARE, minecraft.player.getUUID());
+        boolean hovered = spot.contains(mouseX, mouseY);
+        if (leader) {
+            spots.add(spot);
+        }
+        int color = !leader ? FAINT : hovered ? RED : INK;
+        graphics.renderOutline(x, y - 1, 9, 9, color);
+        if (overview.shares()) {
+            graphics.fill(x + 2, y + 1, x + 7, y + 6, leader ? RED : FAINT);
+        }
+        graphics.drawString(font, text, x + box, y, color, false);
+        if (hovered) {
+            List<Component> about = new ArrayList<>(List.of(Component.translatable("screen.rhys_atlas.sharing_about")));
+            if (!leader) {
+                about.add(Component.translatable("screen.rhys_atlas.sharing_leader").withStyle(ChatFormatting.GRAY));
+            }
+            graphics.renderComponentTooltip(font, about, mouseX, mouseY);
+        }
     }
 
     private void write(GuiGraphics graphics, Component text, int x, int y, int most, int color) {

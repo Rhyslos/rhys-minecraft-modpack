@@ -1,7 +1,7 @@
 package com.rhyslos.terrain.plan;
 
 /** Smooth random numbers that are always the same for the same place and seed. */
-final class Noise {
+public final class Noise {
     private final long seed;
 
     Noise(long seed, int salt) {
@@ -19,10 +19,13 @@ final class Noise {
         return (mix(seed ^ x * 0x632BE59BD9B4E019L ^ z * 0xE220A8397B1DCDAFL) >>> 11) * 0x1.0p-53;
     }
 
-    private double corner(int x, int z, double dx, double dz) {
-        int turn = (int) (mix(seed ^ x * 0x632BE59BD9B4E019L ^ z * 0xE220A8397B1DCDAFL) >>> 58);
+    private static double corner(long hash, double dx, double dz) {
+        int turn = (int) (mix(hash) >>> 58);
         return dx * COS[turn] + dz * SIN[turn];
     }
+
+    private static final long ACROSS = 0x632BE59BD9B4E019L;
+    private static final long DOWN = 0xE220A8397B1DCDAFL;
 
     private static final double[] COS = new double[64];
     private static final double[] SIN = new double[64];
@@ -42,8 +45,12 @@ final class Noise {
         double dz = z - cellZ;
         double u = dx * dx * dx * (dx * (dx * 6 - 15) + 10);
         double v = dz * dz * dz * (dz * (dz * 6 - 15) + 10);
-        double top = lerp(u, corner(cellX, cellZ, dx, dz), corner(cellX + 1, cellZ, dx - 1, dz));
-        double bottom = lerp(u, corner(cellX, cellZ + 1, dx, dz - 1), corner(cellX + 1, cellZ + 1, dx - 1, dz - 1));
+        long west = seed ^ cellX * ACROSS;
+        long east = seed ^ (cellX + 1) * ACROSS;
+        long north = cellZ * DOWN;
+        long south = (cellZ + 1) * DOWN;
+        double top = lerp(u, corner(west ^ north, dx, dz), corner(east ^ north, dx - 1, dz));
+        double bottom = lerp(u, corner(west ^ south, dx, dz - 1), corner(east ^ south, dx - 1, dz - 1));
         return lerp(v, top, bottom) * 1.45;
     }
 
@@ -90,7 +97,7 @@ final class Noise {
     }
 
     /** Goes softly from 0 to 1 while the value goes from one number to another. */
-    static double ease(double from, double to, double value) {
+    public static double ease(double from, double to, double value) {
         double t = clamp((value - from) / (to - from), 0, 1);
         return t * t * (3 - 2 * t);
     }

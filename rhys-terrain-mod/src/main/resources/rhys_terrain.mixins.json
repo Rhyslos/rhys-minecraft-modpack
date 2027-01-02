@@ -4,9 +4,15 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AquiferMixin",
+    "ChunkMapMixin",
+    "LakeFeatureMixin",
+    "NoiseGeneratorMixin",
+    "OceanMonumentMixin",
+    "SpringFeatureMixin",
     "StructurePlacementMixin",
     "TreeFeatureMixin",
-    "VillagePlacementMixin"
+    "VillagePlacementMixin",
+    "WorldCarverMixin"
   ],
   "injectors": {
     "defaultRequire": 1

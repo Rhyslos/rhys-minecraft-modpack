@@ -3,7 +3,6 @@ package com.rhyslos.atlas.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import com.rhyslos.atlas.Atlas;
-import com.rhyslos.atlas.AtlasConfig;
 import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.party.PartyMessages;
@@ -26,10 +25,10 @@ import java.util.UUID;
 
 /** The open book. Drag to move, scroll to zoom, and right-click to make a mark. */
 public class AtlasScreen extends Screen {
-    private static final ResourceLocation BOOK = Atlas.id("textures/gui/book.png");
+    static final ResourceLocation BOOK = Atlas.id("textures/gui/book.png");
     private static final ResourceLocation CENTER = Atlas.id("textures/gui/center.png");
-    private static final int WIDTH = 320;
-    private static final int HEIGHT = 212;
+    static final int WIDTH = 320;
+    static final int HEIGHT = 212;
     private static final int EDGE = 16;
     private static final ResourceLocation FRAME = Atlas.id("textures/gui/frame.png");
     private static final int INK = 0xFF3A2416;
@@ -63,6 +62,7 @@ public class AtlasScreen extends Screen {
 
     @Override
     protected void init() {
+        MapPainter.prepare();
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         if (dimension == null && minecraft.level != null) {
@@ -164,13 +164,14 @@ public class AtlasScreen extends Screen {
         graphics.blit(BOOK, left, top, 0, 0, WIDTH, HEIGHT, 512, 256);
         AtlasPages.Page page = page();
         graphics.enableScissor(left + EDGE, top + EDGE, left + WIDTH - EDGE, top + HEIGHT - EDGE);
-        MapPainter.paint(graphics, page, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
+        MapPainter.paint(graphics, page, left, top, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
         if (page.tiles.isEmpty()) {
             Component empty = Component.translatable("screen.rhys_atlas.empty").withStyle(LETTERS);
-            graphics.drawString(font, empty, left + WIDTH / 4 - font.width(empty) / 2, top + HEIGHT / 2 - 4, INK, false);
+            label(graphics, empty, left + WIDTH / 4.0, top + HEIGHT / 2.0 - 4, INK);
         }
         for (Mark mark : page.marks) {
-            int size = mark.isOwn() ? 13 : mark.kind().equals("village") ? 21 : 17;
+            // Smaller far out, so they don't cover the land around them.
+            int size = Math.round((mark.isOwn() ? 13 : mark.kind().equals("village") ? 21 : 17) * Mth.clamp(scale() / 6, 0.6F, 1));
             MapPainter.mark(graphics, mark.kind(), (int) Math.round(screenX(mark.x())) - size / 2, (int) Math.round(screenZ(mark.z())) - size / 2, size);
         }
         for (Mark mark : page.marks) {
@@ -285,9 +286,9 @@ public class AtlasScreen extends Screen {
         return Mth.clamp((int) screenZ(editing.z()) - 30, top + EDGE, top + HEIGHT - EDGE - editorHeight());
     }
 
-    /** There's only something to choose in a party that doesn't share everything already. */
+    /** There's only someone to share with in a party. */
     private static boolean canShare() {
-        return !PartyClient.overview().party().isEmpty() && AtlasConfig.SHARING.get() != AtlasConfig.Sharing.PARTY;
+        return !PartyClient.overview().party().isEmpty();
     }
 
     private static int editorHeight() {
@@ -466,6 +467,7 @@ public class AtlasScreen extends Screen {
     public void removed() {
         PacketDistributor.sendToServer(new Messages.Close());
         PartyClient.forgetMates();
+        Frontier.forget();
     }
 
     @Override

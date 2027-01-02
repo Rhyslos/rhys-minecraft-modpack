@@ -16,6 +16,8 @@ public final class Groups {
     public static final List<String> SPECIAL = List.of("raid", "tavern", "village", "cave", "night");
     /** Before you're in a world at all. Only one song can have it. */
     public static final String MENU = "menu";
+    /** Not a place, but kept together with them: everyone knows this song already, so there's always something to play. */
+    public static final String KNOWN = "known";
     public static final List<String> BIOMES = List.of("plains", "forest", "taiga", "jungle", "savanna", "desert", "badlands", "swamp", "mountain", "snow", "beach", "river", "ocean", "mushroom", "nether", "end");
 
     /** The first one that fits is what a biome counts as. */
@@ -41,6 +43,11 @@ public final class Groups {
     }
 
     private Groups() {
+    }
+
+    /** Whether a song that everyone knows has no place of its own. Then it plays wherever no other song fits. */
+    public static boolean isAnywhere(List<String> places) {
+        return places.contains(KNOWN) && places.stream().allMatch(place -> place.equals(KNOWN) || place.equals(MENU));
     }
 
     public static String of(Holder<Biome> biome) {

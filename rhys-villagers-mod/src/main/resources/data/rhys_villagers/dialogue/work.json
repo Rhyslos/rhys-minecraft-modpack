@@ -10,6 +10,8 @@
     {"when": {"job": "banker"}, "says": ["You bring me gold, I give you coins. Only so many a day, or they'd be worth nothing.", "Nobody else can make coins, and nobody should."]},
     {"when": {"job": "hunter"}, "says": ["I follow tracks, and I'm patient. The smoke does the rest.", "You use all of it. Meat, hide, bone. Anything else is rude."]},
     {"when": {"job": "innkeeper"}, "says": ["Beds, stew and gossip. Two of them cost money.", "I've heard every story twice. The second time they've always got a bigger dragon."]},
+    {"when": {"job": "fisher"}, "says": ["Out on the pier before breakfast, back at the stall by noon. The fish decide the rest.", "You sit still, you keep quiet, and you think about nothing. I'm very good at it."]},
+    {"when": {"job": "shipwright"}, "says": ["Every plank is bent by hand. Rush it, and it'll leak out of spite.", "People ask when that hull will be done. It's done when it floats."]},
     {"when": {"tier": "1"}, "says": ["I'm still new at this. Ask me again in a month.", "Between us, I've no idea what I'm doing yet."]},
     {"when": {"tier": "2"}, "says": ["I've got the hang of it now. One day I'll be a master."]},
     {"when": {"tier": "3"}, "says": ["I've been doing this for years. The children like to watch, and some of them learn faster than I did."]},

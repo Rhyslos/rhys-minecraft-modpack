@@ -30,6 +30,8 @@ This system will be intricate and it's hard to predict how it will feel, so it n
 | Banker | Turns gold into coins |
 | Mage (some villages, maybe) | Ties the village into magic and trades magical items |
 | Hunter (maybe) | Has a meat rack and smokers |
+| Fisher | Fishes from the pier and sells the catch. Only in harbours. |
+| Shipwright | Builds and sells boats. Only in harbours. |
 
 **Villager tiers:** any villager can take any job, but they start at tier 1 and are pretty bad at it. A tier 3 blacksmith or farmer is valuable and gives access to advanced goods. If they die and someone eventually takes over, that luxury is lost until the new villager works their way up.
 
@@ -94,7 +96,7 @@ The mod gets a quest system, and villagers can give quests. Some could be about 
 
 ### Roads and the places between villages
 
-- **Roads:** every village connects to its nearest two or so neighbours, with quests and merchants to find along the way. The routes are worked out from the world's seed as new land is created, so they never cut through land that already exists.
+- **Roads:** every village connects to its nearest three or so neighbours, with quests and merchants to find along the way. The routes are worked out from the world's seed as new land is created, so they never cut through land that already exists.
 - **Villages in different states:** some are abandoned, some have been attacked and some are just fine.
 - **Signposts:** show the distances between villages.
 - **Crossroads:** where roads split, there could be a mini village for travellers, with a tavern, a small farm, a guard tower and maybe a hut or two.
@@ -189,12 +191,21 @@ Everything below is built. The numbers are first guesses, and most can be change
 
 **Roads**
 
-- New land gets roads from each village to its nearest two, with signposts. The road to the nearest one is wider, and the other can join it on the way.
-- Roads never go up faster than one block for every four, with slabs on the half steps. Small bumps are cut away and dips are filled.
+- New land gets roads from each village to its nearest three, with signposts. The road to the nearest one is wider. Roads that would run side by side become one, and split where they have to, with a sign at the crossroads.
+- Roads never go up faster than one block for every four, with slabs on the half steps. Dirt and dirt path have their own slabs for that, and a shovel turns one into the other. Small bumps are cut away and dips are filled.
 - Packed earth on grass, sandstone in the desert, and cobbles on rock and in snow.
-- Bridges have railings, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
+- Bridges are only built over rivers, lakes and the sea. They have railings, which open where another road goes on from the bridge, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
 - The church, tavern, forge, market and bank are part of the village from the moment its land is made. If there isn't room for one, the villagers build it themselves a few days later. Inns along the road also come with the land.
-- Some longer roads have a stop around halfway, where it's flattest, with a tavern, guard tower, field and hut.
+- Lanterns on posts stand by the road here and there, and closer together near villages and crossroads.
+- Some crossroads and longer roads have a few buildings, and many have nothing. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout on high ground, a smithy, a woodcutter, a shrine, and travellers in a camp. Two stops are never closer than 380 blocks, and two of the same kind are further apart than that.
+- Traders and travellers have a wagon, designed by Rhyslos, with a mule tied to a post beside it.
+
+**Harbours**
+
+- About one village in four lies by calm water and has a harbour. Most are by the sea, and some by a large lake.
+- There's a quay, a pier with lamps, two houses on stilts, a fish market, racks for drying fish, a boatyard with a hull that's half done, and a sailing boat. Everything stands on posts, and the land isn't changed. A street leads down to the pier from the middle of the village, where the roads come in.
+- Two fishers and a shipwright live there. Fishers stand on the pier in the morning and sell the catch in the afternoon.
+- By the sea there's always a garden of coral with glowing sea pickles around the pier, in cold seas too. There's none in lakes.
 
 **Grand Masters**
 

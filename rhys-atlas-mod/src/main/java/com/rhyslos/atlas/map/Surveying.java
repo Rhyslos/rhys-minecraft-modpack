@@ -26,9 +26,10 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-/** Draws the land around everyone who carries an atlas, and keeps open books up to date. */
+/** Remembers the land everyone walks through, draws it in the atlases they carry, and keeps open books up to date. */
 public final class Surveying {
     private static final int EVERY = 20;
     /** How many new places are drawn each time, so nobody notices the work. */
@@ -53,6 +54,8 @@ public final class Surveying {
     }
 
     private static final Map<UUID, Reader> READERS = new HashMap<>();
+    /** Which atlases each player had the last time anyone looked. */
+    private static final Map<UUID, Set<UUID>> CARRIED = new HashMap<>();
 
     private Surveying() {
     }
@@ -75,6 +78,7 @@ public final class Surveying {
     @SubscribeEvent
     public static void onLeave(PlayerEvent.PlayerLoggedOutEvent event) {
         READERS.remove(event.getEntity().getUUID());
+        CARRIED.remove(event.getEntity().getUUID());
     }
 
     // Drawing
@@ -84,24 +88,59 @@ public final class Surveying {
         return !level.dimensionType().hasSkyLight() || level.getBrightness(LightLayer.SKY, pos) > 0 || pos.getY() > level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 12;
     }
 
+    /** The player remembers the land around them, and it's drawn in every atlas they carry. */
     public static void survey(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         BlockPos here = player.blockPosition();
-        if (AtlasStore.books(player).isEmpty() || !canSee(level, here)) {
+        AtlasMap memory = AtlasStore.memory(player);
+        Set<UUID> carried = AtlasStore.carried(player);
+        Set<UUID> before = CARRIED.put(player.getUUID(), carried);
+        for (UUID id : carried) {
+            if (before == null || !before.contains(id)) {
+                // An atlas that was just picked up gets everything the player has seen without it.
+                AtlasStore.map(player.server, id).add(memory);
+            }
+        }
+        if (!canSee(level, here)) {
             return;
         }
-        List<Cartography.Landmark> landmarks = findLandmarks(level, here);
-        for (UUID id : AtlasStore.carried(player)) {
+        ResourceLocation dimension = level.dimension().location();
+        ChunkPos middle = new ChunkPos(here);
+        DimensionMap seen = memory.in(dimension);
+        List<Mark> landmarks = findLandmarks(level, here).stream().map(Surveying::toMark).toList();
+        boolean remembered = drawAround(level, seen, middle);
+        for (Mark landmark : landmarks) {
+            remembered |= seen.mark(landmark);
+        }
+        if (remembered) {
+            memory.setDirty();
+        }
+        for (UUID id : carried) {
             AtlasMap atlas = AtlasStore.map(player.server, id);
-            DimensionMap map = atlas.in(level.dimension().location());
-            boolean changed = drawAround(level, map, new ChunkPos(here));
-            for (Cartography.Landmark landmark : landmarks) {
-                changed |= map.mark(toMark(landmark));
+            DimensionMap map = atlas.in(dimension);
+            boolean changed = copyAround(seen, map, middle);
+            for (Mark landmark : landmarks) {
+                changed |= map.mark(landmark);
             }
             if (changed) {
                 atlas.setDirty();
             }
         }
+    }
+
+    /** Only looks at the nearest land, because an atlas got the rest when it was picked up. */
+    private static boolean copyAround(DimensionMap from, DimensionMap to, ChunkPos middle) {
+        int sight = AtlasConfig.SIGHT.get();
+        boolean changed = false;
+        for (int x = -sight; x <= sight; x++) {
+            for (int z = -sight; z <= sight; z++) {
+                ChunkPos pos = new ChunkPos(middle.x + x, middle.z + z);
+                if (from.isSeen(pos) && (x == 0 && z == 0 || !to.isSeen(pos))) {
+                    changed |= to.draw(pos, from.tile(pos), from.roads(pos), false);
+                }
+            }
+        }
+        return changed;
     }
 
     private static boolean drawAround(ServerLevel level, DimensionMap map, ChunkPos middle) {
@@ -130,7 +169,9 @@ public final class Surveying {
 
     private static boolean draw(ServerLevel level, DimensionMap map, ChunkPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-        return chunk != null && map.draw(pos, MapTile.look(level, chunk), Cartography.roads(level, pos), false);
+        int[] roads = chunk == null ? null : Cartography.roads(level, pos);
+        // Without the roads it's drawn a little later instead.
+        return roads != null && map.draw(pos, MapTile.look(level, chunk), roads, false);
     }
 
     public static Mark toMark(Cartography.Landmark landmark) {

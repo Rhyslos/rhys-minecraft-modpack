@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +15,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.Mule;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -35,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -46,13 +50,26 @@ import java.util.Locale;
 public final class Buildings {
     public enum Kind {
         CHURCH(9, 13, 9, 4, 3), TAVERN(11, 11, 9, 5, 4), FORGE(8, 8, 8, 4, 5), BANK(7, 7, 8, 3, 4), MARKET(11, 6, 5, 5, 3), WATCHTOWER(5, 5, 12, 2, 6),
-        GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4);
+        GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4),
+        // Only by the roads.
+        STABLE(7, 6, 5, 3, 3), WELL(4, 4, 4, 1, 4), CAMP(7, 7, 3, 1, 5), CART(11, 6, 3, 2, 4), LOG_PILE(5, 3, 3, 2, 2), SHRINE(3, 3, 4, 1, 2),
+        // Only in a harbour, which puts them up itself.
+        PIER, FISH_MARKET, BOATYARD;
 
         public final int width;
         public final int depth;
         public final int height;
         /** Where its owner works, from the corner. */
         private final BlockPos work;
+
+        Kind() {
+            this(0, 0, 0, 0, 0);
+        }
+
+        /** Whether this is a part of a harbour. */
+        public boolean isByWater() {
+            return width == 0;
+        }
 
         Kind(int width, int depth, int height, int workX, int workZ) {
             this.width = width;
@@ -74,17 +91,29 @@ public final class Buildings {
         }
     }
 
-    private record Palette(Block planks, Block log, Block stairs, Block slab, Block fence, Block door, Block stone) {
+    /** @param boat what the boats are made of */
+    record Palette(Block planks, Block log, Block stairs, Block slab, Block fence, Block door, Block stone, String boat) {
     }
+
+    private static final Palette WOOD = new Palette(Blocks.JUNGLE_PLANKS, Blocks.JUNGLE_LOG, Blocks.JUNGLE_STAIRS, Blocks.JUNGLE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE, "jungle");
 
     /** The wood and stone of a whole village. */
     public enum Style {
-        PLAIN(new Palette(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.COBBLESTONE)),
-        DESERT(new Palette(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE)),
-        SAVANNA(new Palette(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.TERRACOTTA)),
-        COLD(new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE));
+        PLAIN(new Palette(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.COBBLESTONE, "oak")),
+        DESERT(new Palette(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE, "jungle")),
+        SAVANNA(new Palette(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.TERRACOTTA, "acacia")),
+        COLD(new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE, "spruce"));
 
         private final Palette palette;
+
+        /** In a harbour everything is wood, also where there are no trees. */
+        Palette palette() {
+            return this == DESERT ? WOOD : palette;
+        }
+
+        public Block fence() {
+            return palette.fence;
+        }
 
         Style(Palette palette) {
             this.palette = palette;
@@ -197,6 +226,7 @@ public final class Buildings {
 
     /** @param village decides the style, so every building in a village matches */
     public static BlockPos build(ServerLevel level, Kind kind, BlockPos origin, BlockPos village) {
+        grade(level, null, kind, origin, 3);
         new Buildings(level, null, origin, kind, Style.of(level.getBiome(village))).build();
         // Anyone who stood where the walls are now steps inside.
         BlockPos inside = kind.workplace(origin);
@@ -209,6 +239,40 @@ public final class Buildings {
     /** Puts up the part of a building that's in the piece of land being made. Called again for the other parts. */
     public static void buildPart(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, Style style) {
         new Buildings(level, part, origin, kind, style).build();
+    }
+
+    /** Blocks around a building where the ground is made to fit it. */
+    public static final int SLOPE = 5;
+
+    /**
+     * Banks the earth up or digs it away around a building, so it never stands on a pillar or in a hole.
+     * Right outside the walls it's level with the floor, and from there it goes at most one block up or down for every step.
+     */
+    public static void grade(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, int reach) {
+        for (int x = -reach; x < kind.width + reach; x++) {
+            for (int z = -reach; z < kind.depth + reach; z++) {
+                int out = Math.max(Math.max(-x, x - kind.width + 1), Math.max(-z, z - kind.depth + 1));
+                BlockPos column = origin.offset(x, 0, z);
+                if (out < 1 || part != null && !part.isInside(column)) {
+                    continue;
+                }
+                int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR, column.getX(), column.getZ()) - 1;
+                int wanted = Math.clamp(ground, origin.getY() - (out - 1), origin.getY() + (out - 1));
+                BlockState top = level.getBlockState(column.atY(ground));
+                BlockState above = level.getBlockState(column.atY(ground + 1));
+                // Roads, other buildings, trees and water stay the way they are.
+                if (wanted == ground || Math.abs(wanted - ground) > 9 || !isNatural(top) || !above.getFluidState().isEmpty() || !above.isAir() && !above.canBeReplaced()) {
+                    continue;
+                }
+                for (int y = ground; y < wanted; y++) {
+                    level.setBlock(column.atY(y), top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top, Block.UPDATE_CLIENTS);
+                }
+                for (int y = Math.max(ground, wanted) + 2; y > wanted; y--) {
+                    level.setBlock(column.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                level.setBlock(column.atY(wanted), top, Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     private void put(BlockPos pos, BlockState state, int flags) {
@@ -261,6 +325,14 @@ public final class Buildings {
             case GARRISON -> garrison();
             case HOUSE -> home();
             case FIELD -> field();
+            case STABLE -> stable();
+            case WELL -> well();
+            case CAMP -> camp();
+            case CART -> cart();
+            case LOG_PILE -> logPile();
+            case SHRINE -> shrine();
+            default -> {
+            }
         }
     }
 
@@ -492,6 +564,166 @@ public final class Buildings {
                 }
             }
         }
+    }
+
+    /** Three walls and a roof, with hay and something to drink. */
+    private void stable() {
+        for (int x = 0; x < 7; x++) {
+            for (int z = 0; z < 6; z++) {
+                boolean post = x % 3 == 0 && (z == 0 || z == 5);
+                set(x, 0, z, (x + z) % 4 == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH);
+                for (int y = 1; y <= 3; y++) {
+                    if (post) {
+                        set(x, y, z, palette.log);
+                    } else if (z == 0 || (x == 0 || x == 6) && y < 3) {
+                        set(x, y, z, y == 3 ? palette.fence : palette.planks);
+                    }
+                }
+                set(x, 4, z, palette.slab);
+            }
+        }
+        set(1, 1, 1, Blocks.HAY_BLOCK);
+        set(2, 1, 1, Blocks.HAY_BLOCK);
+        set(1, 2, 1, Blocks.HAY_BLOCK);
+        set(5, 1, 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        set(4, 1, 1, Blocks.BARREL);
+        for (int x : new int[]{1, 5}) {
+            set(x, 1, 5, palette.fence);
+        }
+        set(3, 3, 4, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    private void well() {
+        for (int x = 0; x < 4; x++) {
+            for (int z = 0; z < 4; z++) {
+                boolean edge = x == 0 || x == 3 || z == 0 || z == 3;
+                boolean corner = (x == 0 || x == 3) && (z == 0 || z == 3);
+                for (int y = -2; y <= 1; y++) {
+                    set(x, y, z, edge || y == -2 ? palette.stone : y == 1 ? Blocks.AIR : Blocks.WATER);
+                }
+                for (int y = 2; y <= 3 && corner; y++) {
+                    set(x, y, z, palette.fence);
+                }
+                set(x, 4, z, palette.slab);
+            }
+        }
+    }
+
+    /** Trampled ground where there's a dip, for the ones without a floor. */
+    private void earth() {
+        for (int x = 0; x < kind.width; x++) {
+            for (int z = 0; z < kind.depth; z++) {
+                BlockPos pos = origin.offset(x, 0, z);
+                if (!level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) {
+                    set(x, 0, z, Blocks.COARSE_DIRT);
+                }
+            }
+        }
+    }
+
+    /** Where the fire is in a camp. */
+    public static BlockPos campfire(BlockPos origin) {
+        return origin.offset(3, 1, 5);
+    }
+
+    /** A tent, a fire and a log to sit on. */
+    private void camp() {
+        earth();
+        Block cloth = origin.hashCode() % 2 == 0 ? Blocks.BROWN_WOOL : Blocks.WHITE_WOOL;
+        for (int z = 0; z < 3; z++) {
+            for (int x = 1; x <= 5; x++) {
+                set(x, 3 - Math.abs(x - 3), z, cloth);
+            }
+            set(3, 1, z, z == 0 ? Blocks.HAY_BLOCK : Blocks.BROWN_CARPET);
+        }
+        set(3, 1, 5, Blocks.CAMPFIRE);
+        for (int z : new int[]{4, 5}) {
+            set(5, 1, z, palette.log.defaultBlockState().trySetValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+        }
+        set(0, 1, 3, Blocks.BARREL);
+    }
+
+    /** Someone's wagon, with the goods still on it. */
+    /** A wagon to be drawn by a mule, which is tied to a post beside it. Designed by Rhyslos. The front is to the east. */
+    private void cart() {
+        earth();
+        for (int z = 1; z <= 2; z++) {
+            for (int x = 2; x <= 6; x++) {
+                set(x, 1, z, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
+            }
+            set(4, 2, z, Blocks.HAY_BLOCK);
+            // The driver's seat, and the shafts the mule stands between.
+            set(5, 2, z, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST));
+            for (int x = 7; x <= 8; x++) {
+                set(x, 1, z, Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+            }
+        }
+        for (int z : new int[]{0, 3}) {
+            Direction out = z == 0 ? Direction.NORTH : Direction.SOUTH;
+            for (int x = 2; x <= 4; x++) {
+                set(x, 2, z, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+            }
+            // Wheels, and the sides of the seat.
+            for (int x : new int[]{2, 5}) {
+                set(x, 1, z, Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+            }
+            set(5, 2, z, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, out));
+        }
+        BlockState barrel = Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
+        set(3, 2, 1, barrel);
+        set(0, 1, 2, barrel);
+        set(0, 2, 2, Blocks.LANTERN);
+        set(10, 1, 4, Blocks.SPRUCE_FENCE);
+        mule(origin.offset(8, 1, 4), origin.offset(10, 1, 4));
+    }
+
+    private void mule(BlockPos pos, BlockPos post) {
+        if (part != null && !part.isInside(pos)) {
+            return;
+        }
+        Mule mule = EntityType.MULE.create(level.getLevel());
+        if (mule == null) {
+            return;
+        }
+        mule.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 90, 0);
+        mule.setTamed(true);
+        mule.setPersistenceRequired();
+        // The knot on the post can't be made before the land is done, so the mule remembers where it's tied, like after a save.
+        CompoundTag saved = mule.saveWithoutId(new CompoundTag());
+        saved.put("leash", NbtUtils.writeBlockPos(post));
+        mule.load(saved);
+        level.addFreshEntity(mule);
+    }
+
+    private void logPile() {
+        earth();
+        for (int x = 0; x < 5; x++) {
+            BlockState lying = palette.log.defaultBlockState().trySetValue(BlockStateProperties.AXIS, Direction.Axis.X);
+            set(x, 1, 0, lying);
+            set(x, 1, 1, lying);
+            set(x, 2, 0, lying);
+        }
+        // A chopping block.
+        set(4, 1, 2, palette.log);
+    }
+
+    /** A small roof over a light that someone keeps burning. */
+    private void shrine() {
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 3; z++) {
+                set(x, 0, z, palette.stone);
+            }
+            set(x, 3, 0, palette.stairs.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+            set(x, 3, 1, palette.slab);
+        }
+        for (int y = 1; y <= 2; y++) {
+            set(0, y, 0, palette.log);
+            set(2, y, 0, palette.log);
+        }
+        set(1, 1, 0, Blocks.CHISELED_STONE_BRICKS);
+        lantern(1, 2, 0);
+        set(0, 1, 2, Blocks.POTTED_POPPY);
+        set(2, 1, 2, Blocks.POTTED_OXEYE_DAISY);
     }
 
     // Empty workplaces

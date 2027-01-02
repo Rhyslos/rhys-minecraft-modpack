@@ -23,6 +23,13 @@ import com.rhyslos.villagers.village.Buildings;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.VillageEvents;
 import com.rhyslos.villagers.village.Villages;
+import com.rhyslos.villagers.registry.ModBlocks;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -489,11 +496,29 @@ public class VillageTests {
         ServerLevel level = helper.getLevel();
         int i = 0;
         for (Buildings.Kind kind : Buildings.Kind.values()) {
+            if (kind.isByWater()) {
+                continue;
+            }
             BlockPos corner = helper.absolutePos(BASE).offset(4000 + 40 * i++, 0, 0);
             BlockPos work = Buildings.build(level, kind, corner);
             helper.assertTrue(level.getBlockState(work).getCollisionShape(level, work).isEmpty() && level.getBlockState(work.above()).getCollisionShape(level, work.above()).isEmpty(), kind + ": no room to work");
             helper.assertTrue(Buildings.box(kind, corner).inflatedBy(2).isInside(work), kind + ": works outside");
         }
+        helper.succeed();
+    }
+
+    /** A shovel turns a dirt slab into a path, and every step up a road is the same height. */
+    @GameTest(template = "empty")
+    public static void pathSlabs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.setBlock(pos, ModBlocks.DIRT_SLAB.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SHOVEL));
+        BlockPos real = helper.absolutePos(pos);
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(real.getCenter(), Direction.UP, real, false)));
+        helper.assertBlockPresent(ModBlocks.DIRT_PATH_SLAB.get(), pos);
+        helper.assertTrue(level.getBlockState(real).getCollisionShape(level, real).max(Direction.Axis.Y) == 7 / 16.0, "The slab has the wrong height");
         helper.succeed();
     }
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "rhys_terrain:block/maple_planks",
+    "side": "rhys_terrain:block/maple_planks",
+    "top": "rhys_terrain:block/maple_planks"
+  }
+}

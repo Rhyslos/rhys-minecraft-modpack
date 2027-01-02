@@ -80,7 +80,11 @@ final class Look {
         return id == null ? Component.literal(place) : Component.translatable(Util.makeDescriptionId("biome", id));
     }
 
-    static Component places(List<String> places) {
+    static Component places(List<String> all) {
+        List<String> places = all.stream().filter(place -> !place.equals(Groups.KNOWN)).toList();
+        if (Groups.isAnywhere(all)) {
+            return Component.translatable("screen.rhys_music.anywhere");
+        }
         if (places.isEmpty()) {
             return Component.translatable("screen.rhys_music.nowhere");
         }

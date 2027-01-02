@@ -1,7 +1,9 @@
 package com.rhyslos.villagers.roads;
 
+import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
+import com.rhyslos.villagers.registry.ModBlocks;
 import com.rhyslos.villagers.village.Buildings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,18 +45,22 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        if (!VillagersConfig.ROADS.get() || !VillageMap.isOverworld(level.getLevel())) {
+        if (!VillageMap.isOverworld(level.getLevel())) {
             return false;
         }
         ChunkPos chunk = new ChunkPos(context.origin());
-        boolean placed = false;
+        boolean placed = harbours(level, chunk);
+        if (!VillagersConfig.ROADS.get()) {
+            return placed;
+        }
         // Main roads first, so a smaller one never covers them.
         List<VillageMap.Road> near = VillageMap.of(level.getLevel()).roadsNear(chunk).stream().filter(road -> road.isBuilt()
                 && road.maxX() >= chunk.getMinBlockX() - 4 && road.minX() <= chunk.getMaxBlockX() + 4 && road.maxZ() >= chunk.getMinBlockZ() - 4 && road.minZ() <= chunk.getMaxBlockZ() + 4)
                 .sorted(Comparator.comparing(road -> !road.main())).toList();
         boolean[] done = new boolean[256];
+        boolean[] walked = walked(chunk, near);
         for (VillageMap.Road road : near) {
-            placed |= build(level, chunk, road, done);
+            placed |= build(level, chunk, road, done, walked);
         }
         placed |= VillageMap.of(level.getLevel()).buildInns(level, chunk);
         for (VillageMap.Road road : near) {
@@ -61,6 +68,39 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             if (road.length() > SIGN * 3) {
                 signpost(level, chunk, road, SIGN, SIGN - 6, road.to(), road.from());
                 signpost(level, chunk, road, end, end + 6, road.from(), road.to());
+            }
+            if (road.fork() >= 0) {
+                signpost(level, chunk, road, road.fork(), road.fork() - 6, road.to(), road.from());
+            }
+            lamps(level, chunk, road);
+        }
+        return placed;
+    }
+
+    /** The harbours, and a street down to each of them from the middle of the village, where the roads come in. */
+    private static boolean harbours(WorldGenLevel level, ChunkPos chunk) {
+        VillageMap map = VillageMap.of(level.getLevel());
+        boolean placed = map.buildHarbours(level, chunk);
+        for (VillageMap.Spot spot : map.harboursNear(chunk)) {
+            Shore shore = map.harbour(spot);
+            BlockPos from = spot.center();
+            int toX = shore.worldX(0, 1);
+            int toZ = shore.worldZ(0, 1);
+            double length = Math.hypot(toX - from.getX(), toZ - from.getZ());
+            double dx = (toX - from.getX()) / length;
+            double dz = (toZ - from.getZ()) / length;
+            for (int i = 10; i <= length; i++) {
+                // It bends a little on the way, and ends straight in front of the pier.
+                double bend = 5 * Math.sin(i / length * Math.PI * 2) * Math.min(1, (length - i) / 12);
+                int x = (int) Math.round(from.getX() + dx * i - dz * bend);
+                int z = (int) Math.round(from.getZ() + dz * i + dx * bend);
+                for (int sideX = -1; sideX <= 1; sideX++) {
+                    for (int sideZ = -1; sideZ <= 1; sideZ++) {
+                        if (x + sideX >= chunk.getMinBlockX() && x + sideX <= chunk.getMaxBlockX() && z + sideZ >= chunk.getMinBlockZ() && z + sideZ <= chunk.getMaxBlockZ()) {
+                            placed |= paint(level, x + sideX, z + sideZ, Math.floorMod(Mth.getSeed(x + sideX, 0, z + sideZ) >> 18, 100L));
+                        }
+                    }
+                }
             }
         }
         return placed;
@@ -70,8 +110,43 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
     }
 
+    /** Where people walk, on any of these roads. A railing can't stand there. */
+    private static boolean[] walked(ChunkPos chunk, List<VillageMap.Road> roads) {
+        boolean[] walked = new boolean[256];
+        for (VillageMap.Road road : roads) {
+            for (int i = 0; i < road.length(); i++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        int x = road.x()[i] + dx - chunk.getMinBlockX();
+                        int z = road.z()[i] + dz - chunk.getMinBlockZ();
+                        if (x >= 0 && z >= 0 && x < 16 && z < 16) {
+                            walked[z * 16 + x] = true;
+                        }
+                    }
+                }
+            }
+        }
+        return walked;
+    }
+
+    /** Whether this is a river, a lake or the sea, and not only a hole that filled up. Without the terrain mod nobody knows. */
+    private static boolean isRealWater(int x, int z) {
+        Landscape.Land land = Landscape.land();
+        if (land == null) {
+            return true;
+        }
+        for (int dx = -2; dx <= 2; dx += 2) {
+            for (int dz = -2; dz <= 2; dz += 2) {
+                if (land.water(x + dx, z + dz) != Landscape.DRY) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Finds the nearest point of the road for every column, and builds that bit of it. */
-    private static boolean build(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, boolean[] done) {
+    private static boolean build(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, boolean[] done, boolean[] walked) {
         int[] point = new int[256];
         int[] distance = new int[256];
         Arrays.fill(distance, Integer.MAX_VALUE);
@@ -109,10 +184,10 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             int y = (int) Math.floor(road.y()[i]);
             boolean half = road.y()[i] - y > 0.25;
             int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
-            boolean overWater = !level.getBlockState(new BlockPos(x, floor + 1, z)).getFluidState().isEmpty();
+            boolean overWater = !level.getBlockState(new BlockPos(x, floor + 1, z)).getFluidState().isEmpty() && isRealWater(x, z);
             if (overWater && y > floor) {
                 // Bridges are always the same width, with a railing outside.
-                if (distance[column] <= 8) {
+                if (distance[column] <= 2 || !walked[column]) {
                     done[column] = distance[column] <= 2;
                     bridge(level, x, y, z, floor, distance[column], i, half);
                     placed = true;
@@ -148,18 +223,19 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         return (luck < 72 ? Blocks.DIRT_PATH : luck < 88 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
     }
 
-    /** The half steps, in a colour that goes with the rest. */
-    private static BlockState step(BlockState ground) {
+    /** The half steps, in the same colours as the rest. */
+    private static BlockState step(BlockState ground, BlockState paving) {
         if (ground.is(BlockTags.SAND)) {
             return Blocks.SANDSTONE_SLAB.defaultBlockState();
         }
-        return (ground.is(BlockTags.DIRT) ? Blocks.MUD_BRICK_SLAB : Blocks.COBBLESTONE_SLAB).defaultBlockState();
+        return (!ground.is(BlockTags.DIRT) ? Blocks.COBBLESTONE_SLAB : paving.is(Blocks.DIRT_PATH) ? ModBlocks.DIRT_PATH_SLAB.get() : ModBlocks.DIRT_SLAB.get()).defaultBlockState();
     }
 
     /** Cuts through bumps and fills dips, so it's never steeper than you can walk. */
     private static void ground(WorldGenLevel level, int x, int y, int z, int floor, long luck, boolean half) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, Math.min(y, floor), z);
-        BlockState natural = level.getBlockState(pos);
+        // Where there's a hole, the road looks the same as beside it.
+        BlockState natural = y - floor > 3 ? Blocks.GRASS_BLOCK.defaultBlockState() : level.getBlockState(pos);
         if (!Buildings.isNatural(level.getBlockState(pos.setY(floor))) && floor >= y) {
             // Someone has built here.
             return;
@@ -173,9 +249,9 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             level.setBlock(pos.setY(down), (y - floor > 3 ? Blocks.COBBLESTONE : Blocks.DIRT).defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         BlockState paving = paving(natural, luck);
-        level.setBlock(pos.setY(y), half && paving.is(Blocks.DIRT_PATH) ? Blocks.COARSE_DIRT.defaultBlockState() : paving, Block.UPDATE_CLIENTS);
+        level.setBlock(pos.setY(y), half && paving.is(Blocks.DIRT_PATH) ? Blocks.DIRT.defaultBlockState() : paving, Block.UPDATE_CLIENTS);
         if (half) {
-            level.setBlock(pos.setY(y + 1), step(natural), Block.UPDATE_CLIENTS);
+            level.setBlock(pos.setY(y + 1), step(natural, paving), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -202,6 +278,46 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    /** A lantern on a post here and there, and closer together near the villages. */
+    private static void lamps(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road) {
+        for (int i = SIGN + 14; i < road.length() - SIGN - 14; i += 14) {
+            int x = road.x()[i];
+            int z = road.z()[i];
+            boolean close = road.fromEnd(i) < 130 || road.fork() >= 0 && Math.abs(road.fork() - i) < 12;
+            long luck = Math.floorMod(Mth.getSeed(x, 11, z) >> 18, 100L);
+            if (road.shared()[i] || luck >= (close ? 30 : 10) || road.y()[i] != road.y()[i - 4]) {
+                continue;
+            }
+            double dx = road.x()[i + 5] - road.x()[i - 5];
+            double dz = road.z()[i + 5] - road.z()[i - 5];
+            double length = Math.max(Math.hypot(dx, dz), 0.1);
+            int side = luck % 2 == 0 ? 1 : -1;
+            int sideX = (int) Math.round(-dz / length * 3) * side;
+            int sideZ = (int) Math.round(dx / length * 3) * side;
+            int postX = x + sideX;
+            int postZ = z + sideZ;
+            if (postX < chunk.getMinBlockX() || postX > chunk.getMaxBlockX() || postZ < chunk.getMinBlockZ() || postZ > chunk.getMaxBlockZ()) {
+                continue;
+            }
+            BlockPos ground = new BlockPos(postX, surface(level, postX, postZ), postZ);
+            if (!Buildings.isNatural(level.getBlockState(ground)) || Math.abs(ground.getY() - road.y()[i]) > 2) {
+                continue;
+            }
+            BlockState fence = Buildings.Style.of(level.getBiome(ground)).fence().defaultBlockState();
+            BlockPos arm = Math.abs(sideX) > Math.abs(sideZ) ? ground.offset(-Integer.signum(sideX), 4, 0) : ground.offset(0, 4, -Integer.signum(sideZ));
+            if (!level.getBlockState(arm).isAir() || !level.getBlockState(arm.below()).isAir()) {
+                continue;
+            }
+            for (int y = 1; y <= 4; y++) {
+                level.setBlock(ground.above(y), fence, Block.UPDATE_CLIENTS);
+            }
+            level.setBlock(arm, fence, Block.UPDATE_CLIENTS);
+            level.getChunk(ground).markPosForPostprocessing(ground.above(4));
+            level.getChunk(arm).markPosForPostprocessing(arm);
+            level.setBlock(arm.below(), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), Block.UPDATE_CLIENTS);
+        }
+    }
+
     /** Beside the road just outside a village. The front tells where it leads, and the back where it comes to. */
     private static void signpost(WorldGenLevel level, ChunkPos chunk, VillageMap.Road road, int i, int towardsVillage, VillageMap.Spot to, VillageMap.Spot here) {
         int x = road.x()[i];
@@ -215,16 +331,24 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             return;
         }
         BlockPos ground = new BlockPos(x, surface(level, x, z), z);
-        if (!Buildings.isNatural(level.getBlockState(ground))) {
+        // Where roads leave a village together, they have their signs on the same post.
+        int signs = 0;
+        while (signs < 4 && level.getBlockState(ground.below(signs)).getBlock() instanceof StandingSignBlock) {
+            signs++;
+        }
+        if (signs == 0 && !Buildings.isNatural(level.getBlockState(ground))) {
             return;
         }
-        level.setBlock(ground.above(), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        BlockPos place = signs == 0 ? ground.above(2) : ground.above();
+        if (signs == 0) {
+            level.setBlock(ground.above(), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
         int turn = RotationSegment.convertToSegment((float) Math.toDegrees(Math.atan2(-dx, dz)));
-        level.setBlock(ground.above(2), Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, turn), Block.UPDATE_CLIENTS);
-        if (level.getBlockEntity(ground.above(2)) instanceof SignBlockEntity sign) {
+        level.setBlock(place, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, turn), Block.UPDATE_CLIENTS);
+        if (level.getBlockEntity(place) instanceof SignBlockEntity sign) {
             CompoundTag tag = new CompoundTag();
-            tag.put("front_text", text(level, to.name(), road.length() - SIGN));
-            tag.put("back_text", text(level, here.name(), SIGN));
+            tag.put("front_text", text(level, to.name(), to == road.to() ? road.length() - i : i));
+            tag.put("back_text", text(level, here.name(), here == road.to() ? road.length() - i : i));
             sign.loadWithComponents(tag, level.registryAccess());
         }
     }

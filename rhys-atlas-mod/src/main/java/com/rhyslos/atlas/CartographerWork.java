@@ -35,7 +35,7 @@ public class CartographerWork implements Cartography.Atlases {
 
     @Override
     public boolean canLink() {
-        return AtlasConfig.SHARING.get() != AtlasConfig.Sharing.OFF;
+        return AtlasConfig.LINKING.get();
     }
 
     @Override

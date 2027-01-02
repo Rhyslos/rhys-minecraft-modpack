@@ -34,8 +34,10 @@ abstract class VillagePlacementMixin extends StructurePlacement {
     @Inject(method = "getPotentialStructureChunk", at = @At("HEAD"), cancellable = true)
     private void rhys_terrain$gentleGround(long seed, int x, int z, CallbackInfoReturnable<ChunkPos> result) {
         WorldPlan world = WorldPlan.current();
-        if (salt() == VILLAGES && world != null) {
-            result.setReturnValue(world.village(Math.floorDiv(x, spacing), Math.floorDiv(z, spacing), spacing, Math.max(1, spacing - separation), seed));
+        // Datapacks can move villages further apart. Then Minecraft picks the spots itself.
+        if (salt() == VILLAGES && world != null && spacing == 34 && separation == 8) {
+            int[] middle = world.plan().village(Math.floorDiv(x, spacing), Math.floorDiv(z, spacing));
+            result.setReturnValue(new ChunkPos(middle[0] >> 4, middle[1] >> 4));
         }
     }
 }

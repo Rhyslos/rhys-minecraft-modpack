@@ -18,6 +18,9 @@ public class Music {
     /** Tells a player's game whether they're in a village, a tavern or a raid. */
     public static final ResourceLocation PLACE = id("place");
 
+    /** Tells a player's game how many ticks it is until they can discover another song. */
+    public static final ResourceLocation REST = id("rest");
+
     public Music(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, MusicConfig.SERVER);
         container.registerConfig(ModConfig.Type.CLIENT, MusicConfig.CLIENT);

@@ -18,7 +18,7 @@ import java.util.UUID;
 /** What this player's game knows about the party. */
 public final class PartyClient {
     public static final KeyMapping OPEN = new KeyMapping("key.rhys_atlas.party", GLFW.GLFW_KEY_P, "key.categories.multiplayer");
-    private static final PartyMessages.Overview NOTHING = new PartyMessages.Overview(List.of(), List.of(), List.of());
+    private static final PartyMessages.Overview NOTHING = new PartyMessages.Overview(List.of(), List.of(), List.of(), false);
 
     /** Slides from the last place to the next one, since news only comes four times a second. */
     private static final class Moving {

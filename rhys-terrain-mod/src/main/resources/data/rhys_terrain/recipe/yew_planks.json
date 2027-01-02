@@ -4,7 +4,7 @@
   "group": "planks",
   "ingredients": [
     {
-      "item": "rhys_terrain:yew_log"
+      "tag": "rhys_terrain:yew_logs"
     }
   ],
   "result": {

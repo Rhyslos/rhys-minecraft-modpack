@@ -27,7 +27,7 @@ Everything villagers say is in [src/main/resources/data/rhys_villagers/dialogue]
 
 | Write | Can be |
 | --- | --- |
-| `job` | farmer, guard, archer, priest, blacksmith, cartographer, merchant, banker, hunter, innkeeper, none |
+| `job` | farmer, guard, archer, priest, blacksmith, cartographer, merchant, banker, hunter, innkeeper, fisher, shipwright, none |
 | `tier` | 1, 2, 3, 4 (in quotes, like `"3"`) |
 | `mood` | cheerful, grumpy, shy, proud |
 | `feeling` | hated, disliked, neutral, liked, loved |

@@ -9,12 +9,14 @@ import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.trees.TreeShape;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -34,10 +36,15 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentPieces;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -101,6 +108,172 @@ public final class TerrainTests {
         helper.succeed();
     }
 
+    /** Every stream that starts in the hills gets all the way down to a large river, a lake or the sea. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void streamsArrive(GameTestHelper helper) {
+        int wide = 1000;
+        int arrived = 0;
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            boolean[] seen = new boolean[wide * wide];
+            for (int i = 0; i < seen.length; i++) {
+                if (seen[i] || plan.water(i % wide, i / wide) <= Shape.SEA) {
+                    continue;
+                }
+                ArrayDeque<Integer> next = new ArrayDeque<>(List.of(i));
+                seen[i] = true;
+                boolean arrives = false;
+                while (!next.isEmpty()) {
+                    int here = next.poll();
+                    for (int side = 0; side < 9; side++) {
+                        int x = here % wide + side % 3 - 1;
+                        int z = here / wide + side / 3 - 1;
+                        // What goes on outside the square could arrive there.
+                        if (x < 0 || z < 0 || x >= wide || z >= wide || plan.water(x, z) == Shape.SEA || plan.inland(x, z) < 0) {
+                            arrives = true;
+                        } else if (plan.water(x, z) > Shape.SEA && !seen[z * wide + x]) {
+                            seen[z * wide + x] = true;
+                            next.add(z * wide + x);
+                        }
+                    }
+                }
+                helper.assertTrue(arrives, "A stream in " + seed + " stops in the middle of nowhere, near " + i % wide + " " + i / wide);
+                arrived++;
+            }
+        }
+        LogUtils.getLogger().info("{} streams arrive", arrived);
+        helper.assertTrue(arrived > 1, "Hardly any streams");
+        helper.succeed();
+    }
+
+    /** There has to be enough open land to live on, and mountains to look at. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void thereIsRoomToLive(GameTestHelper helper) {
+        int land = 0;
+        int gentle = 0;
+        int high = 0;
+        int lakes = 0;
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int x = -3000; x < 3000; x += 75) {
+                for (int z = -3000; z < 3000; z += 75) {
+                    int low = 999;
+                    int top = 0;
+                    for (int side = 0; side < 9; side++) {
+                        int y = plan.groundQuick(x + side % 3 * 20 - 20, z + side / 3 * 20 - 20);
+                        low = Math.min(low, y);
+                        top = Math.max(top, y);
+                    }
+                    if (plan.waterQuick(x, z) != Tile.DRY) {
+                        lakes += plan.lake(x, z) < -20 ? 1 : 0;
+                    } else {
+                        land++;
+                        gentle += top - low <= 12 ? 1 : 0;
+                        high += top > 130 ? 1 : 0;
+                    }
+                }
+            }
+        }
+        LogUtils.getLogger().info("Of {} places on land {} are gentle and {} are in the mountains, and {} are in a lake", land, gentle, high, lakes);
+        helper.assertTrue(gentle > land * 0.38 && gentle < land * 0.75, "Gentle land is " + gentle + " of " + land);
+        helper.assertTrue(high > land * 0.03, "Mountains are only " + high + " of " + land);
+        helper.assertTrue(lakes > 10, "Hardly any lakes");
+        helper.succeed();
+    }
+
+    /** Monuments stand on the sea floor, also when they're put together again after a world is opened. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void monumentsStandOnTheSeaFloor(GameTestHelper helper) {
+        WorldPlan before = WorldPlan.current();
+        WorldPlan world = WorldPlan.make(1, Shape.DEFAULT);
+        WorldPlan.use(world);
+        try {
+            int looked = 0;
+            for (int x = -4000; x < 4000 && looked < 12; x += 160) {
+                for (int z = -4000; z < 4000 && looked < 12; z += 160) {
+                    int floor = world.plan().groundQuick(x + 29, z + 29);
+                    if (world.plan().inland(x + 29, z + 29) > -0.3 || floor > 32) {
+                        continue;
+                    }
+                    looked++;
+                    var monument = new OceanMonumentPieces.MonumentBuilding(RandomSource.create(5), x, z, Direction.NORTH);
+                    int bottom = monument.getBoundingBox().minY();
+                    helper.assertTrue(bottom < 39 && Math.abs(bottom - floor) < 22, "A monument starts at " + bottom + " and the sea floor is at " + floor);
+                }
+            }
+            helper.assertTrue(looked > 3, "Found hardly any deep sea");
+        } finally {
+            WorldPlan.use(before);
+        }
+        helper.succeed();
+    }
+
+    /** The ground is whole where the land is gentle, and caves aren't wetter than in Minecraft's own worlds. */
+    @GameTest(template = "empty", timeoutTicks = 2400)
+    public static void cavesAreDryAndTheGroundIsWhole(GameTestHelper helper) {
+        WorldPlan before = WorldPlan.current();
+        WorldPlan.use(WorldPlan.make(1, Shape.DEFAULT));
+        try {
+            double[] ours = caves(helper, WorldPlan.SETTINGS, 624);
+            double[] normal = caves(helper, NoiseGeneratorSettings.OVERWORLD, 384);
+            LogUtils.getLogger().info("Holes in 1000 blocks of gentle land: {} here, {} in Minecraft's own. Flooded caves: {}% here, {}% in Minecraft's own", String.format("%.1f", ours[0]), String.format("%.1f", normal[0]),
+                    String.format("%.1f", ours[1]), String.format("%.1f", normal[1]));
+            helper.assertTrue(ours[0] < normal[0] * 0.7, "There are " + ours[0] + " holes in the ground, and Minecraft has " + normal[0]);
+            helper.assertTrue(ours[1] < normal[1] * 1.5 + 6, ours[1] + "% of the caves are flooded, and in Minecraft it's " + normal[1]);
+        } finally {
+            WorldPlan.use(before);
+        }
+        helper.succeed();
+    }
+
+    /** Holes at least 2 deep in 1000 blocks of gentle land, and how many percent of the open space down to 50 blocks under land is water. */
+    private static double[] caves(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(key);
+        var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
+        var generator = new NoiseBasedChunkGenerator(source, settings);
+        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        LongAdder holes = new LongAdder();
+        LongAdder all = new LongAdder();
+        LongAdder wet = new LongAdder();
+        LongAdder open = new LongAdder();
+        // Many places spread out, since caves come in groups, so a few places say more about luck than about the land.
+        IntStream.range(0, 4800).parallel().forEach(i -> {
+            int x = (i % 80 - 40) * 161;
+            int z = (i / 80 - 30) * 157;
+            int[] around = new int[9];
+            for (int side = 0; side < 9; side++) {
+                var column = generator.getBaseColumn(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, height, state);
+                int y = tall - 65;
+                while (y > -60 && !column.getBlock(y).blocksMotion()) {
+                    y--;
+                }
+                around[side] = y + 1;
+            }
+            int[] sorted = around.clone();
+            Arrays.sort(sorted);
+            if (sorted[4] < 65) {
+                return;
+            }
+            var column = generator.getBaseColumn(x, z, height, state);
+            for (int y = around[4] - 6; y > sorted[4] - 50; y--) {
+                var block = column.getBlock(y);
+                open.add(block.isAir() || !block.getFluidState().isEmpty() ? 1 : 0);
+                wet.add(block.getFluidState().isEmpty() ? 0 : 1);
+            }
+            // The ground is gentle if most of it is at about the same height.
+            if (sorted[8] - sorted[4] > 6 || sorted[4] - sorted[3] > 2) {
+                return;
+            }
+            for (int y : around) {
+                all.increment();
+                holes.add(sorted[4] - y > 6 ? 1 : 0);
+            }
+        });
+        return new double[]{holes.sum() * 1000.0 / Math.max(1, all.sum()), wet.sum() * 100.0 / Math.max(1, open.sum())};
+    }
+
     /** Asks Minecraft's own generator how high the land is, and compares with the plan. */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void minecraftFollowsThePlan(GameTestHelper helper) {
@@ -110,16 +283,25 @@ public final class TerrainTests {
         try {
             var registries = helper.getLevel().registryAccess();
             var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(WorldPlan.SETTINGS);
-            var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+            var source = registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(Terrain.WORLD).overworld().orElseThrow().generator().getBiomeSource();
             RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
             var generator = new NoiseBasedChunkGenerator(source, settings);
             LevelHeightAccessor height = LevelHeightAccessor.create(-64, 624);
             int same = 0;
             int all = 0;
             int highest = 0;
+            var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
+                @Override
+                public List<StructureStart> startsForStructure(ChunkPos chunk, Predicate<Structure> wanted) {
+                    return List.of();
+                }
+            };
             for (int x = -1800; x <= 1800; x += 150) {
                 for (int z = -1800; z <= 1800; z += 150) {
-                    int real = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, height, state) - 1;
+                    // Real chunks, since the generator asks the plan when it's only about the height.
+                    var chunk = new ProtoChunk(new ChunkPos(x >> 4, z >> 4), UpgradeData.EMPTY, height, registries.registryOrThrow(Registries.BIOME), null);
+                    generator.fillFromNoise(Blender.empty(), state, structures, chunk).join();
+                    int real = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15);
                     all++;
                     same += Math.abs(real - world.plan().ground(x, z)) <= 1 ? 1 : 0;
                     highest = Math.max(highest, real);
@@ -140,6 +322,7 @@ public final class TerrainTests {
             LogUtils.getLogger().info("Biomes: {}", biomes);
             int[] patches = patches(map);
             LogUtils.getLogger().info("{} of {} patches of land are smaller than 64 by 64 blocks, and they cover {} of {} squares", patches[0], patches[1], patches[2], map.length);
+            helper.assertTrue(biomes.containsKey("mixed_forest") && biomes.containsKey("stony_shore"), "Something is missing in " + biomes);
             helper.assertTrue(biomes.size() > 15, "Only these biomes: " + biomes);
         } finally {
             WorldPlan.use(before);
@@ -193,11 +376,40 @@ public final class TerrainTests {
             long ours = time(helper, WorldPlan.SETTINGS, 624);
             long normal = time(helper, NoiseGeneratorSettings.OVERWORLD, 384);
             LogUtils.getLogger().info("{} microseconds for each chunk of our land, and {} for Minecraft's own", ours, normal);
-            helper.assertTrue(ours < normal * 3, "Our land takes " + ours + " and Minecraft's own only " + normal);
+            helper.assertTrue(ours < normal * 1.5, "Our land takes " + ours + " and Minecraft's own only " + normal);
+            long biomes = timeBiomes(helper, WorldPlan.SETTINGS, 624);
+            long normalBiomes = timeBiomes(helper, NoiseGeneratorSettings.OVERWORLD, 384);
+            LogUtils.getLogger().info("{} microseconds for the biomes in each chunk, and {} for Minecraft's own", biomes, normalBiomes);
+            helper.assertTrue(biomes < normalBiomes * 2, "Our biomes take " + biomes + " and Minecraft's own only " + normalBiomes);
         } finally {
             WorldPlan.use(before);
         }
         helper.succeed();
+    }
+
+    private static long timeBiomes(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(key);
+        var preset = registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(Terrain.WORLD).overworld().orElseThrow().generator().getBiomeSource();
+        var source = key == WorldPlan.SETTINGS ? preset : MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
+        var generator = new NoiseBasedChunkGenerator(source, settings);
+        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
+            @Override
+            public List<StructureStart> startsForStructure(ChunkPos chunk, Predicate<Structure> wanted) {
+                return List.of();
+            }
+        };
+        long start = 0;
+        for (int i = 0; i < 180; i++) {
+            if (i == 60) {
+                start = System.nanoTime();
+            }
+            var chunk = new ProtoChunk(new ChunkPos(-40 + i % 15, 60 + i / 15), UpgradeData.EMPTY, height, registries.registryOrThrow(Registries.BIOME), null);
+            generator.createBiomes(state, Blender.empty(), structures, chunk).join();
+        }
+        return (System.nanoTime() - start) / 1000 / 120;
     }
 
     private static long time(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
@@ -278,7 +490,43 @@ public final class TerrainTests {
             }
         }
         LogUtils.getLogger().info("The highest mountain in {} worlds is at {}", SEEDS.length, highest);
-        helper.assertTrue(highest > 300 && highest < 545, "The highest mountain is at " + highest);
+        helper.assertTrue(highest > 215 && highest <= Shape.DEFAULT.highest(), "The highest mountain is at " + highest);
+        helper.succeed();
+    }
+
+    /** Mega mountains are high, never higher than they should be, and wide for their height. And there are few of them. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void megaMountainsAreWide(GameTestHelper helper) {
+        int found = 0;
+        int squares = 0;
+        int apart = Shape.DEFAULT.megaApart();
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int i = -2; i < 2; i++) {
+                for (int j = -2; j < 2; j++) {
+                    squares++;
+                    int[] middle = plan.megaMountain(i * apart + apart / 2, j * apart + apart / 2);
+                    if (middle == null) {
+                        continue;
+                    }
+                    found++;
+                    int top = 0;
+                    int high = 0;
+                    for (int x = -900; x <= 900; x += 20) {
+                        for (int z = -900; z <= 900; z += 20) {
+                            int y = plan.groundQuick(middle[0] + x, middle[1] + z);
+                            top = Math.max(top, y);
+                            high += y > 180 ? 1 : 0;
+                        }
+                    }
+                    double across = Math.sqrt(high * 400 / Math.PI) * 2;
+                    helper.assertTrue(top > 265 && top <= Shape.DEFAULT.highest(), "A mega mountain in " + seed + " is at " + top);
+                    helper.assertTrue(across > 380, "A mega mountain in " + seed + " is only " + across + " blocks across at 180");
+                }
+            }
+        }
+        LogUtils.getLogger().info("{} of {} large squares have a mega mountain", found, squares);
+        helper.assertTrue(found > 0, "There are no mega mountains");
         helper.succeed();
     }
 }

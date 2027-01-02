@@ -33,7 +33,6 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -217,15 +216,20 @@ public final class VillageEvents {
 
     private static void findCrossroads(ServerLevel level, ServerPlayer player) {
         VillageMap.of(level).prepare(player.chunkPosition());
+        // The game can't wait for a search, and after a restart there's a lot to work out again. It asks again in five seconds.
+        if (!VillageMap.of(level).isReady(player.chunkPosition())) {
+            return;
+        }
         for (VillageMap.Inn inn : VillageMap.of(level).innsNear(player.blockPosition(), 110)) {
             BlockPos spot = inn.middle();
             if (!level.isLoaded(spot) || !level.isPositionEntityTicking(spot)) {
                 continue;
             }
             // Only where the land was made with the inn in it.
-            BlockPos tavern = inn.buildings().get(Kind.TAVERN);
-            if (Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(spot, 140) == null && level.isLoaded(tavern) && hasFloor(level, Kind.TAVERN.workplace(tavern).below())) {
-                openInn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot), inn.buildings());
+            Kind main = inn.stop().main();
+            BlockPos house = inn.buildings().get(main);
+            if (inn.stop().people > 0 && Villages.of(level).visitCrossroads(spot) && Villages.of(level).at(spot, 90) == null && level.isLoaded(house) && (main == Kind.CAMP ? level.getBlockState(Buildings.campfire(house)).is(BlockTags.CAMPFIRES) : hasFloor(level, main.workplace(house).below()))) {
+                openInn(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot), inn);
             }
         }
     }
@@ -236,13 +240,13 @@ public final class VillageEvents {
     }
 
     /** People move into the buildings at a stop along the road. */
-    private static void openInn(ServerLevel level, BlockPos center, Map<Kind, BlockPos> buildings) {
+    private static void openInn(ServerLevel level, BlockPos center, VillageMap.Inn inn) {
         Village hamlet = new Village(UUID.randomUUID(), Names.village(RandomSource.create(level.getSeed() ^ center.asLong())), center, Village.today(level));
         hamlet.setHamlet();
         Villages.of(level).add(hamlet);
-        buildings.forEach(hamlet::adopt);
-        for (int i = 0; i < 4; i++) {
-            hamlet.spawn(level, hamlet.placeFor(Kind.TAVERN), false);
+        inn.buildings().forEach(hamlet::adopt);
+        for (int i = 0; i < inn.stop().people; i++) {
+            hamlet.spawn(level, hamlet.placeFor(inn.stop().main()), false);
         }
     }
 

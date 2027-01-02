@@ -6,6 +6,8 @@ Runs on [Rhylib](rhylib.md). See the [overview](../README.md) for how the mods f
 
 ## What we're going for
 
+- **Made to be lived in.** Most of the land is open enough to walk through and build on, and the mountains are something you see and travel to. It has to work on foot, not just from the air.
+- **Left to chance.** Plains, lakes, forests and mountains don't know about each other. No place is put together on purpose, so a great one is a real find.
 - **Nothing starts from nowhere.** Hills become foothills, and foothills become mountains.
 - **Everything fits together.** Rivers, villages and roads are planned on one map before any land is made.
 - **Biomes stay as they are.** Same size as in normal Minecraft, and no tiny spots of one biome in another.
@@ -17,32 +19,68 @@ Pick the world type **Rhy's World** when you make a world. Older worlds aren't c
 
 The plan is made in layers, and each one only looks at the ones above it:
 
-1. **Land:** seas, lowlands, hills and mountain ranges.
-2. **Rivers:** every 192 blocks there's a point that sends its water to the lowest point around it. The land is then shaped to meet the water, so it never floats or leaks.
-3. **Villages:** the gentlest of 24 spots in each area.
+1. **Land:** seas, lowlands, lakes, hills and mountain ranges.
+2. **Rivers:** the large ones follow a slow, winding noise line, like in Minecraft's own worlds. Such a line never ends and never starts out of nowhere, and the land opens up into a valley around it. Small streams run down to them from the hills.
+3. **Villages:** the gentlest of 24 spots in each area. The ground there is evened out a little, so it still fits the hills around it. Two villages are never closer than 300 blocks.
 4. **Roads:** made by the [Villagers mod](villagers.md), which searches for the easiest way through the land.
 5. **Ledges:** the land is cut to fit the roads.
 
-Minecraft builds the land from the plan, with its own caves, ores, biomes and structures.
+Minecraft builds the land from the plan, with its own caves, ores and structures, and its own biomes apart from the forests in the mountains.
+
+Two things are never changed on purpose: the zigzag climbs, and how roads find their way. Roads along rivers between mountains happen by themselves.
 
 ## What's in it right now
 
 | Part | How it is |
 | --- | --- |
 | World height | Open up to 560, instead of 320 |
-| Ordinary mountains | About 115 blocks above the land around them |
-| Really tall ranges | Rare. About 360 blocks above the land, with the highest peaks around 500. |
-| Rivers | Always run downhill, join up, and end in the sea or a lake |
+| Open land | About half of the land is flat or gentle. Around a quarter is steep. |
+| Ordinary mountains | Most end at a height between 130 and 190 |
+| Tall ranges | Rare, with tops at 210 to 250, and wider than the ordinary ones |
+| Mega mountains | Very rare: at most one in every 10,000 by 10,000 blocks. One wide mountain with the top at 290 to 330, about 1,300 blocks across at the foot and 500 at height 200, and always with snow on top. Large rivers bend around it. Trees grow further up than on other mountains. |
+| Kinds of mountains | Some are pointed, and some have a wide open top. Shelves and high valleys with level ground turn up here and there, from 50 to 200 blocks across. |
+| Mountain walls | Ledges and cracks, layers of stone, andesite and tuff, and loose stones at the bottom |
+| Lakes | Out in the open land, with bays and now and then an island. Sand along parts of the shore. |
+| Swamps | In low land, on about 3% of the land |
+| Seas | Drop off quickly from the shore, and are about 25 blocks deep in most places and 50 far out. Beside a beach you can swim after a few steps. |
+| Ocean monuments | Stand on the sea floor, however deep it is |
+| Coasts | Sand, grass down to the water, bare rock, or cliffs up to about 35 blocks high with pillars of rock in the sea below |
+| Large rivers | Wind through the whole land and out into the sea, from small creeks to wide rivers between mountains. Now and then one spreads out into a long lake. Usually within 150 blocks, since that's the safest water to drink. |
+| Streams | Start up in the hills and always reach a large river, a lake or the sea |
 | Waterfalls | Where a river drops 12 blocks or more between two bends |
 | Forests | Most wild trees are about as tall as the spruces in a taiga, on a trunk one log thick, and each kind keeps its own look. Only ancient yews have a thick trunk. Near houses and roads they're ordinary, and so are trees from saplings. |
 | Yew | Single trees in forests, mostly where it's hilly, and a rare grove with a few ancient ones. The wood for longbows and the warbow. |
-| Trees in the mountains | Get fewer from about 25 blocks up, and stop at 55. None on cliffs. |
+| Forests in the mountains | Mixed forest from the foot of the mountain and up, and in the valleys between mountains all the way to the river. Only spruces where it's cold. Dry mountains stay open. |
+| Mixed Forest | A biome of its own. Mostly oak and birch at the bottom with now and then a yew, and more and more spruce further up. A few spruces also stand in the ordinary forests right below. |
+| How close the trees are | Changes all the time, whatever the biome is: thick, thin, and clearings with grass. Plains get small groves and a few trees along the rivers, and forests thin out before they end. |
+| Maple Forest | Red, orange and golden maples with birch and oak, and leaves on the ground. In mild places, and some maples stand low down in the mixed forests too. |
+| Lowlands | Golden grass, bushes, boulders and small bent trees, with low mounds. No mountains, cliffs or lakes, and the rivers are wide and shallow with banks of gravel. Looks like New Zealand. |
+| Reef Trench | A winding crack about 110 deep, at least 350 blocks from land. Ore in the walls, with diamonds near the bottom, and a garden of coral and sea pickles down there. |
+| Maple and yew | Full wood sets |
+| Treeline | Most trees get fewer from about 20 blocks up and stop at 45. Spruces go on to about 90. None on cliffs. |
+| Inland slopes | Here and there the lowlands go down 9 to 21 blocks over a long soft hillside, and for a short way it can be a cliff |
+| River banks | Level with the water in most places, so you can walk right out |
+| Springs | None out in the open, since they'd run down the hillside and end in the grass. Down in the caves they're as always. |
+| Lava pools | One in ten of those Minecraft would have made in the open |
+| Caves | Minecraft's own, and mostly dry. The ground is kept whole where the land is gentle, and there are no openings by water, roads or houses. About every 480 blocks a tunnel leads down from a dip with crumbled stones around it. Hillsides can have as many openings as they want. |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
+| Villages by the water | Some villages look for a calm coast or a large lake, so there's room for a harbour. The coast isn't changed for it. See the [Villagers plan](villagers.md). |
 
 - **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
 - **Commands** for operators: `/terrain peak` and `/terrain waterfall` find good places nearby.
 - **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.
+
+## Speed
+
+Made for a server with many players, where new land must never hold up the game.
+
+- The land itself is made in about half the time Minecraft needs for its own, even though our world is taller. The plan already knows where the sky starts, so nobody looks at the empty blocks up there.
+- Roads are searched for in the background, several at the same time. The server thread never waits for one.
+- What's decided for a column is remembered, like its biome and how much of the ground stays whole.
+- Heights that decide biomes are looked up once and shared with the squares around, so finding out what's around a new village takes less than half the time it did.
+- Still water is never checked for whether it should flow.
+- The tests compare our speed with Minecraft's own, and the picture tour writes down what the land threads and the server thread spend their time on.
 
 ## With and without the other mods
 
@@ -53,13 +91,15 @@ Minecraft builds the land from the plan, with its own caves, ores, biomes and st
 
 Other mods that change the shape of the land, like Terralith and Tectonic, don't work together with this world type.
 
+
 ## Later
 
 - **Yew by the church:** an old one in some villages. People could mind if you cut it down.
-- **More from yew:** stairs, slabs, doors and the rest of the wood set.
+- **Maple syrup:** tap the maples, and use it with the Farming and Cooking mod.
 - **Keeps:** ruins or a stronghold on a mountain shoulder, with a ledge road up to it. Needs at least one building.
 - **Villages in terraces:** built up a hillside on purpose, instead of on the gentlest ground.
 
 ## Open questions
 
-- Are 115, 9 and 55 the right numbers for peaks, ledges and the treeline?
+- Is half of the land the right amount of open land?
+- Are 78, 128 and 45 the right numbers for mountains, tall ranges and the treeline? They're counted from the land around.

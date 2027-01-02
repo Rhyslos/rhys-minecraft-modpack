@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "rhys_terrain:yew_planks"
+    }
+  },
+  "result": {
+    "id": "rhys_terrain:yew_trapdoor",
+    "count": 2
+  },
+  "group": "wooden_trapdoor"
+}

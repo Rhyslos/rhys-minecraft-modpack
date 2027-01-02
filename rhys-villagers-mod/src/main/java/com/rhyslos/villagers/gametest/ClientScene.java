@@ -10,10 +10,10 @@ import com.rhyslos.villagers.client.TradeScreen;
 import com.rhyslos.villagers.dialogue.Talk;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.RhyVillager;
-import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.registry.ModItems;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
+import com.rhyslos.villagers.village.Buildings;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.VillageBuildings;
@@ -115,7 +115,10 @@ public final class ClientScene {
                     next();
                 }
             }
-            case 2 -> picture(200, "40-village", player -> look(player, Kind.CHURCH));
+            case 2 -> picture(200, "40-village", player -> {
+                checkDoors(player.serverLevel());
+                look(player, Kind.CHURCH);
+            });
             case 3 -> picture(60, "41-church", player -> look(player, Kind.TAVERN));
             case 4 -> picture(60, "42-tavern", player -> look(player, Kind.MARKET));
             case 5 -> picture(60, "43-market", player -> look(player, Kind.FORGE));
@@ -146,21 +149,22 @@ public final class ClientScene {
                     Scene.picture("47-rumour");
                     minecraft.screen.onClose();
                     Scene.server(player -> {
-                        Quest quest = village.quests.getFirst();
-                        village.villagers(player.serverLevel()).stream().filter(villager -> villager.getUUID().equals(quest.giver)).findFirst().ifPresent(villager -> talkTo(player, villager));
+                        // Someone with a quest who's here right now.
+                        village.villagers(player.serverLevel()).stream().filter(villager -> village.quests.stream().anyMatch(quest -> villager.getUUID().equals(quest.giver))).findFirst()
+                                .ifPresentOrElse(villager -> talkTo(player, villager), () -> LogUtils.getLogger().error("rhys_villagers: nobody with a quest is here"));
                     });
                 }
-                if (waited == 190) {
+                if (waited == 230) {
                     pick("You look like you could use some help.");
                 }
-                if (waited == 240) {
+                if (waited == 290) {
                     Scene.picture("48-quest");
                     ((DialogueScreen) minecraft.screen).answer(0);
                 }
-                if (waited == 260) {
+                if (waited == 310) {
                     minecraft.screen.onClose();
                 }
-                if (waited == 270) {
+                if (waited == 320) {
                     Scene.server(player -> {
                         for (int i = 0; i < 9; i++) {
                             if (player.getInventory().getItem(i).is(ModItems.QUEST_BOOK.get())) {
@@ -169,7 +173,7 @@ public final class ClientScene {
                         }
                     });
                 }
-                if (waited == 290) {
+                if (waited == 340) {
                     expect(QuestScreen.class);
                     Scene.picture("49-quest-book");
                     minecraft.setScreen(null);
@@ -200,6 +204,27 @@ public final class ClientScene {
                 }
                 if (waited == 520) {
                     Scene.picture("53-crossroads");
+                    Scene.server(player -> {
+                        // Everything that only stands by the roads, in a row.
+                        BlockPos corner = player.blockPosition().offset(-24, 60, -30);
+                        for (Kind kind : new Kind[]{Kind.STABLE, Kind.WELL, Kind.CAMP, Kind.CART, Kind.LOG_PILE, Kind.SHRINE}) {
+                            Buildings.build(player.serverLevel(), kind, corner);
+                            corner = corner.offset(kind.width + 2, 0, 0);
+                        }
+                        player.teleportTo(player.serverLevel(), player.getX(), corner.getY() + 6, corner.getZ() + 22, 180, 15);
+                    });
+                }
+                if (waited == 600) {
+                    Scene.picture("55-by-the-road");
+                    Scene.server(player -> {
+                        // The wagon from the driver's side, with the mule in front.
+                        BlockPos corner = player.blockPosition().offset(0, 0, -60);
+                        Buildings.build(player.serverLevel(), Kind.CART, corner);
+                        player.teleportTo(player.serverLevel(), corner.getX() + 8, corner.getY() + 4, corner.getZ() + 11, 165, 28);
+                    });
+                }
+                if (waited == 720) {
+                    Scene.picture("58-wagon");
                     Scene.run("time set 14000");
                     Scene.server(player -> view(player, village.center().offset(0, 0, 30), 25, 180, 40));
                     next();
@@ -301,14 +326,14 @@ public final class ClientScene {
         }
         List<Job> jobs = List.of(Job.values());
         for (int i = 0; i <= jobs.size(); i++) {
-            RhyVillager villager = village.spawn(level, middle.offset(i % 6 * 2 - 5, 0, i / 6 * 3), false);
+            RhyVillager villager = village.spawn(level, middle.offset(i % 7 * 2 - 6, 0, i / 7 * 3), false);
             villager.setNoAi(true);
             villager.setJob(jobs.get(i % jobs.size()), 2);
             if (i == jobs.size()) {
                 villager.setJob(Job.BLACKSMITH, 3);
                 villager.becomeGrandMaster();
             }
-            villager.moveTo(middle.getX() + i % 6 * 2 - 4.5, middle.getY(), middle.getZ() + i / 6 * 3 + 0.5, 0, 0);
+            villager.moveTo(middle.getX() + i % 7 * 2 - 5.5, middle.getY(), middle.getZ() + i / 7 * 3 + 0.5, 0, 0);
             villager.setYHeadRot(0);
             villager.setYBodyRot(0);
             villager.setNeedsHelp(i == 3);
@@ -338,5 +363,21 @@ public final class ClientScene {
         int ahead = start ? here + 12 : here - 12;
         float yaw = (float) Math.toDegrees(Math.atan2(-(road.x()[ahead] - road.x()[here]), road.z()[ahead] - road.z()[here]));
         view(player, new BlockPos(road.x()[here], 64, road.z()[here]), up, yaw, pitch);
+    }
+
+    /** Nobody can use a door that's high up in the air or down in a hole. */
+    private static void checkDoors(net.minecraft.server.level.ServerLevel level) {
+        for (Kind kind : Kind.values()) {
+            if (village.building(kind) == null || kind.isByWater() || kind == Kind.MARKET || kind == Kind.FIELD) {
+                continue;
+            }
+            var box = village.building(kind);
+            int floor = box.minY() + 1;
+            int outside = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, box.minX() + kind.width / 2, box.maxZ() + 2) - 1;
+            LogUtils.getLogger().info("rhys_villagers: the floor of the {} is at {}, and the ground outside at {}", kind, floor, outside);
+            if (Math.abs(floor - outside) > 1) {
+                throw new IllegalStateException("Nobody can get in through the door of the " + kind);
+            }
+        }
     }
 }

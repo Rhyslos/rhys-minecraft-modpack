@@ -17,7 +17,7 @@ public final class TreeShape {
     private static final int WIDEST = 15;
 
     public enum Kind {
-        OAK, BIRCH, SPRUCE, JUNGLE, ACACIA, DARK_OAK, CHERRY, YEW, OLD_YEW
+        OAK, BIRCH, SPRUCE, JUNGLE, ACACIA, DARK_OAK, CHERRY, YEW, OLD_YEW, MAPLE, YOUNG_MAPLE
     }
 
     public record Spot(int x, int y, int z) {
@@ -56,6 +56,8 @@ public final class TreeShape {
             case CHERRY -> tree.cherry();
             case YEW -> tree.yew(false);
             case OLD_YEW -> tree.yew(true);
+            case MAPLE -> tree.maple(between(tree.random, 10, 14));
+            case YOUNG_MAPLE -> tree.maple(7);
         }
         tree.measure();
         return tree;
@@ -188,9 +190,30 @@ public final class TreeShape {
         crown(new Spot(0, tall - 1, 0), old ? 2.9 : 2.2, 2);
     }
 
+    /** One wide, round crown that starts a third of the way up, on arms that reach upwards. */
+    private void maple(int tall) {
+        trunk(tall - 1);
+        double size = tall / 12.0;
+        double turn = random.nextDouble() * 6.28;
+        int arms = tall < 9 ? 3 : 6;
+        for (int i = 0; i < arms; i++) {
+            double t = i / (double) arms;
+            // Widest in the middle.
+            double length = (2.2 + 2.1 * Math.sin(Math.PI * (0.25 + 0.6 * t))) * size;
+            crown(branch(0, (int) (tall * (0.34 + 0.4 * t)), 0, turn, length, length * 0.8), 2.5 * Math.max(0.75, size), 1.9 * Math.max(0.8, size));
+            turn += 2.4 + random.nextDouble() * 0.3;
+        }
+        crown(new Spot(0, (int) (tall * 0.68), 0), 3.1 * Math.max(0.75, size), 2.6 * size);
+        crown(new Spot(0, tall - 1, 0), 2.2 * Math.max(0.8, size), 2);
+    }
+
     // Parts of a tree
 
     private int between(int least, int most) {
+        return between(random, least, most);
+    }
+
+    private static int between(Random random, int least, int most) {
         return least + random.nextInt(most - least + 1);
     }
 

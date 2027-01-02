@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#rhys_terrain:below_mountains",
+  "features": "rhys_terrain:spruces_below_mountains",
+  "step": "underground_decoration"
+}

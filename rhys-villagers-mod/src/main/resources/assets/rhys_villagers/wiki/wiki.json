@@ -7,14 +7,24 @@
         "quest_book",
         "gold_coin"
       ]
+    },
+    {
+      "title": "Roads",
+      "items": [
+        "dirt_slab",
+        "dirt_path_slab"
+      ]
     }
   ],
   "find": {
-    "gold_coin": "Sell things to villagers, or do quests. A banker also gives one for 5 gold nuggets, up to 30 a day."
+    "gold_coin": "Sell things to villagers, or do quests. A banker also gives one for 5 gold nuggets, up to 30 a day.",
+    "dirt_path_slab": "Use a shovel on a dirt slab."
   },
   "use": {
     "gold_coin": "Pays for everything in the villages.",
-    "quest_book": "Right-click to see the quests you've taken."
+    "quest_book": "Right-click to see the quests you've taken.",
+    "dirt_slab": "Half steps in a road. A shovel turns it into a path.",
+    "dirt_path_slab": "Half steps in a road."
   },
   "pages": [
     {

@@ -100,6 +100,7 @@ public final class SongServer {
         if (server.getTickCount() % 40 == 0) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 PlayerStats.send(player, Music.PLACE, Places.at(player.serverLevel(), player.blockPosition()).ordinal());
+                sendRest(player);
             }
         }
     }
@@ -122,12 +123,28 @@ public final class SongServer {
         return player.hasPermissions(2) || player.server.isSingleplayerOwner(player.getGameProfile());
     }
 
+    /** Everyone hears the one on the main menu, so that's no secret either. */
+    private static boolean isKnown(List<String> places) {
+        return places.contains(Groups.KNOWN) || places.contains(Groups.MENU);
+    }
+
+    private static long now(ServerPlayer player) {
+        return player.server.overworld().getGameTime();
+    }
+
+    private static long restTime() {
+        return MusicConfig.DISCOVERY_REST.get() * 60L * 20;
+    }
+
+    private static void sendRest(ServerPlayer player) {
+        PlayerStats.send(player, Music.REST, UnlockedSongs.of(player.server).rest(player.getUUID(), now(player), restTime()));
+    }
+
     public static Messages.SongList list(ServerPlayer player, SongLibrary songs, boolean canEdit) {
         UnlockedSongs unlocked = UnlockedSongs.of(player.server);
         List<Messages.Song> list = new ArrayList<>();
         for (SongLibrary.Entry song : songs.songs().values()) {
-            // Everyone hears the one on the main menu, so it's no secret.
-            boolean has = unlocked.has(player.getUUID(), song.id()) || songs.places(song.id()).contains(Groups.MENU);
+            boolean has = unlocked.has(player.getUUID(), song.id()) || isKnown(songs.places(song.id()));
             // The name isn't even sent until it's unlocked.
             list.add(new Messages.Song(song.id(), has || canEdit ? song.name() : "", song.size(), song.seconds(), has, songs.places(song.id())));
         }
@@ -156,7 +173,9 @@ public final class SongServer {
 
     public static void onHeard(ServerPlayer player, String id) {
         SongLibrary.Entry song = library == null ? null : library.songs().get(id);
-        if (song != null && UnlockedSongs.of(player.server).unlock(player.getUUID(), id)) {
+        if (song != null && !isKnown(library.places(id)) && UnlockedSongs.of(player.server).discover(player.getUUID(), id, now(player), restTime())) {
+            // Comes first, so another new song can't begin in between.
+            sendRest(player);
             Send.to(player, new Messages.Unlocked(id, song.name()));
         }
     }

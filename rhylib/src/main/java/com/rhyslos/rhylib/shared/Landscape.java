@@ -19,6 +19,15 @@ public final class Landscape {
         /** The highest block of water in a river, a lake or the sea, or {@link #DRY}. */
         int water(int x, int z);
 
+        /** The same, but it's fine to be a few blocks off and to miss small streams. For searching through a lot of land. */
+        default int roughGround(int x, int z) {
+            return ground(x, z);
+        }
+
+        default int roughWater(int x, int z) {
+            return water(x, z);
+        }
+
         /** Whether the land around here is gentle enough for a village. */
         boolean allowsVillage(int x, int z);
     }
@@ -37,6 +46,11 @@ public final class Landscape {
     /** A mod that makes roads. Has to give the same answer every time, and only from the seed. */
     public interface Roads {
         List<Way> near(int minX, int minZ, int maxX, int maxZ);
+
+        /** The harbour of the village closest to here, if it has one: where its shore is, and which way the water is as 1, 0 or -1. Otherwise null. */
+        default int[] harbour(int x, int z) {
+            return null;
+        }
 
         /** False until the world has started. Land asked about before that isn't kept. */
         boolean isReady();

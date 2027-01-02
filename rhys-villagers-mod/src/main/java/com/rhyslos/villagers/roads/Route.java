@@ -3,6 +3,7 @@ package com.rhyslos.villagers.roads;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
@@ -35,12 +36,22 @@ public final class Route {
     /** A road never goes up or down more than this for each block. */
     static final double STEEPEST = 0.25;
     private static final int LONGEST_BRIDGE = 90;
+    /** Squares to each side of a road where another one shouldn't run. */
+    private static final int BESIDE = 5;
+    /** Two roads closer than this many blocks become one. */
+    private static final int JOIN = 14;
+    /** Blocks over which one road turns into the other. */
+    private static final int TURN = 12;
     private static final int[][] STEPS = {
             {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1},
             {2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {1, -2}, {-1, 2}, {-1, -2}};
 
-    /** The finished road, with one point for each block. */
-    public record Line(int[] x, int[] z, float[] y, boolean[] open) {
+    /**
+     * The finished road, with one point for each block.
+     *
+     * @param shared where it's the same road as one it has joined
+     */
+    public record Line(int[] x, int[] z, float[] y, boolean[] open, boolean[] shared) {
     }
 
     private final Land land;
@@ -56,9 +67,22 @@ public final class Route {
      * Searches for the way that costs the least. Steep land and water cost a lot, so the road goes around
      * mountains, climbs in bends, and crosses rivers where they're narrow.
      *
-     * @param easy squares that already have a road, from {@link #square}. Following those is cheap.
+     * @param others roads that are already there. Following one is cheap, and running right beside one isn't.
      */
-    public List<int[]> search(int fromX, int fromZ, int toX, int toZ, Set<Long> easy) {
+    public List<int[]> search(int fromX, int fromZ, int toX, int toZ, List<Line> others) {
+        Set<Long> easy = new HashSet<>();
+        Set<Long> beside = new HashSet<>();
+        for (Line other : others) {
+            for (int i = 0; i < other.x.length; i++) {
+                if (easy.add(square(other.x[i], other.z[i]))) {
+                    for (int dx = -BESIDE; dx <= BESIDE; dx++) {
+                        for (int dz = -BESIDE; dz <= BESIDE; dz++) {
+                            beside.add(square(other.x[i] + dx * GRID, other.z[i] + dz * GRID));
+                        }
+                    }
+                }
+            }
+        }
         int room = 28;
         int startX = Math.floorDiv(Math.min(fromX, toX), GRID) - room;
         int startZ = Math.floorDiv(Math.min(fromZ, toZ), GRID) - room;
@@ -114,8 +138,11 @@ public final class Route {
                 }
                 // A little restless, so roads over flat land aren't straight as a ruler.
                 price *= 1 + 0.3 * Math.sin((startX + nextX) * 0.21 + Math.sin((startZ + nextZ) * 0.13) * 2) * Math.sin((startZ + nextZ) * 0.17 + 1);
-                if (easy.contains(square((startX + nextX) * GRID, (startZ + nextZ) * GRID))) {
+                long square = square((startX + nextX) * GRID, (startZ + nextZ) * GRID);
+                if (easy.contains(square)) {
                     price *= 0.3;
+                } else if (beside.contains(square)) {
+                    price *= 1.7;
                 }
                 if (cost[here] + price < cost[next]) {
                     cost[next] = cost[here] + price;
@@ -146,7 +173,7 @@ public final class Route {
         }
     }
 
-    static long square(int x, int z) {
+    private static long square(int x, int z) {
         return (long) Math.floorDiv(x, GRID) << 32 | Math.floorDiv(z, GRID) & 0xffffffffL;
     }
 
@@ -188,12 +215,142 @@ public final class Route {
                 }
             }
         }
-        int[] x = points.stream().mapToInt(point -> point[0]).toArray();
-        int[] z = points.stream().mapToInt(point -> point[1]).toArray();
-        return heights(x, z, joins);
+        Line line = joined(points, joins);
+        if (isSteep(line)) {
+            // Two of the others are too far apart in height to go from one to the other. Then only the ones that work.
+            List<Line> fine = new ArrayList<>();
+            for (Line join : joins) {
+                fine.add(join);
+                if (isSteep(joined(points, fine))) {
+                    fine.removeLast();
+                }
+            }
+            line = joined(points, fine);
+        }
+        return line;
     }
 
-    private Line heights(int[] x, int[] z, List<Line> joins) {
+    private static boolean isSteep(Line line) {
+        for (int i = 1; i < line.y.length; i++) {
+            if (Math.abs(line.y[i] - line.y[i - 1]) > 0.75) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Line joined(List<int[]> points, List<Line> joins) {
+        boolean[] shared = new boolean[points.size()];
+        for (Line join : joins) {
+            List<int[]> next = new ArrayList<>();
+            boolean[] both = follow(points, shared, join, next);
+            if (both != null) {
+                points = next;
+                shared = both;
+            }
+        }
+        int[] x = points.stream().mapToInt(point -> point[0]).toArray();
+        int[] z = points.stream().mapToInt(point -> point[1]).toArray();
+        return heights(x, z, joins, shared);
+    }
+
+    /** Where this road runs along another one, it becomes that one. Returns null if it doesn't, and otherwise which of the new points are shared. */
+    private static boolean[] follow(List<int[]> points, boolean[] shared, Line join, List<int[]> result) {
+        int length = points.size();
+        int[] near = new int[length];
+        for (int i = 0; i < length; i++) {
+            near[i] = nearest(join, points.get(i)[0], points.get(i)[1]);
+        }
+        // The longest stretch together. It's fine to be a bit further apart on the way.
+        int first = -1;
+        int last = -1;
+        int start = -1;
+        int end = -1;
+        for (int i = 0; i <= length; i++) {
+            if (i < length && near[i] >= 0) {
+                if (start < 0 || i - end > 60) {
+                    start = i;
+                }
+                end = i;
+                if (first < 0 || end - start > last - first) {
+                    first = start;
+                    last = end;
+                }
+            }
+        }
+        // Less than this, and they only cross.
+        if (last - first < 30 || Math.abs(near[last] - near[first]) < 30 || Math.abs(near[last] - near[first]) > (last - first) * 1.5 + 40) {
+            return null;
+        }
+        int way = near[last] > near[first] ? 1 : -1;
+        int from = near[first];
+        int to = near[last];
+        List<Boolean> both = new ArrayList<>();
+        int before = first < TURN ? 0 : first - TURN;
+        int after = last > length - 1 - TURN ? length : last + TURN;
+        if (before > 0) {
+            for (int i = 0; i <= before; i++) {
+                add(result, both, points.get(i), shared[i]);
+            }
+            from += way * TURN;
+            straight(result, both, join.x[from], join.z[from]);
+        } else if (join.x[from] != points.getFirst()[0] || join.z[from] != points.getFirst()[1]) {
+            // The other road only passes by this village, so there's a short bit from the middle and out to it.
+            add(result, both, points.getFirst(), shared[0]);
+            straight(result, both, join.x[from], join.z[from]);
+        }
+        if (after < length) {
+            to -= way * TURN;
+        }
+        for (int p = from; p != to + way; p += way) {
+            add(result, both, new int[]{join.x[p], join.z[p]}, true);
+        }
+        if (after < length) {
+            straight(result, both, points.get(after)[0], points.get(after)[1]);
+            for (int i = after; i < length; i++) {
+                add(result, both, points.get(i), shared[i]);
+            }
+        } else if (join.x[to] != points.getLast()[0] || join.z[to] != points.getLast()[1]) {
+            straight(result, both, points.getLast()[0], points.getLast()[1]);
+            add(result, both, points.getLast(), shared[length - 1]);
+        }
+        boolean[] flags = new boolean[both.size()];
+        for (int i = 0; i < flags.length; i++) {
+            flags[i] = both.get(i);
+        }
+        return flags;
+    }
+
+    private static void add(List<int[]> points, List<Boolean> both, int[] point, boolean shared) {
+        if (points.isEmpty() || points.getLast()[0] != point[0] || points.getLast()[1] != point[1]) {
+            points.add(point);
+            both.add(shared);
+        }
+    }
+
+    private static void straight(List<int[]> points, List<Boolean> both, int x, int z) {
+        int[] from = points.getLast();
+        int steps = Math.max(1, (int) Math.ceil(Math.hypot(x - from[0], z - from[1])));
+        for (int i = 1; i < steps; i++) {
+            add(points, both, new int[]{Math.round(from[0] + (x - from[0]) * i / (float) steps), Math.round(from[1] + (z - from[1]) * i / (float) steps)}, false);
+        }
+    }
+
+    /** The closest point of a road, or -1 if it's too far away. */
+    private static int nearest(Line road, int x, int z) {
+        int best = -1;
+        int least = JOIN * JOIN;
+        for (int p = 0; p < road.x.length; p++) {
+            int distance = (road.x[p] - x) * (road.x[p] - x) + (road.z[p] - z) * (road.z[p] - z);
+            if (distance < least) {
+                least = distance;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    private Line heights(int[] x, int[] z, List<Line> joins, boolean[] shared) {
         int length = x.length;
         double[] wanted = new double[length];
         double[] least = new double[length];
@@ -228,11 +385,18 @@ public final class Route {
         }
         for (Line join : joins) {
             for (int i = 0; i < length; i++) {
-                for (int p = 0; p < join.x.length; p++) {
-                    if (Math.abs(join.x[p] - x[i]) <= 2 && Math.abs(join.z[p] - z[i]) <= 2) {
-                        fixed[i] = join.y[p];
-                        break;
-                    }
+                int p = shared[i] && Double.isNaN(fixed[i]) ? nearest(join, x[i], z[i]) : -1;
+                if (p >= 0 && join.x[p] == x[i] && join.z[p] == z[i]) {
+                    fixed[i] = join.y[p];
+                }
+            }
+        }
+        // Where it only crosses another road it meets that one too, unless it can't get up or down there in time.
+        for (Line join : joins) {
+            for (int i = 0; i < length; i++) {
+                int p = Double.isNaN(fixed[i]) ? nearest(join, x[i], z[i]) : -1;
+                if (p >= 0 && Math.abs(join.x[p] - x[i]) <= 2 && Math.abs(join.z[p] - z[i]) <= 2 && fits(fixed, i, join.y[p])) {
+                    fixed[i] = join.y[p];
                 }
             }
         }
@@ -270,7 +434,16 @@ public final class Route {
         for (int i = 0; i < length; i++) {
             half[i] = (float) (Math.round(y[i] * 2) / 2.0);
         }
-        return new Line(x, z, half, open);
+        return new Line(x, z, half, open, shared);
+    }
+
+    private static boolean fits(double[] fixed, int i, double y) {
+        for (int other = Math.max(0, i - 400); other < Math.min(fixed.length, i + 400); other++) {
+            if (!Double.isNaN(fixed[other]) && Math.abs(fixed[other] - y) > Math.abs(other - i) * STEEPEST + 0.5) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The line in the middle between the highest and the lowest one that are never too steep. */

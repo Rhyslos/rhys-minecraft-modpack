@@ -35,9 +35,13 @@
   "screen.rhys_atlas.free": "Invite",
   "screen.rhys_atlas.invited": "Invited",
   "screen.rhys_atlas.taken": "In a party",
-  "screen.rhys_atlas.sharing.party": "Your party's atlases share one map",
-  "screen.rhys_atlas.sharing.link": "Maps are shared by linking atlases",
-  "screen.rhys_atlas.sharing.off": "Maps aren't shared on this server",
+  "screen.rhys_atlas.sharing": "Share discoveries",
+  "screen.rhys_atlas.sharing_about": "You fill out each other's maps",
+  "screen.rhys_atlas.sharing_leader": "Only the leader can change this",
+  "screen.rhys_atlas.sharing_later": "In a party, you can fill out each other's maps",
+  "screen.rhys_atlas.sharing_off": "Parties don't share maps on this server",
+  "message.rhys_atlas.shares": "%s turned on sharing. You fill out each other's maps now.",
+  "message.rhys_atlas.stopped_sharing": "%s turned off sharing. Everyone keeps what they have.",
   "screen.rhys_atlas.share": "Share with party",
   "screen.rhys_atlas.is_shared": "Shared with your party"
 }

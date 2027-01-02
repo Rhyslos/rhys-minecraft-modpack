@@ -37,7 +37,7 @@ public final class Swarm {
     }
 
     /** All the ones that are after this target, close to it. */
-    static List<Zombie> around(LivingEntity target) {
+    public static List<Zombie> around(LivingEntity target) {
         return target.level().getEntitiesOfClass(Zombie.class, target.getBoundingBox().inflate(10, 5, 10), zombie -> belongs(zombie) && zombie.isAlive() && zombie.getTarget() == target);
     }
 

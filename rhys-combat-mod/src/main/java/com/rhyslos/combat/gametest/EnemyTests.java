@@ -2,6 +2,7 @@ package com.rhyslos.combat.gametest;
 
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.NoExperience;
+import com.rhyslos.combat.enemies.Swarm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -43,6 +44,12 @@ public class EnemyTests {
         for (Zombie one : zombies) {
             helper.assertTrue(one.getTarget() == player, "they should all come");
         }
+        // They forget a pretend player, because it isn't really in the world.
+        helper.onEachTick(() -> {
+            for (Zombie one : zombies) {
+                one.setTarget(player);
+            }
+        });
         // You can't be hurt right after you join.
         helper.runAfterDelay(70, () -> {
             player.setHealth(player.getMaxHealth());
@@ -52,7 +59,7 @@ public class EnemyTests {
             float one = all - player.getHealth();
             zombies[1].doHurtTarget(player);
             helper.assertTrue(one > 0 && all - player.getHealth() > one * 1.9, "two zombies should hurt twice as much as one, and it's " + one + " and " + (all - player.getHealth()));
-            helper.assertTrue(zombies[0].getAttributeValue(Attributes.MOVEMENT_SPEED) > zombies[0].getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 1.1, "they should be faster together");
+            helper.assertTrue(zombies[0].getAttributeValue(Attributes.MOVEMENT_SPEED) > zombies[0].getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 1.1, "they should be faster together, and there are " + Swarm.around(player).size());
             helper.succeed();
         });
     }

@@ -24,11 +24,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.GlowLichenBlock;
 import net.minecraft.world.level.block.KelpBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -264,7 +264,7 @@ public class SeaFeature extends Feature<NoneFeatureConfiguration> {
                     level.setBlock(pos.set(x + dx, y, z + dz), (luck < 5 ? Blocks.BASALT : luck < 8 ? Blocks.BLACKSTONE : luck < 9 && out < 2.4 ? Blocks.MAGMA_BLOCK : Blocks.TUFF).defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
                 if (out > 1 && random.nextInt(3) == 0 && isWater(level, pos.set(x + dx, Math.max(high, floor) + 1, z + dz))) {
-                    level.setBlock(pos, Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true).setValue(GlowLichenBlock.WATERLOGGED, true), Block.UPDATE_CLIENTS);
+                    level.setBlock(pos, Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true).setValue(BlockStateProperties.WATERLOGGED, true), Block.UPDATE_CLIENTS);
                 }
             }
         }

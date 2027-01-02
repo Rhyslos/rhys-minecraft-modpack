@@ -382,8 +382,6 @@ public final class ClientScene {
             SeaAnimal animal = ModSea.type(species).create(level);
             double side = large ? i % 3 * 4.2 - 4.2 : i % 5 * 1.5 - 3;
             double up = large ? i / 3 * 2.8 : i / 5 * 1.25;
-            BlockPos spot = BlockPos.containing(x + side, 180 + up, z - (large ? 9 : 5));
-            level.setBlockAndUpdate(spot, Blocks.WATER.defaultBlockState());
             animal.setNoAi(true);
             animal.setNoGravity(true);
             animal.moveTo(x + side + 0.5, 180 + up, z - (large ? 9 : 5) + 0.5, 60, 0);

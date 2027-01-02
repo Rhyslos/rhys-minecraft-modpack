@@ -94,7 +94,7 @@ public class SeaRenderer extends EntityRenderer<SeaAnimal> {
         poses.pushPose();
         float turn = Mth.rotLerp(partial, animal.yBodyRotO, animal.yBodyRot);
         boolean dead = animal.deathTime > 0;
-        boolean stranded = !animal.isInWater() && species.life != Species.Life.CRAWLS;
+        boolean stranded = !animal.isInWater() && !animal.isNoAi() && species.life != Species.Life.CRAWLS;
         poses.translate(0, species.tall * 0.5, 0);
         poses.mulPose(Axis.YP.rotationDegrees(90 - turn));
         if (species.life != Species.Life.DRIFTS) {

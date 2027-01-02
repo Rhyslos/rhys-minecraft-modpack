@@ -328,6 +328,23 @@ public final class TerrainTests {
         });
     }
 
+    /** Beavers want both water and trees, and otters just water. */
+    @GameTest(template = "empty")
+    public static void beaversLiveByTreesAndWater(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(0, 150, 0));
+        helper.assertTrue(!WildAnimal.isByWater(level, pos) && !WildAnimal.isByTrees(level, pos), "There's nothing here yet");
+        BlockPos water = pos.offset(5, -1, 2);
+        level.setBlock(water, Blocks.WATER.defaultBlockState(), 2 | 16);
+        helper.assertTrue(WildAnimal.isByWater(level, pos), "The water wasn't found");
+        List<BlockPos> leaves = BlockPos.betweenClosedStream(pos.offset(-12, 4, -6), pos.offset(-4, 4, 6)).map(BlockPos::immutable).toList();
+        leaves.forEach(leaf -> level.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState(), 2 | 16));
+        helper.assertTrue(WildAnimal.isByTrees(level, pos), "The trees weren't found");
+        leaves.forEach(leaf -> level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 2 | 16));
+        level.setBlock(water, Blocks.AIR.defaultBlockState(), 2 | 16);
+        helper.succeed();
+    }
+
     /** Wild animals live, birds come down again, and a stag and a doe have a fawn. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void wildAnimalsLive(GameTestHelper helper) {

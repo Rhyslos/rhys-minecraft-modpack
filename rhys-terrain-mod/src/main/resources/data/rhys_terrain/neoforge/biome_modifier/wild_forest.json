@@ -55,6 +55,18 @@
       "weight": 5,
       "minCount": 2,
       "maxCount": 4
+    },
+    {
+      "type": "rhys_terrain:beaver",
+      "weight": 10,
+      "minCount": 2,
+      "maxCount": 4
+    },
+    {
+      "type": "rhys_terrain:otter",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 3
     }
   ]
 }

@@ -4,7 +4,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -35,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -75,7 +78,37 @@ public class WildAnimal extends Animal {
     public static boolean canSpawn(EntityType<? extends WildAnimal> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         BlockState ground = level.getBlockState(pos.below());
         boolean shore = type == ModWild.type(WildSpecies.SEAGULL) && (ground.is(BlockTags.SAND) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(BlockTags.PLANKS));
-        return (ground.is(BlockTags.ANIMALS_SPAWNABLE_ON) || shore) && isBrightEnoughToSpawn(level, pos);
+        return (ground.is(BlockTags.ANIMALS_SPAWNABLE_ON) || shore) && isBrightEnoughToSpawn(level, pos)
+                && (type != ModWild.type(WildSpecies.OTTER) || isByWater(level, pos)) && (type != ModWild.type(WildSpecies.BEAVER) || isByWater(level, pos) && isByTrees(level, pos));
+    }
+
+    /** Whether there's a river, a stream or a lake a few steps away. The sea doesn't count. */
+    public static boolean isByWater(LevelAccessor level, BlockPos pos) {
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-7, -3, -7), pos.offset(7, 0, 7))) {
+            if (isMade(level, near) && level.getFluidState(near).is(FluidTags.WATER)) {
+                return !level.getBiome(near).is(BiomeTags.IS_OCEAN) && !level.getBiome(near).is(BiomeTags.IS_BEACH);
+            }
+        }
+        return false;
+    }
+
+    /** Whether a few trees are close by. */
+    public static boolean isByTrees(LevelAccessor level, BlockPos pos) {
+        int leaves = 0;
+        for (int x = -12; x <= 12; x += 3) {
+            for (int z = -12; z <= 12; z += 3) {
+                BlockPos near = pos.offset(x, 0, z);
+                if (isMade(level, near) && level.getHeight(Heightmap.Types.MOTION_BLOCKING, near.getX(), near.getZ()) - level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ()) > 1) {
+                    leaves++;
+                }
+            }
+        }
+        return leaves >= 4;
+    }
+
+    /** While the world is being made, the land next to this may not be there yet. */
+    private static boolean isMade(LevelAccessor level, BlockPos pos) {
+        return level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) && level.getChunk(pos).getPersistedStatus().isOrAfter(ChunkStatus.FEATURES);
     }
 
     @Override

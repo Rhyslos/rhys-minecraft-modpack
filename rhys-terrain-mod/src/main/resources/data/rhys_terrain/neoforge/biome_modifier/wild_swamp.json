@@ -21,6 +21,12 @@
       "weight": 6,
       "minCount": 2,
       "maxCount": 3
+    },
+    {
+      "type": "rhys_terrain:beaver",
+      "weight": 3,
+      "minCount": 2,
+      "maxCount": 2
     }
   ]
 }

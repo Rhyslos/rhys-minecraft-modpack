@@ -104,7 +104,8 @@ Crab, lobster, mackerel, sea bass and tuna can be eaten, and fishers sell them. 
 | Wild boar | Forests and swamps | Leaves you alone, and fights back when it's hit. Pork and pig hide. |
 | Squirrel, hedgehog | Forests, and hedgehogs in open land too | Hedgehogs aren't afraid of anyone |
 | Badger, raccoon | Forests | Mostly out at night. Fur. |
-| Beaver, otter | Riverlands, rivers, swamps and taigas | Good swimmers. Fur. |
+| Otter | By any river, stream or lake, and the most in the Riverlands | Good swimmer. Fur. |
+| Beaver | By any river, stream or lake with trees close to it. Rare in the Riverlands. | Good swimmer. Fur. |
 | Owl | Forests and taigas | Sits still in the daytime |
 | Crow | Open land and forests | Flocks |
 | Raven | Mountains and taigas | Alone or in pairs |

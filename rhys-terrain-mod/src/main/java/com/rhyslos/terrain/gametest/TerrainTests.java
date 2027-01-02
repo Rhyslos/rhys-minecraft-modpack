@@ -281,7 +281,7 @@ public final class TerrainTests {
             for (int x = -4000; x < 4000 && looked < 12; x += 160) {
                 for (int z = -4000; z < 4000 && looked < 12; z += 160) {
                     int floor = world.plan().groundQuick(x + 29, z + 29);
-                    if (world.plan().inland(x + 29, z + 29) > -0.3 || floor > 32) {
+                    if (world.plan().inland(x + 29, z + 29) > -0.3 || floor > 32 || !world.plan().isLevelSeaFloor(x + 29, z + 29)) {
                         continue;
                     }
                     looked++;

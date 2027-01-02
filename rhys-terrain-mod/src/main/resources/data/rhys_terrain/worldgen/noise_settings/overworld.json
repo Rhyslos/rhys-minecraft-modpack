@@ -63,20 +63,29 @@
       "shift_z": "minecraft:shift_z"
     },
     "continents": {
-      "type": "rhys_terrain:plan",
-      "ask": "continents"
+      "type": "minecraft:flat_cache",
+      "argument": {
+        "type": "rhys_terrain:plan",
+        "ask": "continents"
+      }
     },
     "erosion": {
-      "type": "rhys_terrain:plan",
-      "ask": "erosion"
+      "type": "minecraft:flat_cache",
+      "argument": {
+        "type": "rhys_terrain:plan",
+        "ask": "erosion"
+      }
     },
     "depth": {
       "type": "rhys_terrain:plan",
       "ask": "depth"
     },
     "ridges": {
-      "type": "rhys_terrain:plan",
-      "ask": "ridges"
+      "type": "minecraft:flat_cache",
+      "argument": {
+        "type": "rhys_terrain:plan",
+        "ask": "ridges"
+      }
     },
     "initial_density_without_jaggedness": {
       "type": "rhys_terrain:plan",

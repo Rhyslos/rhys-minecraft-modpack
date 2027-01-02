@@ -130,7 +130,9 @@ public final class Surveying {
 
     private static boolean draw(ServerLevel level, DimensionMap map, ChunkPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-        return chunk != null && map.draw(pos, MapTile.look(level, chunk), Cartography.roads(level, pos), false);
+        int[] roads = chunk == null ? null : Cartography.roads(level, pos);
+        // Without the roads it's drawn a little later instead.
+        return roads != null && map.draw(pos, MapTile.look(level, chunk), roads, false);
     }
 
     public static Mark toMark(Cartography.Landmark landmark) {

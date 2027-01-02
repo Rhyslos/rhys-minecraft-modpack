@@ -151,6 +151,7 @@ public final class VillageMap {
     private final Map<Long, List<Road>> roads = new ConcurrentHashMap<>();
     private final Set<Long> prepared = ConcurrentHashMap.newKeySet();
     private final Map<Long, Road> drawn = new ConcurrentHashMap<>();
+    private final Map<Long, Object> drawing = new ConcurrentHashMap<>();
     private final Map<Long, List<Road>> joined = new ConcurrentHashMap<>();
     private final Map<Long, Inn> inns = new ConcurrentHashMap<>();
     private final Route.Land land;
@@ -335,8 +336,9 @@ public final class VillageMap {
         long key = link(from, to);
         Road road = drawn.get(key);
         if (road == null) {
-            // One at a time, so nobody does the same long search twice.
-            synchronized (drawn) {
+            // Nobody does the same long search twice, and searches for different roads can go on at the same time.
+            // Drawing a road only ever waits for shorter ones, so two of them can't wait for each other.
+            synchronized (drawing.computeIfAbsent(key, k -> new Object())) {
                 road = drawn.get(key);
                 if (road == null) {
                     road = draw(from, to);
@@ -482,10 +484,17 @@ public final class VillageMap {
         return wet > 8 ? 99 : high - low;
     }
 
+    /** Whether the roads around here are already worked out. That can take a while, so nobody who's in a hurry should ask for them before. */
+    public boolean isReady(ChunkPos chunk) {
+        return placement == null || roads.containsKey(ChunkPos.asLong(region(chunk.x), region(chunk.z)));
+    }
+
     /** Works out the roads around here in the background, long before anyone reaches them. */
     public void prepare(ChunkPos chunk) {
         if (placement != null && VillagersConfig.ROADS.get() && prepared.add(ChunkPos.asLong(region(chunk.x), region(chunk.z)))) {
             Util.backgroundExecutor().execute(() -> {
+                // Here first, since someone may be waiting for it, and the stops by the roads too.
+                inns(chunk);
                 for (int x = -1; x <= 1; x++) {
                     for (int z = -1; z <= 1; z++) {
                         roadsNear(new ChunkPos(chunk.x + x * placement.spacing(), chunk.z + z * placement.spacing()));

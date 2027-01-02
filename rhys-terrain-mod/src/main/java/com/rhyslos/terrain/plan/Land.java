@@ -3,6 +3,7 @@ package com.rhyslos.terrain.plan;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 import static com.rhyslos.terrain.plan.Noise.clamp;
 import static com.rhyslos.terrain.plan.Noise.ease;
@@ -108,7 +109,26 @@ final class Land {
     static final double ROCKS = 0.12;
     static final double CLIFFS = 0.24;
 
+    /** The line that large rivers follow, for a whole tile. Every column needs it in three places, and its neighbours need the same ones. */
+    static final class Windings {
+        private static final int WIDE = Tile.SIZE + (int) STEP;
+        private final int startX;
+        private final int startZ;
+        private final double[] known = new double[WIDE * WIDE];
+
+        Windings(int startX, int startZ) {
+            this.startX = startX;
+            this.startZ = startZ;
+            Arrays.fill(known, Double.NaN);
+        }
+    }
+
     Place place(double x, double z) {
+        return place(x, z, null);
+    }
+
+    /** @param windings for the tile this is in, or null when it's only about one place */
+    Place place(double x, double z, Windings windings) {
         Place place = new Place();
         double sea = 2500 * shape.size();
         double wide = 1250 * shape.size();
@@ -117,7 +137,7 @@ final class Land {
         place.inland = continents.layers(wx / sea, wz / sea, 5) * 1.5 + 0.11;
         double in = place.inland;
         // The lowlands only follow the big shapes of the land. That way there are few dips where rivers would get stuck.
-        double big = continents.layers(wx / sea, wz / sea, 2) * 1.5 + 0.11;
+        double big = in < 0 ? 0 : continents.layers(wx / sea, wz / sea, 2) * 1.5 + 0.11;
         double coast = coast(x, z);
         place.cliff = ease(CLIFFS - 0.05, CLIFFS + 0.05, coast);
         double rocky = ease(ROCKS, ROCKS + 0.04, coast);
@@ -136,26 +156,36 @@ final class Land {
                     + 15 * ease(-0.1, 1.05, big) * ease(0.02, 0.24, in);
         }
 
+        place.trench = in > -0.3 ? 0 : (1 - ease(0.012, 0.05, Math.abs(trenches.layers(x / 800, z / 800, 2)))) * ease(0.12, 0.22, trenches.at(x / 900 + 40, z / 900)) * ease(0.3, 0.38, -in);
+        // Near the sea and in it there are no mountains, so there's nothing to work out.
+        if (in <= 0.02) {
+            place.tallest = shape.peak() * 1.05;
+        } else {
+            mountains(place, x, z, wx, wz, wide);
+        }
+        double slope = place.range;
+        double foot = slope * slope * (3 - 2 * slope);
+        place.rise = place.tallest * (0.22 * foot + 0.78 * Math.pow(slope, 3)) * (0.86 + 0.34 * saddles.at(x / 340, z / 340));
+        place.swamp = ease(0.24, 0.34, wet.at(x / 620, z / 620)) * (1 - ease(70, 75, place.floor)) * ease(0.06, 0.1, in) * (1 - ease(0.02, 0.12, place.range));
+        river(place, x, z, windings);
+        lake(place, x, z);
+        return place;
+    }
+
+    /** Which mountain range this belongs to, and how high it gets. */
+    private void mountains(Place place, double x, double z, double wx, double wz, double wide) {
         // A range follows a winding line, and gets higher the closer you come to it.
         double line = Math.abs(ranges.layers(wx / wide + 7, wz / wide, 2));
         double near = clamp(1 - line / 0.66, 0, 1);
         double rare = ease(0, 0.16, epic.at(x / (wide * 2.7), z / (wide * 2.7)) - epicLimit());
         double strong = strength.at(x / (wide * 1.35), z / (wide * 1.35));
         // Ordinary ranges are short, with open land between them. Where the giants are, a range goes on for much longer.
-        place.lowlands = ease(0.36, 0.46, golden.at(x / 1050, z / 1050) + 0.1 * golden.at(x / 260 + 40, z / 260)) * ease(0.1, 0.17, in);
-        place.trench = in > -0.3 ? 0 : (1 - ease(0.012, 0.05, Math.abs(trenches.layers(x / 800, z / 800, 2)))) * ease(0.12, 0.22, trenches.at(x / 900 + 40, z / 900)) * ease(0.3, 0.38, -in);
-        double here = lerp(rare, ease(-0.22, 0.04, strong + 0.35 * strength.at(x / (wide * 0.6) + 50, z / (wide * 0.6))), ease(-0.55, -0.1, strong)) * ease(0.02, 0.28, in) * (1 - place.lowlands);
+        place.lowlands = place.inland <= 0.1 ? 0 : ease(0.36, 0.46, golden.at(x / 1050, z / 1050) + 0.1 * golden.at(x / 260 + 40, z / 260)) * ease(0.1, 0.17, place.inland);
+        double here = lerp(rare, ease(-0.22, 0.04, strong + 0.35 * strength.at(x / (wide * 0.6) + 50, z / (wide * 0.6))), ease(-0.55, -0.1, strong)) * ease(0.02, 0.28, place.inland) * (1 - place.lowlands);
         place.range = near * here;
         double giant = rare * ease(0.5, 0.9, here);
         place.broad = ease(-0.02, 0.26, kinds.at(x / 800, z / 800)) * (1 - 0.8 * giant);
         place.tallest = lerp(giant, shape.peak() * 1.05, shape.epicPeak() * 1.06);
-        double slope = place.range;
-        double foot = slope * slope * (3 - 2 * slope);
-        place.rise = place.tallest * (0.22 * foot + 0.78 * Math.pow(slope, 3)) * (0.86 + 0.34 * saddles.at(x / 340, z / 340));
-        place.swamp = ease(0.24, 0.34, wet.at(x / 620, z / 620)) * (1 - ease(70, 75, place.floor)) * ease(0.06, 0.1, in) * (1 - ease(0.02, 0.12, place.range));
-        river(place, x, z);
-        lake(place, x, z);
-        return place;
     }
 
     /** The higher, the fewer lakes. */
@@ -165,7 +195,7 @@ final class Land {
     private void lake(Place place, double x, double z) {
         double deep = lakes.at(x / 620, z / 620);
         // Only where there's a lake already, so there are no puddles around it.
-        deep += (0.3 * lakes.at(x / 210 + 40, z / 210) + 0.13 * lakes.at(x / 78 + 80, z / 78) + 0.04 * lakes.at(x / 27, z / 27 + 60)) * ease(0.28, 0.5, deep);
+        deep += deep <= 0.28 ? 0 : (0.3 * lakes.at(x / 210 + 40, z / 210) + 0.13 * lakes.at(x / 78 + 80, z / 78) + 0.04 * lakes.at(x / 27, z / 27 + 60)) * ease(0.28, 0.5, deep);
         // Not in the mountains, and not so close to the coast that it's only a part of the sea.
         deep -= 1.2 * ease(0.1, 0.35, place.range) + 1.2 * (1 - ease(0.08, 0.16, place.inland)) + 1.2 * place.lowlands;
         place.lake = (LAKES - deep) * 420;
@@ -184,10 +214,10 @@ final class Land {
      * Large rivers run where a slow noise is exactly zero, like in Minecraft's own worlds. Such a line never ends and never
      * starts out of nowhere. They're always at the height of the sea, so they run into it everywhere.
      */
-    private void river(Place place, double x, double z) {
-        double here = winding(x, z);
-        double dx = (winding(x + STEP, z) - here) / STEP;
-        double dz = (winding(x, z + STEP) - here) / STEP;
+    private void river(Place place, double x, double z, Windings windings) {
+        double here = winding(x, z, windings);
+        double dx = (winding(x + STEP, z, windings) - here) / STEP;
+        double dz = (winding(x, z + STEP, windings) - here) / STEP;
         // Where the noise is nearly flat two rivers meet, and then there's a wide pool instead of a tangle.
         double distance = Math.abs(here) / Math.max(Math.hypot(dx, dz), 0.55 / BETWEEN);
         double wide = widths.layers(x / 800, z / 800, 2);
@@ -200,6 +230,19 @@ final class Land {
             // About how many blocks it is to the sea. A river widens into a mouth there, and doesn't run along behind the beach.
             place.river -= 20 * (1 - ease(6, 34, place.inland * COAST));
         }
+    }
+
+    private double winding(double x, double z, Windings windings) {
+        if (windings == null) {
+            return winding(x, z);
+        }
+        int i = ((int) z - windings.startZ) * Windings.WIDE + (int) x - windings.startX;
+        double known = windings.known[i];
+        if (Double.isNaN(known)) {
+            known = winding(x, z);
+            windings.known[i] = known;
+        }
+        return known;
     }
 
     private double winding(double x, double z) {
@@ -265,14 +308,30 @@ final class Land {
     }
 
     /** A place in the mountains where the ground is level: a shelf with a wall behind it, or a wide valley between the peaks. */
-    private record Flat(double x, double z, double wide, double side, double turnX, double turnZ, double level) {
+    private record Flat(int cellX, int cellZ, double x, double z, double wide, double side, double turnX, double turnZ, double level) {
     }
 
-    private static final Flat NONE = new Flat(0, 0, 0, 0, 0, 0, 0);
+    private final AtomicReferenceArray<Flat> recentFlats = new AtomicReferenceArray<>(1024);
+
+    private static Flat none(int cellX, int cellZ) {
+        return new Flat(cellX, cellZ, 0, 0, 0, 0, 0, 0, 0);
+    }
+
     /** At most one in every square this wide. */
     private static final int APART = 230;
 
     private Flat flat(int cellX, int cellZ) {
+        int spot = (cellX & 31) << 5 | cellZ & 31;
+        Flat recent = recentFlats.getAcquire(spot);
+        if (recent != null && recent.cellX == cellX && recent.cellZ == cellZ) {
+            return recent;
+        }
+        Flat flat = search(cellX, cellZ);
+        recentFlats.setRelease(spot, flat);
+        return flat;
+    }
+
+    private Flat search(int cellX, int cellZ) {
         long key = (long) cellX << 32 | cellZ & 0xffffffffL;
         Flat flat = known.get(key);
         if (flat == null) {
@@ -288,13 +347,13 @@ final class Land {
     private Flat make(int cellX, int cellZ) {
         double luck = flats.random(cellX * 5, cellZ);
         if (luck > 0.66) {
-            return NONE;
+            return none(cellX, cellZ);
         }
         double x = (cellX + 0.2 + 0.6 * flats.random(cellX * 5 + 1, cellZ)) * APART;
         double z = (cellZ + 0.2 + 0.6 * flats.random(cellX * 5 + 2, cellZ)) * APART;
         Place place = place(x, z);
         if (place.range < 0.28 || place.inland < 0.05 || place.rise < 14) {
-            return NONE;
+            return none(cellX, cellZ);
         }
         double size = flats.random(cellX * 5 + 3, cellZ);
         // One in four is a whole valley.
@@ -311,7 +370,7 @@ final class Land {
         }
         Arrays.sort(around);
         double turn = flats.random(cellX * 5 + 4, cellZ) * Math.PI;
-        return new Flat(x, z, wide, wide * 0.5 + 14, Math.cos(turn), Math.sin(turn), around[valley ? 2 : 6]);
+        return new Flat(cellX, cellZ, x, z, wide, wide * 0.5 + 14, Math.cos(turn), Math.sin(turn), around[valley ? 2 : 6]);
     }
 
     private double flatten(double height, double x, double z) {
@@ -323,7 +382,7 @@ final class Land {
                 double dx = x - flat.x;
                 double dz = z - flat.z;
                 double far = flat.wide * 1.9 + flat.side;
-                if (flat == NONE || dx * dx + dz * dz > far * far) {
+                if (flat.wide == 0 || dx * dx + dz * dz > far * far) {
                     continue;
                 }
                 // Longer than it's wide, and never a clean shape.

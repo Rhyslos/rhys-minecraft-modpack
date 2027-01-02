@@ -37,7 +37,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
@@ -66,6 +68,7 @@ public final class ClientScene {
         }
         waited++;
         if (step < 0) {
+            watch();
             Scene.run("gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "time set 3000");
             minecraft.options.renderDistance().set(10);
             minecraft.options.hideGui = true;
@@ -361,6 +364,46 @@ public final class ClientScene {
         return new int[]{found.getX(), WorldPlan.current().plan().groundQuick(found.getX(), found.getZ()), found.getZ()};
     }
 
+    private static final Map<String, Integer> BUSY = new ConcurrentHashMap<>();
+    private static int samples;
+
+    /** Looks at what the threads that make the land are doing, fifty times a second, so it's clear what takes time. */
+    private static void watch() {
+        Thread watcher = new Thread(() -> {
+            while (true) {
+                for (Map.Entry<Thread, StackTraceElement[]> thread : Thread.getAllStackTraces().entrySet()) {
+                    String name = thread.getKey().getName();
+                    StackTraceElement[] stack = thread.getValue();
+                    boolean server = name.startsWith("Server thread");
+                    if (stack.length == 0 || thread.getKey().getState() != Thread.State.RUNNABLE || !server && !name.startsWith("Worker-Main")) {
+                        continue;
+                    }
+                    samples++;
+                    Set<String> seen = new HashSet<>();
+                    for (StackTraceElement line : stack) {
+                        String type = line.getClassName();
+                        if (type.startsWith("com.rhyslos") || type.startsWith("net.minecraft.world.level.levelgen") || type.startsWith("net.minecraft.world.level.chunk.status") || type.startsWith("net.minecraft.world.level.lighting")) {
+                            seen.add((server ? "SERVER " : "") + type.substring(type.lastIndexOf('.') + 1) + "." + line.getMethodName());
+                        }
+                    }
+                    seen.forEach(what -> BUSY.merge(what, 1, Integer::sum));
+                }
+                try {
+                    Thread.sleep(20);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+        }, "Terrain watcher");
+        watcher.setDaemon(true);
+        watcher.start();
+    }
+
+    private static void logBusy() {
+        LogUtils.getLogger().info("rhys_terrain: busy {} times: {}", samples, BUSY.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(70)
+                .map(entry -> entry.getKey() + " " + Math.round(entry.getValue() * 1000.0 / Math.max(1, samples)) / 10.0).toList());
+    }
+
     private static int whole;
     private static int holes;
     private static int flooded;
@@ -392,6 +435,7 @@ public final class ClientScene {
                 }
             }
         }
+        logBusy();
         LogUtils.getLogger().info("rhys_terrain: {} holes in {} blocks of gentle ground, and {} of them are flooded", holes, whole, flooded);
     }
 

@@ -360,11 +360,40 @@ public final class TerrainTests {
             long ours = time(helper, WorldPlan.SETTINGS, 624);
             long normal = time(helper, NoiseGeneratorSettings.OVERWORLD, 384);
             LogUtils.getLogger().info("{} microseconds for each chunk of our land, and {} for Minecraft's own", ours, normal);
-            helper.assertTrue(ours < normal * 3, "Our land takes " + ours + " and Minecraft's own only " + normal);
+            helper.assertTrue(ours < normal * 1.5, "Our land takes " + ours + " and Minecraft's own only " + normal);
+            long biomes = timeBiomes(helper, WorldPlan.SETTINGS, 624);
+            long normalBiomes = timeBiomes(helper, NoiseGeneratorSettings.OVERWORLD, 384);
+            LogUtils.getLogger().info("{} microseconds for the biomes in each chunk, and {} for Minecraft's own", biomes, normalBiomes);
+            helper.assertTrue(biomes < normalBiomes * 2, "Our biomes take " + biomes + " and Minecraft's own only " + normalBiomes);
         } finally {
             WorldPlan.use(before);
         }
         helper.succeed();
+    }
+
+    private static long timeBiomes(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {
+        var registries = helper.getLevel().registryAccess();
+        var settings = registries.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(key);
+        var preset = registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(Terrain.WORLD).overworld().orElseThrow().generator().getBiomeSource();
+        var source = key == WorldPlan.SETTINGS ? preset : MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
+        var generator = new NoiseBasedChunkGenerator(source, settings);
+        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
+            @Override
+            public List<StructureStart> startsForStructure(ChunkPos chunk, Predicate<Structure> wanted) {
+                return List.of();
+            }
+        };
+        long start = 0;
+        for (int i = 0; i < 180; i++) {
+            if (i == 60) {
+                start = System.nanoTime();
+            }
+            var chunk = new ProtoChunk(new ChunkPos(-40 + i % 15, 60 + i / 15), UpgradeData.EMPTY, height, registries.registryOrThrow(Registries.BIOME), null);
+            generator.createBiomes(state, Blender.empty(), structures, chunk).join();
+        }
+        return (System.nanoTime() - start) / 1000 / 120;
     }
 
     private static long time(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key, int tall) {

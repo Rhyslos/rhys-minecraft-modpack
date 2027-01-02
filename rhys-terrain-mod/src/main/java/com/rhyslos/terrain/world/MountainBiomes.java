@@ -14,6 +14,8 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
@@ -66,47 +68,112 @@ public final class MountainBiomes extends BiomeSource {
         return Stream.concat(base.possibleBiomes().stream(), Stream.of(mixed, spruce, snowy, maple, lowlands, trench)).distinct();
     }
 
+    /** What was decided for the 16 columns in one chunk. It's the same all the way up, apart from biomes in caves. */
+    private static final class Columns {
+        private final byte[] choices = new byte[16];
+        /** The biome at the surface and everywhere above it. */
+        @SuppressWarnings("unchecked")
+        private final Holder<Biome>[] above = new Holder[16];
+    }
+
+    private static final int MOST = 20000;
+    private static final int ORDINARY = 1;
+    private static final int TRENCHES = 2;
+    private static final int LOW = 3;
+    private static final int MAPLES = 4;
+    /** Maples, but only where there would have been a forest anyway. */
+    private static final int MAPLES_IN_FORESTS = 5;
+    private static final int SNOWS = 6;
+    private static final int SPRUCES = 7;
+    private static final int MIXES = 8;
+
+    /** Belongs to one world, and starts again when there's another one. */
+    private record Known(WorldPlan world, Map<Long, Columns> chunks) {
+    }
+
+    private volatile Known known;
+
+    private Columns columns(WorldPlan world, int x, int z) {
+        Known now = known;
+        if (now == null || now.world != world) {
+            now = new Known(world, new ConcurrentHashMap<>());
+            known = now;
+        }
+        if (now.chunks.size() > MOST) {
+            now.chunks.clear();
+        }
+        return now.chunks.computeIfAbsent((long) (x >> 2) << 32 | z >> 2 & 0xffffffffL, key -> new Columns());
+    }
+
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
-        Holder<Biome> ordinary = base.getNoiseBiome(x, y, z, sampler);
         WorldPlan world = WorldPlan.current();
         if (world == null) {
-            return ordinary;
+            return base.getNoiseBiome(x, y, z, sampler);
         }
+        Columns columns = columns(world, x, z);
+        int column = (x & 3) << 2 | z & 3;
+        // Cave biomes only start some way down, and the sky always has the same biome as the ground.
+        boolean above = QuartPos.toBlock(y) >= world.plan().height(QuartPos.toBlock(x), QuartPos.toBlock(z));
+        if (above && columns.above[column] != null) {
+            return columns.above[column];
+        }
+        Holder<Biome> ordinary = base.getNoiseBiome(x, y, z, sampler);
+        Holder<Biome> chosen = ordinary;
+        if (!ordinary.is(Biomes.LUSH_CAVES) && !ordinary.is(Biomes.DRIPSTONE_CAVES) && !ordinary.is(Biomes.DEEP_DARK)) {
+            byte choice = columns.choices[column];
+            if (choice == 0) {
+                choice = (byte) choose(world, x, y, z, sampler);
+                columns.choices[column] = choice;
+            }
+            chosen = switch (choice) {
+                case TRENCHES -> trench;
+                case LOW -> lowlands;
+                case MAPLES -> maple;
+                case MAPLES_IN_FORESTS -> ordinary.is(BiomeTags.IS_FOREST) ? maple : ordinary;
+                case SNOWS -> snowy;
+                case SPRUCES -> spruce;
+                case MIXES -> mixed;
+                default -> ordinary;
+            };
+        }
+        if (above) {
+            columns.above[column] = chosen;
+        }
+        return chosen;
+    }
+
+    private static int choose(WorldPlan world, int x, int y, int z, Climate.Sampler sampler) {
         int blockX = QuartPos.toBlock(x);
         int blockZ = QuartPos.toBlock(z);
-        if (ordinary.is(Biomes.LUSH_CAVES) || ordinary.is(Biomes.DRIPSTONE_CAVES) || ordinary.is(Biomes.DEEP_DARK)) {
-            return ordinary;
-        }
         if (world.climate().isTrench(blockX, blockZ)) {
-            return trench;
+            return TRENCHES;
         }
         int slope = world.climate().slope(blockX, blockZ);
         if (slope < 0 || slope > 2) {
-            return ordinary;
+            return ORDINARY;
         }
         Climate.TargetPoint weather = sampler.sample(x, y, z);
         float warmth = Climate.unquantizeCoord(weather.temperature());
         float rain = Climate.unquantizeCoord(weather.humidity());
         // Snow and deserts keep their own biomes, also where the land is low and open.
         if (slope < 2 && warmth > -0.45F && warmth < 0.55F && world.climate().isLowlands(blockX, blockZ)) {
-            return lowlands;
+            return LOW;
         }
-        boolean mild = warmth > -0.3F && warmth < 0.2F && rain > -0.2F;
-        if (slope < 2 && mild && (slope == 1 || ordinary.is(BiomeTags.IS_FOREST)) && world.climate().isMaple(blockX, blockZ)) {
-            return maple;
+        if (slope < 2 && warmth > -0.3F && warmth < 0.2F && rain > -0.2F && world.climate().isMaple(blockX, blockZ)) {
+            return slope == 1 ? MAPLES : MAPLES_IN_FORESTS;
         }
         // Too dry for a forest, or too hot for these trees. The numbers are where Minecraft goes from one kind of weather to the next.
         if (slope == 0 || rain < (slope == 1 ? -0.2F : -0.1F) || warmth > 0.55F || world.climate().isBroken(blockX, blockZ)) {
-            return ordinary;
+            return ORDINARY;
         }
         if (warmth < -0.45F) {
-            return snowy;
+            return SNOWS;
         }
         // Jungles stay jungles until it gets high.
         if (warmth > 0.2F && rain > 0.3F && slope == 1) {
-            return ordinary;
+            return ORDINARY;
         }
-        return warmth < -0.32F || warmth < -0.15F && slope == 2 ? spruce : mixed;
+        return warmth < -0.32F || warmth < -0.15F && slope == 2 ? SPRUCES : MIXES;
     }
 }

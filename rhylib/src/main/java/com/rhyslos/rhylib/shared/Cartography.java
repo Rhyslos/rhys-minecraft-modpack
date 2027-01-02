@@ -26,7 +26,7 @@ public final class Cartography {
     public interface Source {
         List<Landmark> landmarks(ServerLevel level, BlockPos near);
 
-        /** Pieces of road through a chunk, each packed by {@link #piece}. */
+        /** Pieces of road through a chunk, each packed by {@link #piece}. Null if they aren't worked out yet, and then it's fine to ask again later. */
         int[] roads(ServerLevel level, ChunkPos chunk);
     }
 
@@ -79,6 +79,9 @@ public final class Cartography {
         int[] all = {};
         for (Source source : SOURCES) {
             int[] some = source.roads(level, chunk);
+            if (some == null) {
+                return null;
+            }
             if (some.length > 0) {
                 int before = all.length;
                 all = Arrays.copyOf(all, before + some.length);

@@ -1,7 +1,7 @@
 package com.rhyslos.terrain.mixin;
 
-import com.rhyslos.rhylib.shared.Landscape;
 import com.rhyslos.terrain.plan.Plan;
+import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -32,7 +32,11 @@ abstract class WorldCarverMixin {
             return;
         }
         Plan plan = world.plan();
-        if (plan.holds(pos.getX(), pos.getZ(), plan.finished(pos.getX(), pos.getZ()).height(pos.getX(), pos.getZ()) + 0.5 - pos.getY(), !Landscape.isBeforeRoads())) {
+        int x = pos.getX();
+        int z = pos.getZ();
+        Tile tile = plan.finished(x, z);
+        double under = tile.height(x, z) + 0.5 - pos.getY();
+        if (under > 0 && under < 15 && under < plan.whole(tile, x, z)) {
             result.setReturnValue(false);
         }
     }

@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 import static com.rhyslos.terrain.plan.Noise.clamp;
 import static com.rhyslos.terrain.plan.Noise.ease;
@@ -24,6 +25,14 @@ public final class Plan {
     private final ConcurrentHashMap<Long, Tile> finished = new ConcurrentHashMap<>();
     private volatile Ways ways;
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
+    /** The ones used last, which are found again without a search. Almost every question is about the same tile as the one before. */
+    private static final int RECENT = 1024;
+    private final AtomicReferenceArray<Tile> recentTiles = new AtomicReferenceArray<>(RECENT);
+    private final AtomicReferenceArray<Tile> recentFinished = new AtomicReferenceArray<>(RECENT);
+
+    private static int recent(int x, int z) {
+        return (x >> 6 & 31) << 5 | z >> 6 & 31;
+    }
 
     public Plan(long seed, Shape shape) {
         this.seed = seed;
@@ -38,6 +47,16 @@ public final class Plan {
     }
 
     public Tile tile(int x, int z) {
+        Tile recent = recentTiles.getAcquire(recent(x, z));
+        if (recent != null && recent.has(x, z)) {
+            return recent;
+        }
+        Tile tile = search(x, z);
+        recentTiles.setRelease(recent(x, z), tile);
+        return tile;
+    }
+
+    private Tile search(int x, int z) {
         long key = (long) Math.floorDiv(x, Tile.SIZE) << 32 | Math.floorDiv(z, Tile.SIZE) & 0xffffffffL;
         Tile tile = tiles.get(key);
         if (tile == null) {
@@ -160,41 +179,82 @@ public final class Plan {
         return height - 4.5 * (1 - ease(3, 17, out));
     }
 
-    /** How far outside the tunnel down from an entrance this is, in blocks. Below zero is in it. */
-    public double tunnel(int x, int y, int z) {
-        Entrance entrance = entranceNear(x, z, TUNNEL + 12);
-        if (entrance == null || y > entrance.top + 3 || y < entrance.top - 44) {
-            return 99;
+    /** The ways down whose tunnels come into this tile. */
+    private Entrance[] entrances(Tile tile) {
+        Entrance[] near = tile.entrances;
+        if (near == null) {
+            List<Entrance> found = new ArrayList<>();
+            int reach = TUNNEL + 12;
+            for (int i = Math.floorDiv(tile.startX - reach, ENTRANCES); i <= Math.floorDiv(tile.startX + Tile.SIZE + reach, ENTRANCES); i++) {
+                for (int j = Math.floorDiv(tile.startZ - reach, ENTRANCES); j <= Math.floorDiv(tile.startZ + Tile.SIZE + reach, ENTRANCES); j++) {
+                    Entrance entrance = entrance(i, j);
+                    if (entrance != NO_ENTRANCE && entrance.x > tile.startX - reach && entrance.x < tile.startX + Tile.SIZE + reach && entrance.z > tile.startZ - reach && entrance.z < tile.startZ + Tile.SIZE + reach) {
+                        found.add(entrance);
+                    }
+                }
+            }
+            near = found.toArray(new Entrance[0]);
+            tile.entrances = near;
         }
-        // It starts just below the bottom of the dip, and goes down about as steep as stairs.
-        double along = clamp(((x - entrance.x) * entrance.turnX + (z - entrance.z) * entrance.turnZ + (entrance.top - 3 - y) * 0.7) / 1.49, -2, TUNNEL);
-        double bend = edge.at(along / 17, entrance.x) * 5 * ease(4, 14, along);
-        double dx = x - entrance.x - entrance.turnX * along + entrance.turnZ * bend;
-        double dz = z - entrance.z - entrance.turnZ * along - entrance.turnX * bend;
-        double dy = (y - (entrance.top - 3 - along * 0.7)) * 0.95;
-        return Math.sqrt(dx * dx + dy * dy + dz * dz) - entrance.wide - 1.6 * along / TUNNEL - edge.at(x / 7.0 + y / 9.0, z / 7.0) * 0.8;
+        return near;
     }
 
-    /** Whether the ground here has to stay whole, so no cave may open in it. Under is how many blocks below the surface this is. */
-    public boolean holds(int x, int z, double under, boolean road) {
-        if (under <= 0 || under > ROOF + 2) {
-            return false;
+    /** How far outside the tunnel down from an entrance this is, in blocks. Below zero is in it. */
+    public double tunnel(Tile tile, int x, int y, int z) {
+        double nearest = 99;
+        for (Entrance entrance : entrances(tile)) {
+            if (y > entrance.top + 3 || y < entrance.top - 44 || Math.abs(x - entrance.x) > TUNNEL + 12 || Math.abs(z - entrance.z) > TUNNEL + 12) {
+                continue;
+            }
+            // It starts just below the bottom of the dip, and goes down about as steep as stairs.
+            double along = clamp(((x - entrance.x) * entrance.turnX + (z - entrance.z) * entrance.turnZ + (entrance.top - 3 - y) * 0.7) / 1.49, -2, TUNNEL);
+            double dy = (y - (entrance.top - 3 - along * 0.7)) * 0.95;
+            if (Math.abs(dy) > 12) {
+                continue;
+            }
+            double bend = edge.at(along / 17, entrance.x) * 5 * ease(4, 14, along);
+            double dx = x - entrance.x - entrance.turnX * along + entrance.turnZ * bend;
+            double dz = z - entrance.z - entrance.turnZ * along - entrance.turnX * bend;
+            double out = Math.sqrt(dx * dx + dy * dy + dz * dz) - entrance.wide - 1.6 * along / TUNNEL;
+            nearest = Math.min(nearest, out > 8 ? out : out - edge.at(x / 7.0 + y / 9.0, z / 7.0) * 0.8);
         }
+        return nearest;
+    }
+
+    /**
+     * How many blocks down from the surface the ground has to stay whole here, so no cave may open in it. Every block asks, so the answer is remembered.
+     *
+     * @param tile the finished land, or the land without roads if they aren't ready
+     */
+    public int whole(Tile tile, int x, int z) {
+        int i = Tile.index(x, z);
+        int known = tile.whole[i];
+        if (known == 0) {
+            known = wholeBlocks(tile, x, z) + 1;
+            tile.whole[i] = (byte) known;
+        }
+        return known - 1;
+    }
+
+    private int wholeBlocks(Tile tile, int x, int z) {
         double inland = inland(x, z);
         if (inland < 0) {
             // No holes in the sea floor near a beach.
-            return inland > -0.12;
+            return inland > -0.12 ? ROOF + 2 : 0;
         }
-        if (water(x, z) != Tile.DRY || shore(x, z) <= 6 || isVillage(x, z) || road && road(x, z) <= 6) {
-            return under < 10 || water(x, z) != Tile.DRY;
+        if (water(x, z) != Tile.DRY) {
+            return ROOF + 2;
+        }
+        if (shore(x, z) <= 6 || isVillage(x, z) || tile.road != null && tile.road[Tile.index(x, z)] <= 6) {
+            return 10;
         }
         double height = height(x, z);
         // A hillside can have as many openings as it wants.
         if (height - Math.max(lowest(x, z), Shape.SEA) > 13) {
-            return false;
+            return 0;
         }
         // Here and there Minecraft can make its own, where it's high enough for them to be dry.
-        return under < ROOF && (height < Shape.SEA + 9 || edge.at(x / 120.0 + 70, z / 120.0) < 0.42);
+        return height < Shape.SEA + 9 || edge.at(x / 120.0 + 70, z / 120.0) < 0.42 ? ROOF : 0;
     }
 
     /** For Minecraft's own guesses about underground water. Rivers don't count, or every cave near one would be flooded. */
@@ -278,21 +338,39 @@ public final class Plan {
         return (int) Math.floor(height(x, z) + 0.5);
     }
 
+    /** What one place is like without working out everything around it. */
+    private record Quick(int x, int z, int ground, int water, double above) {
+    }
+
+    private static final int QUICKS = 1 << 14;
+    private final AtomicReferenceArray<Quick> recentQuicks = new AtomicReferenceArray<>(QUICKS);
+
+    /** The same places are asked about again and again, by roads, villages and biomes. */
+    private Quick quick(int x, int z) {
+        int spot = (x * 73856093 ^ z * 19349663) >>> 7 & QUICKS - 1;
+        Quick quick = recentQuicks.getAcquire(spot);
+        if (quick == null || quick.x != x || quick.z != z) {
+            Land.Place place = land.place(x, z);
+            double height = land.height(place, x, z);
+            quick = new Quick(x, z, (int) Math.round(height), place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY, height - place.floor - place.hills);
+            recentQuicks.setRelease(spot, quick);
+        }
+        return quick;
+    }
+
     /** The height without rivers, for looking at a large area without working all of it out. */
     public int groundQuick(int x, int z) {
-        return (int) Math.round(land.height(land.place(x, z), x, z));
+        return quick(x, z).ground;
     }
 
     /** The water in large rivers and the sea, or DRY, without working out everything around it. */
     public int waterQuick(int x, int z) {
-        Land.Place place = land.place(x, z);
-        return place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY;
+        return quick(x, z).water;
     }
 
     /** How high this is above the lowlands, without rivers. */
     public double aboveQuick(int x, int z) {
-        Land.Place place = land.place(x, z);
-        return land.height(place, x, z) - place.floor - place.hills;
+        return quick(x, z).above;
     }
 
     double swampQuick(int x, int z) {
@@ -421,7 +499,7 @@ public final class Plan {
 
     private int unevenByRivers(int x, int z) {
         Rivers.Near near = rivers.near(x - 48, z - 48, x + 48, z + 48);
-        Tile spot = new Tile();
+        Tile spot = new Tile(0, 0);
         double low = 9999;
         double high = -9999;
         for (int dx = -48; dx <= 48; dx += 12) {
@@ -502,6 +580,19 @@ public final class Plan {
 
     /** The land with roads cut into it. This is what Minecraft builds. */
     public Tile finished(int x, int z) {
+        Tile recent = recentFinished.getAcquire(recent(x, z));
+        if (recent != null && recent.has(x, z)) {
+            return recent;
+        }
+        boolean settled = isSettled();
+        Tile tile = searchFinished(x, z);
+        if (settled) {
+            recentFinished.setRelease(recent(x, z), tile);
+        }
+        return tile;
+    }
+
+    private Tile searchFinished(int x, int z) {
         Ways now = ways;
         if (now == null) {
             return tile(x, z);
@@ -531,20 +622,26 @@ public final class Plan {
 
     /** Who makes the roads, or null. Has to be set before any land is made. */
     public void setWays(Ways maker) {
+        for (int i = 0; i < RECENT; i++) {
+            recentFinished.set(i, null);
+        }
         ways = maker;
     }
 
     private Tile make(int startX, int startZ) {
-        Tile tile = new Tile();
+        Tile tile = new Tile(startX, startZ);
         Arrays.fill(tile.water, Tile.DRY);
         Rivers.Near near = rivers.near(startX, startZ, startX + Tile.SIZE, startZ + Tile.SIZE);
         List<Site> sites = sitesNear(startX, startZ);
+        Land.Windings windings = new Land.Windings(startX, startZ);
+        // Most tiles have no way down into a cave, and then nobody has to look for one in every column.
+        boolean dips = Arrays.stream(entrances(tile)).anyMatch(entrance -> entrance.x > startX - 24 && entrance.x < startX + Tile.SIZE + 24 && entrance.z > startZ - 24 && entrance.z < startZ + Tile.SIZE + 24);
         for (int dz = 0; dz < Tile.SIZE; dz++) {
             for (int dx = 0; dx < Tile.SIZE; dx++) {
                 int x = startX + dx;
                 int z = startZ + dz;
                 int i = Tile.index(x, z);
-                Land.Place place = land.place(x, z);
+                Land.Place place = land.place(x, z, windings);
                 double height = land.height(place, x, z);
                 // The sea floor stays as it is.
                 height = place.inland < 0 ? height : lerp(ease(0, 0.03, place.inland), height, settle(sites, height, x, z));
@@ -556,7 +653,7 @@ public final class Plan {
                     }
                 }
                 tile.swamp[i] = (float) place.swamp;
-                height = wash(tile, i, near, place, place.inland > 0.05 ? dip(height, x, z) : height, x, z);
+                height = wash(tile, i, near, place, dips && place.inland > 0.05 ? dip(height, x, z) : height, x, z);
                 tile.height[i] = (float) height;
                 tile.above[i] = (float) (height - place.floor - place.hills);
             }
@@ -567,7 +664,7 @@ public final class Plan {
 
     /** Right beside the top of a waterfall the ground has to hold the water in. Everywhere else it already does. */
     private void lip(Tile tile, Rivers.Near near, int startX, int startZ) {
-        Tile beside = new Tile();
+        Tile beside = new Tile(0, 0);
         for (int dz = 0; dz < Tile.SIZE; dz++) {
             for (int dx = 0; dx < Tile.SIZE; dx++) {
                 int i = Tile.index(startX + dx, startZ + dz);

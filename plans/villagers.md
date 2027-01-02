@@ -192,10 +192,11 @@ Everything below is built. The numbers are first guesses, and most can be change
 - New land gets roads from each village to its nearest three, with signposts. The road to the nearest one is wider. Roads that would run side by side become one, and split where they have to, with a sign at the crossroads.
 - Roads never go up faster than one block for every four, with slabs on the half steps. Dirt and dirt path have their own slabs for that, and a shovel turns one into the other. Small bumps are cut away and dips are filled.
 - Packed earth on grass, sandstone in the desert, and cobbles on rock and in snow.
-- Bridges have railings, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
+- Bridges are only built over rivers, lakes and the sea. They have railings, which open where another road goes on from the bridge, and the longer ones are high enough for a boat. Where water is wider than 90 blocks there's no road at all.
 - The church, tavern, forge, market and bank are part of the village from the moment its land is made. If there isn't room for one, the villagers build it themselves a few days later. Inns along the road also come with the land.
 - Lanterns on posts stand by the road here and there, and closer together near villages and crossroads.
-- About half the crossroads have a few buildings, and so do most roads of some length. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout, a smithy, a woodcutter, a shrine, and travellers in a camp. Long roads also have smaller ones in between.
+- Some crossroads and longer roads have a few buildings, and many have nothing. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout on high ground, a smithy, a woodcutter, a shrine, and travellers in a camp. Two stops are never closer than 380 blocks, and two of the same kind are further apart than that.
+- Traders and travellers have a wagon, designed by Rhyslos, with a mule tied to a post beside it.
 
 **Grand Masters**
 

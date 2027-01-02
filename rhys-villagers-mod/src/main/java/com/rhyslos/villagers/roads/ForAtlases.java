@@ -42,6 +42,10 @@ public final class ForAtlases implements Cartography.Source {
             return new int[0];
         }
         VillageMap map = VillageMap.of(level);
+        if (!map.isReady(chunk)) {
+            map.prepare(chunk);
+            return null;
+        }
         List<Integer> pieces = new ArrayList<>();
         for (VillageMap.Road road : map.roadsNear(chunk)) {
             if (road.maxX() < chunk.getMinBlockX() || road.minX() > chunk.getMaxBlockX() || road.maxZ() < chunk.getMinBlockZ() || road.minZ() > chunk.getMaxBlockZ()) {

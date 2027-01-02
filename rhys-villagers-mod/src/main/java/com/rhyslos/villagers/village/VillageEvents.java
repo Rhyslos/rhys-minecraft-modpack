@@ -216,6 +216,10 @@ public final class VillageEvents {
 
     private static void findCrossroads(ServerLevel level, ServerPlayer player) {
         VillageMap.of(level).prepare(player.chunkPosition());
+        // The game can't wait for a search, and after a restart there's a lot to work out again. It asks again in five seconds.
+        if (!VillageMap.of(level).isReady(player.chunkPosition())) {
+            return;
+        }
         for (VillageMap.Inn inn : VillageMap.of(level).innsNear(player.blockPosition(), 110)) {
             BlockPos spot = inn.middle();
             if (!level.isLoaded(spot) || !level.isPositionEntityTicking(spot)) {

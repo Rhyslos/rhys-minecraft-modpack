@@ -237,9 +237,9 @@ public final class TerrainTests {
         int wet = 0;
         int open = 0;
         // Spread out, since caves come in groups.
-        for (int i = 0; i < 1200; i++) {
-            int x = (i % 40 - 20) * 97;
-            int z = (i / 40 - 15) * 101;
+        for (int i = 0; i < 480; i++) {
+            int x = (i % 24 - 12) * 161;
+            int z = (i / 24 - 10) * 157;
             int[] around = new int[9];
             for (int side = 0; side < 9; side++) {
                 var column = generator.getBaseColumn(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, height, state);

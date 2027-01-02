@@ -69,6 +69,16 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 - **Commands** for operators: `/terrain peak` and `/terrain waterfall` find good places nearby.
 - **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.
 
+## Speed
+
+Made for a server with many players, where new land must never hold up the game.
+
+- The land itself is made in about half the time Minecraft needs for its own, even though our world is taller. The plan already knows where the sky starts, so nobody looks at the empty blocks up there.
+- Roads are searched for in the background, several at the same time. The server thread never waits for one.
+- What's decided for a column is remembered, like its biome and how much of the ground stays whole.
+- Still water is never checked for whether it should flow.
+- The tests compare our speed with Minecraft's own, and the picture tour writes down what the land threads and the server thread spend their time on.
+
 ## With and without the other mods
 
 | Without | What happens |

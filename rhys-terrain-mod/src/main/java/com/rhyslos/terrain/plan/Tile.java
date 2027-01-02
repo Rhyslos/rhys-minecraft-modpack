@@ -25,7 +25,7 @@ public final class Tile {
     /** Where there are houses. Null when there's no village near. */
     boolean[] village;
     /** The lowest land around each 4 by 4 blocks. Only worked out when someone asks. */
-    volatile float[] lowest;
+    final float[] lowest = new float[SIZE / 4 * (SIZE / 4)];
 
     /** How much of the ground is kept whole in each column, plus one. Zero is for the ones nobody has asked about. */
     final byte[] whole = new byte[SIZE * SIZE];

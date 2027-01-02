@@ -35,6 +35,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -365,7 +366,9 @@ public final class ClientScene {
     }
 
     private static final Map<String, Integer> BUSY = new ConcurrentHashMap<>();
+    private static final Map<String, Integer> SERVER = new ConcurrentHashMap<>();
     private static int samples;
+    private static int serverSamples;
 
     /** Looks at what the threads that make the land are doing, fifty times a second, so it's clear what takes time. */
     private static void watch() {
@@ -378,15 +381,23 @@ public final class ClientScene {
                     if (stack.length == 0 || thread.getKey().getState() != Thread.State.RUNNABLE || !server && !name.startsWith("Worker-Main")) {
                         continue;
                     }
-                    samples++;
+                    // Finding the places for the pictures isn't a part of the game.
+                    if (server && Arrays.stream(stack).anyMatch(line -> line.getClassName().contains("ClientScene"))) {
+                        continue;
+                    }
+                    if (server) {
+                        serverSamples++;
+                    } else {
+                        samples++;
+                    }
                     Set<String> seen = new HashSet<>();
                     for (StackTraceElement line : stack) {
                         String type = line.getClassName();
-                        if (type.startsWith("com.rhyslos") || type.startsWith("net.minecraft.world.level.levelgen") || type.startsWith("net.minecraft.world.level.chunk.status") || type.startsWith("net.minecraft.world.level.lighting")) {
-                            seen.add((server ? "SERVER " : "") + type.substring(type.lastIndexOf('.') + 1) + "." + line.getMethodName());
+                        if (!type.contains("$$") && !line.getMethodName().startsWith("lambda") && (type.startsWith("com.rhyslos") || type.startsWith("net.minecraft.world.level") || type.startsWith("net.minecraft.server.level"))) {
+                            seen.add(type.substring(type.lastIndexOf('.') + 1) + "." + line.getMethodName());
                         }
                     }
-                    seen.forEach(what -> BUSY.merge(what, 1, Integer::sum));
+                    seen.forEach(what -> (server ? SERVER : BUSY).merge(what, 1, Integer::sum));
                 }
                 try {
                     Thread.sleep(20);
@@ -400,8 +411,12 @@ public final class ClientScene {
     }
 
     private static void logBusy() {
-        LogUtils.getLogger().info("rhys_terrain: busy {} times: {}", samples, BUSY.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(70)
-                .map(entry -> entry.getKey() + " " + Math.round(entry.getValue() * 1000.0 / Math.max(1, samples)) / 10.0).toList());
+        LogUtils.getLogger().info("rhys_terrain: land threads, {} looks: {}", samples, most(BUSY, samples, 90));
+        LogUtils.getLogger().info("rhys_terrain: server thread, {} looks: {}", serverSamples, most(SERVER, serverSamples, 50));
+    }
+
+    private static List<String> most(Map<String, Integer> busy, int all, int count) {
+        return busy.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(count).map(entry -> entry.getKey() + " " + Math.round(entry.getValue() * 1000.0 / Math.max(1, all)) / 10.0).toList();
     }
 
     private static int whole;
@@ -474,7 +489,7 @@ public final class ClientScene {
     private static int[] wayDown(Plan plan) {
         for (int x = -3000; x < 3000; x += 4) {
             for (int z = -3000; z < 3000; z += 4) {
-                if (plan.entranceAt(x, z) < 3) {
+                if (plan.entranceAt(x, z) < 3 && (plan.lowlands(x, z) > 0.8 || plan.thick(x, z) < 0.05 && plan.thick(x + 25, z) < 0.05 && plan.thick(x - 25, z) < 0.05)) {
                     return new int[]{x, plan.ground(x, z), z};
                 }
             }

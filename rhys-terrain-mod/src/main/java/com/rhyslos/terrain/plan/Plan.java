@@ -558,24 +558,20 @@ public final class Plan {
     /** The lowest land near here. Minecraft uses this to tell caves from open sky, also beside cliffs. */
     public double lowest(int x, int z) {
         Tile tile = tile(x, z);
-        float[] lowest = tile.lowest;
         int wide = Tile.SIZE / 4;
-        if (lowest == null) {
-            int startX = Math.floorDiv(x, Tile.SIZE) * Tile.SIZE;
-            int startZ = Math.floorDiv(z, Tile.SIZE) * Tile.SIZE;
-            lowest = new float[wide * wide];
-            for (int i = 0; i < lowest.length; i++) {
-                float least = 9999;
-                for (int dx = -24; dx <= 24; dx += 8) {
-                    for (int dz = -24; dz <= 24; dz += 8) {
-                        least = Math.min(least, (float) height(startX + i % wide * 4 + dx, startZ + i / wide * 4 + dz));
-                    }
+        int spot = ((z & Tile.SIZE - 1) >> 2) * wide + ((x & Tile.SIZE - 1) >> 2);
+        float least = tile.lowest[spot];
+        if (least == 0) {
+            least = 9999;
+            for (int dx = -24; dx <= 24; dx += 8) {
+                for (int dz = -24; dz <= 24; dz += 8) {
+                    least = Math.min(least, (float) height((x & -4) + dx, (z & -4) + dz));
                 }
-                lowest[i] = least;
             }
-            tile.lowest = lowest;
+            // Zero means that nobody has asked yet.
+            tile.lowest[spot] = least == 0 ? 0.001F : least;
         }
-        return lowest[((z & Tile.SIZE - 1) >> 2) * wide + ((x & Tile.SIZE - 1) >> 2)];
+        return least;
     }
 
     /** The land with roads cut into it. This is what Minecraft builds. */

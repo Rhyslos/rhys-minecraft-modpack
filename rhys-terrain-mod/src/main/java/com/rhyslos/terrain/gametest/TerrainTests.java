@@ -242,7 +242,12 @@ public final class TerrainTests {
             int z = (i / 40 - 15) * 101;
             int[] around = new int[9];
             for (int side = 0; side < 9; side++) {
-                around[side] = generator.getBaseHeight(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, Heightmap.Types.OCEAN_FLOOR_WG, height, state);
+                var column = generator.getBaseColumn(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, height, state);
+                int y = tall - 65;
+                while (y > -60 && !column.getBlock(y).blocksMotion()) {
+                    y--;
+                }
+                around[side] = y + 1;
             }
             int[] sorted = around.clone();
             Arrays.sort(sorted);
@@ -283,9 +288,18 @@ public final class TerrainTests {
             int same = 0;
             int all = 0;
             int highest = 0;
+            var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
+                @Override
+                public List<StructureStart> startsForStructure(ChunkPos chunk, Predicate<Structure> wanted) {
+                    return List.of();
+                }
+            };
             for (int x = -1800; x <= 1800; x += 150) {
                 for (int z = -1800; z <= 1800; z += 150) {
-                    int real = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, height, state) - 1;
+                    // Real chunks, since the generator asks the plan when it's only about the height.
+                    var chunk = new ProtoChunk(new ChunkPos(x >> 4, z >> 4), UpgradeData.EMPTY, height, registries.registryOrThrow(Registries.BIOME), null);
+                    generator.fillFromNoise(Blender.empty(), state, structures, chunk).join();
+                    int real = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15);
                     all++;
                     same += Math.abs(real - world.plan().ground(x, z)) <= 1 ? 1 : 0;
                     highest = Math.max(highest, real);

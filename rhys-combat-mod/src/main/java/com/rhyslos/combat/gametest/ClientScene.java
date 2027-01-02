@@ -706,7 +706,7 @@ public final class ClientScene {
                     skeleton.setTarget(player);
                 });
             }
-            case 1762, 1770, 1778, 1786, 1794, 1802, 1810, 1818, 1826, 1834, 1842, 1850 -> Scene.picture("125-dagger-skeleton-" + ticks);
+            case 1762, 1770, 1778, 1786, 1794, 1802, 1810, 1818, 1826, 1834, 1842, 1850 -> Scene.picture("125-dagger-skeleton-" + time);
             case 1855 -> {
                 minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
                 Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8");

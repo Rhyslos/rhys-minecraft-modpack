@@ -19,11 +19,16 @@ import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
 import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.Trading;
+import com.rhyslos.villagers.village.Ruins;
 import com.rhyslos.villagers.village.Buildings;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.VillageEvents;
 import com.rhyslos.villagers.village.Villages;
 import com.rhyslos.villagers.registry.ModBlocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -504,6 +509,53 @@ public class VillageTests {
             helper.assertTrue(level.getBlockState(work).getCollisionShape(level, work).isEmpty() && level.getBlockState(work.above()).getCollisionShape(level, work.above()).isEmpty(), kind + ": no room to work");
             helper.assertTrue(Buildings.box(kind, corner).inflatedBy(2).isInside(work), kind + ": works outside");
         }
+        helper.succeed();
+    }
+
+    /** What falls down in an empty village comes back exactly as it was, apart from where someone has built something. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void ruinsAreMended(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (Rotation turn : Rotation.values()) {
+            BlockPos corner = helper.absolutePos(BASE).offset(6000 + turn.ordinal() * 64, 0, 0);
+            Buildings.buildPart(level, BoundingBox.infinite(), Buildings.Kind.TAVERN, corner, Buildings.Style.PLAIN, turn);
+            BoundingBox box = Buildings.box(Buildings.Kind.TAVERN, corner, turn);
+            BlockPos work = Buildings.Kind.TAVERN.workplace(corner, turn);
+            helper.assertTrue(box.isInside(work) && level.getBlockState(work).getCollisionShape(level, work).isEmpty(), "No room to work when it's turned " + turn);
+            Map<BlockPos, BlockState> before = new HashMap<>();
+            BlockPos.betweenClosedStream(box).forEach(pos -> before.put(pos.immutable(), level.getBlockState(pos)));
+            List<LevelChunk> chunks = ChunkPos.rangeClosed(new ChunkPos(new BlockPos(box.minX(), 0, box.minZ())), new ChunkPos(new BlockPos(box.maxX(), 0, box.maxZ()))).map(pos -> level.getChunk(pos.x, pos.z)).toList();
+            chunks.forEach(chunk -> Ruins.decay(level, chunk, List.of(box)));
+            List<BlockPos> broken = before.keySet().stream().filter(pos -> level.getBlockState(pos) != before.get(pos)).toList();
+            helper.assertTrue(broken.size() > 60, "Only " + broken.size() + " blocks fell down");
+            BlockPos own = broken.getFirst();
+            level.setBlockAndUpdate(own, Blocks.DIAMOND_BLOCK.defaultBlockState());
+            chunks.forEach(chunk -> Ruins.mend(level, chunk, 0.5, Integer.MAX_VALUE));
+            int half = chunks.stream().mapToInt(Ruins::left).sum();
+            helper.assertTrue(half > broken.size() * 0.3 && half < broken.size() * 0.75, half + " of " + broken.size() + " are left halfway");
+            chunks.forEach(chunk -> Ruins.mend(level, chunk, 1, Integer.MAX_VALUE));
+            helper.assertTrue(level.getBlockState(own).is(Blocks.DIAMOND_BLOCK), "Someone's own block was taken away");
+            long wrong = broken.stream().filter(pos -> !pos.equals(own) && !level.getBlockState(pos).is(before.get(pos).getBlock())).count();
+            helper.assertTrue(wrong == 0, wrong + " blocks didn't come back");
+        }
+        helper.succeed();
+    }
+
+    /** Skeletons keep people away. When they're gone and an elder knows, people move back after ten days. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void ruinsComeBackToLife(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Village ruin = village(helper);
+        ruin.setAbandoned(true);
+        ServerPlayer player = player(helper, Items.AIR);
+        int before = ruin.reputation(player);
+        ruin.hauntedForTest(player);
+        helper.assertTrue(ruin.isSafe() && ruin.isHero(player), "It isn't safe after the skeletons are gone");
+        ruin.tellNeighbours(level);
+        helper.assertTrue(!ruin.isHero(player) && ruin.reputation(player) == before + 20, "Nobody was thanked");
+        helper.assertTrue(ruin.isAbandoned() && !ruin.isMending(), "They were back too early");
+        ruin.revive(level);
+        helper.assertTrue(!ruin.isAbandoned() && ruin.isMending() && ruin.mended(level) < 0.2, "Nobody moved back");
         helper.succeed();
     }
 

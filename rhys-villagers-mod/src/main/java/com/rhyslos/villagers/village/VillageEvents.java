@@ -20,15 +20,18 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -54,6 +57,7 @@ public final class VillageEvents {
     @SubscribeEvent
     public static void onStop(ServerStoppedEvent event) {
         WAITING.clear();
+        LOADED.clear();
         VillageMap.clear();
     }
 
@@ -69,13 +73,47 @@ public final class VillageEvents {
         }
         if (level.getGameTime() % 100 == 0) {
             for (Village village : List.copyOf(Villages.of(level).all())) {
-                if (level.isPositionEntityTicking(village.center()) && !village.isAbandoned()) {
-                    village.tick(level);
+                village.checkReturn(level);
+                if (level.isPositionEntityTicking(village.center())) {
+                    if (village.isAbandoned()) {
+                        village.tickRuin(level);
+                    } else {
+                        village.tick(level);
+                    }
                 }
             }
         }
+        changeLoaded(level);
         if (level.getGameTime() % 100 == 50) {
             level.players().forEach(player -> findCrossroads(level, player));
+        }
+    }
+
+    /** Land that has just been loaded, and hasn't been shown to anyone yet. Changing it right then isn't allowed, so it waits for the next tick. */
+    private static final ConcurrentLinkedQueue<ChunkPos> LOADED = new ConcurrentLinkedQueue<>();
+    /** After this many days without people a village is a ruin. */
+    private static final int FALLS_APART = 5;
+
+    @SubscribeEvent
+    public static void onLoad(ChunkEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD && !event.isNewChunk()) {
+            LOADED.add(event.getChunk().getPos());
+        }
+    }
+
+    private static void changeLoaded(ServerLevel level) {
+        for (ChunkPos pos = LOADED.poll(); pos != null; pos = LOADED.poll()) {
+            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+            BlockPos middle = pos.getMiddleBlockPosition(64);
+            Village village = chunk == null ? null : Villages.of(level).at(middle, Village.RADIUS + 30);
+            if (village == null || village.isHamlet()) {
+                continue;
+            }
+            if (village.isMending()) {
+                Ruins.mend(level, chunk, village.mended(level), Integer.MAX_VALUE);
+            } else if (village.isAbandoned() && village.emptySince() >= 0 && Village.today(level) - village.emptySince() >= FALLS_APART && Ruins.left(chunk) == 0 && !level.hasNearbyAlivePlayer(middle.getX(), middle.getY(), middle.getZ(), 64)) {
+                Ruins.decay(level, chunk);
+            }
         }
     }
 
@@ -130,8 +168,8 @@ public final class VillageEvents {
         // Some villages have had a hard time. Not the ones where players have already settled down.
         boolean isNew = !level.isLoaded(center) || level.getChunkAt(center).getInhabitedTime() < 20 * 60 * 10;
         if (isNew && spot != null && spot.isAbandoned()) {
+            // It was a ruin from the moment its land was made.
             village.setAbandoned(true);
-            leaveRuins(level, center, random);
             return village;
         }
         if (isNew && spot != null && spot.isAttacked()) {
@@ -190,23 +228,6 @@ public final class VillageEvents {
                     level.setBlock(top, Blocks.AIR.defaultBlockState(), 2);
                 } else if (state.is(Blocks.GRASS_BLOCK) && i % 3 == 0) {
                     level.setBlock(top, Blocks.COARSE_DIRT.defaultBlockState(), 2);
-                }
-            }
-        }
-    }
-
-    private static void leaveRuins(ServerLevel level, BlockPos center, RandomSource random) {
-        for (int i = 0; i < 160; i++) {
-            BlockPos pos = center.offset(random.nextInt(81) - 40, 0, random.nextInt(81) - 40);
-            if (!level.isLoaded(pos)) {
-                continue;
-            }
-            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
-            for (int y = 1; y < 6; y++) {
-                BlockPos below = top.below(y);
-                if (level.getBlockState(below).isAir() && !level.canSeeSky(below)) {
-                    level.setBlock(below, Blocks.COBWEB.defaultBlockState(), 2);
-                    break;
                 }
             }
         }

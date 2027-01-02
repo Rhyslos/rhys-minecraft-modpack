@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"says": ["Gone? All of them? Then there's people who have waited a long time to hear that. Give us ten days, and there'll be light in {ruin} again. Thank you, {player}.", "I never thought I'd live to see it. I'll send word today. In ten days or so, someone will be sweeping the floors in {ruin}. We won't forget this, {player}."]}
+  ],
+  "replies": [
+    {"text": "I'm glad I could help.", "topic": "hello"},
+    {"text": "Goodbye."}
+  ]
+}

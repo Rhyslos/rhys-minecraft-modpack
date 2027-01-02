@@ -11,6 +11,7 @@ import com.rhyslos.villagers.dialogue.DialoguePayload;
 import com.rhyslos.villagers.dialogue.Talk;
 import com.rhyslos.villagers.people.RhyVillager;
 import com.rhyslos.villagers.quests.QuestBookItem;
+import com.rhyslos.villagers.registry.ModAttachments;
 import com.rhyslos.villagers.registry.ModBlocks;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.registry.ModFeatures;
@@ -41,6 +42,7 @@ public class Villagers {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
+        ModAttachments.ATTACHMENTS.register(modBus);
         ModFeatures.FEATURES.register(modBus);
         ModFeatures.PIECES.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, VillagersConfig.SPEC);

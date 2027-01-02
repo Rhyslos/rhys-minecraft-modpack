@@ -228,7 +228,7 @@ public final class Talk {
             case "stay" -> villager.follow(null);
             case "settle" -> {
                 Village here = Villages.of(level).at(villager.blockPosition(), Village.RADIUS);
-                if (here == null) {
+                if (here == null || !here.isSafe()) {
                     return "hello";
                 }
                 here.settle(level, villager, player);
@@ -294,6 +294,14 @@ public final class Talk {
         switch (action) {
             case "collect_order" -> {
                 return Trading.collect(player, villager) > 0 ? null : "too_poor";
+            }
+            case "report_ruin" -> {
+                Village saved = Facts.savedBy(player, village);
+                if (saved == null) {
+                    return "hello";
+                }
+                saved.tellNeighbours(player.serverLevel());
+                village.changeReputation(player, 25);
             }
             case "accept_quest" -> {
                 if (quest == null || quest.isTaken()) {

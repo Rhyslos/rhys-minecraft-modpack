@@ -3,7 +3,7 @@
     {"when": {"job": "farmer"}, "says": ["Up before the sun, down after it. Sow, water, harvest, sow again. The rain helps when it feels like it.", "The trick is patience. And manure."]},
     {"when": {"job": "guard"}, "says": ["I walk around the village until something wants to eat us. Then I stop it.", "When they come, everyone runs to the church and I stand in front of the door. That's the whole job."]},
     {"when": {"job": "archer"}, "says": ["The guards get close. I don't have to.", "Give me a tower and I'll show you what a bow can do."]},
-    {"when": {"job": "priest"}, "says": ["I mend people. It's slower than mending pots, but they thank you afterwards.", "Bring me anyone who's hurt. I don't ask how it happened."]},
+    {"when": {"job": "priest"}, "says": ["I look after the village, and mend the people in it. The first part is harder.", "Bring me anyone who's hurt. I don't ask how it happened."]},
     {"when": {"job": "blacksmith"}, "says": ["Iron doesn't care who you are. Hit it wrong and it tells everyone.", "Bring me ore and coal, and I'll pay for it. A cold forge is a sad thing."]},
     {"when": {"job": "cartographer"}, "says": ["I walk, I look, I draw. Then I walk back because I forgot something.", "A map is just a promise that somewhere exists."]},
     {"when": {"job": "merchant"}, "says": ["I buy from people who have too much and sell to people who have too little. Everyone's happy. Mostly me.", "If I don't have it, I can find it. Give me a few days."]},

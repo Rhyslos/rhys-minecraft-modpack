@@ -17,6 +17,7 @@ import com.rhyslos.villagers.village.Buildings;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Village;
 import com.rhyslos.villagers.village.VillageBuildings;
+import com.rhyslos.villagers.village.Ruins;
 import com.rhyslos.villagers.village.VillageEvents;
 import com.rhyslos.villagers.village.Villages;
 import net.minecraft.client.Minecraft;
@@ -48,6 +49,7 @@ public final class ClientScene {
     private static volatile Village village;
     private static volatile VillageMap.Spot spot;
     private static volatile boolean ready;
+    private static volatile BlockPos ruin;
     private static int step;
     private static int waited;
 
@@ -258,6 +260,45 @@ public final class ClientScene {
                     } catch (java.io.IOException e) {
                         throw new IllegalStateException("Couldn't write the wiki", e);
                     }
+                    next();
+                }
+            }
+            // A village nobody has lived in for a long time, and the same one when people are back.
+            case 13 -> {
+                if (waited == 1) {
+                    Scene.run("time set 3000", "gamerule doMobSpawning false");
+                    Scene.server(player -> {
+                        player.setGameMode(GameType.SPECTATOR);
+                        VillageMap map = VillageMap.of(player.serverLevel());
+                        for (int i = 0; ruin == null && i < 400; i++) {
+                            VillageMap.Spot near = map.nearest(new BlockPos(i % 20 * 700 - 7000, 64, i / 20 * 700 - 7000));
+                            ruin = near != null && near.isAbandoned() ? near.center() : null;
+                        }
+                        view(player, ruin.offset(0, 0, 38), 20, 180, 30);
+                    });
+                }
+                if (waited == 900) {
+                    Scene.picture("59-ruin");
+                    Scene.server(player -> {
+                        ServerLevel level = player.serverLevel();
+                        int broken = 0;
+                        int left = 0;
+                        for (int x = -6; x <= 6; x++) {
+                            for (int z = -6; z <= 6; z++) {
+                                var chunk = level.getChunk((ruin.getX() >> 4) + x, (ruin.getZ() >> 4) + z);
+                                broken += Ruins.left(chunk);
+                                Ruins.mend(level, chunk, 1, Integer.MAX_VALUE);
+                                left += Ruins.left(chunk);
+                            }
+                        }
+                        LogUtils.getLogger().info("rhys_villagers: the ruin at {} had {} broken blocks, and {} are left", ruin, broken, left);
+                        if (broken < 200 || left > 0) {
+                            throw new IllegalStateException("The ruin had " + broken + " broken blocks, and " + left + " are left");
+                        }
+                    });
+                }
+                if (waited == 1000) {
+                    Scene.picture("59-ruin-mended");
                     minecraft.stop();
                 }
             }

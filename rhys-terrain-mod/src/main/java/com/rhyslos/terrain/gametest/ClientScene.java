@@ -300,12 +300,12 @@ public final class ClientScene {
         }
         LogUtils.getLogger().info("rhys_terrain: harbour at {} {}, out is {} {}", harbour[0], harbour[1], harbour[2], harbour[3]);
         // This many blocks along the shore and out from it, the place it looks at, and how high up.
-        double[] view = now == 31 ? new double[]{-34, 50, 2, 6, 92} : now == 32 ? new double[]{24, 3.5, -8, 8, 67} : new double[]{19, 36, -2, 14, 58};
+        double[] view = now == 31 ? new double[]{-58, 62, 0, -4, 112} : now == 32 ? new double[]{30, 8, -10, -6, 71} : new double[]{19, 36, -2, 14, 58};
         double x = harbour[0] + harbour[2] * view[1] - harbour[3] * view[0];
         double z = harbour[1] + harbour[3] * view[1] + harbour[2] * view[0];
         double toX = harbour[0] + harbour[2] * view[3] - harbour[3] * view[2];
         double toZ = harbour[1] + harbour[3] * view[3] + harbour[2] * view[2];
-        player.teleportTo(player.serverLevel(), x, view[4], z, Set.of(), (float) Math.toDegrees(Math.atan2(-(toX - x), toZ - z)), now == 31 ? 28 : now == 32 ? 8 : 12);
+        player.teleportTo(player.serverLevel(), x, view[4], z, Set.of(), (float) Math.toDegrees(Math.atan2(-(toX - x), toZ - z)), now == 31 ? 30 : now == 32 ? 12 : 12);
     }
 
     /** The nearest mega mountain, from as far away as there's time for, and from the top. */

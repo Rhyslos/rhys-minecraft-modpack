@@ -23,7 +23,7 @@ This system will be intricate and it's hard to predict how it will feel, so it n
 | Farmer | Tends the village crops |
 | Guard | Defends the villagers from mobs with sword and shield |
 | Archer | Defends the villagers from mobs with a bow |
-| Priest | The village healer, found in the church. Wounded villagers come to him. |
+| Village Elder | Leads the village and heals the wounded, and is found in the church. While it's light and calm, hurt guards get a splash potion where they stand. |
 | Blacksmith | Runs the forge |
 | Cartographer | Gives maps of the area, plus what cartographers already do |
 | Merchant | Trades various items |
@@ -157,7 +157,9 @@ Everything below is built. The numbers are first guesses, and most can be change
 - **Daily life:** they work, meet in the tavern in the evening and sleep in their own bed. Farmers harvest and replant, and guards patrol day and night.
 - **Food:** farmers and players bring it, and everyone eats. When there's enough food and a free bed, a child can be born. It grows up in 4 days.
 - **Losing people:** an empty workplace gets cobwebs. After 12 days someone without a job takes over at tier 1, or tier 2 if they grew up watching a master.
-- **Losing everyone:** the village is abandoned until you bring someone to live there.
+- **Ruins:** an abandoned village has holes in the roofs, cobwebs and overgrown fields from the moment its land is made, and skeleton spawners in two of the houses. The neighbours talk about it. When the spawners are gone and you've told an elder nearby, everyone who helped gets 20 reputation there and you get 25 where you told it. After 10 days everyone on the server hears that it's being rebuilt. Two guards and three others move in, and then one more every day.
+- **Mending** takes 10 days. Every block that fell down is remembered together with its land, and only put back where nobody has built anything else. It happens when the land is loaded, or one block at a time where a player is watching.
+- **Losing everyone:** after 5 days without people, a village becomes a ruin in the same way. Only while nobody is near.
 - **Raids:** about every 15 days per village, at night and only when a player is near. The bell rings, everyone runs to the church and the guards fight. Everyone who was there gets reputation for it.
 
 **Talking**
@@ -203,9 +205,10 @@ Everything below is built. The numbers are first guesses, and most can be change
 **Harbours**
 
 - About one village in four lies by calm water and has a harbour. Most are by the sea, and some by a large lake.
-- There's a quay, a pier with lamps, two houses on stilts, a fish market, racks for drying fish, a boatyard with a hull that's half done, and a sailing boat. Everything stands on posts, and the land isn't changed. A street leads down to the pier from the middle of the village, where the roads come in.
-- Two fishers and a shipwright live there. Fishers stand on the pier in the morning and sell the catch in the afternoon.
-- By the sea there's always a garden of coral with glowing sea pickles around the pier, in cold seas too. There's none in lakes.
+- The quay follows the shore and is 40 to 90 blocks long. Along it there are 3 to 8 houses, both on land and on stilts, 1 to 3 piers, a fish market, racks for drying fish, and a boatyard with a hull that's half done. They come in a different order in every village. A street leads down to it from the middle of the village.
+- The tavern is always on the quay. By the sea there's always a lighthouse at one of the ends. It's only for the looks.
+- Two fishers and a shipwright live there, and more people the more houses there are. Fishers stand on the pier in the morning and sell the catch in the afternoon.
+- By the sea there's always a garden of coral with glowing sea pickles, about 160 blocks along the shore and 80 out, in cold seas too. There's none in lakes.
 
 **Grand Masters**
 

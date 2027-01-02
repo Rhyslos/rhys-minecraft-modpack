@@ -20,6 +20,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -31,10 +32,10 @@ import java.util.TreeSet;
 public final class Facts {
     /** Every fact a dialogue file can ask about. */
     public static final Set<String> FACTS = new TreeSet<>(Set.of("job", "tier", "mood", "child", "feeling", "knows", "time", "weather", "month", "raid", "food", "hamlet", "attacked", "hurt",
-            "quest", "quest_type", "order", "vacancy", "letter", "suspect", "following", "can_follow", "can_settle", "rumour", "neighbour", "repair", "water", "guest", "player_hurt", "coins", "trades", "learning", "medicine", "building", "atlas", "linking", "remembers"));
+            "quest", "quest_type", "order", "vacancy", "letter", "suspect", "following", "can_follow", "can_settle", "rumour", "neighbour", "repair", "water", "guest", "player_hurt", "coins", "trades", "learning", "medicine", "building", "atlas", "linking", "remembers", "ruin", "ruin_news"));
     /** Every {word} a dialogue file can use. */
     public static final Set<String> WORDS = new TreeSet<>(Set.of("player", "name", "job", "village", "vacancy", "quest_needs", "quest_about", "quest_coins", "quest_amount", "quest_done", "quest_days", "quest_price", "quest_giver",
-            "order", "order_left", "order_days", "neighbour", "neighbour_direction", "neighbour_distance", "rumour_place", "rumour_job", "repair_price", "heal_price", "learning", "stolen", "medicine_offer", "helper", "building", "copy_price", "link_price"));
+            "order", "order_left", "order_days", "neighbour", "neighbour_direction", "neighbour_distance", "rumour_place", "rumour_job", "repair_price", "heal_price", "learning", "stolen", "medicine_offer", "helper", "building", "copy_price", "link_price", "ruin", "ruin_direction"));
 
     public final Map<String, String> facts = new HashMap<>();
     public final Map<String, String> words = new HashMap<>();
@@ -87,7 +88,7 @@ public final class Facts {
         }
         yes("following", villager.isFollowing(player));
         Village here = Villages.of(level).at(villager.blockPosition(), Village.RADIUS);
-        yes("can_settle", villager.isFollowing(player) && here != null && !here.id().equals(villager.villageId()));
+        yes("can_settle", villager.isFollowing(player) && here != null && here.isSafe() && !here.id().equals(villager.villageId()));
         if (here != null && village == null) {
             village = here;
         }
@@ -163,6 +164,35 @@ public final class Facts {
             words.put("neighbour_distance", String.valueOf(Math.round(Villages.flatDistance(village.center(), next.center()) / 50) * 50));
         }
         rumour(level, village, map);
+        ruins(level, player, villager, village, map, neighbours);
+    }
+
+    /** A village close by where nobody lives any more, and whether the player has made it safe again. */
+    private void ruins(ServerLevel level, ServerPlayer player, RhyVillager villager, Village village, VillageMap map, List<VillageMap.Spot> neighbours) {
+        Villages villages = Villages.of(level);
+        for (VillageMap.Spot spot : neighbours) {
+            Village known = villages.at(spot.center(), 100);
+            if (known == null ? spot.isAbandoned() : known.isAbandoned() && !known.isSafe()) {
+                ruin(known == null ? spot.name() : known.name(), village.center(), spot.center());
+            }
+        }
+        Village saved = savedBy(player, village);
+        if (saved != null) {
+            ruin(saved.name(), village.center(), saved.center());
+            facts.put("ruin_news", villager.job() == Job.PRIEST || !village.has(Job.PRIEST) ? "elder" : "yes");
+        }
+    }
+
+    private void ruin(String name, BlockPos from, BlockPos to) {
+        facts.put("ruin", "yes");
+        words.put("ruin", name);
+        words.put("ruin_direction", direction(from, to));
+    }
+
+    /** The empty village this player has cleared and not told anyone about yet, or null. */
+    public static Village savedBy(ServerPlayer player, Village village) {
+        return Villages.of(player.serverLevel()).all().stream().filter(other -> other.isHero(player) && Villages.flatDistance(other.center(), village.center()) < 4000)
+                .min(Comparator.comparingDouble(other -> Villages.flatDistance(other.center(), village.center()))).orElse(null);
     }
 
     private void rumour(ServerLevel level, Village village, VillageMap map) {

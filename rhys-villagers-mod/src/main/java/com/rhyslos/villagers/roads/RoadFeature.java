@@ -5,6 +5,7 @@ import com.rhyslos.villagers.Villagers;
 import com.rhyslos.villagers.VillagersConfig;
 import com.rhyslos.villagers.registry.ModBlocks;
 import com.rhyslos.villagers.village.Buildings;
+import com.rhyslos.villagers.village.Ruins;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +50,7 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         ChunkPos chunk = new ChunkPos(context.origin());
-        boolean placed = harbours(level, chunk);
+        boolean placed = Ruins.make(level, chunk) | harbours(level, chunk);
         if (!VillagersConfig.ROADS.get()) {
             return placed;
         }

@@ -44,8 +44,8 @@ public final class MountainBiomes extends BiomeSource {
     private final Holder<Biome> mixed;
     private final Holder<Biome> spruce;
     private final Holder<Biome> snowy;
-    /** Snow and bare rock, for the very highest tops. */
-    private final Holder<Biome> top;
+    /** Snow and bare rock, for the very highest tops. Found the first time it's needed, since the biomes aren't ready when the world is read. */
+    private volatile Holder<Biome> top;
     private final Holder<Biome> maple;
     private final Holder<Biome> lowlands;
     private final Holder<Biome> trench;
@@ -55,7 +55,6 @@ public final class MountainBiomes extends BiomeSource {
         this.mixed = mixed;
         this.spruce = spruce;
         this.snowy = snowy;
-        top = base.possibleBiomes().stream().filter(biome -> biome.is(Biomes.JAGGED_PEAKS)).findFirst().orElse(snowy);
         this.maple = maple;
         this.lowlands = lowlands;
         this.trench = trench;
@@ -136,7 +135,7 @@ public final class MountainBiomes extends BiomeSource {
                 case MAPLES -> maple;
                 case MAPLES_IN_FORESTS -> ordinary.is(BiomeTags.IS_FOREST) ? maple : ordinary;
                 case SNOWS -> snowy;
-                case TOPS -> top;
+                case TOPS -> top();
                 case SPRUCES -> spruce;
                 case MIXES -> mixed;
                 default -> ordinary;
@@ -146,6 +145,15 @@ public final class MountainBiomes extends BiomeSource {
             columns.above[column] = chosen;
         }
         return chosen;
+    }
+
+    private Holder<Biome> top() {
+        Holder<Biome> found = top;
+        if (found == null) {
+            found = base.possibleBiomes().stream().filter(biome -> biome.is(Biomes.JAGGED_PEAKS)).findFirst().orElse(snowy);
+            top = found;
+        }
+        return found;
     }
 
     private static int choose(WorldPlan world, int x, int y, int z, Climate.Sampler sampler) {

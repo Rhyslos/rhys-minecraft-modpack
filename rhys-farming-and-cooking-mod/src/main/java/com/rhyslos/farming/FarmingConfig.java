@@ -18,6 +18,9 @@ public final class FarmingConfig {
     public static final ModConfigSpec.DoubleValue BAD_MONTH_HARDY = BUILDER
             .comment("The same for hardy crops, like potatoes and carrots.")
             .defineInRange("badMonthSpeedHardy", 0.7, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue FERTILE = BUILDER
+            .comment("How fast crops grow in fertile land, like the Riverlands from Rhy's Terrain Mod, compared to everywhere else.")
+            .defineInRange("fertileLandSpeed", 1.2, 1.0, 5.0);
     public static final ModConfigSpec.DoubleValue DRY_SOIL = BUILDER
             .comment("How fast crops grow in dry soil, compared to watered soil.")
             .defineInRange("drySoilSpeed", 0.25, 0.0, 1.0);

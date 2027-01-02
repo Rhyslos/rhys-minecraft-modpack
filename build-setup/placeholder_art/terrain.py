@@ -60,6 +60,45 @@ def maple_bark():
     return im
 
 
+WILLOW_BARK, WILLOW_WOOD, WILLOW_LEAF = '756b55', 'b9a878', '8fae5a'
+
+
+def willow_bark():
+    """Deep cracks that cross each other."""
+    im, rnd = noise(WILLOW_BARK, .07, seed=15), random.Random(18)
+    for x in range(0, 16, 4):
+        for y in range(16):
+            bend = (y // 4 % 2) * 2
+            for at in ((x + bend) % 16, (x - bend + 3) % 16):
+                im.putpixel((at, y), mul(WILLOW_BARK, rnd.choice((.55, .64, .72))) + (255,))
+    return im
+
+
+def curtain():
+    """Long thin leaves that hang straight down."""
+    im, rnd = Image.new('RGBA', (16, 16)), random.Random(19)
+    for x in range(16):
+        shade, y = rnd.choice((.72, .88, 1, 1.12)), rnd.randrange(3)
+        while y < 16:
+            for d in range(rnd.randrange(4, 8)):
+                if y + d < 16:
+                    im.putpixel((x, y + d), mul(WILLOW_LEAF, shade * (1.1 - d * .05)) + (255,))
+            y += rnd.randrange(6, 10)
+    return im
+
+
+def golden_grass():
+    im, rnd = Image.new('RGBA', (16, 16)), random.Random(23)
+    for _ in range(15):
+        x, high, lean = rnd.randrange(2, 14), rnd.randrange(6, 15), rnd.choice((-1, 0, 0, 1))
+        colour = rnd.choice(('d9b455', 'c79d3f', 'e6c977', 'b58c3a'))
+        for d in range(high):
+            at = x + (lean if d > high * .55 else 0) + (lean if d > high * .85 else 0)
+            if 0 <= at < 16:
+                im.putpixel((at, 15 - d), mul(colour, .7 + .35 * d / high) + (255,))
+    return im
+
+
 def end(bark_picture, wood):
     """Year rings with bark around."""
     im = bark_picture.copy()
@@ -139,9 +178,9 @@ def door_item(wood):
 
 
 def terrain():
-    for name, bark_picture, colour, seed in (('yew', bark(), WOOD, 3), ('maple', maple_bark(), MAPLE_WOOD, 12)):
+    for name, bark_picture, colour, seed in (('yew', bark(), WOOD, 3), ('maple', maple_bark(), MAPLE_WOOD, 12), ('willow', willow_bark(), WILLOW_WOOD, 14)):
         save(T, f'block/{name}_log', bark_picture)
-        save(T, f'block/{name}_log_top', rings() if name == 'yew' else end(bark_picture, 'dcb07a'))
+        save(T, f'block/{name}_log_top', rings() if name == 'yew' else end(bark_picture, 'dcb07a' if name == 'maple' else 'd3c596'))
         save(T, f'block/stripped_{name}_log', stripped(colour, seed))
         save(T, f'block/stripped_{name}_log_top', end(stripped(colour, seed), colour))
         save(T, f'block/{name}_planks', planks(colour, seed=seed))
@@ -152,6 +191,9 @@ def terrain():
     save(T, 'block/yew_leaves', needles())
     for i, (name, colours) in enumerate(LEAVES.items()):
         save(T, f'block/{name}', leaves(colours, 30 + i))
+    save(T, 'block/willow_leaves', curtain())
+    save(T, 'block/golden_grass', golden_grass())
+    save(T, 'block/willow_sapling', C().rect(7, 8, 8, 15, WILLOW_BARK).oval(4, 1, 11, 7, WILLOW_LEAF).rect(3, 4, 4, 11, WILLOW_LEAF).rect(11, 4, 12, 12, WILLOW_LEAF).rect(6, 6, 6, 10, WILLOW_LEAF).image(outline=False))
     save(T, 'block/fallen_maple_leaves', fallen())
     save(T, 'block/maple_sapling', C().rect(7, 9, 8, 15, MAPLE_BARK).oval(3, 1, 12, 10, 'c0392b').dots([(5, 4), (9, 3), (7, 7), (10, 7)], 'e0aa2e').image(outline=False))
     save(T, 'block/yew_sapling', C().rect(7, 9, 8, 15, BARK).poly([(7, 1), (12, 11), (3, 11)], LEAF).dots([(5, 9), (9, 7), (7, 5)], 'c8282c').image(outline=False))

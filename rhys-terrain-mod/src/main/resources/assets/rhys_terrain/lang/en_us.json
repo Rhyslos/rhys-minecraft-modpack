@@ -42,5 +42,22 @@
   "block.rhys_terrain.fallen_maple_leaves": "Fallen Maple Leaves",
   "biome.rhys_terrain.maple_forest": "Maple Forest",
   "biome.rhys_terrain.lowlands": "Lowlands",
-  "biome.rhys_terrain.reef_trench": "Reef Trench"
+  "biome.rhys_terrain.reef_trench": "Reef Trench",
+  "block.rhys_terrain.willow_log": "Willow Log",
+  "block.rhys_terrain.stripped_willow_log": "Stripped Willow Log",
+  "block.rhys_terrain.willow_wood": "Willow Wood",
+  "block.rhys_terrain.stripped_willow_wood": "Stripped Willow Wood",
+  "block.rhys_terrain.willow_planks": "Willow Planks",
+  "block.rhys_terrain.willow_stairs": "Willow Stairs",
+  "block.rhys_terrain.willow_slab": "Willow Slab",
+  "block.rhys_terrain.willow_fence": "Willow Fence",
+  "block.rhys_terrain.willow_fence_gate": "Willow Fence Gate",
+  "block.rhys_terrain.willow_door": "Willow Door",
+  "block.rhys_terrain.willow_trapdoor": "Willow Trapdoor",
+  "block.rhys_terrain.willow_button": "Willow Button",
+  "block.rhys_terrain.willow_pressure_plate": "Willow Pressure Plate",
+  "block.rhys_terrain.willow_leaves": "Willow Leaves",
+  "block.rhys_terrain.willow_sapling": "Willow Sapling",
+  "block.rhys_terrain.golden_grass": "Golden Grass",
+  "biome.rhys_terrain.riverlands": "Riverlands"
 }

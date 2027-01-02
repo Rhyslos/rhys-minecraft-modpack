@@ -2,6 +2,7 @@
   "values": [
     "rhys_terrain:mixed_forest",
     "rhys_terrain:maple_forest",
-    "rhys_terrain:lowlands"
+    "rhys_terrain:lowlands",
+    "rhys_terrain:riverlands"
   ]
 }

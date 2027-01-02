@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rhys_terrain:block/willow_log",
+    "side": "rhys_terrain:block/willow_log"
+  }
+}

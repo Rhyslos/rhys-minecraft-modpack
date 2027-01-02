@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "rhys_terrain:block/willow_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "rhys_terrain:block/willow_log"
+    },
+    "axis=z": {
+      "model": "rhys_terrain:block/willow_log",
+      "x": 90
+    }
+  }
+}

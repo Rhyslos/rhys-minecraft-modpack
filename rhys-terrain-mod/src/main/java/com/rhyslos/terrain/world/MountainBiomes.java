@@ -30,13 +30,15 @@ public final class MountainBiomes extends BiomeSource {
             Biome.CODEC.fieldOf("snowy").forGetter(source -> source.snowy),
             Biome.CODEC.fieldOf("maple").forGetter(source -> source.maple),
             Biome.CODEC.fieldOf("lowlands").forGetter(source -> source.lowlands),
-            Biome.CODEC.fieldOf("trench").forGetter(source -> source.trench)
+            Biome.CODEC.fieldOf("trench").forGetter(source -> source.trench),
+            Biome.CODEC.fieldOf("riverlands").forGetter(source -> source.riverlands)
     ).apply(instance, MountainBiomes::new));
 
     public static final ResourceKey<Biome> MIXED = ResourceKey.create(Registries.BIOME, Terrain.id("mixed_forest"));
     public static final ResourceKey<Biome> MAPLE = ResourceKey.create(Registries.BIOME, Terrain.id("maple_forest"));
     public static final ResourceKey<Biome> LOWLANDS = ResourceKey.create(Registries.BIOME, Terrain.id("lowlands"));
     public static final ResourceKey<Biome> TRENCH = ResourceKey.create(Registries.BIOME, Terrain.id("reef_trench"));
+    public static final ResourceKey<Biome> RIVERLANDS = ResourceKey.create(Registries.BIOME, Terrain.id("riverlands"));
     /** Forests that get a few spruces where they're close to a mountain. */
     public static final TagKey<Biome> BELOW_MOUNTAINS = TagKey.create(Registries.BIOME, Terrain.id("below_mountains"));
 
@@ -49,8 +51,10 @@ public final class MountainBiomes extends BiomeSource {
     private final Holder<Biome> maple;
     private final Holder<Biome> lowlands;
     private final Holder<Biome> trench;
+    private final Holder<Biome> riverlands;
+    private volatile Holder<Biome> plains;
 
-    public MountainBiomes(BiomeSource base, Holder<Biome> mixed, Holder<Biome> spruce, Holder<Biome> snowy, Holder<Biome> maple, Holder<Biome> lowlands, Holder<Biome> trench) {
+    public MountainBiomes(BiomeSource base, Holder<Biome> mixed, Holder<Biome> spruce, Holder<Biome> snowy, Holder<Biome> maple, Holder<Biome> lowlands, Holder<Biome> trench, Holder<Biome> riverlands) {
         this.base = base;
         this.mixed = mixed;
         this.spruce = spruce;
@@ -58,6 +62,7 @@ public final class MountainBiomes extends BiomeSource {
         this.maple = maple;
         this.lowlands = lowlands;
         this.trench = trench;
+        this.riverlands = riverlands;
     }
 
     @Override
@@ -67,7 +72,7 @@ public final class MountainBiomes extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(base.possibleBiomes().stream(), Stream.of(mixed, spruce, snowy, maple, lowlands, trench)).distinct();
+        return Stream.concat(base.possibleBiomes().stream(), Stream.of(mixed, spruce, snowy, maple, lowlands, trench, riverlands)).distinct();
     }
 
     /** What was decided for the 16 columns in one chunk. It's the same all the way up, apart from biomes in caves. */
@@ -89,6 +94,8 @@ public final class MountainBiomes extends BiomeSource {
     private static final int SPRUCES = 7;
     private static final int MIXES = 8;
     private static final int TOPS = 9;
+    private static final int STREAMS = 10;
+    private static final int PLAINS = 11;
 
     /** Belongs to one world, and starts again when there's another one. */
     private record Known(WorldPlan world, Map<Long, Columns> chunks) {
@@ -136,9 +143,11 @@ public final class MountainBiomes extends BiomeSource {
                 case MAPLES_IN_FORESTS -> ordinary.is(BiomeTags.IS_FOREST) ? maple : ordinary;
                 case SNOWS -> snowy;
                 case TOPS -> top();
+                case STREAMS -> riverlands;
+                case PLAINS -> plains();
                 case SPRUCES -> spruce;
                 case MIXES -> mixed;
-                default -> ordinary;
+                default -> ordinary.is(Biomes.SAVANNA) && world.climate().isMild(QuartPos.toBlock(x), QuartPos.toBlock(z)) ? plains() : ordinary;
             };
         }
         if (above) {
@@ -150,10 +159,23 @@ public final class MountainBiomes extends BiomeSource {
     private Holder<Biome> top() {
         Holder<Biome> found = top;
         if (found == null) {
-            found = base.possibleBiomes().stream().filter(biome -> biome.is(Biomes.JAGGED_PEAKS)).findFirst().orElse(snowy);
+            found = find(Biomes.JAGGED_PEAKS, snowy);
             top = found;
         }
         return found;
+    }
+
+    private Holder<Biome> plains() {
+        Holder<Biome> found = plains;
+        if (found == null) {
+            found = find(Biomes.PLAINS, lowlands);
+            plains = found;
+        }
+        return found;
+    }
+
+    private Holder<Biome> find(ResourceKey<Biome> wanted, Holder<Biome> otherwise) {
+        return base.possibleBiomes().stream().filter(biome -> biome.is(wanted)).findFirst().orElse(otherwise);
     }
 
     private static int choose(WorldPlan world, int x, int y, int z, Climate.Sampler sampler) {
@@ -161,6 +183,13 @@ public final class MountainBiomes extends BiomeSource {
         int blockZ = QuartPos.toBlock(z);
         if (world.climate().isTrench(blockX, blockZ)) {
             return TRENCHES;
+        }
+        boolean streams = world.climate().isRiverlands(blockX, blockZ);
+        if (streams || world.climate().isPlains(blockX, blockZ)) {
+            Climate.TargetPoint weather = sampler.sample(x, y, z);
+            float warmth = Climate.unquantizeCoord(weather.temperature());
+            // Snow and deserts keep their own biomes, and then it's snowy plains or dunes.
+            return warmth < -0.45F || warmth > 0.55F ? ORDINARY : streams ? STREAMS : PLAINS;
         }
         int slope = world.climate().slope(blockX, blockZ);
         if (slope > 1 && world.climate().isSnowCap(blockX, blockZ)) {

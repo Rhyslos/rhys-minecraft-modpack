@@ -38,6 +38,11 @@ public class AtlasStore extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(AtlasMap.FACTORY, "rhys_atlas_" + of(server).resolve(id));
     }
 
+    /** What a player has seen with their own eyes, whether or not they had an atlas with them. */
+    public static AtlasMap memory(ServerPlayer player) {
+        return player.server.overworld().getDataStorage().computeIfAbsent(AtlasMap.FACTORY, "rhys_atlas_seen_" + player.getUUID());
+    }
+
     /** Every atlas a player carries. */
     public static List<ItemStack> books(ServerPlayer player) {
         List<ItemStack> books = new ArrayList<>();

@@ -26,7 +26,7 @@ public enum MapTile {
     TAIGA(Drawing.PINE, 0xA8926A, 90), JUNGLE(Drawing.JUNGLE, 0xA8925C, 95), SAVANNA(Drawing.ACACIA, 0, 55), DESERT(Drawing.DUNE, 0xE6CE98, 45), DESERT_CACTUS(Drawing.CACTUS, 0xE6CE98, 60),
     BADLANDS(Drawing.MESA, 0xC09468, 70), SWAMP(Drawing.REEDS, 0x9C8C62, 80), MOUNTAINS(Drawing.MOUNTAIN, 0xB8A27A, 88), SNOWY_PEAKS(Drawing.SNOWY_PEAK, 0xF0E6CC, 88), HILLS(Drawing.HILL, 0, 75),
     SNOW(Drawing.SNOW, 0xF2E9D2, 45), SNOWY_TAIGA(Drawing.SNOWY_PINE, 0xECE0C4, 85), CHERRY(Drawing.CHERRY, 0xDDB49A, 88), MUSHROOM(Drawing.MUSHROOM, 0xB89C82, 75), BEACH(Drawing.DOTS, 0, 85),
-    WATER(Drawing.WAVES, 0, 14), DEEP_WATER(Drawing.WAVES, 0, 9), ICE(Drawing.ICE, 0xE6DEC8, 40),
+    WATER(Drawing.WAVES, 0xA6A088, 14), DEEP_WATER(Drawing.WAVES, 0x6E7062, 9), ICE(Drawing.ICE, 0xE6DEC8, 40),
     NETHER(Drawing.SPIKE, 0xA87858, 55), CRIMSON(Drawing.CRIMSON, 0xA0684E, 85), WARPED(Drawing.WARPED, 0x8C8A6C, 85), SOUL(Drawing.SOUL, 0x9C8664, 50), BASALT(Drawing.BASALT, 0x8E7E66, 80), LAVA(Drawing.LAVA, 0xB07A50, 40),
     END(Drawing.END, 0xE4D6A8, 45), VOID(null, 0, 0);
 
@@ -40,7 +40,7 @@ public enum MapTile {
     private static final MapTile[] ALL = values();
 
     public final Drawing drawing;
-    /** A shade of ink for the land, or 0 for bare parchment. */
+    /** A shade of ink for the land and sea, or 0 for bare parchment. */
     public final int color;
     /** How many percent of the places have a drawing on them. */
     public final int often;

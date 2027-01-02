@@ -10,6 +10,8 @@ OUT = REPO / 'rhys-atlas-mod' / 'placeholder-textures'
 INK = (66, 44, 28)
 BIG = 8
 CELL = 32
+# How many pixels each of those gets in the finished picture. The game makes smaller copies by itself.
+DETAIL = 2
 # One row each, with three versions. The order has to match Drawing in MapTile.java.
 ROWS = ['grass', 'tree', 'pine', 'birch', 'dark_tree', 'jungle', 'acacia', 'cactus', 'dune', 'mountain', 'snowy_peak', 'hill', 'mesa', 'reeds', 'mushroom',
         'cherry', 'flower', 'snowy_pine', 'snow', 'waves', 'ice', 'spike', 'crimson', 'warped', 'soul', 'basalt', 'end', 'lava', 'dots']
@@ -19,8 +21,9 @@ MARKS = ['cross', 'house', 'flag', 'star', 'skull', 'chest', 'pickaxe', 'anchor'
 class Sketch:
     """Draws big with a shaky hand, and makes it small afterwards."""
 
-    def __init__(self, seed, size=CELL):
+    def __init__(self, seed, size=CELL, detail=DETAIL):
         self.r = random.Random(seed)
+        self.detail = detail
         self.size = size
         self.im = Image.new('RGBA', (size * BIG, size * BIG), (*INK, 0))
         self.d = ImageDraw.Draw(self.im)
@@ -58,7 +61,7 @@ class Sketch:
         self.shape(pts, color, width, .15)
 
     def done(self):
-        return self.im.resize((self.size, self.size), Image.LANCZOS)
+        return self.im.resize((self.size * self.detail, self.size * self.detail), Image.LANCZOS)
 
 
 def broad(s, x, y, size, color, bumps=7):
@@ -279,9 +282,10 @@ def mark(kind):
 
 
 def sheet(cells, columns):
-    out = Image.new('RGBA', (columns * CELL, -(-len(cells) // columns) * CELL), (*INK, 0))
+    size = CELL * DETAIL
+    out = Image.new('RGBA', (columns * size, -(-len(cells) // columns) * size), (*INK, 0))
     for i, im in enumerate(cells):
-        out.paste(im, (i % columns * CELL, i // columns * CELL))
+        out.paste(im, (i % columns * size, i // columns * size))
     return out
 
 
@@ -308,7 +312,7 @@ def coast():
                 slope = max(math.hypot(water(u + e, v) - water(u - e, v), water(u, v + e) - water(u, v - e)) / (2 * e), .55)
                 far = 9 if bits in (0, 15) else abs(d) / slope
                 if d > 0:
-                    c, alpha = (128, 116, 92), 84 + int(52 * max(0, 1 - far * 3))
+                    c, alpha = (106, 110, 98), 96 + int(56 * max(0, 1 - far * 3))
                     # Lines out from the shore, long and short, that fade away.
                     row = int(v * 7)
                     reach = (.20, .33, .24, .38, .22, .30, .26)[row]
@@ -317,20 +321,28 @@ def coast():
                     px[i, j] = (*c, alpha)
                 if far < .03:
                     px[i, j] = (*INK, 235)
-        cells.append(im.resize((CELL, CELL), Image.LANCZOS))
+        cells.append(im.resize((CELL * DETAIL, CELL * DETAIL), Image.LANCZOS))
     return sheet(cells, 4)
 
 
-def wash():
-    """A soft spot of water colour. The game gives it the colour of the land."""
-    n = 64; im = Image.new('RGBA', (n, n)); r = random.Random(2); px = im.load()
-    for y in range(n):
-        for x in range(n):
-            dx, dy = (x + .5) / n * 2 - 1, (y + .5) / n * 2 - 1
-            q = max(abs(dx), abs(dy)) * .55 + math.hypot(dx, dy) * .45
-            k = max(0, min(1, (1 - q) / .55)); k = k * k * (3 - 2 * k)
-            px[x, y] = (255, 255, 255, int(255 * k * r.uniform(.93, 1)))
-    return im
+def cloud(version):
+    """One of the clouds along the edge of the land nobody has seen. They lie on top of each other, so only the outline is strong."""
+    s = Sketch(f'cloud{version}')
+    r = s.r
+    puffs = [(7.5 + r.uniform(-1, 1), 19 + r.uniform(-1, 1), 5.5), (24.5 + r.uniform(-1, 1), 19 + r.uniform(-1, 1), 5.5), (12 + r.uniform(-1.5, 1), 12.5 + r.uniform(-1, 1), 6.3 + r.uniform(-.6, .6)),
+             (20 + r.uniform(-1, 1.5), 12 + r.uniform(-1.5, 1), 6 + r.uniform(-.8, .8)), (16 + r.uniform(-2, 2), 21 + r.uniform(-.5, 1), 6.5)]
+    for grow, color in ((.55, INK), (-.55, (176, 150, 110))):
+        for x, y, size in puffs:
+            s.round(x, y, size + grow, size + grow, color, .01)
+    # A few curls inside, and shade along the bottom.
+    for x, y, size in puffs[2:]:
+        start = r.uniform(3.4, 4)
+        s.ink([(x + math.cos(start + i * .22) * size * .55, y + math.sin(start + i * .22) * size * .55) for i in range(7)], .7, .1, 150)
+    for x, y, size in (puffs[0], puffs[4], puffs[1]):
+        for i in range(3):
+            q = .7 + i * .45
+            s.ink([(x + math.cos(q) * size * .9, y + math.sin(q) * size * .86), (x + math.cos(q) * size * .9 - 1.3, y + math.sin(q) * size * .5)], .6, .1, 120)
+    return s.done()
 
 
 def rose(d, x, y, size, k):
@@ -453,7 +465,7 @@ def item():
 
 
 def button(kind):
-    s = Sketch('button' + kind, 16)
+    s = Sketch('button' + kind, 16, 1)
     if kind == 'center':
         s.round(8, 8, 5, 5, (228, 206, 160), 1.3)
         for a, b in (((8, 1), (8, 5)), ((8, 11), (8, 15)), ((1, 8), (5, 8)), ((11, 8), (15, 8))): s.ink([a, b], 1.3, .1)
@@ -462,15 +474,17 @@ def button(kind):
 
 def draw_all():
     def save(name, im):
-        path = OUT / f'{name}.png'; path.parent.mkdir(parents=True, exist_ok=True); im.save(path)
+        path = OUT / f'{name}.png'; path.parent.mkdir(parents=True, exist_ok=True)
+        # Empty spots are see-through ink instead of black, so small copies don't get dark edges.
+        clean = Image.new('RGBA', im.size, (*INK, 0)); clean.paste(im, mask=im.getchannel('A').point(lambda a: 255 if a else 0)); clean.save(path)
     save('gui/map/drawings', sheet([drawing(k, v) for k in ROWS for v in range(3)], 9))
     save('gui/map/marks', sheet([mark(k) for k in MARKS], 4))
     save('gui/map/coast', coast())
-    save('gui/map/wash', wash())
+    save('gui/map/clouds', sheet([cloud(v) for v in range(4)], 4))
     save('gui/book', book())
     save('gui/frame', frame())
-    out = Image.new('RGBA', (256, 64), (*INK, 0))
-    for i, k in enumerate(('ship', 'serpent', 'whale', 'kraken')): out.paste(sea(k), (i * 64, 0))
+    out = Image.new('RGBA', (256 * DETAIL, 64 * DETAIL), (*INK, 0))
+    for i, k in enumerate(('ship', 'serpent', 'whale', 'kraken')): out.paste(sea(k), (i * 64 * DETAIL, 0))
     save('gui/map/sea', out)
     save('gui/center', button('center'))
     save('item/atlas', item())

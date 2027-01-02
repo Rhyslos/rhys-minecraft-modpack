@@ -8,7 +8,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Everything in one atlas. Linked atlases share the same one. */
+/** Everything in one atlas. Linked atlases share the same one. What a player remembers is kept the same way. */
 public class AtlasMap extends SavedData {
     static final Factory<AtlasMap> FACTORY = new Factory<>(AtlasMap::new, AtlasMap::load, null);
 

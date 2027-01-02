@@ -15,8 +15,10 @@ import com.rhyslos.atlas.map.Mark;
 import com.rhyslos.atlas.map.Messages;
 import com.rhyslos.atlas.party.PartyMessages;
 import com.rhyslos.rhylib.scene.Scene;
+import com.rhyslos.rhylib.shared.Cartography;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -31,7 +33,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import org.lwjgl.glfw.GLFW;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -100,14 +104,19 @@ public final class ClientScene {
                 LogUtils.getLogger().info("rhys_atlas scene: {} tiles, {} with roads, marks {}", page.tiles.size(), page.roads.size(), page.marks);
                 PacketDistributor.sendToServer(new Messages.SetMark(id, OVERWORLD, new Mark("", "house", "Home", X - 150, Z - 60)));
                 PacketDistributor.sendToServer(new Messages.SetMark(id, OVERWORLD, new Mark("", "skull", "Don't go here", X + 60, Z + 120)));
+                Scene.server(ClientScene::hearsay);
                 ((AtlasScreen) minecraft.screen).look(X - 50, Z, 4);
             }
             case 60 -> {
                 Scene.picture("70-atlas");
-                ((AtlasScreen) minecraft.screen).look(X - 90, Z, 3);
+                ((AtlasScreen) minecraft.screen).look(X, Z, 0);
             }
             case 70 -> {
                 Scene.picture("71-atlas-far");
+                ((AtlasScreen) minecraft.screen).look(X + 360, Z, 4);
+            }
+            case 75 -> {
+                Scene.picture("71-atlas-hearsay");
                 ((AtlasScreen) minecraft.screen).look(X + 80, Z, 6);
             }
             case 80 -> {
@@ -182,6 +191,15 @@ public final class ClientScene {
 
     private static UUID friend(int number) {
         return new UUID(number * 7919L, number * 104729L);
+    }
+
+    /** A road someone told you about, out of the land you know. */
+    private static void hearsay(ServerPlayer player) {
+        Map<ChunkPos, int[]> way = new HashMap<>();
+        for (int i = 0; i < 16; i++) {
+            way.put(new ChunkPos((X >> 4) + 16 + i, Z >> 4), new int[]{Cartography.piece(0, 8, 15, 8)});
+        }
+        Cartography.atlases().sketch(player, player.serverLevel(), way, List.of(new Cartography.Landmark("village Hearsay", "village", "Hearsay", new BlockPos(X + 520, 70, Z + 8))));
     }
 
     /** A made-up land far away with every kind of tile next to each other. */

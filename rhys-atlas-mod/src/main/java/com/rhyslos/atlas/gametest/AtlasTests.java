@@ -72,6 +72,48 @@ public class AtlasTests {
         helper.succeed();
     }
 
+    /** You never have to walk somewhere twice because the book was at home, or because you lost it. */
+    @GameTest(template = "empty")
+    public static void youRememberWithoutABook(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        ChunkPos here = player.chunkPosition();
+        ChunkPos far = new ChunkPos(here.x + 90, here.z);
+        ResourceLocation nether = ResourceLocation.withDefaultNamespace("the_nether");
+        Surveying.survey(player);
+        helper.assertTrue(AtlasStore.books(player).isEmpty() && AtlasStore.memory(player).in(player.level().dimension().location()).isSeen(here), "Nothing was remembered");
+        AtlasStore.memory(player).in(player.level().dimension().location()).draw(far, MapTile.SWAMP, new int[]{7}, false);
+        AtlasStore.memory(player).in(nether).draw(far, MapTile.WARPED, new int[0], false);
+
+        ItemStack first = give(player);
+        Surveying.survey(player);
+        helper.assertTrue(map(player, first).isSeen(here) && map(player, first).tile(far) == MapTile.SWAMP && map(player, first).roads(far).length == 1
+                && AtlasStore.map(player.server, AtlasItem.id(first)).in(nether).tile(far) == MapTile.WARPED, "The first book is missing something");
+
+        // Notes belong to the book, and so does what someone else has drawn in it.
+        map(player, first).mark(new Mark(DimensionMap.newKey(), "house", "Home", 3, 4));
+        map(player, first).draw(new ChunkPos(here.x, here.z + 90), MapTile.DESERT, new int[0], true);
+        Surveying.survey(player);
+        player.getInventory().clearContent();
+        Surveying.survey(player);
+        ItemStack second = give(player);
+        Surveying.survey(player);
+        helper.assertTrue(map(player, second).isSeen(here) && map(player, second).isSeen(far), "Losing the book lost the land");
+        helper.assertTrue(map(player, second).marks().values().stream().noneMatch(Mark::isOwn) && map(player, second).tile(new ChunkPos(here.x, here.z + 90)) == MapTile.EMPTY, "Remembered something that was only in the book");
+        helper.succeed();
+    }
+
+    /** The map shows clouds over land you've only heard about, so the player's game has to know the difference. */
+    @GameTest(template = "empty")
+    public static void hearsayLooksDifferent(GameTestHelper helper) {
+        DimensionMap map = new DimensionMap();
+        map.draw(new ChunkPos(1, 1), MapTile.DESERT, new int[0], true);
+        byte heard = Surveying.newTiles(UUID.randomUUID(), ResourceLocation.withDefaultNamespace("overworld"), map, 0).getFirst().tiles()[0];
+        map.draw(new ChunkPos(1, 1), MapTile.DESERT, new int[0], false);
+        byte seen = Surveying.newTiles(UUID.randomUUID(), ResourceLocation.withDefaultNamespace("overworld"), map, 0).getFirst().tiles()[0];
+        helper.assertTrue(heard < 0 && (heard & 127) == MapTile.DESERT.ordinal() && seen == MapTile.DESERT.ordinal(), "Sent " + heard + " and " + seen);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void recipeWorks(GameTestHelper helper) {
         helper.assertTrue(TestHelp.hasRecipe(helper, Atlas.id("atlas")), "No recipe");

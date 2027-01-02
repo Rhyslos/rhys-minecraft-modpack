@@ -22,7 +22,13 @@ public final class AtlasPages {
         public int markChanges;
 
         public int tile(int x, int z) {
-            return tiles.get(ChunkPos.asLong(x, z));
+            return tiles.get(ChunkPos.asLong(x, z)) & 127;
+        }
+
+        /** Whether someone has really been here, and not only heard about it. */
+        public boolean isSeen(int x, int z) {
+            // Sketched ones have the highest bit set, which makes them less than zero.
+            return tiles.get(ChunkPos.asLong(x, z)) > 0;
         }
     }
 

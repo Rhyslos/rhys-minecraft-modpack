@@ -63,6 +63,7 @@ public class AtlasScreen extends Screen {
 
     @Override
     protected void init() {
+        MapPainter.prepare();
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         if (dimension == null && minecraft.level != null) {
@@ -167,7 +168,7 @@ public class AtlasScreen extends Screen {
         MapPainter.paint(graphics, page, left + EDGE, top + EDGE, WIDTH - EDGE * 2, HEIGHT - EDGE * 2, x, z, scale());
         if (page.tiles.isEmpty()) {
             Component empty = Component.translatable("screen.rhys_atlas.empty").withStyle(LETTERS);
-            graphics.drawString(font, empty, left + WIDTH / 4 - font.width(empty) / 2, top + HEIGHT / 2 - 4, INK, false);
+            label(graphics, empty, left + WIDTH / 4.0, top + HEIGHT / 2.0 - 4, INK);
         }
         for (Mark mark : page.marks) {
             int size = mark.isOwn() ? 13 : mark.kind().equals("village") ? 21 : 17;

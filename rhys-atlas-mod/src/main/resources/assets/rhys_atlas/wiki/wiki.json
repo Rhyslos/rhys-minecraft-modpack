@@ -9,7 +9,7 @@
     }
   ],
   "use": {
-    "atlas": "Right-click to open it. It draws the land around you while you carry it. Right-click the map to make a mark. See [[guide:atlas]]."
+    "atlas": "Right-click to open it. It shows all the land you've walked through, also from before you had it. Right-click the map to make a mark. See [[guide:atlas]]."
   },
   "pages": [
     {

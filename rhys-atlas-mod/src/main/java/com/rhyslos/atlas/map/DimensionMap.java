@@ -20,7 +20,7 @@ import java.util.UUID;
 /** One world in an atlas. Every change gets a higher number, so a player's game only has to be told what's new. */
 public final class DimensionMap {
     /** Drawn from hearsay, and replaced when someone goes there. */
-    private static final int SKETCHED = 128;
+    public static final int SKETCHED = 128;
 
     /** The number of the change in the upper three bytes, and the tile in the last one. */
     private final Long2IntOpenHashMap tiles = new Long2IntOpenHashMap();
@@ -193,13 +193,16 @@ public final class DimensionMap {
     public void newerThan(int since, TileOutput output) {
         for (Long2IntMap.Entry entry : tiles.long2IntEntrySet()) {
             if (entry.getIntValue() >>> 8 > since) {
-                output.accept(entry.getLongKey(), (byte) (entry.getIntValue() & 127), roads.get(entry.getLongKey()));
+                output.accept(entry.getLongKey(), (byte) entry.getIntValue(), roads.get(entry.getLongKey()));
             }
         }
     }
 
     public interface TileOutput {
-        /** @param road null when there's none */
+        /**
+         * @param tile the number of the tile, and {@link #SKETCHED} if nobody has been there
+         * @param road null when there's none
+         */
         void accept(long pos, byte tile, int[] road);
     }
 

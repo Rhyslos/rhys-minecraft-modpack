@@ -5,8 +5,8 @@
   "effects": {
     "sky_color": 7972607,
     "fog_color": 12638463,
-    "water_color": 3104708,
-    "water_fog_color": 468031,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -66,9 +66,9 @@
       },
       {
         "type": "minecraft:drowned",
-        "weight": 60,
+        "weight": 20,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       }
     ],
     "creature": [],

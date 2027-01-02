@@ -17,6 +17,9 @@
           "maple": "rhys_terrain:maple_forest",
           "lowlands": "rhys_terrain:lowlands",
           "trench": "rhys_terrain:reef_trench",
+          "cold_trench": "rhys_terrain:reef_trench_cold",
+          "lukewarm_trench": "rhys_terrain:reef_trench_lukewarm",
+          "warm_trench": "rhys_terrain:reef_trench_warm",
           "riverlands": "rhys_terrain:riverlands"
         }
       }

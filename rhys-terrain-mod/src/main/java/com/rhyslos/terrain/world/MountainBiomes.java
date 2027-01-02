@@ -31,6 +31,9 @@ public final class MountainBiomes extends BiomeSource {
             Biome.CODEC.fieldOf("maple").forGetter(source -> source.maple),
             Biome.CODEC.fieldOf("lowlands").forGetter(source -> source.lowlands),
             Biome.CODEC.fieldOf("trench").forGetter(source -> source.trench),
+            Biome.CODEC.fieldOf("cold_trench").forGetter(source -> source.coldTrench),
+            Biome.CODEC.fieldOf("lukewarm_trench").forGetter(source -> source.lukewarmTrench),
+            Biome.CODEC.fieldOf("warm_trench").forGetter(source -> source.warmTrench),
             Biome.CODEC.fieldOf("riverlands").forGetter(source -> source.riverlands)
     ).apply(instance, MountainBiomes::new));
 
@@ -50,11 +53,16 @@ public final class MountainBiomes extends BiomeSource {
     private volatile Holder<Biome> top;
     private final Holder<Biome> maple;
     private final Holder<Biome> lowlands;
+    /** The same trench four times, so the water always has the colour of the sea around it. */
     private final Holder<Biome> trench;
+    private final Holder<Biome> coldTrench;
+    private final Holder<Biome> lukewarmTrench;
+    private final Holder<Biome> warmTrench;
     private final Holder<Biome> riverlands;
     private volatile Holder<Biome> plains;
 
-    public MountainBiomes(BiomeSource base, Holder<Biome> mixed, Holder<Biome> spruce, Holder<Biome> snowy, Holder<Biome> maple, Holder<Biome> lowlands, Holder<Biome> trench, Holder<Biome> riverlands) {
+    public MountainBiomes(BiomeSource base, Holder<Biome> mixed, Holder<Biome> spruce, Holder<Biome> snowy, Holder<Biome> maple, Holder<Biome> lowlands, Holder<Biome> trench, Holder<Biome> coldTrench,
+                          Holder<Biome> lukewarmTrench, Holder<Biome> warmTrench, Holder<Biome> riverlands) {
         this.base = base;
         this.mixed = mixed;
         this.spruce = spruce;
@@ -62,6 +70,9 @@ public final class MountainBiomes extends BiomeSource {
         this.maple = maple;
         this.lowlands = lowlands;
         this.trench = trench;
+        this.coldTrench = coldTrench;
+        this.lukewarmTrench = lukewarmTrench;
+        this.warmTrench = warmTrench;
         this.riverlands = riverlands;
     }
 
@@ -72,7 +83,7 @@ public final class MountainBiomes extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(base.possibleBiomes().stream(), Stream.of(mixed, spruce, snowy, maple, lowlands, trench, riverlands)).distinct();
+        return Stream.concat(base.possibleBiomes().stream(), Stream.of(mixed, spruce, snowy, maple, lowlands, trench, coldTrench, lukewarmTrench, warmTrench, riverlands)).distinct();
     }
 
     /** What was decided for the 16 columns in one chunk. It's the same all the way up, apart from biomes in caves. */
@@ -137,7 +148,8 @@ public final class MountainBiomes extends BiomeSource {
                 columns.choices[column] = choice;
             }
             chosen = switch (choice) {
-                case TRENCHES -> trench;
+                case TRENCHES -> ordinary.is(Biomes.WARM_OCEAN) ? warmTrench : ordinary.is(Biomes.LUKEWARM_OCEAN) || ordinary.is(Biomes.DEEP_LUKEWARM_OCEAN) ? lukewarmTrench
+                        : ordinary.is(Biomes.OCEAN) || ordinary.is(Biomes.DEEP_OCEAN) ? trench : coldTrench;
                 case LOW -> lowlands;
                 case MAPLES -> maple;
                 case MAPLES_IN_FORESTS -> ordinary.is(BiomeTags.IS_FOREST) ? maple : ordinary;

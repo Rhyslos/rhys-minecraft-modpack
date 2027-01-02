@@ -5,6 +5,7 @@ import com.rhyslos.terrain.Terrain;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
+import com.rhyslos.terrain.registry.GiantClamBlock;
 import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.trees.TreeShape;
 import com.rhyslos.terrain.world.WorldPlan;
@@ -17,6 +18,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -209,6 +211,63 @@ public final class TerrainTests {
         helper.assertTrue(rivers > land * 0.03 && rivers < land * 0.12, "Riverlands are " + rivers + " of " + land);
         helper.assertTrue(rough < plains * 0.05, rough + " of " + plains + " places on the plains are steep");
         helper.succeed();
+    }
+
+    /** Every trench is deep and wide enough, and lies where the sea around it is the right depth. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void trenchesAreDeep(GameTestHelper helper) {
+        int found = 0;
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int x = -6000; x < 6000; x += 1450) {
+                for (int z = -6000; z < 6000; z += 1450) {
+                    int[] middle = plan.reefIn(x, z);
+                    if (middle == null) {
+                        continue;
+                    }
+                    found++;
+                    int deepest = 99;
+                    int rim = 0;
+                    int around = 0;
+                    int inside = 0;
+                    for (int dx = -510; dx <= 510; dx += 5) {
+                        for (int dz = -510; dz <= 510; dz += 5) {
+                            double out = plan.reef(middle[0] + dx, middle[1] + dz);
+                            int ground = plan.groundQuick(middle[0] + dx, middle[1] + dz);
+                            deepest = Math.min(deepest, out < 0 ? ground : 99);
+                            inside += out < 0 ? 1 : 0;
+                            if (out > 2 && out < 12) {
+                                rim++;
+                                around += ground;
+                            }
+                        }
+                    }
+                    String where = " in " + seed + " at " + middle[0] + " " + middle[1];
+                    helper.assertTrue(deepest < -94 && deepest > -106, "A trench is only down to " + deepest + where);
+                    helper.assertTrue(inside * 25 > 9000, "A trench covers only " + inside * 25 + " blocks" + where);
+                    helper.assertTrue(around / rim > 2 && around / rim < 30, "The sea around a trench is at " + around / rim + where);
+                }
+            }
+        }
+        LogUtils.getLogger().info("{} trenches", found);
+        helper.assertTrue(found > 3, "Only " + found + " trenches");
+        helper.succeed();
+    }
+
+    /** A clam that's open a little gives its pearl, and then it's closed. */
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void clamsGivePearls(GameTestHelper helper) {
+        BlockPos spot = new BlockPos(1, 2, 1);
+        helper.setBlock(spot.below(), Blocks.SAND);
+        helper.setBlock(spot, ModBlocks.GIANT_CLAM.get().defaultBlockState().setValue(GiantClamBlock.SHELL, GiantClamBlock.Shell.DROWSY));
+        helper.useBlock(spot);
+        helper.assertBlockProperty(spot, GiantClamBlock.SHELL, GiantClamBlock.Shell.OPEN);
+        helper.runAfterDelay(60, () -> {
+            helper.assertBlockProperty(spot, GiantClamBlock.SHELL, GiantClamBlock.Shell.CLOSED);
+            helper.assertItemEntityPresent(Items.ENDER_PEARL, spot, 3);
+            helper.killAllEntities();
+            helper.succeed();
+        });
     }
 
     /** Monuments stand on the sea floor, also when they're put together again after a world is opened. */

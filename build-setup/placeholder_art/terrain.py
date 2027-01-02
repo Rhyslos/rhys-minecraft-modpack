@@ -87,6 +87,24 @@ def curtain():
     return im
 
 
+def clam():
+    """White ridges outside, and a soft green and blue part around the pearl."""
+    rnd = random.Random(27)
+    shell, rim, inside, mantle, pearl = (Image.new('RGBA', (16, 16)) for _ in range(5))
+    for y in range(16):
+        for x in range(16):
+            soft = rnd.uniform(.97, 1.03)
+            groove = x % 4 == 3
+            shell.putpixel((x, y), mul('cfc8be' if groove else 'efebe3', soft * (.97 if y % 5 == 4 else 1)) + (255,))
+            rim.putpixel((x, y), mul('d8d1c6' if (x + y // 2) % 4 == 3 else 'faf8f3', soft) + (255,))
+            inside.putpixel((x, y), mul('f3dcdc', soft) + (255,))
+            edge = min(x - 2, 13 - x, y - 3, 13 - y)
+            mantle.putpixel((x, y), mul('1f6f86' if edge < 2 else '2f9a94' if edge < 4 else '8a5a98', soft * (1.25 if rnd.random() < .12 else 1)) + (255,))
+            far = ((x % 4 - 1) ** 2 + (y % 4 - 1) ** 2) ** .5
+            pearl.putpixel((x, y), mul('bff5e2', 1.06 - .1 * far) + (255,))
+    return {'giant_clam': shell, 'giant_clam_rim': rim, 'giant_clam_inside': inside, 'giant_clam_mantle': mantle, 'giant_clam_pearl': pearl}
+
+
 def golden_grass():
     im, rnd = Image.new('RGBA', (16, 16)), random.Random(23)
     for _ in range(15):
@@ -194,6 +212,8 @@ def terrain():
     save(T, 'block/willow_leaves', curtain())
     save(T, 'block/golden_grass', golden_grass())
     save(T, 'block/willow_sapling', C().rect(7, 8, 8, 15, WILLOW_BARK).oval(4, 1, 11, 7, WILLOW_LEAF).rect(3, 4, 4, 11, WILLOW_LEAF).rect(11, 4, 12, 12, WILLOW_LEAF).rect(6, 6, 6, 10, WILLOW_LEAF).image(outline=False))
+    for name, picture in clam().items():
+        save(T, f'block/{name}', picture)
     save(T, 'block/fallen_maple_leaves', fallen())
     save(T, 'block/maple_sapling', C().rect(7, 9, 8, 15, MAPLE_BARK).oval(3, 1, 12, 10, 'c0392b').dots([(5, 4), (9, 3), (7, 7), (10, 7)], 'e0aa2e').image(outline=False))
     save(T, 'block/yew_sapling', C().rect(7, 9, 8, 15, BARK).poly([(7, 1), (12, 11), (3, 11)], LEAF).dots([(5, 9), (9, 7), (7, 5)], 'c8282c').image(outline=False))

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** No villages where even the best spot is too rough. */
+/** No villages where even the best spot is too rough, and nothing that would stick out into a trench or a great hall. */
 @Mixin(StructurePlacement.class)
 abstract class StructurePlacementMixin {
     @Shadow
@@ -23,6 +23,8 @@ abstract class StructurePlacementMixin {
         if (result.getReturnValue() && salt() == 10387312 && world != null) {
             ChunkPos chunk = new ChunkPos(x, z);
             result.setReturnValue(world.allowsVillage(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()));
+        } else if (result.getReturnValue() && world != null && !world.plan().hasRoomBelow((x << 4) + 8, (z << 4) + 8)) {
+            result.setReturnValue(false);
         }
     }
 }

@@ -339,6 +339,23 @@ public final class Plan {
         return reef == null ? 999 : reef.out();
     }
 
+    /** Whether something large can be built under the ground here without sticking out into a reef trench, a collapsed cave or a cavern in a mega mountain. */
+    public boolean hasRoomBelow(int x, int z) {
+        for (int i = 0; i < 9; i++) {
+            int besideX = x + (i % 3 - 1) * 70;
+            int besideZ = z + (i / 3 - 1) * 70;
+            if (reefQuick(besideX, besideZ) < 50 || i % 2 == 0 && collapsed(besideX, besideZ) > -30) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private double reefQuick(int x, int z) {
+        Trenches.Spot reef = land.place(x, z).reef;
+        return reef == null ? 999 : reef.out();
+    }
+
     /** The middle of the reef trench in the same large square as this, as x and z, or null if it has none. */
     public int[] reefIn(int x, int z) {
         return land.reefIn(x, z);

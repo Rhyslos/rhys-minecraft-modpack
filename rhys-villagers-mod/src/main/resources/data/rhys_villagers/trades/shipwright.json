@@ -1,0 +1,31 @@
+{
+  "sells": [
+    {"item": "minecraft:oak_boat", "price": 6, "limit": 2},
+    {"item": "minecraft:spruce_boat", "price": 6, "limit": 2},
+    {"item": "minecraft:birch_boat", "price": 6, "limit": 2},
+    {"item": "minecraft:oak_chest_boat", "price": 14, "limit": 2},
+    {"item": "minecraft:spruce_chest_boat", "price": 14, "limit": 2},
+    {"item": "minecraft:ladder", "price": 2, "count": 4},
+    {"item": "minecraft:barrel", "price": 5, "limit": 3},
+    {"item": "minecraft:chest", "price": 5, "limit": 3},
+    {"item": "minecraft:dark_oak_boat", "price": 7, "limit": 2, "tier": 2},
+    {"item": "minecraft:cherry_boat", "price": 8, "limit": 2, "tier": 2},
+    {"item": "minecraft:scaffolding", "price": 3, "count": 4, "limit": 4, "tier": 2},
+    {"item": "minecraft:lead", "price": 6, "limit": 2, "tier": 2},
+    {"item": "minecraft:spyglass", "price": 45, "limit": 1, "tier": 3}
+  ],
+  "buys": [
+    {"item": "minecraft:oak_log", "price": 1, "count": 8, "limit": 6},
+    {"item": "minecraft:spruce_log", "price": 1, "count": 8, "limit": 6},
+    {"item": "minecraft:birch_log", "price": 1, "count": 8, "limit": 6},
+    {"item": "minecraft:dark_oak_log", "price": 1, "count": 8, "limit": 6},
+    {"item": "rhys_terrain:maple_log", "price": 1, "count": 8, "limit": 6},
+    {"item": "rhys_terrain:yew_log", "price": 1, "count": 4, "limit": 4},
+    {"item": "minecraft:honeycomb", "price": 1, "count": 2},
+    {"item": "minecraft:string", "price": 1, "count": 6}
+  ],
+  "orders": [
+    {"item": "minecraft:dark_oak_chest_boat", "price": 18, "days": 1},
+    {"item": "minecraft:ladder", "price": 16, "count": 64, "days": 2}
+  ]
+}

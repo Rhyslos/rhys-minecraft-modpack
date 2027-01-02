@@ -30,6 +30,8 @@ This system will be intricate and it's hard to predict how it will feel, so it n
 | Banker | Turns gold into coins |
 | Mage (some villages, maybe) | Ties the village into magic and trades magical items |
 | Hunter (maybe) | Has a meat rack and smokers |
+| Fisher | Fishes from the pier and sells the catch. Only in harbours. |
+| Shipwright | Builds and sells boats. Only in harbours. |
 
 **Villager tiers:** any villager can take any job, but they start at tier 1 and are pretty bad at it. A tier 3 blacksmith or farmer is valuable and gives access to advanced goods. If they die and someone eventually takes over, that luxury is lost until the new villager works their way up.
 
@@ -197,6 +199,13 @@ Everything below is built. The numbers are first guesses, and most can be change
 - Lanterns on posts stand by the road here and there, and closer together near villages and crossroads.
 - Some crossroads and longer roads have a few buildings, and many have nothing. There are nine kinds: an inn with a stable, a hamlet, a farm, traders, a lookout on high ground, a smithy, a woodcutter, a shrine, and travellers in a camp. Two stops are never closer than 380 blocks, and two of the same kind are further apart than that.
 - Traders and travellers have a wagon, designed by Rhyslos, with a mule tied to a post beside it.
+
+**Harbours**
+
+- About one village in four lies by calm water and has a harbour. Most are by the sea, and some by a large lake.
+- There's a quay, a pier with lamps, two houses on stilts, a fish market, racks for drying fish, a boatyard with a hull that's half done, and a sailing boat. Everything stands on posts, and the land isn't changed. A street leads down to the pier from the middle of the village, where the roads come in.
+- Two fishers and a shipwright live there. Fishers stand on the pier in the morning and sell the catch in the afternoon.
+- By the sea there's always a garden of coral with glowing sea pickles around the pier, in cold seas too. There's none in lakes.
 
 **Grand Masters**
 

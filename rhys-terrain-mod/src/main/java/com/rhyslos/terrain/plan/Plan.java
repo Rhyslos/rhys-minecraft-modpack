@@ -287,6 +287,18 @@ public final class Plan {
         return inland(x, z) > -0.26 ? 0 : land.place(x, z).trench;
     }
 
+    /** The middle of the mega mountain in the same large square as this, as x and z, or null if it has none. */
+    public int[] megaMountain(int x, int z) {
+        return land.megaIn(x, z);
+    }
+
+    /** Whether this is so high up on a mega mountain that there's always snow, whatever the weather is further down. */
+    boolean isSnowCap(int x, int z) {
+        return groundQuick(x, z) + edge.at(x / 50.0, z / 50.0) * 14 > SNOW && land.place(x, z).mega > 0.5;
+    }
+
+    private static final int SNOW = 228;
+
     /** How high the mountains right around here are, above the lowlands. */
     public double mountainsNear(int x, int z) {
         return Math.max(Math.max(aboveQuick(x + 38, z), aboveQuick(x - 38, z)), Math.max(aboveQuick(x, z + 38), aboveQuick(x, z - 38)));
@@ -339,7 +351,12 @@ public final class Plan {
     }
 
     /** What one place is like without working out everything around it. */
-    private record Quick(int x, int z, int ground, int water, double above) {
+    private record Quick(int x, int z, int ground, int water, double above, double swamp) {
+    }
+
+    /** How high up this is on its mountain, for trees and biomes. On a mega mountain everything goes further up. */
+    private static double felt(Land.Place place, double height) {
+        return (height - place.floor - place.hills) * lerp(place.mega, 1, 0.58);
     }
 
     private static final int QUICKS = 1 << 14;
@@ -352,7 +369,7 @@ public final class Plan {
         if (quick == null || quick.x != x || quick.z != z) {
             Land.Place place = land.place(x, z);
             double height = land.height(place, x, z);
-            quick = new Quick(x, z, (int) Math.round(height), place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY, height - place.floor - place.hills);
+            quick = new Quick(x, z, (int) Math.round(height), place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY, felt(place, height), place.swamp);
             recentQuicks.setRelease(spot, quick);
         }
         return quick;
@@ -374,7 +391,7 @@ public final class Plan {
     }
 
     double swampQuick(int x, int z) {
-        return land.place(x, z).swamp;
+        return quick(x, z).swamp;
     }
 
     /** A place in the same tile where water falls at least this far, as x, y and z of the top, or null. */
@@ -409,26 +426,8 @@ public final class Plan {
         long key = (long) squareX << 32 | squareZ & 0xffffffffL;
         Site site = sites.get(key);
         if (site == null) {
-            Random random = new Random(Noise.mix(seed ^ squareX * 0x632BE59BD9B4E019L ^ squareZ * 0xE220A8397B1DCDAFL));
-            List<Site> spots = new ArrayList<>();
-            for (int i = 0; i < 24; i++) {
-                int x = squareX * SPACING + random.nextInt(ROOM) * 16 + 8;
-                int z = squareZ * SPACING + random.nextInt(ROOM) * 16 + 8;
-                spots.add(new Site(x, z, 0, uneven(x, z)));
-            }
-            spots.sort(Comparator.comparingInt(Site::uneven));
-            // The gentlest ones are looked at once more, now with the rivers.
-            Site best = null;
-            int least = Integer.MAX_VALUE;
-            for (Site spot : spots.subList(0, 9)) {
-                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 130);
-                // Rather down in the valleys than on top of a mountain.
-                rough += rough < 999 ? Math.max(0, groundQuick(spot.x, spot.z) - 125) / 9 : 0;
-                if (rough < least || best == null) {
-                    least = rough;
-                    best = new Site(spot.x, spot.z, 0, rough);
-                }
-            }
+            Site best = harbour(squareX, squareZ);
+            best = best != null ? best : gentlest(squareX, squareZ);
             double sum = 0;
             for (int dx = -40; dx <= 40; dx += 20) {
                 for (int dz = -40; dz <= 40; dz += 20) {
@@ -439,6 +438,104 @@ public final class Plan {
             sites.put(key, site);
         }
         return site;
+    }
+
+    private Site gentlest(int squareX, int squareZ) {
+        Random random = new Random(Noise.mix(seed ^ squareX * 0x632BE59BD9B4E019L ^ squareZ * 0xE220A8397B1DCDAFL));
+        List<Site> spots = new ArrayList<>();
+        for (int i = 0; i < 24; i++) {
+            int x = squareX * SPACING + random.nextInt(ROOM) * 16 + 8;
+            int z = squareZ * SPACING + random.nextInt(ROOM) * 16 + 8;
+            spots.add(new Site(x, z, 0, uneven(x, z)));
+        }
+        spots.sort(Comparator.comparingInt(Site::uneven));
+        // The gentlest ones are looked at once more, now with the rivers.
+        Site best = null;
+        int least = Integer.MAX_VALUE;
+        for (Site spot : spots.subList(0, 9)) {
+            if (best != null && spot.uneven >= least) {
+                // It only gets worse from here, since rivers never make the land more even.
+                break;
+            }
+            int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 130);
+            // Rather down in the valleys than on top of a mountain.
+            rough += rough < 999 ? Math.max(0, groundQuick(spot.x, spot.z) - 125) / 9 : 0;
+            if (rough < least) {
+                least = rough;
+                best = new Site(spot.x, spot.z, 0, rough);
+            }
+        }
+        return best;
+    }
+
+    /** How many of the villages that could lie by a calm coast do, from 0 to 1. By a lake they all do. */
+    private static final double HARBOURS = 0.6;
+
+    /** The gentlest spot with a good shore close by, or null. The land stays as it is, so most squares don't have one. */
+    private Site harbour(int squareX, int squareZ) {
+        Random random = new Random(Noise.mix(seed ^ squareX * 0x9E3779B97F4A7C15L ^ squareZ * 0x632BE59BD9B4E019L));
+        boolean coast = edge.random(squareX, squareZ + 5000) < HARBOURS;
+        List<Site> spots = new ArrayList<>();
+        // Every second chunk both ways, since a lake is small and only a few spots are right.
+        for (int i = 0; i < ROOM * ROOM / 4; i++) {
+            int x = squareX * SPACING + (i % (ROOM / 2) * 2 + random.nextInt(2)) * 16 + 8;
+            int z = squareZ * SPACING + (i / (ROOM / 2) * 2 + random.nextInt(2)) * 16 + 8;
+            // Most spots are nowhere near the right distance from any water, and that's quick to see.
+            Land.Place here = land.place(x, z);
+            boolean lake = here.lake > 15 && here.lake < 160 && here.inland > 0.1;
+            if (!lake && (!coast || here.inland < 0.015 || here.inland > 0.16)) {
+                continue;
+            }
+            if (facesWater(x, z)) {
+                // Lakes are rare, so a spot by one goes before the coast.
+                spots.add(new Site(x, z, 0, uneven(x, z) - (here.inland > 0.14 ? 12 : 0)));
+            }
+        }
+        spots.sort(Comparator.comparingInt(Site::uneven));
+        Site best = null;
+        int least = 30;
+        for (Site spot : spots.subList(0, Math.min(5, spots.size()))) {
+            if (best != null && spot.uneven >= least) {
+                break;
+            }
+            int rough = spot.uneven > 24 ? 999 : Math.max(uneven(spot.x, spot.z), unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 40);
+            if (rough < least) {
+                least = rough;
+                best = new Site(spot.x, spot.z, 0, rough);
+            }
+        }
+        return best;
+    }
+
+    /** Whether there's a low shore with wide, deep water outside it at the right distance from here. Mods that build harbours look more closely. */
+    private boolean facesWater(int x, int z) {
+        if (groundQuick(x, z) < Shape.SEA + 1 || groundQuick(x, z) > Shape.SEA + 22) {
+            return false;
+        }
+        for (int side = 0; side < 4; side++) {
+            int outX = side == 0 ? 1 : side == 1 ? -1 : 0;
+            int outZ = side == 2 ? 1 : side == 3 ? -1 : 0;
+            int edge = 48;
+            while (edge <= 86 && waterQuick(x + outX * edge, z + outZ * edge) == Tile.DRY) {
+                edge += 4;
+            }
+            if (edge == 48 || edge > 86) {
+                continue;
+            }
+            // The bottom of a lake isn't a part of the quick height, but it's deep this far from its shore.
+            Land.Place deep = land.place(x + outX * (edge + 20), z + outZ * (edge + 20));
+            boolean good = deep.inland >= 0 ? deep.lake < -14 : groundQuick(x + outX * (edge + 20), z + outZ * (edge + 20)) < Shape.SEA - 2;
+            for (int along = -16; along <= 16 && good; along += 16) {
+                good = groundQuick(x + outX * (edge - 9) - outZ * along, z + outZ * (edge - 9) + outX * along) < Shape.SEA + 5;
+                for (int out = 12; out <= 34 && good; out += 11) {
+                    good = waterQuick(x + outX * (edge + out) - outZ * along, z + outZ * (edge + out) + outX * along) != Tile.DRY;
+                }
+            }
+            if (good) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The middle of the gentlest spot for a village in this square of 34 by 34 chunks, as x and z. */
@@ -651,7 +748,7 @@ public final class Plan {
                 tile.swamp[i] = (float) place.swamp;
                 height = wash(tile, i, near, place, dips && place.inland > 0.05 ? dip(height, x, z) : height, x, z);
                 tile.height[i] = (float) height;
-                tile.above[i] = (float) (height - place.floor - place.hills);
+                tile.above[i] = (float) felt(place, height);
             }
         }
         lip(tile, near, startX, startZ);

@@ -1,0 +1,31 @@
+{
+  "sells": [
+    {"item": "minecraft:cod", "price": 1, "limit": 8},
+    {"item": "minecraft:salmon", "price": 1, "limit": 8},
+    {"item": "minecraft:cooked_cod", "price": 2, "count": 2, "limit": 6},
+    {"item": "minecraft:cooked_salmon", "price": 2, "limit": 6},
+    {"item": "rhys_farming:smoked_fish", "price": 2},
+    {"item": "minecraft:tropical_fish", "price": 3, "limit": 4},
+    {"item": "minecraft:fishing_rod", "price": 8, "limit": 2},
+    {"item": "minecraft:kelp", "price": 1, "count": 3},
+    {"item": "minecraft:sea_pickle", "price": 3, "count": 2},
+    {"item": "minecraft:ink_sac", "price": 2, "count": 2},
+    {"item": "minecraft:pufferfish", "price": 4, "limit": 2, "tier": 2},
+    {"item": "minecraft:glow_ink_sac", "price": 3, "count": 2, "limit": 3, "tier": 2},
+    {"item": "minecraft:brain_coral_block", "price": 4, "count": 2, "limit": 4, "tier": 2},
+    {"item": "minecraft:tube_coral_block", "price": 4, "count": 2, "limit": 4, "tier": 2},
+    {"item": "minecraft:fire_coral_block", "price": 4, "count": 2, "limit": 4, "tier": 2},
+    {"item": "minecraft:nautilus_shell", "price": 40, "limit": 1, "tier": 3},
+    {"item": "minecraft:sponge", "price": 60, "limit": 1, "tier": 3}
+  ],
+  "buys": [
+    {"item": "minecraft:string", "price": 1, "count": 6},
+    {"item": "minecraft:stick", "price": 1, "count": 24, "limit": 3},
+    {"item": "minecraft:bucket", "price": 6, "limit": 1},
+    {"item": "rhys_survival:rock_salt", "price": 1, "count": 2, "limit": 6}
+  ],
+  "orders": [
+    {"item": "minecraft:cooked_salmon", "price": 24, "count": 16, "tier": 2},
+    {"item": "minecraft:heart_of_the_sea", "price": 1000, "tier": 4, "days": 7}
+  ]
+}

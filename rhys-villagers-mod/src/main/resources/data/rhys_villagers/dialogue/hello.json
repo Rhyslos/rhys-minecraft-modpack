@@ -43,6 +43,8 @@
     {"when": {"job": "banker"}, "says": ["Gold in, coins out. It's a simple life.", "Please don't lean on the counter."]},
     {"when": {"job": "hunter"}, "says": ["Smoke's right today. You can smell it from the woods.", "Walk softer. You'll scare off my supper."]},
     {"when": {"job": "innkeeper"}, "says": ["Sit anywhere you like! What'll it be?", "The stew's hot and the beds are clean. Mostly."]},
+    {"when": {"job": "fisher"}, "says": ["Shh. You'll scare them.", "Fresh this morning! Well, most of it."]},
+    {"when": {"job": "shipwright"}, "says": ["Mind the shavings.", "Going out on the water? Not in that old thing, I hope."]},
     {"when": {"job": "none", "child": "no"}, "says": ["I haven't found my thing yet. I'm open to ideas.", "I help out where I can."]},
     {"when": {"tier": "4"}, "says": ["Forty years at this, and I still learn something every day.", "You've come a long way to find me, I think."]},
     {"when": {"child": "yes"}, "says": ["Hi! Do you have a sword? Can I hold it?", "Are you a real adventurer?", "Tag! You're it!", "I'm not supposed to talk to strangers. What's your name?"]},

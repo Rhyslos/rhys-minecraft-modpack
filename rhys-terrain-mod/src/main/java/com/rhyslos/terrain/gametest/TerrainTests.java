@@ -43,6 +43,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -232,14 +234,14 @@ public final class TerrainTests {
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
         var generator = new NoiseBasedChunkGenerator(source, settings);
         LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
-        int holes = 0;
-        int all = 0;
-        int wet = 0;
-        int open = 0;
-        // Spread out, since caves come in groups.
-        for (int i = 0; i < 1200; i++) {
-            int x = (i % 40 - 20) * 97;
-            int z = (i / 40 - 15) * 101;
+        LongAdder holes = new LongAdder();
+        LongAdder all = new LongAdder();
+        LongAdder wet = new LongAdder();
+        LongAdder open = new LongAdder();
+        // Many places spread out, since caves come in groups, so a few places say more about luck than about the land.
+        IntStream.range(0, 4800).parallel().forEach(i -> {
+            int x = (i % 80 - 40) * 161;
+            int z = (i / 80 - 30) * 157;
             int[] around = new int[9];
             for (int side = 0; side < 9; side++) {
                 var column = generator.getBaseColumn(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, height, state);
@@ -252,24 +254,24 @@ public final class TerrainTests {
             int[] sorted = around.clone();
             Arrays.sort(sorted);
             if (sorted[4] < 65) {
-                continue;
+                return;
             }
             var column = generator.getBaseColumn(x, z, height, state);
             for (int y = around[4] - 6; y > sorted[4] - 50; y--) {
                 var block = column.getBlock(y);
-                open += block.isAir() || !block.getFluidState().isEmpty() ? 1 : 0;
-                wet += block.getFluidState().isEmpty() ? 0 : 1;
+                open.add(block.isAir() || !block.getFluidState().isEmpty() ? 1 : 0);
+                wet.add(block.getFluidState().isEmpty() ? 0 : 1);
             }
             // The ground is gentle if most of it is at about the same height.
             if (sorted[8] - sorted[4] > 6 || sorted[4] - sorted[3] > 2) {
-                continue;
+                return;
             }
             for (int y : around) {
-                all++;
-                holes += sorted[4] - y > 6 ? 1 : 0;
+                all.increment();
+                holes.add(sorted[4] - y > 6 ? 1 : 0);
             }
-        }
-        return new double[]{holes * 1000.0 / Math.max(1, all), wet * 100.0 / Math.max(1, open)};
+        });
+        return new double[]{holes.sum() * 1000.0 / Math.max(1, all.sum()), wet.sum() * 100.0 / Math.max(1, open.sum())};
     }
 
     /** Asks Minecraft's own generator how high the land is, and compares with the plan. */
@@ -488,7 +490,43 @@ public final class TerrainTests {
             }
         }
         LogUtils.getLogger().info("The highest mountain in {} worlds is at {}", SEEDS.length, highest);
-        helper.assertTrue(highest > 215 && highest < 275, "The highest mountain is at " + highest);
+        helper.assertTrue(highest > 215 && highest <= Shape.DEFAULT.highest(), "The highest mountain is at " + highest);
+        helper.succeed();
+    }
+
+    /** Mega mountains are high, never higher than they should be, and wide for their height. And there are few of them. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void megaMountainsAreWide(GameTestHelper helper) {
+        int found = 0;
+        int squares = 0;
+        int apart = Shape.DEFAULT.megaApart();
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int i = -2; i < 2; i++) {
+                for (int j = -2; j < 2; j++) {
+                    squares++;
+                    int[] middle = plan.megaMountain(i * apart + apart / 2, j * apart + apart / 2);
+                    if (middle == null) {
+                        continue;
+                    }
+                    found++;
+                    int top = 0;
+                    int high = 0;
+                    for (int x = -900; x <= 900; x += 20) {
+                        for (int z = -900; z <= 900; z += 20) {
+                            int y = plan.groundQuick(middle[0] + x, middle[1] + z);
+                            top = Math.max(top, y);
+                            high += y > 180 ? 1 : 0;
+                        }
+                    }
+                    double across = Math.sqrt(high * 400 / Math.PI) * 2;
+                    helper.assertTrue(top > 265 && top <= Shape.DEFAULT.highest(), "A mega mountain in " + seed + " is at " + top);
+                    helper.assertTrue(across > 380, "A mega mountain in " + seed + " is only " + across + " blocks across at 180");
+                }
+            }
+        }
+        LogUtils.getLogger().info("{} of {} large squares have a mega mountain", found, squares);
+        helper.assertTrue(found > 0, "There are no mega mountains");
         helper.succeed();
     }
 }

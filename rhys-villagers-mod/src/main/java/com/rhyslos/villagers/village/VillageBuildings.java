@@ -1,5 +1,6 @@
 package com.rhyslos.villagers.village;
 
+import com.rhyslos.villagers.roads.Shore;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.village.Buildings.Kind;
 import com.rhyslos.villagers.village.Buildings.Style;
@@ -37,10 +38,19 @@ public final class VillageBuildings {
     /** The same village with our buildings in it. */
     public static StructureStart add(StructureStart start, ChunkGenerator generator, RandomState state, LevelHeightAccessor height, ChunkPos chunk, int references) {
         List<StructurePiece> pieces = new ArrayList<>(start.getPieces());
+        Shore shore = VillageMap.harbourOf(generator, chunk);
+        BoundingBox harbour = shore == null ? null : Harbour.room(shore);
+        if (harbour != null) {
+            // Minecraft doesn't mind putting houses in the water, but that's where the harbour goes. The first piece is the middle of the village.
+            pieces.removeIf(piece -> piece != start.getPieces().getFirst() && piece.getBoundingBox().intersects(harbour.minX() - 2, harbour.minZ() - 2, harbour.maxX() + 2, harbour.maxZ() + 2));
+        }
         BlockPos middle = middle(start);
         Style style = Style.of(generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(middle.getX()), QuartPos.fromBlock(middle.getY()), QuartPos.fromBlock(middle.getZ()), state.sampler()));
         List<BoundingBox> taken = new ArrayList<>(pieces.stream().map(StructurePiece::getBoundingBox).toList());
         taken.addAll(VillageMap.roadsThrough(generator, middle, 80));
+        if (harbour != null) {
+            taken.add(harbour);
+        }
         RandomSource random = RandomSource.create(chunk.toLong() * 31 + 7);
         for (Kind kind : Village.START) {
             BlockPos origin = find(kind, middle, taken, generator, state, height, random);

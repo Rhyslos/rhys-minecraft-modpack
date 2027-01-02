@@ -42,7 +42,9 @@ for name in Ola Kari; do
   mkdir -p $run
   printf 'onboardAccessibility:false\npauseOnLostFocus:false\nguiScale:2\ntutorialStep:none\nrenderDistance:4\nmaxFps:20\nsoundCategory_master:0.0\nskipMultiplayerWarning:true\njoinedFirstServer:true\n' > $run/options.txt
   script=$(ls ../rhys-villagers-mod/build/moddev/*layer$name*.sh)
-  (cd $run && timeout 900 xvfb-run -n $display -s "-screen 0 1280x720x24" bash "$here/$script" > "/tmp/player$name.log" 2>&1) &
+  # Each unpacks the game's libraries in its own folder. In the same one, a game can start while the other is halfway done.
+  mkdir -p /tmp/files$name
+  (cd $run && JAVA_TOOL_OPTIONS=-Djava.io.tmpdir=/tmp/files$name timeout 900 xvfb-run -n $display -s "-screen 0 1280x720x24" bash "$here/$script" > "/tmp/player$name.log" 2>&1) &
 done
 cd $server
 wait_for 'Ola joined the game' 300 || { tail -n 60 /tmp/playerOla.log; exit 1; }

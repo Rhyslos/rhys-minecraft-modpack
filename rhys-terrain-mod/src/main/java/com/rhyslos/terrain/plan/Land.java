@@ -41,6 +41,12 @@ final class Land {
         double trench;
         /** From 0 for a pointed mountain to 1 for one with a broad top. */
         double broad;
+        /** How much this is a part of a mega mountain, from 0 outside it to 1. */
+        double mega;
+        /** How high the mega mountain rises here. */
+        double massif;
+        /** How much this is one of the tallest ordinary ranges, from 0 to 1. */
+        double giant;
     }
 
     private final Shape shape;
@@ -69,6 +75,8 @@ final class Land {
     private final Noise flats;
     private final Noise golden;
     private final Noise trenches;
+    private final Noise megas;
+    private final Map<Long, Mega> knownMegas = new ConcurrentHashMap<>();
     private final Map<Long, Flat> known = new ConcurrentHashMap<>();
 
     Land(long seed, Shape shape) {
@@ -98,6 +106,7 @@ final class Land {
         flats = new Noise(seed, 34);
         golden = new Noise(seed, 37);
         trenches = new Noise(seed, 36);
+        megas = new Noise(seed, 38);
     }
 
     /** What the coast is like here: grass down to the water when it's low, then sand, then rocks, and cliffs when it's high. */
@@ -130,14 +139,13 @@ final class Land {
     /** @param windings for the tile this is in, or null when it's only about one place */
     Place place(double x, double z, Windings windings) {
         Place place = new Place();
-        double sea = 2500 * shape.size();
         double wide = 1250 * shape.size();
         double wx = x + bend.layers(x / 640, z / 640, 3) * 150;
         double wz = z + bendZ.layers(x / 640, z / 640, 3) * 150;
-        place.inland = continents.layers(wx / sea, wz / sea, 5) * 1.5 + 0.11;
+        place.inland = inland(wx, wz, 5);
         double in = place.inland;
         // The lowlands only follow the big shapes of the land. That way there are few dips where rivers would get stuck.
-        double big = in < 0 ? 0 : continents.layers(wx / sea, wz / sea, 2) * 1.5 + 0.11;
+        double big = in < 0 ? 0 : inland(wx, wz, 2);
         double coast = coast(x, z);
         place.cliff = ease(CLIFFS - 0.05, CLIFFS + 0.05, coast);
         double rocky = ease(ROCKS, ROCKS + 0.04, coast);
@@ -162,10 +170,19 @@ final class Land {
             place.tallest = shape.peak() * 1.05;
         } else {
             mountains(place, x, z, wx, wz, wide);
+            massif(place, x, z);
         }
         double slope = place.range;
         double foot = slope * slope * (3 - 2 * slope);
-        place.rise = place.tallest * (0.22 * foot + 0.78 * Math.pow(slope, 3)) * (0.86 + 0.34 * saddles.at(x / 340, z / 340));
+        // The tall ones are wider too, and not only ordinary ones pulled upwards.
+        place.rise = place.tallest * (0.22 * foot + 0.78 * Math.pow(slope, 3 - 0.7 * place.giant)) * (0.86 + 0.34 * saddles.at(x / 340, z / 340));
+        if (place.massif > 0) {
+            place.rise = place.rise * (1 - place.mega) + place.massif;
+            place.range = Math.max(place.range, 0.8 * place.mega);
+            place.tallest = lerp(place.mega, place.tallest, shape.highest() - 80);
+            place.broad *= 1 - place.mega;
+            place.lowlands *= 1 - place.mega;
+        }
         place.swamp = ease(0.24, 0.34, wet.at(x / 620, z / 620)) * (1 - ease(70, 75, place.floor)) * ease(0.06, 0.1, in) * (1 - ease(0.02, 0.12, place.range));
         river(place, x, z, windings);
         lake(place, x, z);
@@ -184,8 +201,95 @@ final class Land {
         double here = lerp(rare, ease(-0.22, 0.04, strong + 0.35 * strength.at(x / (wide * 0.6) + 50, z / (wide * 0.6))), ease(-0.55, -0.1, strong)) * ease(0.02, 0.28, place.inland) * (1 - place.lowlands);
         place.range = near * here;
         double giant = rare * ease(0.5, 0.9, here);
+        place.giant = giant;
         place.broad = ease(-0.02, 0.26, kinds.at(x / 800, z / 800)) * (1 - 0.8 * giant);
         place.tallest = lerp(giant, shape.peak() * 1.05, shape.epicPeak() * 1.06);
+    }
+
+    private double inland(double bentX, double bentZ, int layers) {
+        double sea = 2500 * shape.size();
+        return continents.layers(bentX / sea, bentZ / sea, layers) * 1.5 + 0.11;
+    }
+
+    /**
+     * A mega mountain. Everything else in the land comes out of noise that goes on forever, but this is one thing in one place.
+     *
+     * @param side which side of the large rivers it's on. They're pushed away to the other side, so none of them cuts it in two.
+     */
+    private record Mega(double x, double z, double wide, double side, double turnX, double turnZ) {
+    }
+
+    private static final Mega NO_MEGA = new Mega(0, 0, 0, 0, 0, 0);
+
+    /** The only one that can reach here, or NO_MEGA. They never come near the edge of their square. */
+    private Mega mega(double x, double z) {
+        int cellX = (int) Math.floor(x / shape.megaApart());
+        int cellZ = (int) Math.floor(z / shape.megaApart());
+        long key = (long) cellX << 32 | cellZ & 0xffffffffL;
+        Mega mega = knownMegas.get(key);
+        if (mega == null) {
+            mega = makeMega(cellX, cellZ);
+            knownMegas.put(key, mega);
+        }
+        return mega;
+    }
+
+    private static final double MEGA_REACH = 1250;
+
+    /** The middle of the mega mountain in this large square, as x and z, or null if it has none. */
+    int[] megaIn(double x, double z) {
+        Mega mega = mega(x, z);
+        return mega == NO_MEGA ? null : new int[]{(int) mega.x, (int) mega.z};
+    }
+
+    private Mega makeMega(int cellX, int cellZ) {
+        int apart = shape.megaApart();
+        Mega best = NO_MEGA;
+        double most = 0.16;
+        for (int i = 0; i < 40; i++) {
+            double x = cellX * (double) apart + MEGA_REACH + megas.random(cellX * 97 + i, cellZ * 5) * (apart - 2 * MEGA_REACH);
+            double z = cellZ * (double) apart + MEGA_REACH + megas.random(cellX * 97 + i, cellZ * 5 + 1) * (apart - 2 * MEGA_REACH);
+            double wide = 620 + 130 * megas.random(cellX * 97 + i, cellZ * 5 + 2);
+            double line = plainWinding(x, z);
+            // As far as possible from the large rivers, and with land all the way around.
+            if (Math.abs(line) <= most || !isInland(x, z, 0.22)) {
+                continue;
+            }
+            boolean land = true;
+            for (int side = 0; side < 10 && land; side++) {
+                land = isInland(x + Math.cos(side * Math.PI / 5) * wide, z + Math.sin(side * Math.PI / 5) * wide, 0.05);
+            }
+            if (land) {
+                double turn = megas.random(cellX * 97 + i, cellZ * 5 + 3) * Math.PI;
+                best = new Mega(x, z, wide, Math.signum(line), Math.cos(turn), Math.sin(turn));
+                most = Math.abs(line);
+            }
+        }
+        return best;
+    }
+
+    private boolean isInland(double x, double z, double least) {
+        return inland(x + bend.layers(x / 640, z / 640, 3) * 150, z + bendZ.layers(x / 640, z / 640, 3) * 150, 5) > least;
+    }
+
+    /** One wide mountain with long ridges running out from it, soft at the foot and steeper the higher you get. */
+    private void massif(Place place, double x, double z) {
+        Mega mega = mega(x, z);
+        double dx = x - mega.x;
+        double dz = z - mega.z;
+        if (mega == NO_MEGA || dx * dx + dz * dz > MEGA_REACH * MEGA_REACH) {
+            return;
+        }
+        dx += 90 * megas.at(x / 420, z / 420) + 34 * megas.at(x / 170 + 30, z / 170);
+        dz += 90 * megas.at(x / 420 + 60, z / 420) + 34 * megas.at(x / 170, z / 170 + 30);
+        double out = Math.hypot((dx * mega.turnX + dz * mega.turnZ) * 0.86, (dz * mega.turnX - dx * mega.turnZ) * 1.12);
+        // Ridges and the valleys between them. They all meet at the top, so there they have to even out.
+        double far = Math.max(1, Math.hypot(dx, dz));
+        double arms = megas.at(dx / far * 1.9 + mega.x, dz / far * 1.9 + mega.z);
+        double wide = mega.wide * (1 + 0.5 * arms * ease(0.04, 0.5, out / mega.wide));
+        double near = clamp(1 - out / wide, 0, 1) * ease(0.02, 0.16, place.inland);
+        place.mega = ease(0, 0.2, near);
+        place.massif = (shape.highest() - 104) * (0.25 * ease(0, 0.45, near) + 0.4 * Math.pow(near, 1.6) + 0.35 * Math.pow(near, 4));
     }
 
     /** The higher, the fewer lakes. */
@@ -245,10 +349,21 @@ final class Land {
         return known;
     }
 
-    private double winding(double x, double z) {
+    private double plainWinding(double x, double z) {
         double bentX = x + snakes.at(x / 360 + 9, z / 360) * 85 + snakes.at(x / 170, z / 170) * 62 + snakes.at(x / 72 + 30, z / 72) * 22;
         double bentZ = z + snakes.at(x / 360, z / 360 + 9) * 85 + snakes.at(x / 170 + 70, z / 170) * 62 + snakes.at(x / 72, z / 72 + 30) * 22;
         return rivers.layers(bentX / BETWEEN, bentZ / BETWEEN, 2);
+    }
+
+    /** Large rivers bend around a mega mountain. */
+    private double winding(double x, double z) {
+        double line = plainWinding(x, z);
+        Mega mega = mega(x, z);
+        if (mega == NO_MEGA) {
+            return line;
+        }
+        double out = Math.hypot(x - mega.x, z - mega.z) / mega.wide;
+        return out > 1.6 ? line : line + mega.side * 1.1 * (1 - ease(0.7, 1.6, out));
     }
 
     /** The bottom of a large river, this far outside its edge. Less than zero is in it. */
@@ -352,7 +467,8 @@ final class Land {
         double x = (cellX + 0.2 + 0.6 * flats.random(cellX * 5 + 1, cellZ)) * APART;
         double z = (cellZ + 0.2 + 0.6 * flats.random(cellX * 5 + 2, cellZ)) * APART;
         Place place = place(x, z);
-        if (place.range < 0.28 || place.inland < 0.05 || place.rise < 14) {
+        if (place.range < 0.28 || place.inland < 0.05 || place.rise < 14 || place.massif > 0.4 * (shape.highest() - 104)) {
+            // And never on the top of a mega mountain, since that should be a real summit.
             return none(cellX, cellZ);
         }
         double size = flats.random(cellX * 5 + 3, cellZ);
@@ -414,7 +530,7 @@ final class Land {
         // Swamps lie just at the height of the sea, with pools in them.
         height = lerp(place.swamp, height, 62.4 + rough.layers(x / 14, z / 14, 2) * 1.8);
         // The very top is pressed together, so nothing gets much taller than it should and no peak is cut flat.
-        double most = Math.min(Shape.TOP, 78 + shape.epicPeak() * 1.45);
+        double most = Math.min(Shape.TOP, lerp(place.mega, 78 + shape.epicPeak() * 1.45, shape.highest()));
         double tall = most - shape.epicPeak() * 0.28;
         height = height < tall ? height : tall + (most - tall) * (1 - Math.exp(-(height - tall) / (most - tall)));
         return valley(place, height, x, z);
@@ -465,7 +581,7 @@ final class Land {
         double besideX = x + (rough.at(x / 13 + 50, z / 13) * 4.5 + rough.at(x / 6 + 90, z / 6) * 1.6) * steep;
         double besideZ = z + (rough.at(x / 13, z / 13 + 50) * 4.5 + rough.at(x / 6, z / 6 + 90) * 1.6) * steep;
         double crest = ridges.crests(besideX / 250, besideZ / 250, 4);
-        height += (crest - 0.36) * place.rise * lerp(place.broad, 0.95, 0.4) * steep;
+        height += (crest - 0.36) * place.rise * lerp(place.broad, 0.95, 0.4) * steep * (1 - 0.3 * place.giant) * lerp(place.mega, 1, 0.5);
         height += (gullies.crests(besideX / 115, besideZ / 115, 3) - 0.38) * lerp(place.broad, 32, 11) * steep;
         height += rough.layers(x / 26, z / 26, 2) * 5 * steep;
 

@@ -135,6 +135,11 @@ public final class Climate {
         return variant.layers(x / 430.0, z / 430.0 + 300, 2) > 0.13;
     }
 
+    /** Whether this is the white top of a mega mountain. */
+    public boolean isSnowCap(int x, int z) {
+        return plan.isSnowCap(x, z);
+    }
+
     public boolean isTrench(int x, int z) {
         return plan.inland(x, z) < -0.26 && plan.trench(x, z) > 0.2;
     }
@@ -171,18 +176,28 @@ public final class Climate {
         return tile[Math.floorMod(cellZ, TILE) * TILE + Math.floorMod(cellX, TILE)];
     }
 
-    /** What one square would be by itself. */
-    private byte raw(int cellX, int cellZ) {
+    /** Squares to each side that decide what a square is, in the eight directions around it. */
+    private static final int ROUND = 5;
+    private static final int[][] AROUND = {{5, 0}, {4, 4}, {0, 5}, {-4, 4}, {-5, 0}, {-4, -4}, {0, -5}, {4, -4}};
+    private static final int WIDE = WINDOW + ROUND * 2;
+
+    /**
+     * What one square would be by itself.
+     *
+     * @param heights how high up each square is, also the ones around the window. Every one of them is needed many times.
+     * @param at      where this square is among those
+     */
+    private byte raw(int cellX, int cellZ, double[] heights, int at) {
         int x = cellX * CELL + CELL / 2;
         int z = cellZ * CELL + CELL / 2;
-        double above = (plan.aboveQuick(x, z) * 2 + plan.aboveQuick(x + 20, z) + plan.aboveQuick(x - 20, z) + plan.aboveQuick(x, z + 20) + plan.aboveQuick(x, z - 20)) / 6
+        double above = (heights[at] * 2 + heights[at + 1] + heights[at - 1] + heights[at + WIDE] + heights[at - WIDE]) / 6
                 + edge.at(x / 60.0, z / 60.0) * 6;
         int kind = plan.swampQuick(x, z) > 0.5 ? SWAMP : above > 76 ? PEAKS : above > 46 ? HIGH : above > 15 ? FOOTHILLS : LOW;
         if (kind == LOW) {
             // The foot of a mountain and the valleys between them belong to the mountains, all the way down to the river.
             double around = 0;
-            for (int i = 0; i < 8; i++) {
-                around += Math.min(50, plan.aboveQuick(x + (int) (Math.cos(i * Math.PI / 4) * 85), z + (int) (Math.sin(i * Math.PI / 4) * 85))) / 8;
+            for (int[] side : AROUND) {
+                around += Math.min(50, heights[at + side[1] * WIDE + side[0]]) / 8;
             }
             kind = around > 13 ? FOOTHILLS : LOW;
         }
@@ -191,9 +206,13 @@ public final class Climate {
 
     /** Finds patches that are too small, and gives them to the neighbour they share the longest border with. */
     private byte[] tidy(int startX, int startZ) {
+        double[] heights = new double[WIDE * WIDE];
+        for (int i = 0; i < heights.length; i++) {
+            heights[i] = plan.aboveQuick((startX - SMALLEST - ROUND + i % WIDE) * CELL + CELL / 2, (startZ - SMALLEST - ROUND + i / WIDE) * CELL + CELL / 2);
+        }
         byte[] raw = new byte[WINDOW * WINDOW];
         for (int i = 0; i < raw.length; i++) {
-            raw[i] = raw(startX - SMALLEST + i % WINDOW, startZ - SMALLEST + i / WINDOW);
+            raw[i] = raw(startX - SMALLEST + i % WINDOW, startZ - SMALLEST + i / WINDOW, heights, (i / WINDOW + ROUND) * WIDE + i % WINDOW + ROUND);
         }
         byte[] tidy = new byte[TILE * TILE];
         // Zero is not looked at yet, one is big enough, and everything above is the new kind plus two.

@@ -3,7 +3,10 @@ package com.rhyslos.terrain.world;
 import com.rhyslos.terrain.plan.Plan;
 import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
+import it.unimi.dsi.fastutil.shorts.ShortList;
+import it.unimi.dsi.fastutil.shorts.ShortPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -12,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -66,7 +70,29 @@ public class WaterFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+        calm(level.getChunk(chunk.x, chunk.z), plan);
         return placed;
+    }
+
+    /**
+     * Minecraft marks a lot of water to be checked when a player gets there, in case it should start flowing. All the water in our
+     * rivers, lakes and seas is level and has ground around it, so that would only keep the server busy.
+     */
+    private static void calm(ChunkAccess chunk, Plan plan) {
+        ShortList[] marked = chunk.getPostProcessing();
+        for (int i = 0; i < marked.length; i++) {
+            if (marked[i] == null || marked[i].isEmpty()) {
+                continue;
+            }
+            int section = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+            marked[i].removeIf((ShortPredicate) spot -> {
+                // The same way around as in ProtoChunk.packOffsetCoordinates.
+                int x = chunk.getPos().getMinBlockX() + (spot & 15);
+                int y = section + (spot >> 4 & 15);
+                int z = chunk.getPos().getMinBlockZ() + (spot >> 8 & 15);
+                return y <= Shape.SEA && y > plan.top(x, z) && (plan.water(x, z) == Shape.SEA && plan.fallsFrom(x, z, Shape.SEA) == Shape.SEA || plan.inland(x, z) < 0);
+            });
+        }
     }
 
     /** Closes caves that were dug right under the water. */

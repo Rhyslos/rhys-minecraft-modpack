@@ -10,7 +10,6 @@ import com.rhyslos.villagers.client.TradeScreen;
 import com.rhyslos.villagers.dialogue.Talk;
 import com.rhyslos.villagers.people.Job;
 import com.rhyslos.villagers.people.RhyVillager;
-import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.registry.ModItems;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Coins;
@@ -150,21 +149,22 @@ public final class ClientScene {
                     Scene.picture("47-rumour");
                     minecraft.screen.onClose();
                     Scene.server(player -> {
-                        Quest quest = village.quests.getFirst();
-                        village.villagers(player.serverLevel()).stream().filter(villager -> villager.getUUID().equals(quest.giver)).findFirst().ifPresent(villager -> talkTo(player, villager));
+                        // Someone with a quest who's here right now.
+                        village.villagers(player.serverLevel()).stream().filter(villager -> village.quests.stream().anyMatch(quest -> villager.getUUID().equals(quest.giver))).findFirst()
+                                .ifPresentOrElse(villager -> talkTo(player, villager), () -> LogUtils.getLogger().error("rhys_villagers: nobody with a quest is here"));
                     });
                 }
-                if (waited == 190) {
+                if (waited == 230) {
                     pick("You look like you could use some help.");
                 }
-                if (waited == 240) {
+                if (waited == 290) {
                     Scene.picture("48-quest");
                     ((DialogueScreen) minecraft.screen).answer(0);
                 }
-                if (waited == 260) {
+                if (waited == 310) {
                     minecraft.screen.onClose();
                 }
-                if (waited == 270) {
+                if (waited == 320) {
                     Scene.server(player -> {
                         for (int i = 0; i < 9; i++) {
                             if (player.getInventory().getItem(i).is(ModItems.QUEST_BOOK.get())) {
@@ -173,7 +173,7 @@ public final class ClientScene {
                         }
                     });
                 }
-                if (waited == 290) {
+                if (waited == 340) {
                     expect(QuestScreen.class);
                     Scene.picture("49-quest-book");
                     minecraft.setScreen(null);
@@ -326,14 +326,14 @@ public final class ClientScene {
         }
         List<Job> jobs = List.of(Job.values());
         for (int i = 0; i <= jobs.size(); i++) {
-            RhyVillager villager = village.spawn(level, middle.offset(i % 6 * 2 - 5, 0, i / 6 * 3), false);
+            RhyVillager villager = village.spawn(level, middle.offset(i % 7 * 2 - 6, 0, i / 7 * 3), false);
             villager.setNoAi(true);
             villager.setJob(jobs.get(i % jobs.size()), 2);
             if (i == jobs.size()) {
                 villager.setJob(Job.BLACKSMITH, 3);
                 villager.becomeGrandMaster();
             }
-            villager.moveTo(middle.getX() + i % 6 * 2 - 4.5, middle.getY(), middle.getZ() + i / 6 * 3 + 0.5, 0, 0);
+            villager.moveTo(middle.getX() + i % 7 * 2 - 5.5, middle.getY(), middle.getZ() + i / 7 * 3 + 0.5, 0, 0);
             villager.setYHeadRot(0);
             villager.setYBodyRot(0);
             villager.setNeedsHelp(i == 3);
@@ -368,7 +368,7 @@ public final class ClientScene {
     /** Nobody can use a door that's high up in the air or down in a hole. */
     private static void checkDoors(net.minecraft.server.level.ServerLevel level) {
         for (Kind kind : Kind.values()) {
-            if (village.building(kind) == null || kind == Kind.MARKET || kind == Kind.FIELD) {
+            if (village.building(kind) == null || kind.isByWater() || kind == Kind.MARKET || kind == Kind.FIELD) {
                 continue;
             }
             var box = village.building(kind);

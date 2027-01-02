@@ -11,11 +11,17 @@ public final class TerrainConfig {
             .comment("How many blocks an ordinary mountain rises above the land around it. Changing any of these in a world that's in use leaves steps between old and new land.")
             .defineInRange("mountainHeight", Shape.DEFAULT.peak(), 20, 250);
     public static final ModConfigSpec.IntValue EPIC_PEAK = BUILDER
-            .comment("The same for the rare, really tall mountain ranges.")
-            .defineInRange("megaMountainHeight", Shape.DEFAULT.epicPeak(), 60, 300);
+            .comment("The same for the tallest of the ordinary ranges.")
+            .defineInRange("tallMountainHeight", Shape.DEFAULT.epicPeak(), 60, 300);
     public static final ModConfigSpec.DoubleValue EPIC_SHARE = BUILDER
             .comment("How common the really tall ranges are. 0 is almost never, and 1 is everywhere.")
-            .defineInRange("megaMountainShare", Shape.DEFAULT.epicShare(), 0, 1);
+            .defineInRange("tallMountainShare", Shape.DEFAULT.epicShare(), 0, 1);
+    public static final ModConfigSpec.IntValue HIGHEST = BUILDER
+            .comment("How high up the tops of the mega mountains can be. They're very rare, and as wide as they should be for their height.")
+            .defineInRange("megaMountainTop", Shape.DEFAULT.highest(), 200, 500);
+    public static final ModConfigSpec.IntValue MEGA_APART = BUILDER
+            .comment("About how many blocks there are between two mega mountains. With the highest number there are almost none.")
+            .defineInRange("blocksBetweenMegaMountains", Shape.DEFAULT.megaApart(), 3000, 1000000);
     public static final ModConfigSpec.IntValue TREELINE = BUILDER
             .comment("How many blocks above the land around it the last trees grow on a mountain. Spruces grow almost twice as high up.")
             .defineInRange("treesUpTo", Shape.DEFAULT.treeline(), 10, 400);
@@ -39,6 +45,6 @@ public final class TerrainConfig {
     }
 
     public static Shape shape() {
-        return new Shape(PEAK.get(), EPIC_PEAK.get(), EPIC_SHARE.get(), TREELINE.get(), SIZE.get(), LEDGE.get(), WATERFALL.get());
+        return new Shape(PEAK.get(), EPIC_PEAK.get(), EPIC_SHARE.get(), HIGHEST.get(), MEGA_APART.get(), TREELINE.get(), SIZE.get(), LEDGE.get(), WATERFALL.get());
     }
 }

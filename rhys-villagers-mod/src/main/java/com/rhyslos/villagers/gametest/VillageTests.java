@@ -496,6 +496,9 @@ public class VillageTests {
         ServerLevel level = helper.getLevel();
         int i = 0;
         for (Buildings.Kind kind : Buildings.Kind.values()) {
+            if (kind.isByWater()) {
+                continue;
+            }
             BlockPos corner = helper.absolutePos(BASE).offset(4000 + 40 * i++, 0, 0);
             BlockPos work = Buildings.build(level, kind, corner);
             helper.assertTrue(level.getBlockState(work).getCollisionShape(level, work).isEmpty() && level.getBlockState(work.above()).getCollisionShape(level, work.above()).isEmpty(), kind + ": no room to work");

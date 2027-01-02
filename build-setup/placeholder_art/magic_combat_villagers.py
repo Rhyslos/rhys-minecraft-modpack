@@ -345,7 +345,7 @@ def magic():
 def villagers():
     skin, jobs = 'c48f6e', dict(farmer=('7a8a3a', 'c9a84a'), guard=('8a3030', '8a9098'), archer=('3f6a34', '7a5a36'), priest=('e8e0d0', 'c9a84a'), blacksmith=('4a4a50', '7a4a2a'),
                                 cartographer=('4a78a0', 'e6d9b0'), merchant=('8a4a98', 'd9b84a'), banker=('26364a', 'f0c840'), mage=('3f3a88', '9fd8e6'), hunter=('6a5236', '9c8f80'),
-                                innkeeper=('8a5a3a', 'e6dcc0'), jobless=('8c8478', '6a6258'))
+                                innkeeper=('8a5a3a', 'e6dcc0'), fisher=('3d6f86', 'e8d08a'), shipwright=('7c5b3c', '4a6f8c'), jobless=('8c8478', '6a6258'))
     for job, (main, trim) in jobs.items():
         im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
 

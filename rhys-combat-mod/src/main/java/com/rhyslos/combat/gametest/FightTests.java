@@ -549,7 +549,7 @@ public class FightTests {
         skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.IRON).get()));
         look(skeleton, 0);
         skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-        LivingEntity victim = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, BASE.south(5));
+        LivingEntity victim = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, BASE);
         java.util.Set<Move> seen = java.util.EnumSet.noneOf(Move.class);
         int[] sinceJump = {0};
         helper.onEachTick(() -> {

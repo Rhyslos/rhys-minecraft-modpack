@@ -278,14 +278,15 @@ public final class TerrainTests {
     public static void seaAnimalsLive(GameTestHelper helper) {
         var level = helper.getLevel();
         // High up, where nothing from the other tests is in the way.
-        BlockPos corner = helper.absolutePos(new BlockPos(0, 90, 0));
-        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(17, 9, 17))) {
-            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 17 || pos.getZ() == corner.getZ() || pos.getZ() == corner.getZ() + 17 || pos.getY() == corner.getY();
+        // Inside one chunk, since the ones around it may be standing still.
+        BlockPos corner = new ChunkPos(helper.absolutePos(new BlockPos(3, 0, 3))).getBlockAt(0, helper.absolutePos(new BlockPos(0, 90, 0)).getY(), 0);
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(15, 9, 15))) {
+            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 15 || pos.getZ() == corner.getZ() || pos.getZ() == corner.getZ() + 15 || pos.getY() == corner.getY();
             level.setBlock(pos, (wall ? Blocks.GLASS : pos.getY() == corner.getY() + 9 ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
         }
         List<SeaAnimal> animals = Arrays.stream(Species.values()).map(species -> {
             SeaAnimal animal = ModSea.type(species).create(level);
-            animal.moveTo(corner.getX() + 4 + species.ordinal() % 5 * 2.4, corner.getY() + 3, corner.getZ() + 4 + species.ordinal() / 5 * 2.4, 0, 0);
+            animal.moveTo(corner.getX() + 4 + species.ordinal() % 5 * 2, corner.getY() + 3, corner.getZ() + 4 + species.ordinal() / 5 * 2, 0, 0);
             animal.setPersistenceRequired();
             level.addFreshEntity(animal);
             return animal;
@@ -301,7 +302,7 @@ public final class TerrainTests {
             long still = animals.stream().filter(animal -> animal.position().distanceTo(starts.get(animal)) < 0.3).count();
             helper.assertTrue(still < 7, still + " of them never moved");
             animals.forEach(SeaAnimal::discard);
-            BlockPos.betweenClosedStream(corner, corner.offset(17, 9, 17)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+            BlockPos.betweenClosedStream(corner, corner.offset(15, 9, 15)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
             helper.succeed();
         });
     }

@@ -67,6 +67,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Village houses | Stand on stone when the ground slopes away under them |
 | Villages by the water | Some villages look for a calm coast or a large lake, so there's room for a harbour. The coast isn't changed for it. See the [Villagers plan](villagers.md). |
 
+- **Silver ore isn't placed yet.** The blocks `rhys_blacksmithing:silver_ore` and `deepslate_silver_ore` are finished, and the world generation decides where they go. The idea was between height -45 and 20, a bit rarer than iron, in veins of about 5. The other ores are still placed by the Blacksmithing mod.
 - **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
 - **Commands** for operators: `/terrain peak` and `/terrain waterfall` find good places nearby.
 - **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.

@@ -61,7 +61,7 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 
 | Metal | Where it comes from | Used for | What's special |
 | --- | --- | --- | --- |
-| Silver | A new ore between height -45 and 20, a bit rarer than iron. Needs an iron or bronze pickaxe. | Swords, tools, arrowheads and all kinds of armour | Swords, tools and arrows hurt the undead 50% more. Mines slightly faster than iron, but lasts a bit shorter. |
+| Silver | A new ore. The block is made, and the world generation places it (see [terrain](terrain.md)). Needs an iron or bronze pickaxe. | Swords, tools, arrowheads and all kinds of armour | Swords, tools and arrows hurt the undead 50% more. Mines slightly faster than iron, but lasts a bit shorter. |
 | Dark silver | 3 silver and 1 Rhycorium make 3 | Only medium armour, where it's the best there is | Dark grey, without any glow |
 | Black steel | 3 steel and 1 obsidian make 3 | Swords and armour, no tools | Explosions hurt 60% less with a full set, and each piece gives its share. Otherwise only a smidge better than steel. Black, without any glow. |
 

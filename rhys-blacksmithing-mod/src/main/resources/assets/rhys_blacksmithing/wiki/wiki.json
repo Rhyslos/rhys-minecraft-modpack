@@ -131,7 +131,7 @@
     "raw_mithril_nugget": "Mine [[deepslate_mithril_ore]] with a steel pickaxe.",
     "deepslate_sinanite_ore": "Deep underground, below height -40. It's a little rarer than mithril, and you need a steel pickaxe.",
     "raw_sinanite_nugget": "Mine [[deepslate_sinanite_ore]] with a steel pickaxe.",
-    "silver_ore deepslate_silver_ore": "Between height -45 and 20. You need a bronze or iron pickaxe.",
+    "silver_ore deepslate_silver_ore": "Not placed in the world yet, that comes with the new land. You need a bronze or iron pickaxe.",
     "raw_silver_nugget": "Mine [[silver_ore]] with a bronze or iron pickaxe, which gives about 3.",
     "rhycorium_ore deepslate_rhycorium_ore": "Between height -40 and 25. It glows a little. You need a bronze or iron pickaxe.",
     "rhycorium": "Mine [[rhycorium_ore]] with a bronze or iron pickaxe.",

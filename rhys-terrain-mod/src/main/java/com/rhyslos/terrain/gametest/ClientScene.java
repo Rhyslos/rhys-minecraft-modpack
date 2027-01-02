@@ -419,7 +419,7 @@ public final class ClientScene {
         }
         LogUtils.getLogger().info("rhys_terrain: harbour at {} {}, out is {} {}", harbour[0], harbour[1], harbour[2], harbour[3]);
         // This many blocks along the shore and out from it, the place it looks at, and how high up.
-        double[] view = now == 31 ? new double[]{-58, 62, 0, -4, 112} : now == 32 ? new double[]{30, 8, -10, -6, 71} : new double[]{19, 36, -2, 14, 58};
+        double[] view = now == 31 ? new double[]{-58, 62, 0, -4, 112} : now == 32 ? new double[]{2, 24, 41, -8, 76} : new double[]{19, 36, -2, 14, 58};
         double x = harbour[0] + harbour[2] * view[1] - harbour[3] * view[0];
         double z = harbour[1] + harbour[3] * view[1] + harbour[2] * view[0];
         double toX = harbour[0] + harbour[2] * view[3] - harbour[3] * view[2];

@@ -47,6 +47,7 @@ In the game, type `/rhylib help` to open the wiki, with tutorials and a page for
 | `rhys-terrain-mod` | Rhy's Terrain Mod |
 | `rhys-combat-mod` | The Combat mod |
 | `rhys-magic-and-combat-mod` | Placeholder textures for both the Combat and the Magic mod so far |
+| `animal-models` | The Blockbench files for the wild animals in the Terrain mod |
 | `plans` | The design of each mod |
 | `ART.md` | Which placeholder textures have been replaced |
 | `build-setup` | The tools that turn the code into mod files. You never need to open this. |

@@ -128,7 +128,8 @@ def seafood():
     def lobster(shell, claw):
         return C().line([(9, 9), (14, 14)], shell, 3).poly([(12, 15), (15, 12), (15, 15)], claw).oval(4, 4, 11, 11, shell).oval(0, 3, 4, 9, claw).oval(3, 0, 9, 4, claw).dots([(5, 6), (6, 5)], '12141f')
     cuts = lambda a, b: C().poly([(1, 9), (5, 4), (13, 3), (15, 7), (11, 12), (4, 13)], a).line([(4, 10), (12, 5)], b).line([(6, 12), (13, 7)], b)
-    return dict(crab=crab('d9492c', 'ee6b46'), cooked_crab=crab('e8632a', 'ffa35e'), lobster=lobster('34539c', '4d74c4'), cooked_lobster=lobster('c9341f', 'e85a3a'),
+    steak = lambda a, b: C().poly([(2, 7), (6, 3), (12, 4), (14, 8), (10, 13), (4, 12)], a).line([(5, 10), (11, 6)], b).oval(9, 8, 11, 10, 'efe3cf')
+    return dict(venison=steak('8e2c34', 'b9555a'), cooked_venison=steak('7a4528', '4f2a17'), crab=crab('d9492c', 'ee6b46'), cooked_crab=crab('e8632a', 'ffa35e'), lobster=lobster('34539c', '4d74c4'), cooked_lobster=lobster('c9341f', 'e85a3a'),
                 mackerel=fish('2f8f9e', 'c4dbe0', '174a58'), cooked_mackerel=fish('a8743a', 'd9b072', '6b4522'), sea_bass=fish('7d8f92', 'eceee6', '55666b'), cooked_sea_bass=fish('b98a4a', 'e6cb92', '7d5526'),
                 tuna=cuts('b8323e', 'e07a80'), cooked_tuna=cuts('b07a52', '8a5636'))
 

@@ -9,6 +9,7 @@ import com.rhyslos.terrain.sea.ModSea;
 import com.rhyslos.terrain.trees.MapleFeature;
 import com.rhyslos.terrain.trees.WillowFeature;
 import com.rhyslos.terrain.trees.YewFeature;
+import com.rhyslos.terrain.wild.ModWild;
 import com.rhyslos.terrain.world.DwarvenFeature;
 import com.rhyslos.terrain.world.FoundationFeature;
 import com.rhyslos.terrain.world.LowlandsFeature;
@@ -75,6 +76,7 @@ public class Terrain {
 
     public Terrain(IEventBus modBus, ModContainer container) {
         // Before the items, since it adds some of its own.
+        ModWild.register(modBus);
         ModSea.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);

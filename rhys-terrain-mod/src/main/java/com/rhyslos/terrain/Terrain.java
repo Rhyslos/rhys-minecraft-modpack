@@ -10,6 +10,7 @@ import com.rhyslos.terrain.trees.YewFeature;
 import com.rhyslos.terrain.world.FoundationFeature;
 import com.rhyslos.terrain.world.LowlandsFeature;
 import com.rhyslos.terrain.world.MountainBiomes;
+import com.rhyslos.terrain.world.OreFeature;
 import com.rhyslos.terrain.world.PlanFunction;
 import com.rhyslos.terrain.world.ReefFeature;
 import com.rhyslos.terrain.world.RockFeature;
@@ -59,6 +60,7 @@ public class Terrain {
         FEATURES.register("lowlands", LowlandsFeature::new);
         FEATURES.register("reef", ReefFeature::new);
         FEATURES.register("rock", RockFeature::new);
+        FEATURES.register("ores", OreFeature::new);
         FEATURES.register("foundation", FoundationFeature::new);
     }
 

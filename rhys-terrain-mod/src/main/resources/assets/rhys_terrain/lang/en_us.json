@@ -5,6 +5,8 @@
   "commands.rhys_terrain.nothing": "Nothing like that nearby.",
   "commands.rhys_terrain.peak": "The highest land nearby is at %s %s %s",
   "commands.rhys_terrain.waterfall": "The nearest waterfall is at %s %s %s",
+  "commands.rhys_terrain.harbour": "The nearest harbour is at %s %s %s",
+  "commands.rhys_terrain.mega": "The top of the nearest mega mountain is at %s %s %s",
   "block.rhys_terrain.yew_log": "Yew Log",
   "block.rhys_terrain.yew_leaves": "Yew Leaves",
   "block.rhys_terrain.yew_planks": "Yew Planks",

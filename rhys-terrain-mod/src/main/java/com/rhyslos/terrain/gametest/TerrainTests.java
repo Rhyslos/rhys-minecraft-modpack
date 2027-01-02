@@ -214,7 +214,7 @@ public final class TerrainTests {
         WorldPlan before = WorldPlan.current();
         WorldPlan.use(WorldPlan.make(1, Shape.DEFAULT));
         try {
-            double[] ours = caves(helper, WorldPlan.SETTINGS, 624);
+            double[] ours = caves(helper, WorldPlan.SETTINGS, WorldPlan.TALL);
             double[] normal = caves(helper, NoiseGeneratorSettings.OVERWORLD, 384);
             LogUtils.getLogger().info("Holes in 1000 blocks of gentle land: {} here, {} in Minecraft's own. Flooded caves: {}% here, {}% in Minecraft's own", String.format("%.1f", ours[0]), String.format("%.1f", normal[0]),
                     String.format("%.1f", ours[1]), String.format("%.1f", normal[1]));
@@ -233,7 +233,7 @@ public final class TerrainTests {
         var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
         var generator = new NoiseBasedChunkGenerator(source, settings);
-        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        LevelHeightAccessor height = LevelHeightAccessor.create(tall == WorldPlan.TALL ? WorldPlan.BOTTOM : -64, tall);
         LongAdder holes = new LongAdder();
         LongAdder all = new LongAdder();
         LongAdder wet = new LongAdder();
@@ -245,7 +245,7 @@ public final class TerrainTests {
             int[] around = new int[9];
             for (int side = 0; side < 9; side++) {
                 var column = generator.getBaseColumn(x + side % 3 * 9 - 9, z + side / 3 * 9 - 9, height, state);
-                int y = tall - 65;
+                int y = height.getMaxBuildHeight() - 1;
                 while (y > -60 && !column.getBlock(y).blocksMotion()) {
                     y--;
                 }
@@ -286,7 +286,7 @@ public final class TerrainTests {
             var source = registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(Terrain.WORLD).overworld().orElseThrow().generator().getBiomeSource();
             RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
             var generator = new NoiseBasedChunkGenerator(source, settings);
-            LevelHeightAccessor height = LevelHeightAccessor.create(-64, 624);
+            LevelHeightAccessor height = LevelHeightAccessor.create(WorldPlan.BOTTOM, WorldPlan.TALL);
             int same = 0;
             int all = 0;
             int highest = 0;
@@ -373,11 +373,11 @@ public final class TerrainTests {
         WorldPlan before = WorldPlan.current();
         WorldPlan.use(WorldPlan.make(1, Shape.DEFAULT));
         try {
-            long ours = time(helper, WorldPlan.SETTINGS, 624);
+            long ours = time(helper, WorldPlan.SETTINGS, WorldPlan.TALL);
             long normal = time(helper, NoiseGeneratorSettings.OVERWORLD, 384);
             LogUtils.getLogger().info("{} microseconds for each chunk of our land, and {} for Minecraft's own", ours, normal);
             helper.assertTrue(ours < normal * 1.5, "Our land takes " + ours + " and Minecraft's own only " + normal);
-            long biomes = timeBiomes(helper, WorldPlan.SETTINGS, 624);
+            long biomes = timeBiomes(helper, WorldPlan.SETTINGS, WorldPlan.TALL);
             long normalBiomes = timeBiomes(helper, NoiseGeneratorSettings.OVERWORLD, 384);
             LogUtils.getLogger().info("{} microseconds for the biomes in each chunk, and {} for Minecraft's own", biomes, normalBiomes);
             helper.assertTrue(biomes < normalBiomes * 2, "Our biomes take " + biomes + " and Minecraft's own only " + normalBiomes);
@@ -394,7 +394,7 @@ public final class TerrainTests {
         var source = key == WorldPlan.SETTINGS ? preset : MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
         var generator = new NoiseBasedChunkGenerator(source, settings);
-        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        LevelHeightAccessor height = LevelHeightAccessor.create(tall == WorldPlan.TALL ? WorldPlan.BOTTOM : -64, tall);
         var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
             @Override
             public List<StructureStart> startsForStructure(ChunkPos chunk, Predicate<Structure> wanted) {
@@ -418,7 +418,7 @@ public final class TerrainTests {
         var source = MultiNoiseBiomeSource.createFromPreset(registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
         RandomState state = RandomState.create(settings.value(), registries.lookupOrThrow(Registries.NOISE), 1);
         var generator = new NoiseBasedChunkGenerator(source, settings);
-        LevelHeightAccessor height = LevelHeightAccessor.create(-64, tall);
+        LevelHeightAccessor height = LevelHeightAccessor.create(tall == WorldPlan.TALL ? WorldPlan.BOTTOM : -64, tall);
         // Without any structures. Looking for them would need the server, which is busy waiting for this.
         var structures = new StructureManager(helper.getLevel(), new WorldOptions(1, false, false), null) {
             @Override

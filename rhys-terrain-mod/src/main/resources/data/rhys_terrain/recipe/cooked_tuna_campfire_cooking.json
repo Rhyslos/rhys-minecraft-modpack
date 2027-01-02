@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "rhys_terrain:tuna"
+  },
+  "result": {
+    "id": "rhys_terrain:cooked_tuna"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

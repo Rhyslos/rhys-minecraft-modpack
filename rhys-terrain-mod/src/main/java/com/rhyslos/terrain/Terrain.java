@@ -5,6 +5,7 @@ import com.rhyslos.rhylib.RhyMods;
 import com.rhyslos.rhylib.wiki.Wiki;
 import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.registry.ModItems;
+import com.rhyslos.terrain.sea.ModSea;
 import com.rhyslos.terrain.trees.MapleFeature;
 import com.rhyslos.terrain.trees.WillowFeature;
 import com.rhyslos.terrain.trees.YewFeature;
@@ -16,6 +17,7 @@ import com.rhyslos.terrain.world.PlanFunction;
 import com.rhyslos.terrain.world.ReefFeature;
 import com.rhyslos.terrain.world.RiverlandsFeature;
 import com.rhyslos.terrain.world.RockFeature;
+import com.rhyslos.terrain.world.SeaFeature;
 import com.rhyslos.terrain.world.VanillaSurface;
 import com.rhyslos.terrain.world.WaterFeature;
 import com.rhyslos.terrain.world.WorldPlan;
@@ -63,12 +65,15 @@ public class Terrain {
         FEATURES.register("willow", WillowFeature::new);
         FEATURES.register("riverlands", RiverlandsFeature::new);
         FEATURES.register("reef", ReefFeature::new);
+        FEATURES.register("sea", SeaFeature::new);
         FEATURES.register("rock", RockFeature::new);
         FEATURES.register("ores", OreFeature::new);
         FEATURES.register("foundation", FoundationFeature::new);
     }
 
     public Terrain(IEventBus modBus, ModContainer container) {
+        // Before the items, since it adds some of its own.
+        ModSea.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModItems::addToTabs);

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "rhys_terrain:sea_bass"
+  },
+  "result": {
+    "id": "rhys_terrain:cooked_sea_bass"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

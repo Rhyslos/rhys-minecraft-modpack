@@ -7,6 +7,11 @@
     "rhys_terrain:riverlands",
     "rhys_terrain:reef_trench_cold",
     "rhys_terrain:reef_trench_lukewarm",
-    "rhys_terrain:reef_trench_warm"
+    "rhys_terrain:reef_trench_warm",
+    "rhys_terrain:kelp_forest",
+    "rhys_terrain:seagrass_meadow",
+    "rhys_terrain:rocky_reef",
+    "rhys_terrain:coral_garden",
+    "rhys_terrain:the_deep"
   ]
 }

@@ -39,6 +39,9 @@
     "rhys_farming:fruit_pie": 7.0,
     "rhys_farming:berry_pie": 7.0,
     "rhys_farming:roast_dinner": 6.0,
-    "rhys_farming:plain_mash": 4.0
+    "rhys_farming:plain_mash": 4.0,
+    "rhys_farming:crab_soup": 4.0,
+    "rhys_farming:lobster_dinner": 4.0,
+    "rhys_farming:tuna_steak": 4.0
   }
 }

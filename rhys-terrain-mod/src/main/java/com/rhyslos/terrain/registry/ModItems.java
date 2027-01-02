@@ -1,6 +1,7 @@
 package com.rhyslos.terrain.registry;
 
 import com.rhyslos.terrain.Terrain;
+import com.rhyslos.terrain.sea.ModSea;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DoubleHighBlockItem;
@@ -63,6 +64,7 @@ public final class ModItems {
     public static final DeferredItem<DoubleHighBlockItem> MAPLE_DOOR = ITEMS.registerItem("maple_door", properties -> new DoubleHighBlockItem(ModBlocks.MAPLE_DOOR.get(), properties));
     public static final DeferredItem<DoubleHighBlockItem> WILLOW_DOOR = ITEMS.registerItem("willow_door", properties -> new DoubleHighBlockItem(ModBlocks.WILLOW_DOOR.get(), properties));
 
+    public static final DeferredItem<BlockItem> SEA_ANEMONE = ITEMS.registerSimpleBlockItem(ModBlocks.SEA_ANEMONE);
     public static final DeferredItem<BlockItem> GIANT_CLAM = ITEMS.registerSimpleBlockItem(ModBlocks.GIANT_CLAM);
     public static final DeferredItem<BlockItem> GOLDEN_GRASS = ITEMS.registerSimpleBlockItem(ModBlocks.GOLDEN_GRASS);
 
@@ -71,7 +73,11 @@ public final class ModItems {
 
     public static void addToTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
-            List.<ItemLike>of(YEW_LOG, MAPLE_LOG, YEW_LEAVES, YEW_SAPLING, MAPLE_LEAVES, ORANGE_MAPLE_LEAVES, GOLDEN_MAPLE_LEAVES, FALLEN_MAPLE_LEAVES, MAPLE_SAPLING, WILLOW_LOG, WILLOW_LEAVES, WILLOW_SAPLING, GOLDEN_GRASS, GIANT_CLAM).forEach(event::accept);
+            List.<ItemLike>of(YEW_LOG, MAPLE_LOG, YEW_LEAVES, YEW_SAPLING, MAPLE_LEAVES, ORANGE_MAPLE_LEAVES, GOLDEN_MAPLE_LEAVES, FALLEN_MAPLE_LEAVES, MAPLE_SAPLING, WILLOW_LOG, WILLOW_LEAVES, WILLOW_SAPLING, GOLDEN_GRASS, GIANT_CLAM, SEA_ANEMONE).forEach(event::accept);
+        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            ModSea.FOOD.values().forEach(event::accept);
+        } else if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            ModSea.EGGS.values().forEach(event::accept);
         } else if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             List.<ItemLike>of(YEW_LOG, STRIPPED_YEW_LOG, YEW_WOOD, STRIPPED_YEW_WOOD, YEW_PLANKS, YEW_STAIRS, YEW_SLAB, YEW_FENCE, YEW_FENCE_GATE, YEW_DOOR, YEW_TRAPDOOR, YEW_BUTTON, YEW_PRESSURE_PLATE,
                     MAPLE_LOG, STRIPPED_MAPLE_LOG, MAPLE_WOOD, STRIPPED_MAPLE_WOOD, MAPLE_PLANKS, MAPLE_STAIRS, MAPLE_SLAB, MAPLE_FENCE, MAPLE_FENCE_GATE, MAPLE_DOOR, MAPLE_TRAPDOOR, MAPLE_BUTTON, MAPLE_PRESSURE_PLATE,

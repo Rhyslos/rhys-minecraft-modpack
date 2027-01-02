@@ -104,6 +104,9 @@ public final class ModBlocks {
             Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F, 3).sound(SoundType.CALCITE).noOcclusion().randomTicks().pushReaction(PushReaction.DESTROY)
                     .lightLevel(state -> state.getValue(GiantClamBlock.SHELL) == GiantClamBlock.Shell.OPEN ? 7 : state.getValue(GiantClamBlock.SHELL) == GiantClamBlock.Shell.DROWSY ? 3 : 0));
 
+    public static final DeferredBlock<SeaAnemoneBlock> SEA_ANEMONE = BLOCKS.registerBlock("sea_anemone", SeaAnemoneBlock::new,
+            Properties.of().mapColor(MapColor.COLOR_PINK).instabreak().sound(SoundType.WET_GRASS).noCollission().noOcclusion().pushReaction(PushReaction.DESTROY).lightLevel(state -> 4));
+
     public static final List<DeferredBlock<LeavesBlock>> MAPLE_COLOURS = List.of(MAPLE_LEAVES, ORANGE_MAPLE_LEAVES, GOLDEN_MAPLE_LEAVES);
 
     private ModBlocks() {

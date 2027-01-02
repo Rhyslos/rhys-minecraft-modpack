@@ -51,6 +51,8 @@ final class Land {
         Trenches.Spot reef;
         /** How much this is the deepest part of the sea, from 0 to 1. */
         double abyss;
+        /** What kind of sea floor there is here. Null on land. */
+        Seas.Patch sea;
         /** From 0 for a pointed mountain to 1 for one with a broad top. */
         double broad;
         /** How much this is a part of a mega mountain, from 0 outside it to 1. */
@@ -91,6 +93,7 @@ final class Land {
     private final Noise meadows;
     private final Noise brooks;
     private final Trenches reefs;
+    private final Seas seas;
     /** How far out the sea floor falls away into the deep. */
     private static final double ABYSS = 0.44;
     private final Map<Long, Mega> knownMegas = new ConcurrentHashMap<>();
@@ -127,6 +130,7 @@ final class Land {
         meadows = new Noise(seed, 44);
         brooks = new Noise(seed, 45);
         reefs = new Trenches(seed, this::seaFloor);
+        seas = new Seas(seed, this);
     }
 
     /** What the coast is like here: grass down to the water when it's low, then sand, then rocks, and cliffs when it's high. */
@@ -195,6 +199,9 @@ final class Land {
                 place.trench = place.reef == null ? 0 : ease(0, 9, -place.reef.out());
             }
         }
+        if (in < 0) {
+            place.sea = seas.at(x, z, in, place.abyss);
+        }
         // Near the sea and in it there are no mountains, so there's nothing to work out.
         if (in <= 0.02) {
             place.tallest = shape.peak() * 1.05;
@@ -253,6 +260,14 @@ final class Land {
         double wz = z + bendZ.layers(x / 640, z / 640, 3) * 150;
         double out = -inland(wx, wz, 5);
         return out < 0.21 || out > ABYSS - 0.07 ? 99 : 37.3 - 22 * ease(0.1, 0.3, out);
+    }
+
+    /** The same, but for anywhere in the sea. */
+    double seaFloorHere(double x, double z) {
+        double wx = x + bend.layers(x / 640, z / 640, 3) * 150;
+        double wz = z + bendZ.layers(x / 640, z / 640, 3) * 150;
+        double out = Math.max(0, -inland(wx, wz, 5));
+        return 61.3 - 8 * ease(0, 0.016, out) - 16 * ease(0.02, 0.1, out) - 22 * ease(0.1, 0.3, out);
     }
 
     /** The middle of the reef trench in the same large square as this, or null. */
@@ -637,6 +652,7 @@ final class Land {
             // Ridges and hollows on the sea floor, and none of them close to the shore.
             double deep = ease(0.03, 0.2, -place.inland);
             double sea = place.floor + (hills.layers(x / 150, z / 150, 3) * 20 + swells.at(x / 420, z / 420) * 12) * deep;
+            sea += place.reef == null ? seas.rocks(place.sea, x, z) * deep : 0;
             if (place.reef != null) {
                 // Less uneven around a trench, so it has the same depth all along.
                 sea = place.floor + (sea - place.floor) * (0.3 + 0.7 * ease(10, 80, place.reef.out()));

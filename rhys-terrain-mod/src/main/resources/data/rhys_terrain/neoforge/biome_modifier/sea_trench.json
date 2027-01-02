@@ -1,0 +1,65 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "rhys_terrain:reef_trench",
+    "rhys_terrain:reef_trench_cold",
+    "rhys_terrain:reef_trench_lukewarm",
+    "rhys_terrain:reef_trench_warm"
+  ],
+  "spawners": [
+    {
+      "type": "rhys_terrain:lanternfish",
+      "weight": 12,
+      "minCount": 6,
+      "maxCount": 12
+    },
+    {
+      "type": "rhys_terrain:royal_gramma",
+      "weight": 8,
+      "minCount": 3,
+      "maxCount": 6
+    },
+    {
+      "type": "rhys_terrain:blue_tang",
+      "weight": 8,
+      "minCount": 4,
+      "maxCount": 8
+    },
+    {
+      "type": "rhys_terrain:butterflyfish",
+      "weight": 8,
+      "minCount": 2,
+      "maxCount": 2
+    },
+    {
+      "type": "rhys_terrain:moorish_idol",
+      "weight": 5,
+      "minCount": 2,
+      "maxCount": 3
+    },
+    {
+      "type": "rhys_terrain:emperor_angelfish",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "rhys_terrain:mandarin_fish",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "rhys_terrain:pink_jellyfish",
+      "weight": 6,
+      "minCount": 3,
+      "maxCount": 6
+    },
+    {
+      "type": "rhys_terrain:reef_ray",
+      "weight": 6,
+      "minCount": 2,
+      "maxCount": 3
+    }
+  ]
+}

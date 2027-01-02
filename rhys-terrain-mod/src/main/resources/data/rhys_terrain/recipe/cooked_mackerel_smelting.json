@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "rhys_terrain:mackerel"
+  },
+  "result": {
+    "id": "rhys_terrain:cooked_mackerel"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

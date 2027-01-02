@@ -299,7 +299,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-farming-and-cooking-mod
 
-**0 of 170** placeholder textures replaced.
+**0 of 173** placeholder textures replaced.
 
 - [ ] `block/barley_stage0.png`
 - [ ] `block/barley_stage1.png`
@@ -424,6 +424,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/cheese_sandwich.png`
 - [ ] `item/cherry.png`
 - [ ] `item/copper_watering_can.png`
+- [ ] `item/crab_soup.png`
 - [ ] `item/dried_meat.png`
 - [ ] `item/fish_stew.png`
 - [ ] `item/flatbread.png`
@@ -440,6 +441,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/leek_seeds.png`
 - [ ] `item/lettuce.png`
 - [ ] `item/lettuce_seeds.png`
+- [ ] `item/lobster_dinner.png`
 - [ ] `item/mead.png`
 - [ ] `item/meat_pie.png`
 - [ ] `item/mushroom_soup.png`
@@ -468,6 +470,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/tomato.png`
 - [ ] `item/tomato_seeds.png`
 - [ ] `item/tomato_soup.png`
+- [ ] `item/tuna_steak.png`
 - [ ] `item/vegetable_soup.png`
 - [ ] `item/yeast.png`
 - [ ] `particle/snowflake.png`
@@ -826,7 +829,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-terrain-mod
 
-**0 of 42** placeholder textures replaced.
+**0 of 76** placeholder textures replaced.
 
 - [ ] `block/fallen_maple_leaves.png`
 - [ ] `block/giant_clam.png`
@@ -845,6 +848,8 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/maple_sapling.png`
 - [ ] `block/maple_trapdoor.png`
 - [ ] `block/orange_maple_leaves.png`
+- [ ] `block/sea_anemone.png`
+- [ ] `block/sea_anemone_tentacles.png`
 - [ ] `block/stripped_maple_log.png`
 - [ ] `block/stripped_maple_log_top.png`
 - [ ] `block/stripped_willow_log.png`
@@ -867,7 +872,39 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/yew_planks.png`
 - [ ] `block/yew_sapling.png`
 - [ ] `block/yew_trapdoor.png`
+- [ ] `entity/sea/blue_tang.png`
+- [ ] `entity/sea/butterflyfish.png`
+- [ ] `entity/sea/clownfish.png`
+- [ ] `entity/sea/crab.png`
+- [ ] `entity/sea/emperor_angelfish.png`
+- [ ] `entity/sea/lanternfish.png`
+- [ ] `entity/sea/lemon_shark.png`
+- [ ] `entity/sea/lions_mane_jellyfish.png`
+- [ ] `entity/sea/lobster.png`
+- [ ] `entity/sea/mackerel.png`
+- [ ] `entity/sea/mandarin_fish.png`
+- [ ] `entity/sea/manta_ray.png`
+- [ ] `entity/sea/moon_jellyfish.png`
+- [ ] `entity/sea/moorish_idol.png`
+- [ ] `entity/sea/pink_jellyfish.png`
+- [ ] `entity/sea/pink_seahorse.png`
+- [ ] `entity/sea/reef_ray.png`
+- [ ] `entity/sea/royal_gramma.png`
+- [ ] `entity/sea/sea_bass.png`
+- [ ] `entity/sea/seahorse.png`
+- [ ] `entity/sea/stingray.png`
+- [ ] `entity/sea/tuna.png`
+- [ ] `item/cooked_crab.png`
+- [ ] `item/cooked_lobster.png`
+- [ ] `item/cooked_mackerel.png`
+- [ ] `item/cooked_sea_bass.png`
+- [ ] `item/cooked_tuna.png`
+- [ ] `item/crab.png`
+- [ ] `item/lobster.png`
+- [ ] `item/mackerel.png`
 - [ ] `item/maple_door.png`
+- [ ] `item/sea_bass.png`
+- [ ] `item/tuna.png`
 - [ ] `item/willow_door.png`
 - [ ] `item/yew_door.png`
 

@@ -1,0 +1,32 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "rhys_terrain:rocky_reef"
+  ],
+  "spawners": [
+    {
+      "type": "rhys_terrain:lobster",
+      "weight": 14,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "rhys_terrain:crab",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "rhys_terrain:royal_gramma",
+      "weight": 5,
+      "minCount": 3,
+      "maxCount": 5
+    },
+    {
+      "type": "rhys_terrain:lemon_shark",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

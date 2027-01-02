@@ -9,6 +9,11 @@ import com.rhyslos.terrain.plan.Shape;
 import com.rhyslos.terrain.plan.Tile;
 import com.rhyslos.terrain.registry.ModBlocks;
 import com.rhyslos.terrain.world.MountainBiomes;
+import com.rhyslos.terrain.sea.ModSea;
+import com.rhyslos.terrain.sea.SeaAnimal;
+import com.rhyslos.terrain.sea.Species;
+import com.rhyslos.terrain.world.SeaFeature;
+import net.minecraft.world.level.block.Blocks;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -47,7 +52,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
     private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down", "91-harbour", "92-harbour-deck", "93-harbour-corals", "94-mega-mountain", "95-mega-top",
-            "96-riverlands", "97-by-a-stream", "98-open-plains", "99-great-hall", "100-great-hall-floor", "101-collapsed-cave", "102-mega-cavern"};
+            "96-riverlands", "97-by-a-stream", "98-open-plains", "99-great-hall", "100-great-hall-floor", "101-collapsed-cave", "102-mega-cavern",
+            "103-kelp-forest", "104-seagrass", "105-rocky-reef", "106-coral-garden", "107-the-deep", "108-small-sea-animals", "109-large-sea-animals"};
     /** Places that other pictures show well enough. Every one takes half a minute. */
     private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22, 23, 24, 25);
     private static final List<int[]> FORESTS = new ArrayList<>();
@@ -146,12 +152,16 @@ public final class ClientScene {
             case 27 -> biome(player.serverLevel(), MountainBiomes.LOWLANDS);
             case 28, 29 -> trench(player, plan);
             case 30 -> wayDown(plan);
-            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42 -> new int[3];
+            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 -> new int[3];
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
         if (now >= 31 && now <= 33) {
             harbour(player, now);
+            return;
+        }
+        if (now >= 43 && now <= 49) {
+            sea(player, plan, now);
             return;
         }
         if (now >= 36 && now <= 42) {
@@ -273,6 +283,51 @@ public final class ClientScene {
         } else {
             player.teleportTo(level, x + 0.5, ground + (now == 37 ? 1.5 : 6), z + 0.5, Set.of(), now == 37 ? 40 : 90, now == 37 ? 4 : 5);
         }
+    }
+
+    private static final List<ResourceKey<Biome>> SEAS = List.of(SeaFeature.KELP, SeaFeature.SEAGRASS, SeaFeature.ROCKS, SeaFeature.CORAL, SeaFeature.DEEP, SeaFeature.CORAL, SeaFeature.CORAL);
+
+    /** Every kind of sea floor, and then all the animals in a row. */
+    private static void sea(ServerPlayer player, Plan plan, int now) {
+        ServerLevel level = player.serverLevel();
+        var source = level.getChunkSource();
+        int[] best = nearest(48, 9000, (x, z) -> plan.inland(x, z) < -0.05 && plan.groundQuick(x, z) < 50
+                && source.getGenerator().getBiomeSource().getNoiseBiome(x >> 2, 12, z >> 2, source.randomState().sampler()).is(SEAS.get(now - 43))
+                && source.getGenerator().getBiomeSource().getNoiseBiome(x + 24 >> 2, 12, z + 24 >> 2, source.randomState().sampler()).is(SEAS.get(now - 43)));
+        if (best == null) {
+            LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
+            return;
+        }
+        int x = best[0];
+        int z = best[1];
+        int floor = plan.top(x, z);
+        LogUtils.getLogger().info("rhys_terrain: {} is at {} {} {}", NAMES[now], x, floor, z);
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION));
+        player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, MobEffectInstance.INFINITE_DURATION));
+        if (now < 48) {
+            player.teleportTo(level, x + 0.5, floor + 6, z + 0.5, Set.of(), -45, 14);
+            return;
+        }
+        // In the air above the sea, where they're easy to see.
+        int i = 0;
+        for (Species species : Species.values()) {
+            boolean large = species.wide > 1;
+            if (large != (now == 49)) {
+                continue;
+            }
+            SeaAnimal animal = ModSea.type(species).create(level);
+            double side = large ? i % 3 * 4.2 - 4.2 : i % 5 * 1.5 - 3;
+            double up = large ? i / 3 * 2.8 : i / 5 * 1.25;
+            BlockPos spot = BlockPos.containing(x + side, 180 + up, z - (large ? 9 : 5));
+            level.setBlockAndUpdate(spot, Blocks.WATER.defaultBlockState());
+            animal.setNoAi(true);
+            animal.setNoGravity(true);
+            animal.moveTo(x + side + 0.5, 180 + up, z - (large ? 9 : 5) + 0.5, 60, 0);
+            animal.yBodyRot = 60;
+            level.addFreshEntity(animal);
+            i++;
+        }
+        player.teleportTo(level, x + 0.5, 180 + (now == 49 ? 1.5 : 0.2), z + 0.5, Set.of(), 180, 4);
     }
 
     private static int[] harbour;

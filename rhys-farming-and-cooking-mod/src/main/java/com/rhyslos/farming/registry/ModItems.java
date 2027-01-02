@@ -85,6 +85,10 @@ public final class ModItems {
         dish("tomato_soup", 9, 0.7F);
         dish("mushroom_soup", 9, 0.7F);
         dish("fish_stew", 12, 0.8F);
+        // These three need what lives in the sea in the Terrain mod.
+        dish("crab_soup", 13, 0.9F);
+        dish("lobster_dinner", 17, 1);
+        dish("tuna_steak", 15, 0.9F);
         dish("hearty_stew", 15, 1);
         dish("meat_pie", 13, 0.9F);
         dish("fruit_pie", 10, 0.6F);

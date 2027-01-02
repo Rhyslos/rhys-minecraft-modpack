@@ -54,8 +54,11 @@ public class SeaRenderer extends EntityRenderer<SeaAnimal> {
         float back = -999;
         float high = 0;
         float wide = 0;
+        ResourceLocation texture;
         try (Reader reader = context.getResourceManager().openAsReader(Terrain.id("sea/" + name + ".json"))) {
-            for (JsonElement element : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("faces")) {
+            JsonObject file = JsonParser.parseReader(reader).getAsJsonObject();
+            texture = ResourceLocation.parse(file.get("texture").getAsString()).withPath(path -> "textures/" + path + ".png");
+            for (JsonElement element : file.getAsJsonArray("faces")) {
                 JsonObject face = element.getAsJsonObject();
                 JsonArray normal = face.getAsJsonArray("n");
                 float[] v = new float[20];
@@ -73,7 +76,7 @@ public class SeaRenderer extends EntityRenderer<SeaAnimal> {
         } catch (IOException e) {
             throw new IllegalStateException("There's no animal called " + name, e);
         }
-        return new Look(faces, Terrain.id("textures/entity/sea/" + name + ".png"), front, back - front, high, wide);
+        return new Look(faces, texture, front, back - front, high, wide);
     }
 
     private Look look(SeaAnimal animal) {

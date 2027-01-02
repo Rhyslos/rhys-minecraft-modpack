@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "rhys_terrain"
+    }
+  ],
+  "type": "rhys_farming:dish",
+  "base": "pan",
+  "ingredients": [
+    {
+      "item": "rhys_terrain:lobster"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "tag": "rhys_farming:vegetables"
+    }
+  ],
+  "result": {
+    "id": "rhys_farming:lobster_dinner",
+    "count": 1
+  }
+}

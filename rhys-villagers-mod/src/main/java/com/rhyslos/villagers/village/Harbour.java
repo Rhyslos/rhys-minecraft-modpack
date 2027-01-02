@@ -16,6 +16,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
@@ -40,6 +41,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 /**
  * Puts up the harbour of a village, one chunk at a time: a quay along the shore, a pier, houses on stilts, a fish market and a boatyard.
@@ -273,8 +275,22 @@ public final class Harbour {
             set(along, 1, Shore.PIER - 3, stairs(in));
         }
         set(5, 1, Shore.PIER - 3, Blocks.COMPOSTER);
-        set(-4, 1, QUAY_IN, Blocks.BARREL);
-        set(-5, 1, QUAY_IN, palette.log());
+        // Lights and goods along the quay.
+        lamp(-17, QUAY_IN - 1);
+        lamp(17, QUAY_IN - 1);
+        lamp(-3, QUAY_IN - 1);
+        int[][] goods = {{-4, 0}, {-5, 1}, {-15, 0}, {-22, 2}, {-21, 0}, {15, 0}, {16, 2}, {20, 1}, {21, 0}};
+        for (int[] thing : goods) {
+            set(thing[0], 1, QUAY_IN, thing[1] == 0 ? facing(Blocks.BARREL, Direction.UP) : thing[1] == 1 ? Blocks.HAY_BLOCK.defaultBlockState() : facing(Blocks.CHEST, out));
+        }
+        set(-15, 2, QUAY_IN, facing(Blocks.BARREL, out));
+        for (int[] thing : goods) {
+            // What Minecraft's own fishers keep in their chests.
+            BlockPos chest = at(shore, thing[0], DECK + 1, QUAY_IN);
+            if (thing[1] == 2 && part.isInside(chest)) {
+                RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(chest.asLong()), chest, BuiltInLootTables.VILLAGE_FISHER);
+            }
+        }
     }
 
     /** A small house over the water, with the door to the quay and a balcony on the other side. */
@@ -382,7 +398,7 @@ public final class Harbour {
 
     /** The boatyard: a hull that's only half done, and the tools and timber for it. */
     private void yard() {
-        hull(17, 7, 1, 8, false);
+        hull(17, 7, 1, 9, false);
         // A roof over the workbench.
         for (int out : new int[]{7, 11}) {
             for (int up = 1; up <= 3; up++) {
@@ -416,23 +432,35 @@ public final class Harbour {
      * @param done whether it's finished, or only has planks on the first half
      */
     private void hull(int middle, int first, int up, int length, boolean done) {
+        BlockState rail = palette.slab().defaultBlockState();
         for (int i = 0; i < length; i++) {
             int out = first + i;
             // Narrow in front, and a little narrower at the back.
-            int half = i >= length - 1 ? 0 : i >= length - 3 ? 1 : 2;
+            int half = i >= length - 1 ? 0 : i >= length - 3 || i == 0 ? 1 : 2;
             boolean planked = done || i < length / 2;
             for (int side = -half; side <= half; side++) {
-                boolean edge = Math.abs(side) == half;
-                if (planked || side == 0) {
-                    set(middle + side, up, out, half == 2 && edge ? stairs(side < 0 ? along : back).setValue(BlockStateProperties.HALF, Half.TOP) : palette.planks().defaultBlockState());
-                }
-                if (edge || i == 0) {
-                    // Ribs where there are no planks yet.
-                    set(middle + side, up + 1, out, planked ? palette.planks() : i % 2 == 0 ? palette.fence() : Blocks.AIR);
-                    if (!planked && i % 2 == 0) {
+                boolean edge = Math.abs(side) == half && half > 0;
+                if (!planked) {
+                    // The keel, and ribs where there are no planks yet.
+                    if (side == 0) {
+                        set(middle, up, out, i == length - 1 ? palette.log() : palette.planks());
+                    } else if (i % 2 == 0) {
                         set(middle + side, up, out, palette.fence());
+                        if (edge) {
+                            set(middle + side, up + 1, out, palette.fence());
+                        }
                     }
+                    continue;
                 }
+                // The sides lean out from the bottom, with a low rail on top that rises in front.
+                set(middle + side, up, out, edge ? stairs(side < 0 ? along : back).setValue(BlockStateProperties.HALF, Half.TOP) : palette.planks().defaultBlockState());
+                if (edge || i == 0) {
+                    set(middle + side, up + 1, out, i >= length - 3 || i == 0 ? palette.planks().defaultBlockState() : rail);
+                }
+            }
+            if (i == length - 1) {
+                set(middle, up + 1, out, palette.log());
+                set(middle, up + 2, out, done ? rail : Blocks.AIR.defaultBlockState());
             }
         }
     }

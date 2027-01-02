@@ -78,6 +78,7 @@ Made for a server with many players, where new land must never hold up the game.
 - The land itself is made in about half the time Minecraft needs for its own, even though our world is taller. The plan already knows where the sky starts, so nobody looks at the empty blocks up there.
 - Roads are searched for in the background, several at the same time. The server thread never waits for one.
 - What's decided for a column is remembered, like its biome and how much of the ground stays whole.
+- Heights that decide biomes are looked up once and shared with the squares around, so finding out what's around a new village takes less than half the time it did.
 - Still water is never checked for whether it should flow.
 - The tests compare our speed with Minecraft's own, and the picture tour writes down what the land threads and the server thread spend their time on.
 

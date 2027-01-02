@@ -104,7 +104,7 @@ public final class ClientScene {
         int now = step;
         moving = true;
         // A mega mountain doesn't fit in the usual distance.
-        Minecraft.getInstance().options.renderDistance().set(now == 34 ? 20 : 10);
+        Minecraft.getInstance().options.renderDistance().set(now == 34 ? 16 : 10);
         Scene.server(player -> {
             goTo(player, now);
             moving = false;
@@ -250,7 +250,7 @@ public final class ClientScene {
         if (top) {
             player.teleportTo(player.serverLevel(), peak[0] + 0.5, peak[1] + 6, peak[2] + 0.5, Set.of(), 30, 22);
         } else {
-            player.teleportTo(player.serverLevel(), peak[0] - 190, peak[1] - 50, peak[2] + 150, Set.of(), (float) Math.toDegrees(Math.atan2(-190, -150)), 8);
+            player.teleportTo(player.serverLevel(), peak[0] - 130, peak[1] + 5, peak[2] + 110, Set.of(), (float) Math.toDegrees(Math.atan2(-130, -110)), 24);
         }
     }
 

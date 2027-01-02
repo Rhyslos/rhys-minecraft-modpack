@@ -351,7 +351,7 @@ public final class Plan {
     }
 
     /** What one place is like without working out everything around it. */
-    private record Quick(int x, int z, int ground, int water, double above) {
+    private record Quick(int x, int z, int ground, int water, double above, double swamp) {
     }
 
     /** How high up this is on its mountain, for trees and biomes. On a mega mountain everything goes further up. */
@@ -369,7 +369,7 @@ public final class Plan {
         if (quick == null || quick.x != x || quick.z != z) {
             Land.Place place = land.place(x, z);
             double height = land.height(place, x, z);
-            quick = new Quick(x, z, (int) Math.round(height), place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY, felt(place, height));
+            quick = new Quick(x, z, (int) Math.round(height), place.inland < 0 || Land.wide(place) <= 0 ? Shape.SEA : Tile.DRY, felt(place, height), place.swamp);
             recentQuicks.setRelease(spot, quick);
         }
         return quick;
@@ -391,7 +391,7 @@ public final class Plan {
     }
 
     double swampQuick(int x, int z) {
-        return land.place(x, z).swamp;
+        return quick(x, z).swamp;
     }
 
     /** A place in the same tile where water falls at least this far, as x, y and z of the top, or null. */
@@ -426,28 +426,8 @@ public final class Plan {
         long key = (long) squareX << 32 | squareZ & 0xffffffffL;
         Site site = sites.get(key);
         if (site == null) {
-            Random random = new Random(Noise.mix(seed ^ squareX * 0x632BE59BD9B4E019L ^ squareZ * 0xE220A8397B1DCDAFL));
-            List<Site> spots = new ArrayList<>();
-            for (int i = 0; i < 24; i++) {
-                int x = squareX * SPACING + random.nextInt(ROOM) * 16 + 8;
-                int z = squareZ * SPACING + random.nextInt(ROOM) * 16 + 8;
-                spots.add(new Site(x, z, 0, uneven(x, z)));
-            }
-            spots.sort(Comparator.comparingInt(Site::uneven));
-            // The gentlest ones are looked at once more, now with the rivers.
-            Site best = null;
-            int least = Integer.MAX_VALUE;
-            for (Site spot : spots.subList(0, 9)) {
-                int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 130);
-                // Rather down in the valleys than on top of a mountain.
-                rough += rough < 999 ? Math.max(0, groundQuick(spot.x, spot.z) - 125) / 9 : 0;
-                if (rough < least || best == null) {
-                    least = rough;
-                    best = new Site(spot.x, spot.z, 0, rough);
-                }
-            }
-            Site harbour = harbour(squareX, squareZ);
-            best = harbour != null ? harbour : best;
+            Site best = harbour(squareX, squareZ);
+            best = best != null ? best : gentlest(squareX, squareZ);
             double sum = 0;
             for (int dx = -40; dx <= 40; dx += 20) {
                 for (int dz = -40; dz <= 40; dz += 20) {
@@ -458,6 +438,34 @@ public final class Plan {
             sites.put(key, site);
         }
         return site;
+    }
+
+    private Site gentlest(int squareX, int squareZ) {
+        Random random = new Random(Noise.mix(seed ^ squareX * 0x632BE59BD9B4E019L ^ squareZ * 0xE220A8397B1DCDAFL));
+        List<Site> spots = new ArrayList<>();
+        for (int i = 0; i < 24; i++) {
+            int x = squareX * SPACING + random.nextInt(ROOM) * 16 + 8;
+            int z = squareZ * SPACING + random.nextInt(ROOM) * 16 + 8;
+            spots.add(new Site(x, z, 0, uneven(x, z)));
+        }
+        spots.sort(Comparator.comparingInt(Site::uneven));
+        // The gentlest ones are looked at once more, now with the rivers.
+        Site best = null;
+        int least = Integer.MAX_VALUE;
+        for (Site spot : spots.subList(0, 9)) {
+            if (best != null && spot.uneven >= least) {
+                // It only gets worse from here, since rivers never make the land more even.
+                break;
+            }
+            int rough = spot.uneven > ROUGHEST ? 999 : Math.max(spot.uneven, unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 130);
+            // Rather down in the valleys than on top of a mountain.
+            rough += rough < 999 ? Math.max(0, groundQuick(spot.x, spot.z) - 125) / 9 : 0;
+            if (rough < least) {
+                least = rough;
+                best = new Site(spot.x, spot.z, 0, rough);
+            }
+        }
+        return best;
     }
 
     /** How many of the villages that could lie by a calm coast do, from 0 to 1. By a lake they all do. */
@@ -472,18 +480,24 @@ public final class Plan {
         for (int i = 0; i < ROOM * ROOM / 4; i++) {
             int x = squareX * SPACING + (i % (ROOM / 2) * 2 + random.nextInt(2)) * 16 + 8;
             int z = squareZ * SPACING + (i / (ROOM / 2) * 2 + random.nextInt(2)) * 16 + 8;
+            // Most spots are nowhere near the right distance from any water, and that's quick to see.
+            Land.Place here = land.place(x, z);
+            boolean lake = here.lake > 15 && here.lake < 160 && here.inland > 0.1;
+            if (!lake && (!coast || here.inland < 0.015 || here.inland > 0.16)) {
+                continue;
+            }
             if (facesWater(x, z)) {
                 // Lakes are rare, so a spot by one goes before the coast.
-                boolean lake = land.place(x, z).inland > 0.14;
-                if (lake || coast) {
-                    spots.add(new Site(x, z, 0, uneven(x, z) - (lake ? 12 : 0)));
-                }
+                spots.add(new Site(x, z, 0, uneven(x, z) - (here.inland > 0.14 ? 12 : 0)));
             }
         }
         spots.sort(Comparator.comparingInt(Site::uneven));
         Site best = null;
         int least = 30;
         for (Site spot : spots.subList(0, Math.min(5, spots.size()))) {
+            if (best != null && spot.uneven >= least) {
+                break;
+            }
             int rough = spot.uneven > 24 ? 999 : Math.max(uneven(spot.x, spot.z), unevenByRivers(spot.x, spot.z)) + (int) (wet(spot.x, spot.z) * 40);
             if (rough < least) {
                 least = rough;

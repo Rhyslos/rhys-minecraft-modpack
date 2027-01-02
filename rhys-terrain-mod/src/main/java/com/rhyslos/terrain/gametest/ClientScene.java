@@ -14,6 +14,9 @@ import com.rhyslos.terrain.sea.SeaAnimal;
 import com.rhyslos.terrain.sea.Species;
 import com.rhyslos.terrain.world.SeaFeature;
 import net.minecraft.world.level.block.Blocks;
+import com.rhyslos.terrain.wild.ModWild;
+import com.rhyslos.terrain.wild.WildAnimal;
+import com.rhyslos.terrain.wild.WildSpecies;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -54,7 +57,7 @@ public final class ClientScene {
     private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down", "91-harbour", "92-harbour-deck", "93-harbour-corals", "94-mega-mountain", "95-mega-top",
             "96-riverlands", "97-by-a-stream", "98-open-plains", "99-great-hall", "100-great-hall-floor", "101-collapsed-cave", "102-mega-cavern",
             "103-kelp-forest", "104-seagrass", "105-rocky-reef", "106-coral-garden", "107-the-deep", "108-small-sea-animals", "109-large-sea-animals",
-            "110-dwarven-street", "111-dwarven-throne", "112-dwarven-statues", "113-dwarven-city"};
+            "110-dwarven-street", "111-dwarven-throne", "112-dwarven-statues", "113-dwarven-city", "114-wild-animals", "115-birds-in-the-air"};
     /** Places that other pictures show well enough. Every one takes half a minute. */
     private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22, 23, 24, 25);
     private static final List<int[]> FORESTS = new ArrayList<>();
@@ -153,12 +156,16 @@ public final class ClientScene {
             case 27 -> biome(player.serverLevel(), MountainBiomes.LOWLANDS);
             case 28, 29 -> trench(player, plan);
             case 30 -> wayDown(plan);
-            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53 -> new int[3];
+            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55 -> new int[3];
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
         if (now >= 31 && now <= 33) {
             harbour(player, now);
+            return;
+        }
+        if (now == 54 || now == 55) {
+            wild(player, now == 55);
             return;
         }
         if (now >= 50 && now <= 53) {
@@ -288,6 +295,40 @@ public final class ClientScene {
         } else {
             player.teleportTo(level, x + 0.5, ground + (now == 37 ? 1.5 : 6), z + 0.5, Set.of(), now == 37 ? 40 : 90, now == 37 ? 4 : 5);
         }
+    }
+
+    /** All the wild animals in a row, and then the birds with their wings out. */
+    private static void wild(ServerPlayer player, boolean birds) {
+        ServerLevel level = player.serverLevel();
+        BlockPos middle = new BlockPos(0, birds ? 262 : 240, 0);
+        int i = 0;
+        for (int n = 0; n <= WildSpecies.values().length; n++) {
+            boolean fawn = n == WildSpecies.values().length;
+            WildSpecies species = WildSpecies.values()[fawn ? 1 : n];
+            if (birds && (!species.isBird() || fawn)) {
+                continue;
+            }
+            WildAnimal animal = ModWild.type(species).create(level);
+            double side = i % 5 * 2.2 - 4.4;
+            BlockPos spot = BlockPos.containing(side, middle.getY() + (birds ? 0 : 2 - i / 5), -5 - (2 - i / 5) * 2.5);
+            if (!birds) {
+                for (BlockPos floor : BlockPos.betweenClosed(spot.offset(-1, -1, -1), spot.offset(1, -1, 1))) {
+                    level.setBlockAndUpdate(floor, Blocks.GRASS_BLOCK.defaultBlockState());
+                }
+            }
+            animal.setNoAi(true);
+            animal.setNoGravity(true);
+            animal.moveTo(side + 0.5, spot.getY(), spot.getZ() + 0.5, 35, 0);
+            animal.yBodyRot = 35;
+            animal.yHeadRot = 35;
+            animal.setOnGround(!birds);
+            if (fawn) {
+                animal.setAge(-24000);
+            }
+            level.addFreshEntity(animal);
+            i++;
+        }
+        player.teleportTo(level, 0.5, middle.getY() + (birds ? 0.4 : 1.6), 0.5, Set.of(), 180, birds ? 0 : 8);
     }
 
     /** The nearest dwarven city: down the street, the throne, the statues, and from up under the roof. */

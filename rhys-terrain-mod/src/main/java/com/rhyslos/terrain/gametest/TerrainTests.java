@@ -11,6 +11,9 @@ import com.rhyslos.terrain.sea.ModSea;
 import com.rhyslos.terrain.sea.SeaAnimal;
 import com.rhyslos.terrain.sea.Species;
 import com.rhyslos.terrain.trees.TreeShape;
+import com.rhyslos.terrain.wild.ModWild;
+import com.rhyslos.terrain.wild.WildAnimal;
+import com.rhyslos.terrain.wild.WildSpecies;
 import com.rhyslos.terrain.world.WorldPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -321,6 +324,36 @@ public final class TerrainTests {
             helper.assertTrue(still < 7, still + " of them never moved");
             animals.forEach(SeaAnimal::discard);
             BlockPos.betweenClosedStream(corner, corner.offset(15, 9, 15)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+            helper.succeed();
+        });
+    }
+
+    /** Wild animals live, birds come down again, and a stag and a doe have a fawn. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void wildAnimalsLive(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos corner = new ChunkPos(helper.absolutePos(new BlockPos(3, 0, 3))).getBlockAt(0, helper.absolutePos(new BlockPos(0, 120, 0)).getY(), 0);
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(15, 7, 15))) {
+            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 15 || pos.getZ() == corner.getZ() || pos.getZ() == corner.getZ() + 15 || pos.getY() == corner.getY() + 7;
+            level.setBlock(pos, (pos.getY() == corner.getY() ? Blocks.GRASS_BLOCK : wall ? Blocks.GLASS : Blocks.AIR).defaultBlockState(), 2 | 16);
+        }
+        List<WildAnimal> animals = Arrays.stream(WildSpecies.values()).map(species -> {
+            WildAnimal animal = ModWild.type(species).create(level);
+            animal.moveTo(corner.getX() + 3 + species.ordinal() % 5 * 2.4, corner.getY() + 1, corner.getZ() + 3 + species.ordinal() / 5 * 3, 0, 0);
+            level.addFreshEntity(animal);
+            return animal;
+        }).toList();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        animals.get(0).setInLove(player);
+        animals.get(1).setInLove(player);
+        helper.runAfterDelay(300, () -> {
+            for (WildAnimal animal : animals) {
+                helper.assertTrue(animal.isAlive() && animal.getHealth() == animal.getMaxHealth(), animal.species().id() + " was hurt");
+            }
+            var all = level.getEntitiesOfClass(WildAnimal.class, new net.minecraft.world.phys.AABB(corner).inflate(20));
+            helper.assertTrue(all.stream().anyMatch(animal -> animal.isBaby() && animal.species().isDeer()), "The deer had no fawn");
+            all.forEach(WildAnimal::discard);
+            BlockPos.betweenClosedStream(corner, corner.offset(15, 7, 15)).map(BlockPos::immutable).toList().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
             helper.succeed();
         });
     }

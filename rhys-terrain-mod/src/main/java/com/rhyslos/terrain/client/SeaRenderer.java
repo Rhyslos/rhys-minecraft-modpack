@@ -45,7 +45,7 @@ public class SeaRenderer extends EntityRenderer<SeaAnimal> {
         this.species = species;
         shadowRadius = species.life == Species.Life.CRAWLS ? species.wide * 0.5F : 0;
         look = read(context, species.id());
-        other = species == Species.SEAHORSE ? read(context, "pink_seahorse") : look;
+        other = species == Species.SEAHORSE ? read(context, "pink_seahorse") : species == Species.STINGRAY ? read(context, "dark_stingray") : look;
     }
 
     private static Look read(EntityRendererProvider.Context context, String name) {

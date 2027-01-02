@@ -86,6 +86,13 @@
         "tuna",
         "cooked_tuna"
       ]
+    },
+    {
+      "title": "From the forest",
+      "items": [
+        "venison",
+        "cooked_venison"
+      ]
     }
   ],
   "find": {
@@ -111,7 +118,8 @@
     "lobster": "They hide between the rocks of a rocky reef.",
     "mackerel": "Large shoals of them swim almost everywhere in the sea.",
     "sea_bass": "Mostly in kelp forests and between rocks.",
-    "tuna": "A few of them together, out at sea. They're fast."
+    "tuna": "A few of them together, out at sea. They're fast.",
+    "venison": "From deer. They run when they see you, so sneak, or use a bow."
   },
   "use": {
     "yew_log": "A tough and springy wood, good for bows.",

@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:beach",
+    "minecraft:stony_shore",
+    "minecraft:snowy_beach"
+  ],
+  "spawners": [
+    {
+      "type": "rhys_terrain:seagull",
+      "weight": 14,
+      "minCount": 3,
+      "maxCount": 6
+    }
+  ]
+}

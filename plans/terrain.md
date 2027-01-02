@@ -94,6 +94,25 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 
 Crab, lobster, mackerel, sea bass and tuna can be eaten, and fishers sell them. With the [Farming and Cooking mod](farming-and-cooking.md) they also become crab soup, lobster dinner and tuna steak.
 
+### Wild animals
+
+15 models from the branch `animal-models`, given a life here. They share Minecraft's own limit for animals.
+
+| Animal | Where | What's special |
+| --- | --- | --- |
+| Stags and does | Forests, taigas, meadows and the Riverlands | Small herds that run unless you sneak. Fawns grow up to be either. They give venison and hide. |
+| Wild boar | Forests and swamps | Leaves you alone, and fights back when it's hit. Pork and pig hide. |
+| Squirrel, hedgehog | Forests, and hedgehogs in open land too | Hedgehogs aren't afraid of anyone |
+| Badger, raccoon | Forests | Mostly out at night. Fur. |
+| Beaver, otter | Riverlands, rivers, swamps and taigas | Good swimmers. Fur. |
+| Owl | Forests and taigas | Sits still in the daytime |
+| Crow | Open land and forests | Flocks |
+| Raven | Mountains and taigas | Alone or in pairs |
+| Seagull | Beaches and harbours | Flocks that let you come quite close |
+| Crane | Riverlands and swamps | Long legs, slow wings |
+
+Birds take off when someone who isn't sneaking comes close, and land somewhere else. There are no sounds of their own yet, so they borrow Minecraft's.
+
 ### Ore
 
 Everything can be found underground. The ground itself is the poorest, and both the mountains and the Deeps are worth a trip. This is on top of what Minecraft and the Blacksmithing mod place.

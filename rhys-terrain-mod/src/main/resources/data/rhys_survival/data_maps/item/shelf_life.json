@@ -9,6 +9,8 @@
     "rhys_terrain:cooked_lobster": 5.0,
     "rhys_terrain:cooked_mackerel": 5.0,
     "rhys_terrain:cooked_sea_bass": 5.0,
-    "rhys_terrain:cooked_tuna": 5.0
+    "rhys_terrain:cooked_tuna": 5.0,
+    "rhys_terrain:venison": 3.0,
+    "rhys_terrain:cooked_venison": 6.0
   }
 }

@@ -829,7 +829,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-terrain-mod
 
-**0 of 76** placeholder textures replaced.
+**0 of 94** placeholder textures replaced.
 
 - [ ] `block/fallen_maple_leaves.png`
 - [ ] `block/giant_clam.png`
@@ -876,6 +876,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `entity/sea/butterflyfish.png`
 - [ ] `entity/sea/clownfish.png`
 - [ ] `entity/sea/crab.png`
+- [ ] `entity/sea/dark_stingray.png`
 - [ ] `entity/sea/emperor_angelfish.png`
 - [ ] `entity/sea/lanternfish.png`
 - [ ] `entity/sea/lemon_shark.png`
@@ -894,17 +895,34 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `entity/sea/seahorse.png`
 - [ ] `entity/sea/stingray.png`
 - [ ] `entity/sea/tuna.png`
+- [ ] `entity/wild/badger.png`
+- [ ] `entity/wild/beaver.png`
+- [ ] `entity/wild/crane.png`
+- [ ] `entity/wild/crow.png`
+- [ ] `entity/wild/doe.png`
+- [ ] `entity/wild/fawn.png`
+- [ ] `entity/wild/hedgehog.png`
+- [ ] `entity/wild/otter.png`
+- [ ] `entity/wild/owl.png`
+- [ ] `entity/wild/raccoon.png`
+- [ ] `entity/wild/raven.png`
+- [ ] `entity/wild/seagull.png`
+- [ ] `entity/wild/squirrel.png`
+- [ ] `entity/wild/stag.png`
+- [ ] `entity/wild/wild_boar.png`
 - [ ] `item/cooked_crab.png`
 - [ ] `item/cooked_lobster.png`
 - [ ] `item/cooked_mackerel.png`
 - [ ] `item/cooked_sea_bass.png`
 - [ ] `item/cooked_tuna.png`
+- [ ] `item/cooked_venison.png`
 - [ ] `item/crab.png`
 - [ ] `item/lobster.png`
 - [ ] `item/mackerel.png`
 - [ ] `item/maple_door.png`
 - [ ] `item/sea_bass.png`
 - [ ] `item/tuna.png`
+- [ ] `item/venison.png`
 - [ ] `item/willow_door.png`
 - [ ] `item/yew_door.png`
 

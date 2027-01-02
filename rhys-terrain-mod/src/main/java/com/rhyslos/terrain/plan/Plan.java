@@ -254,6 +254,42 @@ public final class Plan {
         return near.length == 0 ? 99 : halls.out(near, x, y, z);
     }
 
+    /**
+     * A hall where the dwarves have built, for whoever puts up their buildings.
+     *
+     * @param longest half of how long it is
+     * @param wide    half of how wide it is
+     * @param alongX  whether it's longest from west to east
+     * @param city    or only a ruin
+     */
+    public record Dwarven(int x, int floor, int z, int longest, int wide, boolean alongX, boolean city) {
+    }
+
+    /** The dwarven halls that come near this place. */
+    public List<Dwarven> dwarves(int x, int z) {
+        List<Dwarven> found = new ArrayList<>();
+        for (Halls.Hall hall : halls.near(tile(x, z))) {
+            if (hall.dwarves() != Halls.Dwarves.NOTHING) {
+                found.add(new Dwarven((int) Math.floor(hall.x()), (int) hall.floor(), (int) Math.floor(hall.z()), (int) hall.longest(), (int) hall.wide(), Math.abs(hall.turnX()) > 0.5, hall.dwarves() == Halls.Dwarves.CITY));
+            }
+        }
+        return found;
+    }
+
+    /** The nearest dwarven city within this many squares, as x, y and z, or null. */
+    public int[] nearestCity(int x, int z, int far) {
+        int[] best = null;
+        for (int dx = -far; dx <= far; dx++) {
+            for (int dz = -far; dz <= far; dz++) {
+                int[] found = halls.dwarvesIn(x + dx * Halls.APART, z + dz * Halls.APART, Halls.Dwarves.CITY);
+                if (found != null && (best == null || Math.hypot(found[0] - x, found[2] - z) < Math.hypot(best[0] - x, best[2] - z))) {
+                    best = found;
+                }
+            }
+        }
+        return best;
+    }
+
     /** How much of a collapsed cave there is here: how far inside its edge this is, or below zero outside it. */
     public double collapsed(int x, int z) {
         Entrance entrance = entranceNear(x, z, DIP);

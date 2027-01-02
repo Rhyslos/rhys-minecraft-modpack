@@ -21,8 +21,9 @@ final class Halls {
      * @param goX     which way the passage goes
      * @param far     how long the passage is
      * @param climb   how much the passage rises for each block
+     * @param dwarves what the dwarves built here, long ago
      */
-    record Hall(double x, double z, double floor, double tall, double longest, double wide, double turnX, double turnZ, double goX, double goZ, double far, double climb) {
+    record Hall(double x, double z, double floor, double tall, double longest, double wide, double turnX, double turnZ, double goX, double goZ, double far, double climb, Dwarves dwarves) {
         private double reach() {
             return Math.max(longest * 1.3, far + 8);
         }
@@ -37,9 +38,14 @@ final class Halls {
         }
     }
 
+    /** What's left of the dwarves in a hall. */
+    enum Dwarves {
+        NOTHING, RUIN, CITY
+    }
+
     static final Hall[] NONE = {};
     /** At most one in every square this wide. */
-    private static final int APART = 420;
+    static final int APART = 420;
     private static final int REACH = 230;
     private final Noise noise;
     private final Land land;
@@ -74,8 +80,21 @@ final class Halls {
             double go = noise.random(row + 6, cellZ) * Math.PI * 2;
             double floor = -122 + 14 * noise.random(row + 7, cellZ);
             double longest = 42 + 42 * noise.random(row + 8, cellZ);
+            double wide = 27 + 22 * noise.random(row + 9, cellZ);
+            double luck = noise.random(row + 10, cellZ);
+            Dwarves dwarves = luck < 0.16 ? Dwarves.CITY : luck < 0.42 ? Dwarves.RUIN : Dwarves.NOTHING;
+            if (dwarves != Dwarves.NOTHING) {
+                // They built straight, above the lava, and chose the largest halls for their cities.
+                turn = turn < Math.PI / 2 ? 0 : Math.PI / 2;
+                floor = Math.max(floor, -115);
+                if (dwarves == Dwarves.CITY) {
+                    longest = Math.max(longest, 78);
+                    wide = Math.max(wide, 44);
+                    tall = Math.max(tall, 33);
+                }
+            }
             // The passage goes up to where Minecraft's own caves are.
-            return new Hall[]{new Hall(x, z, floor, tall, longest, 27 + 22 * noise.random(row + 9, cellZ), Math.cos(turn), Math.sin(turn), Math.cos(go), Math.sin(go), (-46 - floor) / 0.5, 0.5)};
+            return new Hall[]{new Hall(x, z, Math.rint(floor), tall, longest, wide, Math.rint(Math.cos(turn) * 1e6) / 1e6, Math.rint(Math.sin(turn) * 1e6) / 1e6, Math.cos(go), Math.sin(go), (-46 - floor) / 0.5, 0.5, dwarves)};
         });
     }
 
@@ -108,7 +127,7 @@ final class Halls {
                     far += 4;
                 }
                 double lie = noise.random(middle[0] + i * 11 + 5, middle[1]) * Math.PI;
-                found.add(new Hall(hallX, hallZ, floor, tall, longest, longest * 0.66, Math.cos(lie), Math.sin(lie), Math.cos(turn), Math.sin(turn), Math.min(222, far + 4), 0));
+                found.add(new Hall(hallX, hallZ, floor, tall, longest, longest * 0.66, Math.cos(lie), Math.sin(lie), Math.cos(turn), Math.sin(turn), Math.min(222, far + 4), 0, Dwarves.NOTHING));
             }
             return found.toArray(NONE);
         });
@@ -116,6 +135,12 @@ final class Halls {
 
     private double height(double x, double z) {
         return land.height(land.place(x, z), x, z);
+    }
+
+    /** The middle of the hall in the square this is in, if the dwarves built there. */
+    int[] dwarvesIn(int x, int z, Dwarves wanted) {
+        Hall[] found = deepIn(Math.floorDiv(x, APART), Math.floorDiv(z, APART));
+        return found.length == 0 || found[0].dwarves != wanted ? null : new int[]{(int) found[0].x, (int) found[0].floor, (int) found[0].z};
     }
 
     /** Every hall that comes into this tile. */
@@ -170,10 +195,12 @@ final class Halls {
             return 99;
         }
         // The floor is nearly level in the middle, and rises towards the walls.
-        double floor = hall.floor + 2.6 * noise.at(x / 21.0 + 50, z / 21.0) + 7 * ease(0.62, 1, out);
+        boolean built = hall.dwarves != Dwarves.NOTHING;
+        double floor = hall.floor + (built ? 0.6 : 2.6) * noise.at(x / 21.0 + 50, z / 21.0) + 7 * ease(built ? 0.8 : 0.62, 1, out);
         double roof = hall.floor + hall.tall * Math.sqrt(Math.max(0, 1 - out * out * out)) + 3.4 * noise.at(x / 13.0, z / 13.0 + 50);
         double from = Math.max(floor - y, y - roof);
-        return from > 3 ? from : Math.max(from, -pillar(hall, x, y, z, out));
+        // Where the dwarves have been, all the pillars are their own.
+        return from > 3 || built ? from : Math.max(from, -pillar(hall, x, y, z, out));
     }
 
     /** Blocks between two pillars. */

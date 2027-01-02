@@ -9,6 +9,7 @@ import com.rhyslos.terrain.sea.ModSea;
 import com.rhyslos.terrain.trees.MapleFeature;
 import com.rhyslos.terrain.trees.WillowFeature;
 import com.rhyslos.terrain.trees.YewFeature;
+import com.rhyslos.terrain.world.DwarvenFeature;
 import com.rhyslos.terrain.world.FoundationFeature;
 import com.rhyslos.terrain.world.LowlandsFeature;
 import com.rhyslos.terrain.world.MountainBiomes;
@@ -66,6 +67,7 @@ public class Terrain {
         FEATURES.register("riverlands", RiverlandsFeature::new);
         FEATURES.register("reef", ReefFeature::new);
         FEATURES.register("sea", SeaFeature::new);
+        FEATURES.register("dwarves", DwarvenFeature::new);
         FEATURES.register("rock", RockFeature::new);
         FEATURES.register("ores", OreFeature::new);
         FEATURES.register("foundation", FoundationFeature::new);

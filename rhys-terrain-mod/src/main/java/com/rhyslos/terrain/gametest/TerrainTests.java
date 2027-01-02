@@ -216,6 +216,24 @@ public final class TerrainTests {
         helper.succeed();
     }
 
+    /** There are dwarven cities to find, they're large enough, and none of them is under the lava. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void dwarvenCitiesExist(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            int[] middle = plan.nearestCity(0, 0, 10);
+            helper.assertTrue(middle != null, "No dwarven city in " + seed);
+            Plan.Dwarven hall = plan.dwarves(middle[0], middle[2]).stream().filter(Plan.Dwarven::city).findFirst().orElse(null);
+            helper.assertTrue(hall != null && hall.longest() >= 78 && hall.wide() >= 44 && hall.floor() >= -115, "A dwarven city in " + seed + " is wrong: " + hall);
+            for (int along = -50; along <= 50; along += 5) {
+                int x = hall.x() + (hall.alongX() ? along : 0);
+                int z = hall.z() + (hall.alongX() ? 0 : along);
+                helper.assertTrue(plan.hall(plan.tile(x, z), x, hall.floor() + 5, z) < 0, "The street in a dwarven city in " + seed + " goes into the rock");
+            }
+        }
+        helper.succeed();
+    }
+
     /** Every trench is deep and wide enough, and lies where the sea around it is the right depth. */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void trenchesAreDeep(GameTestHelper helper) {

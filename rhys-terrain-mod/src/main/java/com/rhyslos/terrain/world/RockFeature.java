@@ -76,8 +76,28 @@ public class RockFeature extends Feature<NoneFeatureConfiguration> {
         return (kind < 3 ? Blocks.ANDESITE : kind < 5 ? Blocks.TUFF : kind == 5 ? Blocks.COBBLESTONE : Blocks.STONE).defaultBlockState();
     }
 
+    /** The roof of the cave lies in pieces on the slope and at the bottom. */
+    private static boolean rubble(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int top, int z, double inside) {
+        long luck = Math.floorMod(Mth.getSeed(x, 17, z) >> 16, 100L);
+        // Lumps of several blocks, and not one block here and one there.
+        long lump = Math.floorMod(Mth.getSeed(x >> 1, 18, z >> 1) >> 16, 100L);
+        if (luck > 22 + inside * 7 || !level.getBlockState(pos.set(x, top, z)).is(BlockTags.DIRT) && !level.getBlockState(pos).is(BlockTags.BASE_STONE_OVERWORLD)) {
+            return false;
+        }
+        level.setBlock(pos, (luck < 20 ? Blocks.GRAVEL : luck < 32 ? Blocks.COARSE_DIRT : luck < 55 ? Blocks.STONE : luck < 72 ? Blocks.COBBLESTONE : luck < 86 ? Blocks.MOSSY_COBBLESTONE : Blocks.ANDESITE).defaultBlockState(), Block.UPDATE_CLIENTS);
+        int high = inside > 5 && lump < 9 ? 1 + (int) (luck % 2) : 0;
+        for (int y = top + 1; y <= top + high && level.getBlockState(pos.set(x, y, z)).canBeReplaced(); y++) {
+            level.setBlock(pos, (lump < 4 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return true;
+    }
+
     /** Stones that have come loose lie at the bottom of a wall, and now and then there's a large one. */
     private static boolean loose(WorldGenLevel level, Plan plan, BlockPos.MutableBlockPos pos, int x, int top, int z) {
+        double fallen = plan.collapsed(x, z);
+        if (fallen > 0) {
+            return rubble(level, pos, x, top, z, fallen);
+        }
         double hole = plan.entranceAt(x, z);
         if (hole < 13) {
             // Crumbled stones around the way down into a cave, and more the closer you come.

@@ -31,6 +31,8 @@ public final class Tile {
     final byte[] whole = new byte[SIZE * SIZE];
     /** The ways down into caves that come near here. Only worked out when someone asks. */
     volatile Plan.Entrance[] entrances;
+    /** The same for the great halls. */
+    volatile Halls.Hall[] halls;
 
     Tile(int startX, int startZ) {
         this.startX = startX;

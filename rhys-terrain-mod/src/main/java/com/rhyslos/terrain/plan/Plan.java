@@ -22,6 +22,7 @@ public final class Plan {
     private final Land land;
     private final Rivers rivers;
     private final Noise edge;
+    private final Halls halls;
     private final ConcurrentHashMap<Long, Tile> finished = new ConcurrentHashMap<>();
     private volatile Ways ways;
     private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
@@ -40,6 +41,7 @@ public final class Plan {
         land = new Land(seed, shape);
         rivers = new Rivers(seed, shape, land);
         edge = new Noise(seed, 30);
+        halls = new Halls(seed, land);
     }
 
     public Shape shape() {
@@ -67,6 +69,7 @@ public final class Plan {
                 rivers.forget();
                 sites.clear();
                 entrances.clear();
+                halls.forget();
             }
             tiles.put(key, tile);
         }
@@ -111,14 +114,25 @@ public final class Plan {
 
     // Caves
 
-    /** A way into the ground that you can walk down. The ground dips a little towards it. */
-    record Entrance(double x, double z, double top, double turnX, double turnZ, double wide) {
+    /**
+     * A way into the ground that you can walk down. The ground dips a little towards it.
+     *
+     * @param collapsed how wide the hole is where the roof of a cave has fallen in, or zero where it hasn't
+     */
+    record Entrance(double x, double z, double top, double turnX, double turnZ, double wide, double collapsed) {
+        /** How far down from the land around it the ground goes. */
+        double deep() {
+            return collapsed > 0 ? 7 + collapsed * 0.5 : 4.5;
+        }
     }
 
-    private static final Entrance NO_ENTRANCE = new Entrance(0, 0, 0, 0, 0, 0);
+    private static final Entrance NO_ENTRANCE = new Entrance(0, 0, 0, 0, 0, 0, 0);
     /** At most one in every square this wide. */
     private static final int ENTRANCES = 270;
     private static final int TUNNEL = 46;
+    private static final double COLLAPSED = 0.4;
+    /** How far out the ground can follow an entrance down. */
+    private static final int DIP = 36;
     /** Where the land is gentle, this much of the ground is kept whole above the caves. */
     private static final int ROOF = 12;
     private final ConcurrentHashMap<Long, Entrance> entrances = new ConcurrentHashMap<>();
@@ -144,7 +158,13 @@ public final class Plan {
                 }
             }
             double turn = edge.random(cellX * 7 + 3, cellZ + 900) * Math.PI * 2;
-            return new Entrance(x, z, top, Math.cos(turn), Math.sin(turn), 2.4 + 1.3 * edge.random(cellX * 7 + 4, cellZ + 900));
+            // About one in every 1000 by 1000 blocks is a cave whose roof has fallen in.
+            double collapsed = edge.random(cellX * 7 + 5, cellZ + 900) < COLLAPSED ? 12 + 8 * edge.random(cellX * 7 + 6, cellZ + 900) : 0;
+            for (int side = 0; side < 8 && collapsed > 0; side++) {
+                // On a hillside one of the walls would be far too high.
+                collapsed = Math.abs(groundQuick(x + (int) (26 * Math.cos(side * Math.PI / 4)), z + (int) (26 * Math.sin(side * Math.PI / 4))) - top) > 6 ? 0 : collapsed;
+            }
+            return new Entrance(x, z, top, Math.cos(turn), Math.sin(turn), collapsed > 0 ? 4.6 : 2.4 + 1.3 * edge.random(cellX * 7 + 4, cellZ + 900), collapsed);
         });
     }
 
@@ -171,12 +191,18 @@ public final class Plan {
 
     /** The ground dips towards an entrance, with an uneven edge. */
     private double dip(double height, int x, int z) {
-        Entrance entrance = entranceNear(x, z, 24);
+        Entrance entrance = entranceNear(x, z, DIP);
         if (entrance == null) {
             return height;
         }
         double out = Math.hypot(x - entrance.x, z - entrance.z) + edge.at(x / 6.0, z / 6.0) * 2.5;
-        return height - 4.5 * (1 - ease(3, 17, out));
+        if (entrance.collapsed > 0) {
+            // Steep on the far side, and a slope of loose stones that you can walk down where the cave goes in.
+            double ahead = ((x - entrance.x) * entrance.turnX + (z - entrance.z) * entrance.turnZ) / Math.max(1, Math.hypot(x - entrance.x, z - entrance.z));
+            double soft = entrance.collapsed * (0.45 + 0.35 * ease(-0.2, 0.9, ahead));
+            return height - entrance.deep() * (1 - ease(entrance.collapsed - soft, entrance.collapsed + 3, out + edge.at(x / 13.0, z / 13.0 + 40) * 3));
+        }
+        return height - entrance.deep() * (1 - ease(3, 17, out));
     }
 
     /** The ways down whose tunnels come into this tile. */
@@ -203,12 +229,13 @@ public final class Plan {
     public double tunnel(Tile tile, int x, int y, int z) {
         double nearest = 99;
         for (Entrance entrance : entrances(tile)) {
-            if (y > entrance.top + 3 || y < entrance.top - 44 || Math.abs(x - entrance.x) > TUNNEL + 12 || Math.abs(z - entrance.z) > TUNNEL + 12) {
+            double start = entrance.top + 1.5 - entrance.deep();
+            if (y > start + 6 || y < start - 41 || Math.abs(x - entrance.x) > TUNNEL + 12 || Math.abs(z - entrance.z) > TUNNEL + 12) {
                 continue;
             }
             // It starts just below the bottom of the dip, and goes down about as steep as stairs.
-            double along = clamp(((x - entrance.x) * entrance.turnX + (z - entrance.z) * entrance.turnZ + (entrance.top - 3 - y) * 0.7) / 1.49, -2, TUNNEL);
-            double dy = (y - (entrance.top - 3 - along * 0.7)) * 0.95;
+            double along = clamp(((x - entrance.x) * entrance.turnX + (z - entrance.z) * entrance.turnZ + (start - y) * 0.7) / 1.49, -2, TUNNEL);
+            double dy = (y - (start - along * 0.7)) * 0.95;
             if (Math.abs(dy) > 12) {
                 continue;
             }
@@ -219,6 +246,18 @@ public final class Plan {
             nearest = Math.min(nearest, out > 8 ? out : out - edge.at(x / 7.0 + y / 9.0, z / 7.0) * 0.8);
         }
         return nearest;
+    }
+
+    /** How far outside the nearest great hall this is, in about blocks. Below zero is in it. */
+    public double hall(Tile tile, int x, int y, int z) {
+        Halls.Hall[] near = halls.near(tile);
+        return near.length == 0 ? 99 : halls.out(near, x, y, z);
+    }
+
+    /** How much of a collapsed cave there is here: how far inside its edge this is, or below zero outside it. */
+    public double collapsed(int x, int z) {
+        Entrance entrance = entranceNear(x, z, DIP);
+        return entrance == null || entrance.collapsed == 0 ? -99 : entrance.collapsed + 4 - Math.hypot(entrance.x - x, entrance.z - z);
     }
 
     /**
@@ -249,12 +288,9 @@ public final class Plan {
             return 10;
         }
         double height = height(x, z);
-        // A hillside can have as many openings as it wants.
-        if (height - Math.max(lowest(x, z), Shape.SEA) > 13) {
-            return 0;
-        }
-        // Here and there Minecraft can make its own, where it's high enough for them to be dry.
-        return height < Shape.SEA + 9 || edge.at(x / 120.0 + 70, z / 120.0) < 0.42 ? ROOF : 0;
+        // A hillside keeps its roof too. Only in a real wall can a cave come out, through the side, and only here and there.
+        double wall = Math.max(Math.abs(height(x + 2, z) - height(x - 2, z)), Math.abs(height(x, z + 2) - height(x, z - 2)));
+        return wall > 9 && height - Math.max(lowest(x, z), Shape.SEA) > 13 && edge.at(x / 55.0 + 70, z / 55.0) > 0.12 ? 3 : ROOF;
     }
 
     /** For Minecraft's own guesses about underground water. Rivers don't count, or every cave near one would be flooded. */
@@ -290,6 +326,11 @@ public final class Plan {
     /** The middle of the mega mountain in the same large square as this, as x and z, or null if it has none. */
     public int[] megaMountain(int x, int z) {
         return land.megaIn(x, z);
+    }
+
+    /** How much this is a part of a mega mountain, from 0 outside it to 1. */
+    public double mega(int x, int z) {
+        return land.place(x, z).mega;
     }
 
     /** Whether this is so high up on a mega mountain that there's always snow, whatever the weather is further down. */
@@ -728,7 +769,7 @@ public final class Plan {
         List<Site> sites = sitesNear(startX, startZ);
         Land.Windings windings = new Land.Windings(startX, startZ);
         // Most tiles have no way down into a cave, and then nobody has to look for one in every column.
-        boolean dips = Arrays.stream(entrances(tile)).anyMatch(entrance -> entrance.x > startX - 24 && entrance.x < startX + Tile.SIZE + 24 && entrance.z > startZ - 24 && entrance.z < startZ + Tile.SIZE + 24);
+        boolean dips = Arrays.stream(entrances(tile)).anyMatch(entrance -> entrance.x > startX - DIP && entrance.x < startX + Tile.SIZE + DIP && entrance.z > startZ - DIP && entrance.z < startZ + Tile.SIZE + DIP);
         for (int dz = 0; dz < Tile.SIZE; dz++) {
             for (int dx = 0; dx < Tile.SIZE; dx++) {
                 int x = startX + dx;

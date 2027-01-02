@@ -22,6 +22,8 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
         LOWEST("lowest", -4, 4),
         /** Below zero in the tunnels that lead down to the caves. */
         TUNNEL("tunnel", -3, 4),
+        /** The same in the great halls of the Deeps and the mega mountains. */
+        HALL("hall", -3, 4),
         /** One where no cave may open. See Plan.holds. */
         GUARD("guard", -1, 1),
         /** Zero at the surface, and more the further down. Cave biomes need this. */
@@ -51,6 +53,8 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
     /** Exactly this, and nothing else in the game, means open sky. See AquiferMixin. */
     public static final double SKY = -4;
     private static final int HIGH = 14;
+    /** Everything below this is the Deeps. */
+    private static final int DEEPS = -68;
 
     /** The land with roads, or without them while they're still being planned. */
     private static Tile land(Plan plan, int x, int z) {
@@ -77,6 +81,11 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
                 double out = plan.tunnel(tile, x, at.blockY(), z);
                 yield out > 6 || tile.road(x, z) < 7 ? 4 : Math.max(out / 3, -3);
             }
+            case HALL -> {
+                Tile tile = land(plan, x, z);
+                double out = plan.hall(tile, x, at.blockY(), z);
+                yield out > 9 || at.blockY() > 0 && tile.road(x, z) < 7 ? 4 : Math.max(out / 3, -3);
+            }
             // A road can be cut a little further down.
             case LOWEST -> Mth.clamp((plan.lowestForWater(x, z) - at.blockY()) / 12, -4, 4);
             case GUARD -> {
@@ -84,7 +93,11 @@ public record PlanFunction(Ask ask) implements DensityFunction.SimpleFunction {
                 double under = tile.height(x, z) + 0.5 - at.blockY();
                 yield under > 0 && under < 15 && under < plan.whole(tile, x, z) ? 1 : -1;
             }
-            case DEPTH -> (plan.height(x, z) - at.blockY()) / 128;
+            // In the Deeps it stays as it is right under the surface, or all of it would be one deep dark.
+            case DEPTH -> {
+                double deep = (plan.height(x, z) - at.blockY()) / 128;
+                yield at.blockY() < DEEPS ? Math.min(deep, 0.98) : deep;
+            }
             case CONTINENTS -> world.climate().continents(x, z);
             case EROSION -> world.climate().erosion(x, z);
             case RIDGES -> world.climate().ridges(x, z);

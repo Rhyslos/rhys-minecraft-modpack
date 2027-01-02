@@ -33,7 +33,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 
 | Part | How it is |
 | --- | --- |
-| World height | Open up to 560, instead of 320 |
+| World height | Open up to 560, instead of 320, and down to -128, instead of -64 |
 | Open land | About half of the land is flat or gentle. Around a quarter is steep. |
 | Ordinary mountains | Most end at a height between 130 and 190 |
 | Tall ranges | Rare, with tops at 210 to 250, and wider than the ordinary ones |
@@ -62,14 +62,28 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | River banks | Level with the water in most places, so you can walk right out |
 | Springs | None out in the open, since they'd run down the hillside and end in the grass. Down in the caves they're as always. |
 | Lava pools | One in ten of those Minecraft would have made in the open |
-| Caves | Minecraft's own, and mostly dry. The ground is kept whole where the land is gentle, and there are no openings by water, roads or houses. About every 480 blocks a tunnel leads down from a dip with crumbled stones around it. Hillsides can have as many openings as they want. |
+| Caves | Minecraft's own, and mostly dry. The ground is kept whole above them, on hillsides too, and there are no openings by water, roads or houses. About every 480 blocks a tunnel leads down from a dip with crumbled stones around it. Here and there a cave comes out through the side of a real cliff. |
+| Collapsed caves | Every 1,000 blocks or so the roof of a cave has fallen in. It's a wide hole with broken stones, and a slope you can walk down. |
+| The Deeps | From -64 to -128. Few but huge halls, mostly 20 to 35 tall and now and then over 40, with pillars, and lava at the lowest places. Each has a passage up to the ordinary caves. No water, and no deep dark. |
+| Mega mountain caverns | Up to six inside each, with a way out through the mountainside |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
 | Villages by the water | Some villages look for a calm coast or a large lake, so there's room for a harbour. The coast isn't changed for it. See the [Villagers plan](villagers.md). |
 
-- **Silver ore isn't placed yet.** The blocks `rhys_blacksmithing:silver_ore` and `deepslate_silver_ore` are finished, and the world generation decides where they go. The idea was between height -45 and 20, a bit rarer than iron, in veins of about 5. The other ores are still placed by the Blacksmithing mod.
+
+### Ore
+
+Everything can be found underground. The ground itself is the poorest, and both the mountains and the Deeps are worth a trip. This is on top of what Minecraft and the Blacksmithing mod place.
+
+| Where | What |
+| --- | --- |
+| Ordinary ground | As in Minecraft, with tin and Rhycorium. Silver from -45 to 20, a bit rarer than iron. |
+| The Deeps | Mithril and sinanite, which are nowhere else. Most of the diamonds and redstone, and more iron, gold, silver, copper and lapis. |
+| Mountains | More coal, iron, silver and copper, some gold, and a little redstone and lapis. Always at least 25 blocks inside, and more the taller the mountain is. |
+| The heart of a mega mountain | Even more of it, with gold, emeralds, a few diamonds and amethyst |
+
 - **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
-- **Commands** for operators: `/terrain peak` and `/terrain waterfall` find good places nearby.
+- **Commands** for operators: `/terrain peak`, `waterfall`, `harbour` and `mega` find good places nearby.
 - **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.
 
 ## Speed

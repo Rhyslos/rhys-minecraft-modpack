@@ -45,11 +45,14 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        if (!VillagersConfig.ROADS.get() || !VillageMap.isOverworld(level.getLevel())) {
+        if (!VillageMap.isOverworld(level.getLevel())) {
             return false;
         }
         ChunkPos chunk = new ChunkPos(context.origin());
-        boolean placed = false;
+        boolean placed = harbours(level, chunk);
+        if (!VillagersConfig.ROADS.get()) {
+            return placed;
+        }
         // Main roads first, so a smaller one never covers them.
         List<VillageMap.Road> near = VillageMap.of(level.getLevel()).roadsNear(chunk).stream().filter(road -> road.isBuilt()
                 && road.maxX() >= chunk.getMinBlockX() - 4 && road.minX() <= chunk.getMaxBlockX() + 4 && road.maxZ() >= chunk.getMinBlockZ() - 4 && road.minZ() <= chunk.getMaxBlockZ() + 4)
@@ -70,6 +73,35 @@ public class RoadFeature extends Feature<NoneFeatureConfiguration> {
                 signpost(level, chunk, road, road.fork(), road.fork() - 6, road.to(), road.from());
             }
             lamps(level, chunk, road);
+        }
+        return placed;
+    }
+
+    /** The harbours, and a street down to each of them from the middle of the village, where the roads come in. */
+    private static boolean harbours(WorldGenLevel level, ChunkPos chunk) {
+        VillageMap map = VillageMap.of(level.getLevel());
+        boolean placed = map.buildHarbours(level, chunk);
+        for (VillageMap.Spot spot : map.harboursNear(chunk)) {
+            Shore shore = map.harbour(spot);
+            BlockPos from = spot.center();
+            int toX = shore.worldX(0, 1);
+            int toZ = shore.worldZ(0, 1);
+            double length = Math.hypot(toX - from.getX(), toZ - from.getZ());
+            double dx = (toX - from.getX()) / length;
+            double dz = (toZ - from.getZ()) / length;
+            for (int i = 10; i <= length; i++) {
+                // It bends a little on the way, and ends straight in front of the pier.
+                double bend = 5 * Math.sin(i / length * Math.PI * 2) * Math.min(1, (length - i) / 12);
+                int x = (int) Math.round(from.getX() + dx * i - dz * bend);
+                int z = (int) Math.round(from.getZ() + dz * i + dx * bend);
+                for (int sideX = -1; sideX <= 1; sideX++) {
+                    for (int sideZ = -1; sideZ <= 1; sideZ++) {
+                        if (x + sideX >= chunk.getMinBlockX() && x + sideX <= chunk.getMaxBlockX() && z + sideZ >= chunk.getMinBlockZ() && z + sideZ <= chunk.getMaxBlockZ()) {
+                            placed |= paint(level, x + sideX, z + sideZ, Math.floorMod(Mth.getSeed(x + sideX, 0, z + sideZ) >> 18, 100L));
+                        }
+                    }
+                }
+            }
         }
         return placed;
     }

@@ -36,7 +36,8 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | World height | Open up to 560, instead of 320 |
 | Open land | About half of the land is flat or gentle. Around a quarter is steep. |
 | Ordinary mountains | Most end at a height between 130 and 190 |
-| Mega mountains | Rare, with tops at 210 to 250 |
+| Tall ranges | Rare, with tops at 210 to 250, and wider than the ordinary ones |
+| Mega mountains | Very rare: at most one in every 10,000 by 10,000 blocks. One wide mountain with the top at 290 to 330, about 1,300 blocks across at the foot and 500 at height 200, and always with snow on top. Large rivers bend around it. Trees grow further up than on other mountains. |
 | Kinds of mountains | Some are pointed, and some have a wide open top. Shelves and high valleys with level ground turn up here and there, from 50 to 200 blocks across. |
 | Mountain walls | Ledges and cracks, layers of stone, andesite and tuff, and loose stones at the bottom |
 | Lakes | Out in the open land, with bays and now and then an island. Sand along parts of the shore. |
@@ -64,6 +65,7 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Caves | Minecraft's own, and mostly dry. The ground is kept whole where the land is gentle, and there are no openings by water, roads or houses. About every 480 blocks a tunnel leads down from a dip with crumbled stones around it. Hillsides can have as many openings as they want. |
 | Ledges | 9 blocks wide where a road crosses a steep mountainside. The road takes 3. |
 | Village houses | Stand on stone when the ground slopes away under them |
+| Villages by the water | Some villages look for a calm coast or a large lake, so there's room for a harbour. The coast isn't changed for it. See the [Villagers plan](villagers.md). |
 
 - **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
 - **Commands** for operators: `/terrain peak` and `/terrain waterfall` find good places nearby.
@@ -93,11 +95,10 @@ Other mods that change the shape of the land, like Terralith and Tectonic, don't
 
 - **Yew by the church:** an old one in some villages. People could mind if you cut it down.
 - **Maple syrup:** tap the maples, and use it with the Farming and Cooking mod.
-- **Harbour villages:** along calm beaches, with docks and houses on stilts. Next up.
 - **Keeps:** ruins or a stronghold on a mountain shoulder, with a ledge road up to it. Needs at least one building.
 - **Villages in terraces:** built up a hillside on purpose, instead of on the gentlest ground.
 
 ## Open questions
 
 - Is half of the land the right amount of open land?
-- Are 78, 128 and 45 the right numbers for mountains, mega mountains and the treeline? They're counted from the land around.
+- Are 78, 128 and 45 the right numbers for mountains, tall ranges and the treeline? They're counted from the land around.

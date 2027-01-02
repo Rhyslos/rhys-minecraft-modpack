@@ -47,6 +47,11 @@ public final class Landscape {
     public interface Roads {
         List<Way> near(int minX, int minZ, int maxX, int maxZ);
 
+        /** The harbour of the village closest to here, if it has one: where its shore is, and which way the water is as 1, 0 or -1. Otherwise null. */
+        default int[] harbour(int x, int z) {
+            return null;
+        }
+
         /** False until the world has started. Land asked about before that isn't kept. */
         boolean isReady();
     }

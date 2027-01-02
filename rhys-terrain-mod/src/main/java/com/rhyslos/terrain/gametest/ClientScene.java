@@ -45,9 +45,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down", "91-harbour", "92-harbour-deck", "93-harbour-corals", "94-mega-mountain", "95-mega-top"};
     /** Places that other pictures show well enough. Every one takes half a minute. */
-    private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22);
+    private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22, 23, 24, 25);
     private static final List<int[]> FORESTS = new ArrayList<>();
     private static int step = -1;
     private static int waited;
@@ -78,7 +78,7 @@ public final class ClientScene {
             next();
         } else if (step == NAMES.length) {
             minecraft.stop();
-        } else if (waited >= 1700 || waited > 120 && waited % 20 == 0 && loaded(minecraft) >= 195 && minecraft.levelRenderer.hasRenderedAllSections()) {
+        } else if (waited >= 1700 || waited > (step == 34 ? 1100 : 120) && waited % 20 == 0 && loaded(minecraft) >= 195 && minecraft.levelRenderer.hasRenderedAllSections()) {
             Scene.server(player -> countHoles(player.serverLevel(), player.chunkPosition()));
             LogUtils.getLogger().info("rhys_terrain: {} after {} ticks with {} chunks", NAMES[step], waited, loaded(minecraft));
             Scene.picture(NAMES[step]);
@@ -103,6 +103,8 @@ public final class ClientScene {
         waited = 0;
         int now = step;
         moving = true;
+        // A mega mountain doesn't fit in the usual distance.
+        Minecraft.getInstance().options.renderDistance().set(now == 34 ? 20 : 10);
         Scene.server(player -> {
             goTo(player, now);
             moving = false;
@@ -142,9 +144,18 @@ public final class ClientScene {
             case 27 -> biome(player.serverLevel(), MountainBiomes.LOWLANDS);
             case 28, 29 -> trench(player, plan);
             case 30 -> wayDown(plan);
+            case 31, 32, 33, 34, 35 -> new int[3];
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
+        if (now >= 31 && now <= 33) {
+            harbour(player, now);
+            return;
+        }
+        if (now == 34 || now == 35) {
+            mega(player, plan, now == 35);
+            return;
+        }
         if (at == null) {
             LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
             return;
@@ -186,6 +197,61 @@ public final class ClientScene {
         }
         double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
         player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
+    }
+
+    private static int[] harbour;
+
+    /** The nearest harbour by the sea: from out on the water, from the quay, and from below. */
+    private static void harbour(ServerPlayer player, int now) {
+        Plan plan = WorldPlan.current().plan();
+        if (Landscape.roads() == null) {
+            return;
+        }
+        double nearest = 1e9;
+        for (int i = -10; i < 10 && now == 31; i++) {
+            for (int j = -10; j < 10; j++) {
+                int[] middle = plan.village(i, j);
+                int[] found = plan.allowsVillage(middle[0], middle[1]) ? Landscape.roads().harbour(middle[0], middle[1]) : null;
+                if (found != null && plan.inland(found[0] + found[2] * 40, found[1] + found[3] * 40) < 0 && Math.hypot(middle[0], middle[1]) < nearest) {
+                    nearest = Math.hypot(middle[0], middle[1]);
+                    harbour = found;
+                }
+            }
+        }
+        if (harbour == null) {
+            LogUtils.getLogger().error("rhys_terrain: no harbour");
+            return;
+        }
+        LogUtils.getLogger().info("rhys_terrain: harbour at {} {}, out is {} {}", harbour[0], harbour[1], harbour[2], harbour[3]);
+        // This many blocks along the shore and out from it, the place it looks at, and how high up.
+        double[] view = now == 31 ? new double[]{-34, 50, 2, 6, 92} : now == 32 ? new double[]{24, 3.5, -8, 8, 67} : new double[]{19, 36, -2, 14, 58};
+        double x = harbour[0] + harbour[2] * view[1] - harbour[3] * view[0];
+        double z = harbour[1] + harbour[3] * view[1] + harbour[2] * view[0];
+        double toX = harbour[0] + harbour[2] * view[3] - harbour[3] * view[2];
+        double toZ = harbour[1] + harbour[3] * view[3] + harbour[2] * view[2];
+        player.teleportTo(player.serverLevel(), x, view[4], z, Set.of(), (float) Math.toDegrees(Math.atan2(-(toX - x), toZ - z)), now == 31 ? 28 : now == 32 ? 8 : 12);
+    }
+
+    /** The nearest mega mountain, from as far away as there's time for, and from the top. */
+    private static void mega(ServerPlayer player, Plan plan, boolean top) {
+        int[] best = null;
+        int apart = Shape.DEFAULT.megaApart();
+        for (int i = -1; i < 1; i++) {
+            for (int j = -1; j < 1; j++) {
+                int[] middle = plan.megaMountain(i * apart + apart / 2, j * apart + apart / 2);
+                best = middle != null && (best == null || Math.hypot(middle[0], middle[1]) < Math.hypot(best[0], best[1])) ? middle : best;
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        int[] peak = highest(plan, best[0], best[1], 300);
+        LogUtils.getLogger().info("rhys_terrain: mega mountain at {} {}, the top is {} {} {}", best[0], best[1], peak[0], peak[1], peak[2]);
+        if (top) {
+            player.teleportTo(player.serverLevel(), peak[0] + 0.5, peak[1] + 6, peak[2] + 0.5, Set.of(), 30, 22);
+        } else {
+            player.teleportTo(player.serverLevel(), peak[0] - 190, peak[1] - 50, peak[2] + 150, Set.of(), (float) Math.toDegrees(Math.atan2(-190, -150)), 8);
+        }
     }
 
     private static int[] highest(Plan plan, int centerX, int centerZ, int around) {

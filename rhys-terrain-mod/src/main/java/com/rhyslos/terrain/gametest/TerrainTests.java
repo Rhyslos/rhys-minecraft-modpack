@@ -490,7 +490,43 @@ public final class TerrainTests {
             }
         }
         LogUtils.getLogger().info("The highest mountain in {} worlds is at {}", SEEDS.length, highest);
-        helper.assertTrue(highest > 215 && highest < 275, "The highest mountain is at " + highest);
+        helper.assertTrue(highest > 215 && highest <= Shape.DEFAULT.highest(), "The highest mountain is at " + highest);
+        helper.succeed();
+    }
+
+    /** Mega mountains are high, never higher than they should be, and wide for their height. And there are few of them. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void megaMountainsAreWide(GameTestHelper helper) {
+        int found = 0;
+        int squares = 0;
+        int apart = Shape.DEFAULT.megaApart();
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int i = -2; i < 2; i++) {
+                for (int j = -2; j < 2; j++) {
+                    squares++;
+                    int[] middle = plan.megaMountain(i * apart + apart / 2, j * apart + apart / 2);
+                    if (middle == null) {
+                        continue;
+                    }
+                    found++;
+                    int top = 0;
+                    int high = 0;
+                    for (int x = -900; x <= 900; x += 20) {
+                        for (int z = -900; z <= 900; z += 20) {
+                            int y = plan.groundQuick(middle[0] + x, middle[1] + z);
+                            top = Math.max(top, y);
+                            high += y > 180 ? 1 : 0;
+                        }
+                    }
+                    double across = Math.sqrt(high * 400 / Math.PI) * 2;
+                    helper.assertTrue(top > 265 && top <= Shape.DEFAULT.highest(), "A mega mountain in " + seed + " is at " + top);
+                    helper.assertTrue(across > 380, "A mega mountain in " + seed + " is only " + across + " blocks across at 180");
+                }
+            }
+        }
+        LogUtils.getLogger().info("{} of {} large squares have a mega mountain", found, squares);
+        helper.assertTrue(found > 0, "There are no mega mountains");
         helper.succeed();
     }
 }

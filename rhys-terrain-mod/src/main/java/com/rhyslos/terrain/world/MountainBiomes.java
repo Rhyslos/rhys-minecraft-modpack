@@ -44,6 +44,8 @@ public final class MountainBiomes extends BiomeSource {
     private final Holder<Biome> mixed;
     private final Holder<Biome> spruce;
     private final Holder<Biome> snowy;
+    /** Snow and bare rock, for the very highest tops. */
+    private final Holder<Biome> top;
     private final Holder<Biome> maple;
     private final Holder<Biome> lowlands;
     private final Holder<Biome> trench;
@@ -53,6 +55,7 @@ public final class MountainBiomes extends BiomeSource {
         this.mixed = mixed;
         this.spruce = spruce;
         this.snowy = snowy;
+        top = base.possibleBiomes().stream().filter(biome -> biome.is(Biomes.JAGGED_PEAKS)).findFirst().orElse(snowy);
         this.maple = maple;
         this.lowlands = lowlands;
         this.trench = trench;
@@ -86,6 +89,7 @@ public final class MountainBiomes extends BiomeSource {
     private static final int SNOWS = 6;
     private static final int SPRUCES = 7;
     private static final int MIXES = 8;
+    private static final int TOPS = 9;
 
     /** Belongs to one world, and starts again when there's another one. */
     private record Known(WorldPlan world, Map<Long, Columns> chunks) {
@@ -132,6 +136,7 @@ public final class MountainBiomes extends BiomeSource {
                 case MAPLES -> maple;
                 case MAPLES_IN_FORESTS -> ordinary.is(BiomeTags.IS_FOREST) ? maple : ordinary;
                 case SNOWS -> snowy;
+                case TOPS -> top;
                 case SPRUCES -> spruce;
                 case MIXES -> mixed;
                 default -> ordinary;
@@ -150,6 +155,9 @@ public final class MountainBiomes extends BiomeSource {
             return TRENCHES;
         }
         int slope = world.climate().slope(blockX, blockZ);
+        if (slope > 1 && world.climate().isSnowCap(blockX, blockZ)) {
+            return TOPS;
+        }
         if (slope < 0 || slope > 2) {
             return ORDINARY;
         }

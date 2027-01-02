@@ -326,14 +326,14 @@ public final class ClientScene {
         }
         List<Job> jobs = List.of(Job.values());
         for (int i = 0; i <= jobs.size(); i++) {
-            RhyVillager villager = village.spawn(level, middle.offset(i % 6 * 2 - 5, 0, i / 6 * 3), false);
+            RhyVillager villager = village.spawn(level, middle.offset(i % 7 * 2 - 6, 0, i / 7 * 3), false);
             villager.setNoAi(true);
             villager.setJob(jobs.get(i % jobs.size()), 2);
             if (i == jobs.size()) {
                 villager.setJob(Job.BLACKSMITH, 3);
                 villager.becomeGrandMaster();
             }
-            villager.moveTo(middle.getX() + i % 6 * 2 - 4.5, middle.getY(), middle.getZ() + i / 6 * 3 + 0.5, 0, 0);
+            villager.moveTo(middle.getX() + i % 7 * 2 - 5.5, middle.getY(), middle.getZ() + i / 7 * 3 + 0.5, 0, 0);
             villager.setYHeadRot(0);
             villager.setYBodyRot(0);
             villager.setNeedsHelp(i == 3);
@@ -368,7 +368,7 @@ public final class ClientScene {
     /** Nobody can use a door that's high up in the air or down in a hole. */
     private static void checkDoors(net.minecraft.server.level.ServerLevel level) {
         for (Kind kind : Kind.values()) {
-            if (village.building(kind) == null || kind == Kind.MARKET || kind == Kind.FIELD) {
+            if (village.building(kind) == null || kind.isByWater() || kind == Kind.MARKET || kind == Kind.FIELD) {
                 continue;
             }
             var box = village.building(kind);

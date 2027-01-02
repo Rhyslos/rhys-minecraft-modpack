@@ -52,13 +52,24 @@ public final class Buildings {
         CHURCH(9, 13, 9, 4, 3), TAVERN(11, 11, 9, 5, 4), FORGE(8, 8, 8, 4, 5), BANK(7, 7, 8, 3, 4), MARKET(11, 6, 5, 5, 3), WATCHTOWER(5, 5, 12, 2, 6),
         GARRISON(9, 9, 8, 4, 5), HOUSE(7, 7, 8, 3, 4), FIELD(9, 9, 2, 4, 4),
         // Only by the roads.
-        STABLE(7, 6, 5, 3, 3), WELL(4, 4, 4, 1, 4), CAMP(7, 7, 3, 1, 5), CART(11, 6, 3, 2, 4), LOG_PILE(5, 3, 3, 2, 2), SHRINE(3, 3, 4, 1, 2);
+        STABLE(7, 6, 5, 3, 3), WELL(4, 4, 4, 1, 4), CAMP(7, 7, 3, 1, 5), CART(11, 6, 3, 2, 4), LOG_PILE(5, 3, 3, 2, 2), SHRINE(3, 3, 4, 1, 2),
+        // Only in a harbour, which puts them up itself.
+        PIER, FISH_MARKET, BOATYARD;
 
         public final int width;
         public final int depth;
         public final int height;
         /** Where its owner works, from the corner. */
         private final BlockPos work;
+
+        Kind() {
+            this(0, 0, 0, 0, 0);
+        }
+
+        /** Whether this is a part of a harbour. */
+        public boolean isByWater() {
+            return width == 0;
+        }
 
         Kind(int width, int depth, int height, int workX, int workZ) {
             this.width = width;
@@ -80,17 +91,25 @@ public final class Buildings {
         }
     }
 
-    private record Palette(Block planks, Block log, Block stairs, Block slab, Block fence, Block door, Block stone) {
+    /** @param boat what the boats are made of */
+    record Palette(Block planks, Block log, Block stairs, Block slab, Block fence, Block door, Block stone, String boat) {
     }
+
+    private static final Palette WOOD = new Palette(Blocks.JUNGLE_PLANKS, Blocks.JUNGLE_LOG, Blocks.JUNGLE_STAIRS, Blocks.JUNGLE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE, "jungle");
 
     /** The wood and stone of a whole village. */
     public enum Style {
-        PLAIN(new Palette(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.COBBLESTONE)),
-        DESERT(new Palette(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE)),
-        SAVANNA(new Palette(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.TERRACOTTA)),
-        COLD(new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE));
+        PLAIN(new Palette(Blocks.OAK_PLANKS, Blocks.OAK_LOG, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_FENCE, Blocks.OAK_DOOR, Blocks.COBBLESTONE, "oak")),
+        DESERT(new Palette(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.JUNGLE_FENCE, Blocks.JUNGLE_DOOR, Blocks.SANDSTONE, "jungle")),
+        SAVANNA(new Palette(Blocks.ACACIA_PLANKS, Blocks.ACACIA_LOG, Blocks.ACACIA_STAIRS, Blocks.ACACIA_SLAB, Blocks.ACACIA_FENCE, Blocks.ACACIA_DOOR, Blocks.TERRACOTTA, "acacia")),
+        COLD(new Palette(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_DOOR, Blocks.COBBLESTONE, "spruce"));
 
         private final Palette palette;
+
+        /** In a harbour everything is wood, also where there are no trees. */
+        Palette palette() {
+            return this == DESERT ? WOOD : palette;
+        }
 
         public Block fence() {
             return palette.fence;
@@ -312,6 +331,8 @@ public final class Buildings {
             case CART -> cart();
             case LOG_PILE -> logPile();
             case SHRINE -> shrine();
+            default -> {
+            }
         }
     }
 

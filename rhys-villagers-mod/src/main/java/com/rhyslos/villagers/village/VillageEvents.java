@@ -126,7 +126,7 @@ public final class VillageEvents {
             return village;
         }
         List<BuildingPiece> ready = VillageBuildings.of(start);
-        ready.forEach(piece -> village.adopt(piece.kind(), piece.origin()));
+        ready.forEach(piece -> village.adopt(piece.kind(), piece.origin(), piece.turn()));
         // Some villages have had a hard time. Not the ones where players have already settled down.
         boolean isNew = !level.isLoaded(center) || level.getChunkAt(center).getInhabitedTime() < 20 * 60 * 10;
         if (isNew && spot != null && spot.isAbandoned()) {
@@ -244,7 +244,7 @@ public final class VillageEvents {
         Village hamlet = new Village(UUID.randomUUID(), Names.village(RandomSource.create(level.getSeed() ^ center.asLong())), center, Village.today(level));
         hamlet.setHamlet();
         Villages.of(level).add(hamlet);
-        inn.buildings().forEach(hamlet::adopt);
+        inn.buildings().forEach((kind, origin) -> hamlet.adopt(kind, origin));
         for (int i = 0; i < inn.stop().people; i++) {
             hamlet.spawn(level, hamlet.placeFor(inn.stop().main()), false);
         }

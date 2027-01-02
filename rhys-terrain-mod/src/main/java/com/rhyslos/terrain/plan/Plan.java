@@ -599,11 +599,11 @@ public final class Plan {
         for (int side = 0; side < 4; side++) {
             int outX = side == 0 ? 1 : side == 1 ? -1 : 0;
             int outZ = side == 2 ? 1 : side == 3 ? -1 : 0;
-            int edge = 48;
-            while (edge <= 86 && waterQuick(x + outX * edge, z + outZ * edge) == Tile.DRY) {
+            int edge = 36;
+            while (edge <= 70 && waterQuick(x + outX * edge, z + outZ * edge) == Tile.DRY) {
                 edge += 4;
             }
-            if (edge == 48 || edge > 86) {
+            if (edge == 36 || edge > 70) {
                 continue;
             }
             // The bottom of a lake isn't a part of the quick height, but it's deep this far from its shore.

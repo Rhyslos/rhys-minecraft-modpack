@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
@@ -80,6 +81,10 @@ public final class Buildings {
 
         public BlockPos workplace(BlockPos origin) {
             return origin.offset(work);
+        }
+
+        public BlockPos workplace(BlockPos origin, Rotation turn) {
+            return origin.offset(turned(this, turn, work.getX(), work.getY(), work.getZ()));
         }
 
         public String id() {
@@ -139,8 +144,10 @@ public final class Buildings {
     private final BlockPos origin;
     private final Palette palette;
     private final Kind kind;
+    private final Rotation turn;
 
-    private Buildings(WorldGenLevel level, BoundingBox part, BlockPos origin, Kind kind, Style style) {
+    private Buildings(WorldGenLevel level, BoundingBox part, BlockPos origin, Kind kind, Style style, Rotation turn) {
+        this.turn = turn;
         this.level = level;
         this.part = part;
         this.origin = origin;
@@ -150,6 +157,11 @@ public final class Buildings {
 
     public static BoundingBox box(Kind kind, BlockPos origin) {
         return new BoundingBox(origin.getX(), origin.getY() - 1, origin.getZ(), origin.getX() + kind.width - 1, origin.getY() + kind.height, origin.getZ() + kind.depth - 1);
+    }
+
+    public static BoundingBox box(Kind kind, BlockPos origin, Rotation turn) {
+        boolean sideways = turn == Rotation.CLOCKWISE_90 || turn == Rotation.COUNTERCLOCKWISE_90;
+        return new BoundingBox(origin.getX(), origin.getY() - 1, origin.getZ(), origin.getX() + (sideways ? kind.depth : kind.width) - 1, origin.getY() + kind.height, origin.getZ() + (sideways ? kind.width : kind.depth) - 1);
     }
 
     // Finding room
@@ -227,7 +239,7 @@ public final class Buildings {
     /** @param village decides the style, so every building in a village matches */
     public static BlockPos build(ServerLevel level, Kind kind, BlockPos origin, BlockPos village) {
         grade(level, null, kind, origin, 3);
-        new Buildings(level, null, origin, kind, Style.of(level.getBiome(village))).build();
+        new Buildings(level, null, origin, kind, Style.of(level.getBiome(village)), Rotation.NONE).build();
         // Anyone who stood where the walls are now steps inside.
         BlockPos inside = kind.workplace(origin);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, AABB.of(box(kind, origin)))) {
@@ -237,8 +249,8 @@ public final class Buildings {
     }
 
     /** Puts up the part of a building that's in the piece of land being made. Called again for the other parts. */
-    public static void buildPart(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, Style style) {
-        new Buildings(level, part, origin, kind, style).build();
+    public static void buildPart(WorldGenLevel level, BoundingBox part, Kind kind, BlockPos origin, Style style, Rotation turn) {
+        new Buildings(level, part, origin, kind, style, turn).build();
     }
 
     /** Blocks around a building where the ground is made to fit it. */
@@ -275,7 +287,32 @@ public final class Buildings {
         }
     }
 
-    private void put(BlockPos pos, BlockState state, int flags) {
+    /** A spot in the building, counted from its corner as if the door faced south. */
+    private BlockPos at(int x, int y, int z) {
+        return origin.offset(turned(kind, turn, x, y, z));
+    }
+
+    private static BlockPos turned(Kind kind, Rotation turn, int x, int y, int z) {
+        return switch (turn) {
+            case NONE -> new BlockPos(x, y, z);
+            case CLOCKWISE_90 -> new BlockPos(kind.depth - 1 - z, y, x);
+            case CLOCKWISE_180 -> new BlockPos(kind.width - 1 - x, y, kind.depth - 1 - z);
+            case COUNTERCLOCKWISE_90 -> new BlockPos(z, y, kind.width - 1 - x);
+        };
+    }
+
+    /** How a building has to be turned for its door to face this way. */
+    public static Rotation turnTo(Direction door) {
+        return switch (door) {
+            case WEST -> Rotation.CLOCKWISE_90;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+    }
+
+    private void put(BlockPos pos, BlockState unturned, int flags) {
+        BlockState state = unturned.rotate(turn);
         if (part == null) {
             level.setBlock(pos, state, flags);
         } else if (part.isInside(pos)) {
@@ -288,7 +325,7 @@ public final class Buildings {
     }
 
     private void set(int x, int y, int z, BlockState state) {
-        put(origin.offset(x, y, z), state, Block.UPDATE_ALL);
+        put(at(x, y, z), state, Block.UPDATE_ALL);
     }
 
     private void set(int x, int y, int z, Block block) {
@@ -299,18 +336,18 @@ public final class Buildings {
         // Level the ground: earth below, air above.
         for (int x = 0; x < kind.width; x++) {
             for (int z = 0; z < kind.depth; z++) {
-                for (int y = -1; y > (part == null ? -6 : -14) && !level.getBlockState(origin.offset(x, y, z)).isCollisionShapeFullBlock(level, origin.offset(x, y, z)); y--) {
+                for (int y = -1; y > (part == null ? -6 : -14) && !level.getBlockState(at(x, y, z)).isCollisionShapeFullBlock(level, at(x, y, z)); y--) {
                     set(x, y, z, Blocks.DIRT);
                 }
                 for (int y = 1; y <= kind.height + 2; y++) {
-                    if (!level.getBlockState(origin.offset(x, y, z)).isAir()) {
-                        put(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), QUIETLY);
+                    if (!level.getBlockState(at(x, y, z)).isAir()) {
+                        put(at(x, y, z), Blocks.AIR.defaultBlockState(), QUIETLY);
                     }
                 }
                 // The rest of any trees that stood here. Leaves without a trunk fall off by themselves.
                 for (int y = kind.height + 3; y < 32; y++) {
-                    if (level.getBlockState(origin.offset(x, y, z)).is(BlockTags.LOGS)) {
-                        put(origin.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    if (level.getBlockState(at(x, y, z)).is(BlockTags.LOGS)) {
+                        put(at(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     }
                 }
             }
@@ -378,10 +415,10 @@ public final class Buildings {
 
     private void door(int x, int z) {
         BlockState door = palette.door.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
-        put(origin.offset(x, 1, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), QUIETLY);
-        put(origin.offset(x, 2, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), QUIETLY);
+        put(at(x, 1, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), QUIETLY);
+        put(at(x, 2, z), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), QUIETLY);
         // A step to stand on outside, whatever the ground is like there.
-        BlockPos step = origin.offset(x, 0, z + 1);
+        BlockPos step = at(x, 0, z + 1);
         if (isNatural(level.getBlockState(step)) || level.getBlockState(step).canBeReplaced()) {
             put(step, Blocks.DIRT_PATH.defaultBlockState(), QUIETLY);
             for (int y = 1; y < 3; y++) {
@@ -391,7 +428,7 @@ public final class Buildings {
     }
 
     private void sign(int x, int y, int z) {
-        BlockPos pos = origin.offset(x, y, z);
+        BlockPos pos = at(x, y, z);
         if (part != null && !part.isInside(pos) || !level.getBlockState(pos).canBeReplaced()) {
             return;
         }
@@ -413,8 +450,8 @@ public final class Buildings {
     /** @param head where the pillow is; the foot points south */
     private void bed(int x, int z) {
         BlockState bed = Blocks.WHITE_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
-        put(origin.offset(x, 1, z + 1), bed.setValue(BedBlock.PART, BedPart.FOOT), QUIETLY);
-        put(origin.offset(x, 1, z), bed.setValue(BedBlock.PART, BedPart.HEAD), QUIETLY);
+        put(at(x, 1, z + 1), bed.setValue(BedBlock.PART, BedPart.FOOT), QUIETLY);
+        put(at(x, 1, z), bed.setValue(BedBlock.PART, BedPart.HEAD), QUIETLY);
     }
 
     private void lantern(int x, int y, int z) {
@@ -613,7 +650,7 @@ public final class Buildings {
     private void earth() {
         for (int x = 0; x < kind.width; x++) {
             for (int z = 0; z < kind.depth; z++) {
-                BlockPos pos = origin.offset(x, 0, z);
+                BlockPos pos = at(x, 0, z);
                 if (!level.getBlockState(pos).isCollisionShapeFullBlock(level, pos)) {
                     set(x, 0, z, Blocks.COARSE_DIRT);
                 }
@@ -674,7 +711,7 @@ public final class Buildings {
         set(0, 1, 2, barrel);
         set(0, 2, 2, Blocks.LANTERN);
         set(10, 1, 4, Blocks.SPRUCE_FENCE);
-        mule(origin.offset(8, 1, 4), origin.offset(10, 1, 4));
+        mule(at(8, 1, 4), at(10, 1, 4));
     }
 
     private void mule(BlockPos pos, BlockPos post) {

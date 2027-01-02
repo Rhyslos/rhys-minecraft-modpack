@@ -8,7 +8,7 @@ import com.rhyslos.villagers.quests.Quest;
 import com.rhyslos.villagers.quests.Quests;
 import com.rhyslos.villagers.registry.ModEntities;
 import com.rhyslos.villagers.roads.Names;
-import com.rhyslos.villagers.roads.Shore;
+import com.rhyslos.villagers.roads.HarbourPlan;
 import com.rhyslos.villagers.roads.VillageMap;
 import com.rhyslos.villagers.trade.Goods;
 import com.rhyslos.villagers.trade.Order;
@@ -33,6 +33,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -235,8 +236,15 @@ public class Village {
 
     /** Takes over a building that was put up together with the land. */
     public void adopt(Kind kind, BlockPos origin) {
-        workplaces.put(kind, kind.workplace(origin));
-        buildings.put(kind, Buildings.box(kind, origin));
+        adopt(kind, origin, Rotation.NONE);
+    }
+
+    public void adopt(Kind kind, BlockPos origin, Rotation turn) {
+        // Houses belong to whoever sleeps in them, and there can be many.
+        if (kind != Kind.HOUSE || hamlet) {
+            workplaces.put(kind, kind.workplace(origin, turn));
+            buildings.put(kind, Buildings.box(kind, origin, turn));
+        }
     }
 
     /** The harbour comes with the land too, but it's so far from the middle that it may not be loaded at first. */
@@ -248,30 +256,34 @@ public class Village {
         if (spot != null && !VillageMap.of(level).knowsHarbour(spot)) {
             return;
         }
-        Shore shore = spot == null ? null : VillageMap.of(level).harbour(spot);
-        if (shore == null) {
+        HarbourPlan plan = spot == null ? null : VillageMap.of(level).harbour(spot);
+        if (plan == null) {
             knowsHarbour = true;
             return;
         }
-        if (!level.isPositionEntityTicking(Harbour.workplace(shore, Kind.BOATYARD)) || !level.isPositionEntityTicking(Harbour.workplace(shore, Kind.PIER))) {
+        if (!level.isPositionEntityTicking(Harbour.workplace(plan, Kind.BOATYARD)) || !level.isPositionEntityTicking(Harbour.workplace(plan, Kind.PIER))) {
             return;
         }
         knowsHarbour = true;
-        if (!Harbour.isBuilt(level, shore)) {
+        if (!Harbour.isBuilt(level, plan)) {
             return;
         }
         for (Kind kind : Kind.values()) {
-            if (kind.isByWater()) {
-                workplaces.put(kind, Harbour.workplace(shore, kind));
-                buildings.put(kind, Harbour.building(shore, kind));
+            if (Harbour.has(plan, kind)) {
+                workplaces.put(kind, Harbour.workplace(plan, kind));
+                buildings.put(kind, Harbour.building(plan, kind));
             }
         }
         for (Job job : new Job[]{Job.FISHER, Job.FISHER, Job.SHIPWRIGHT}) {
-            RhyVillager villager = spawn(level, placeFor(job.building), false);
+            RhyVillager villager = spawn(level, placeFor(hasBuilding(job.building) ? job.building : Kind.PIER), false);
             if (villager != null) {
                 villager.setJob(job, villager.tier());
                 update(villager);
             }
+        }
+        // A harbour with many houses has more people in it, and they do whatever the village needs.
+        for (int i = plan.homes() - 2; i > 0; i--) {
+            spawn(level, placeFor(Kind.PIER), false);
         }
     }
 

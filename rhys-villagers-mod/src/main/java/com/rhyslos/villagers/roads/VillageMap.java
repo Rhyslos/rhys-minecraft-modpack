@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -155,7 +156,7 @@ public final class VillageMap {
     private final Map<Long, Object> drawing = new ConcurrentHashMap<>();
     private final Map<Long, List<Road>> joined = new ConcurrentHashMap<>();
     private final Map<Long, Inn> inns = new ConcurrentHashMap<>();
-    private final Map<Long, Optional<Shore>> shores = new ConcurrentHashMap<>();
+    private final Map<Long, Optional<HarbourPlan>> shores = new ConcurrentHashMap<>();
     private final Set<Long> asked = ConcurrentHashMap.newKeySet();
     private final Route.Land land;
 
@@ -262,8 +263,11 @@ public final class VillageMap {
     // Harbours
 
     /** Where this village has its harbour, or null if there's no calm shore close by. */
-    public Shore harbour(Spot spot) {
-        return shores.computeIfAbsent(spot.chunk.toLong(), key -> Optional.ofNullable(Shore.find(land, spot.center().getX(), spot.center().getZ()))).orElse(null);
+    public HarbourPlan harbour(Spot spot) {
+        return shores.computeIfAbsent(spot.chunk.toLong(), key -> Landscape.beforeRoads(() -> {
+            Shore shore = Shore.find(land, spot.center().getX(), spot.center().getZ());
+            return shore == null ? Optional.empty() : Optional.of(HarbourPlan.make(land, shore, Harbour.isSea(biome(Harbour.openWater(shore)))));
+        })).orElse(null);
     }
 
     /** Whether it's known if this village has a harbour. If not, it's worked out in the background, so the game never waits for it. */
@@ -280,7 +284,7 @@ public final class VillageMap {
     /** The villages whose harbour could reach this chunk. */
     public List<Spot> harboursNear(ChunkPos chunk) {
         BlockPos middle = chunk.getMiddleBlockPosition(64);
-        return around(middle.getX(), middle.getZ(), 1).stream().filter(spot -> Villages.flatDistance(spot.center(), middle) < 200 && harbour(spot) != null).toList();
+        return around(middle.getX(), middle.getZ(), 1).stream().filter(spot -> Villages.flatDistance(spot.center(), middle) < 230 && harbour(spot) != null).toList();
     }
 
     /** Puts up the parts of harbours that are in this chunk. */
@@ -288,8 +292,8 @@ public final class VillageMap {
         boolean placed = false;
         BoundingBox part = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxBuildHeight(), chunk.getMaxBlockZ());
         for (Spot spot : harboursNear(chunk)) {
-            Shore shore = harbour(spot);
-            placed |= Harbour.build(level, part, generator, shore, Buildings.Style.of(biome(spot.center().atY(80))), Harbour.isSea(biome(Harbour.openWater(shore))));
+            HarbourPlan plan = harbour(spot);
+            placed |= Harbour.build(level, part, generator, plan, Buildings.Style.of(biome(spot.center().atY(80))), Harbour.isSea(biome(Harbour.openWater(plan.shore()))));
         }
         return placed;
     }
@@ -299,7 +303,7 @@ public final class VillageMap {
     }
 
     /** The harbour of the village that starts in this chunk, while that village is being planned. Null if there isn't one. */
-    public static Shore harbourOf(ChunkGenerator generator, ChunkPos chunk) {
+    public static HarbourPlan harbourOf(ChunkGenerator generator, ChunkPos chunk) {
         ServerLevel level = ForTerrain.overworld();
         if (level == null || level.getChunkSource().getGenerator() != generator) {
             return null;
@@ -664,7 +668,8 @@ public final class VillageMap {
         public int[] harbour(int x, int z) {
             ServerLevel level = overworld();
             Spot spot = level == null ? null : of(level).at(new BlockPos(x, 64, z), 300);
-            Shore shore = spot == null ? null : of(level).harbour(spot);
+            HarbourPlan plan = spot == null ? null : of(level).harbour(spot);
+            Shore shore = plan == null ? null : plan.shore();
             return shore == null ? null : new int[]{shore.x(), shore.z(), shore.outX(), shore.outZ()};
         }
 
@@ -807,7 +812,7 @@ public final class VillageMap {
             for (Map.Entry<Kind, BlockPos> building : inn.buildings.entrySet()) {
                 BoundingBox box = Buildings.box(building.getKey(), building.getValue());
                 if (box.intersects(part.minX(), part.minZ() - 1, part.maxX(), part.maxZ())) {
-                    Buildings.buildPart(level, part, building.getKey(), building.getValue(), Buildings.Style.of(biome(inn.middle.atY(land.ground(inn.middle.getX(), inn.middle.getZ())))));
+                    Buildings.buildPart(level, part, building.getKey(), building.getValue(), Buildings.Style.of(biome(inn.middle.atY(land.ground(inn.middle.getX(), inn.middle.getZ())))), Rotation.NONE);
                     placed = true;
                 }
             }

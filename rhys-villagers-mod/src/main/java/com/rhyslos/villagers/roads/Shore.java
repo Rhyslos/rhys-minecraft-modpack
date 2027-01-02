@@ -10,8 +10,8 @@ package com.rhyslos.villagers.roads;
 public record Shore(int x, int z, int outX, int outZ) {
     /** The highest block of water in the sea, rivers and lakes. */
     public static final int WATER = 62;
-    private static final int NEAREST = 44;
-    private static final int FARTHEST = 92;
+    private static final int NEAREST = 34;
+    private static final int FARTHEST = 76;
     /** Blocks along the shore to each side that the harbour takes. */
     public static final int HALF = 26;
     /** How far out the pier goes. */
@@ -41,7 +41,7 @@ public record Shore(int x, int z, int outX, int outZ) {
                     continue;
                 }
                 Shore shore = new Shore(startX + outX * edge, startZ + outZ * edge, outX, outZ);
-                double rough = shore.rough(land) + Math.abs(along) * 0.15 + Math.abs(edge - 60) * 0.1;
+                double rough = shore.rough(land) + Math.abs(along) * 0.15 + Math.abs(edge - 48) * 0.1;
                 if (rough < least) {
                     least = rough;
                     best = shore;

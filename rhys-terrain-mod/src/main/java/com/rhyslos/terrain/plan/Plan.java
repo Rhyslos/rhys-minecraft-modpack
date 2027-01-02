@@ -330,7 +330,23 @@ public final class Plan {
 
     /** How much of a deep trench in the sea this is, from 0 to 1. */
     public double trench(int x, int z) {
-        return inland(x, z) > -0.26 ? 0 : land.place(x, z).trench;
+        return inland(x, z) > -0.2 ? 0 : land.place(x, z).trench;
+    }
+
+    /** Blocks out from the edge of the nearest reef trench, and below zero in it. 999 if there's none close by. */
+    public double reef(int x, int z) {
+        Trenches.Spot reef = inland(x, z) > -0.2 ? null : land.place(x, z).reef;
+        return reef == null ? 999 : reef.out();
+    }
+
+    /** The middle of the reef trench in the same large square as this, as x and z, or null if it has none. */
+    public int[] reefIn(int x, int z) {
+        return land.reefIn(x, z);
+    }
+
+    /** How much this is the deepest part of the sea, from 0 to 1. */
+    public double abyss(int x, int z) {
+        return land.place(x, z).abyss;
     }
 
     /** The middle of the mega mountain in the same large square as this, as x and z, or null if it has none. */

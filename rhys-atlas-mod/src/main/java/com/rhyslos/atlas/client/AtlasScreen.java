@@ -171,7 +171,8 @@ public class AtlasScreen extends Screen {
             label(graphics, empty, left + WIDTH / 4.0, top + HEIGHT / 2.0 - 4, INK);
         }
         for (Mark mark : page.marks) {
-            int size = mark.isOwn() ? 13 : mark.kind().equals("village") ? 21 : 17;
+            // Smaller far out, so they don't cover the land around them.
+            int size = Math.round((mark.isOwn() ? 13 : mark.kind().equals("village") ? 21 : 17) * Mth.clamp(scale() / 6, 0.6F, 1));
             MapPainter.mark(graphics, mark.kind(), (int) Math.round(screenX(mark.x())) - size / 2, (int) Math.round(screenZ(mark.z())) - size / 2, size);
         }
         for (Mark mark : page.marks) {

@@ -328,9 +328,9 @@ public final class MapPainter {
                     continue;
                 }
                 int chance = Mth.murmurHash3Mixer((fromX + column) * 92821 ^ (fromZ + row) * 68917);
-                float cloud = size * (1.6F + Math.floorMod(chance, 100) / 180F);
-                double x = originX + (fromX + column + 0.5 + (Math.floorMod(chance >> 15, 100) / 100.0 - 0.5) * 0.5) * size;
-                double y = originZ + (fromZ + row + 0.5 + (Math.floorMod(chance >> 8, 100) / 100.0 - 0.5) * 0.5) * size;
+                float cloud = size * (1.5F + Math.floorMod(chance, 100) / 220F);
+                double x = originX + (fromX + column + 0.5 + (Math.floorMod(chance >> 15, 100) / 100.0 - 0.5) * 0.35) * size;
+                double y = originZ + (fromZ + row + 0.5 + (Math.floorMod(chance >> 8, 100) / 100.0 - 0.5) * 0.35) * size;
                 (distance == 1 ? near : far).add(new Piece(x - cloud / 2, y - cloud / 2, cloud, Math.floorMod(chance >> 22, CLOUD_KINDS)));
             }
         }

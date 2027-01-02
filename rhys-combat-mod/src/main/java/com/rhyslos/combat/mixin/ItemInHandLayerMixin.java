@@ -5,6 +5,7 @@ import com.rhyslos.combat.client.Bend;
 import com.rhyslos.combat.client.FightModel;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Style;
+import com.rhyslos.combat.fight.Weapons;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -28,11 +29,11 @@ public class ItemInHandLayerMixin {
         if (fighter == null || !(((RenderLayer<?, ?>) (Object) this).getParentModel() instanceof HumanoidModel<?> model)) {
             return;
         }
-        if (stack == entity.getMainHandItem()) {
+        if (stack == Weapons.held(entity)) {
             FightModel.drawSword(pose, buffers, entity, model, light);
         } else if (stack.getItem() instanceof ShieldItem && fighter.style() == Style.SHIELD) {
             FightModel.drawShield(pose, buffers, entity, model, light);
-        } else if (!fighter.style().isTwoHanded()) {
+        } else if (!fighter.style().isTwoHanded() && !fighter.style().isPair()) {
             // A torch, or anything else, the normal way.
             return;
         }

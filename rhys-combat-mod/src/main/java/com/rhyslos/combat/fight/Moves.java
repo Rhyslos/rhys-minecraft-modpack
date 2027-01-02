@@ -159,6 +159,27 @@ public final class Moves {
         /** How the head moves along in first person. */
         public Vector3f look = new Vector3f();
 
+        /** The other way around, for the weapon in the left hand. Then the grip and the blade are for that hand, and leftHand is the right one. */
+        public boolean mirrored;
+
+        public Pose mirror() {
+            mirrored = true;
+            for (Vector3f part : new Vector3f[]{hip, grip, blade, footL, footR, leftHand, bladeL, face}) {
+                if (part != null) {
+                    part.x = -part.x;
+                }
+            }
+            // The edge is found from this one, and in a mirror that goes the other way.
+            plane.set(plane.x, -plane.y, -plane.z);
+            yaw = -yaw;
+            chest.set(chest.x, -chest.y, -chest.z);
+            look.set(look.x, -look.y, -look.z);
+            Vector3f foot = footL;
+            footL = footR;
+            footR = foot;
+            return this;
+        }
+
         /** After a whole turn you face the same way as before it, and shouldn't turn all the way back. */
         Pose unwound() {
             yaw = Mth.wrapDegrees(yaw);

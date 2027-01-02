@@ -2,6 +2,8 @@ package com.rhyslos.combat.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.rhyslos.combat.armour.ArmourMetal;
+import com.rhyslos.combat.fight.Dagger;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
 import com.rhyslos.combat.fight.Moves;
@@ -117,7 +119,8 @@ public final class FightModel {
 
     /** Where this hand should be. */
     private static Vector3f hand(Moves.Pose pose, int side) {
-        return side > 0 && pose.leftHand != null ? new Vector3f(pose.leftHand) : new Vector3f(pose.grip).sub(new Vector3f(pose.blade).mul(side < 0 ? 0.3F : pose.left));
+        boolean holds = side < 0 != pose.mirrored;
+        return !holds && pose.leftHand != null ? new Vector3f(pose.leftHand) : new Vector3f(pose.grip).sub(new Vector3f(pose.blade).mul(holds ? 0.3F : pose.left));
     }
 
     private static Quaternionf sword(Moves.Pose pose) {
@@ -136,7 +139,7 @@ public final class FightModel {
         float swing = fighter.move() == Move.GUARD ? Mth.sin(entity.getAttackAnim(partialTick) * Mth.PI) : 0;
         if (swing > 0) {
             pose.blade = new Quaternionf().rotationX(65 * RAD * swing).transform(pose.blade);
-            pose.grip.add(1.5F * swing, 0, 4 * swing);
+            pose.grip.add((pose.mirrored ? -1.5F : 1.5F) * swing, 0, 4 * swing);
         }
     }
 
@@ -156,7 +159,7 @@ public final class FightModel {
             }
             tilt.transform(pose.plane);
         }
-        return pose;
+        return fighter.mirrored ? pose.mirror() : pose;
     }
 
     // Seen from outside
@@ -226,7 +229,7 @@ public final class FightModel {
                     Vector3f own = new Quaternionf().rotationZYX(walk[2], walk[1], walk[0]).transform(new Vector3f(0, 11, 0));
                     foot.lerp(new Vector3f(from.x + own.x, from.y - own.y, from.z - own.z), walking);
                 }
-                reach(leg, from, foot, UPPER_LEG, LOWER_LEG, knees.transform(new Vector3f(side < 0 ? -0.35F : 0.18F, 0, 1)), 1, 1.2F, 1.1F);
+                reach(leg, from, foot, UPPER_LEG, LOWER_LEG, knees.transform(new Vector3f(side < 0 != pose.mirrored ? side * 0.35F : side * 0.18F, 0, 1)), 1, 1.2F, 1.1F);
             } else {
                 leg.setPos(waist.x + side * 2, 24 - waist.y, -waist.z);
             }
@@ -246,7 +249,7 @@ public final class FightModel {
     /** The sword in both hands, where the pose has just put them. */
     public static void drawSword(PoseStack stack, MultiBufferSource buffers, LivingEntity entity, HumanoidModel<?> model, int light) {
         Fighter fighter = Fighter.of(entity);
-        ModelPart arm = model.rightArm;
+        ModelPart arm = fighter.mirrored ? model.leftArm : model.rightArm;
         Bend bend = Bend.of(arm);
         if (bend == null) {
             return;
@@ -254,35 +257,35 @@ public final class FightModel {
         float partialTick = partialTick(entity);
         Moves.Pose pose = pose(fighter, false, partialTick, Mth.lerp(partialTick, entity.xRotO, entity.getXRot()));
         nod(pose, entity, fighter, partialTick);
-        // The end of the right arm is where the hand is.
+        // The end of the arm is where the hand is.
         stack.pushPose();
         PoseStack hand = new PoseStack();
         arm.translateAndRotate(hand);
         Vector3f at = bend.lower().transformPosition(new Vector3f(0, (UPPER_ARM + LOWER_ARM / LONGER_ARM) / 16, 0));
         hand.last().pose().transformPosition(at);
         Vector3f grip = new Vector3f(at.x * 16, 24 - at.y * 16, -at.z * 16).add(new Vector3f(pose.blade).mul(0.3F));
-        sword(stack, buffers, entity, fighter, grip, sword(pose), partialTick, light);
+        sword(stack, buffers, entity, Weapons.held(entity), fighter, grip, sword(pose), partialTick, light);
         if (pose.bladeL != null && Bend.of(model.leftArm) != null) {
-            sword(stack, buffers, entity, fighter, end(model.leftArm), sword(pose, pose.bladeL), partialTick, light);
+            sword(stack, buffers, entity, entity.getOffhandItem(), fighter, end(model.leftArm), sword(pose, pose.bladeL), partialTick, light);
         }
         stack.popPose();
         swoosh(stack, buffers, fighter, false, partialTick, Mth.lerp(partialTick, entity.xRotO, entity.getXRot()), new Vector3f(grip).sub(pose.grip));
     }
 
-    private static void sword(PoseStack stack, MultiBufferSource buffers, LivingEntity entity, Fighter fighter, Vector3f grip, Quaternionf turned, float partialTick, int light) {
-        ItemStack stackHeld = entity.getMainHandItem();
+    private static void sword(PoseStack stack, MultiBufferSource buffers, LivingEntity entity, ItemStack stackHeld, Fighter fighter, Vector3f grip, Quaternionf turned, float partialTick, int light) {
         // A heavy hit can't be parried, so the blade warns you.
         boolean warns = fighter.move() == Move.HEAVY && fighter.time(partialTick) < fighter.timing().hit();
         float flash = warns ? 0.5F + 0.5F * Mth.sin(fighter.time(partialTick) * 26) : 0;
-        if (!(stackHeld.getItem() instanceof TwoHanded item)) {
-            plainSword(stack, buffers, entity, grip, turned, flash > 0.5F ? LightTexture.FULL_BRIGHT : light);
+        ArmourMetal metal = stackHeld.getItem() instanceof TwoHanded weapon ? weapon.metal() : stackHeld.getItem() instanceof Dagger dagger ? dagger.metal() : null;
+        if (metal == null) {
+            plainSword(stack, buffers, entity, stackHeld, grip, turned, flash > 0.5F ? LightTexture.FULL_BRIGHT : light);
             return;
         }
-        ArmourShapes.Shape shape = ArmourShapes.get("sword", fighter.style().model);
-        if (shape == null || !fighter.style().isTwoHanded()) {
+        ArmourShapes.Shape shape = ArmourShapes.get("sword", stackHeld.getItem() instanceof TwoHanded weapon ? weapon.style().model : "dagger");
+        if (shape == null) {
             return;
         }
-        int colour = warns ? mix(item.metal().colour, 0xFFFFD070, flash) : item.metal().colour;
+        int colour = warns ? mix(metal.colour, 0xFFFFD070, flash) : metal.colour;
         stack.pushPose();
         stack.translate(grip.x / 16, (24 - grip.y) / 16, -grip.z / 16);
         stack.mulPose(flip(turned));
@@ -291,8 +294,7 @@ public final class FightModel {
     }
 
     /** A normal sword is the picture of the item, so swords from other mods look like themselves. */
-    private static void plainSword(PoseStack stack, MultiBufferSource buffers, LivingEntity entity, Vector3f grip, Quaternionf turned, int light) {
-        ItemStack sword = entity.getMainHandItem();
+    private static void plainSword(PoseStack stack, MultiBufferSource buffers, LivingEntity entity, ItemStack sword, Vector3f grip, Quaternionf turned, int light) {
         stack.pushPose();
         stack.translate(grip.x / 16, (24 - grip.y) / 16, -grip.z / 16);
         stack.mulPose(flip(turned));
@@ -358,14 +360,18 @@ public final class FightModel {
         if (!fighter.move().isSwing() || fighter.style().isPunch(fighter.move()) || time < fighter.timing().wind() || time > fighter.timing().follow() + 0.1F) {
             return;
         }
-        trail(stack, buffers, fighter, firstPerson, partialTick, pitch, moved, false);
-        if (fighter.style() == Style.DAGGERS) {
+        if (fighter.style().usesRight(fighter.move())) {
+            trail(stack, buffers, fighter, firstPerson, partialTick, pitch, moved, false);
+        }
+        if (fighter.style().usesLeft(fighter.move())) {
             trail(stack, buffers, fighter, firstPerson, partialTick, pitch, moved, true);
         }
     }
 
     private static void trail(PoseStack stack, MultiBufferSource buffers, Fighter fighter, boolean firstPerson, float partialTick, float pitch, Vector3f moved, boolean left) {
         int steps = 14;
+        int from = fighter.isShort ? Style.DAGGERS.trailFrom : fighter.style().trailFrom;
+        int to = fighter.isShort ? Style.DAGGERS.trailTo : fighter.style().trailTo;
         float span = 0.085F;
         Vector3f[] tips = new Vector3f[steps + 1];
         Vector3f[] lows = new Vector3f[steps + 1];
@@ -379,10 +385,10 @@ public final class FightModel {
             Vector3f bladeBefore = left ? before.bladeL : before.blade;
             Vector3f grip = left ? pose.leftHand : pose.grip;
             Vector3f gripBefore = left ? before.leftHand : before.grip;
-            tips[i] = new Vector3f(blade).mul(fighter.style().trailTo).add(grip).add(moved);
-            lows[i] = new Vector3f(blade).mul(fighter.style().trailFrom).add(grip).add(moved);
-            float fast = tips[i].distance(new Vector3f(bladeBefore).mul(fighter.style().trailTo).add(gripBefore).add(moved)) / (0.08F * fighter.speed() / 20);
-            strength[i] = Math.clamp((fast - 8 * fighter.style().trailTo) / (18 * fighter.style().trailTo), 0, 1) * (1 - (float) i / steps);
+            tips[i] = new Vector3f(blade).mul(to).add(grip).add(moved);
+            lows[i] = new Vector3f(blade).mul(from).add(grip).add(moved);
+            float fast = tips[i].distance(new Vector3f(bladeBefore).mul(to).add(gripBefore).add(moved)) / (0.08F * fighter.speed() / 20);
+            strength[i] = Math.clamp((fast - 8 * to) / (18 * to), 0, 1) * (1 - (float) i / steps);
         }
         VertexConsumer buffer = buffers.getBuffer(RenderType.debugQuads());
         Matrix4f at = stack.last().pose();
@@ -415,17 +421,18 @@ public final class FightModel {
         stack.translate(0, 24 / 16F, 0);
         stack.mulPose(new Quaternionf().rotationX(180 * RAD));
         nod(pose, player, fighter, partialTick);
-        sword(stack, buffers, player, fighter, pose.grip, sword(pose), partialTick, light);
+        sword(stack, buffers, player, Weapons.held(player), fighter, pose.grip, sword(pose), partialTick, light);
         if (pose.bladeL != null) {
-            sword(stack, buffers, player, fighter, pose.leftHand, sword(pose, pose.bladeL), partialTick, light);
+            sword(stack, buffers, player, player.getOffhandItem(), fighter, pose.leftHand, sword(pose, pose.bladeL), partialTick, light);
         }
         if (fighter.style() == Style.SHIELD) {
             // The big one would be in the way of what you look at.
             Vector3f held = CombatShield.held(player) == ShieldKind.TOWER ? new Vector3f(pose.leftHand).add(2.5F, -3.5F, 0) : pose.leftHand;
             shield(stack, buffers, player, pose, held, light);
         }
-        // With a normal sword the other hand is down by your side.
-        for (int side : fighter.style() == Style.ONE_HANDED ? new int[]{-1} : new int[]{-1, 1}) {
+        // With a normal sword the other hand is down by your side, until it punches.
+        boolean oneHand = fighter.style() == Style.ONE_HANDED && fighter.move() != Move.CUT3;
+        for (int side : oneHand ? new int[]{pose.mirrored ? 1 : -1} : new int[]{-1, 1}) {
             ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
             ModelPart sleeve = side < 0 ? model.rightSleeve : model.leftSleeve;
             arm.resetPose();

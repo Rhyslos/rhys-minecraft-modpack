@@ -66,7 +66,7 @@ public final class CombatClient {
             int metalLayer = made.kind() == Kind.LEATHER && !name.endsWith("_plates") ? 1 : 0;
             event.register((stack, layer) -> layer == metalLayer ? made.metal().colour : -1, ModItems.item(name));
         });
-        ModItems.DAGGERS.forEach((metal, daggers) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, daggers.get()));
+        ModItems.DAGGERS.forEach((metal, dagger) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, dagger.get()));
         ModItems.SPEARS.forEach((metal, spear) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, spear.get()));
         ModItems.BATTLE_AXES.forEach((metal, axe) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, axe.get()));
         ModItems.SWORDS.forEach((metal, sword) -> event.register((stack, layer) -> layer == 0 ? metal.colour : -1, sword.get()));

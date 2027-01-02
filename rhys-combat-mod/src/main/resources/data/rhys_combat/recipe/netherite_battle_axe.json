@@ -8,13 +8,13 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    "A ",
+    "AL",
     "SL",
     "S "
   ],
   "key": {
     "A": {
-      "item": "rhys_blacksmithing:netherite_axe_head"
+      "item": "rhys_blacksmithing:netherite_battle_axe_head"
     },
     "S": {
       "item": "minecraft:stick"

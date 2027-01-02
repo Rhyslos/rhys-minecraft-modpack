@@ -232,6 +232,41 @@ def model(mod, name, parent, texture):
     file.write_text(json.dumps({'parent': f'minecraft:item/{parent}', 'textures': {'layer0': texture}}, indent=2) + '\n')
 
 
+def diagonal(blades):
+    """Blades from the lower left to the upper right, as (along, across) from and to, and how wide."""
+    grid = [['.'] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            along, across = (x + 15 - y) / 2, (x - 15 + y) / 2
+            for start, end, middle, width in blades:
+                wide = width * min(1, (end - along) / 2.5) if end > start else 0
+                if start <= along <= end and abs(across - middle) <= wide:
+                    grid[y][x] = '-' if abs(across - middle) < .3 and width > .8 else '#'
+    return '\n' + '\n'.join(''.join(row) for row in grid)
+
+
+PIECES['long_blade'] = diagonal([(1, 14.5, 0, 1.5), (1, 2.5, 0, 2.5)])
+PIECES['spearhead'] = diagonal([(3, 12.5, 0, 2.6), (1, 4, 0, .6)])
+PIECES['dagger_blade'] = diagonal([(3.5, 11.5, 0, 1.2), (3, 4.5, 0, 2)])
+PIECES['battle_axe_head'] = '''
+................
+................
+..##........##..
+..###......###..
+..####....####..
+..#####--#####..
+..#####--#####..
+..#####--#####..
+..#####--#####..
+..#####--#####..
+..####....####..
+..###......###..
+..##........##..
+................
+................
+................'''
+
+
 def draw_all():
     palette(CORE, 'iron', [rgb(c) for c in METAL], True)
     every = ['copper', 'bronze', 'iron', 'steel', 'mithril', 'sinanite', 'netherite']

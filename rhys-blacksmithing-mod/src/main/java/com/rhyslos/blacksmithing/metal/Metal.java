@@ -32,7 +32,7 @@ public enum Metal {
     SILVER(2, 12, 21, true, Blacksmithing.MOD_ID),
     /** Silver and rhycorium. Only for the small plates in the Combat mod's leather armour. */
     DARK_SILVER(2, 13, 21, true, Blacksmithing.MOD_ID),
-    /** Steel and obsidian. Only for weapons and armour. The axe head is for battle axes. */
+    /** Steel and obsidian. Only for weapons and armour. */
     BLACK_STEEL(2, 15, 22, true, Blacksmithing.MOD_ID);
 
     /** Bad saved data becomes iron. */
@@ -59,7 +59,7 @@ public enum Metal {
 
     /** Whether this metal is used for a part at all. */
     public boolean makes(Shape part) {
-        return this != DARK_SILVER && (this != BLACK_STEEL || part.armour() != null || part == Shape.BLADE || part == Shape.AXE_HEAD);
+        return this != DARK_SILVER && (this != BLACK_STEEL || part.armour() != null || part == Shape.BLADE || part.isForCombat());
     }
 
     /** The top metals survive lava when you drop them. */
@@ -94,7 +94,7 @@ public enum Metal {
 
     /** Chainmail and two-handed weapons from the Combat mod are mended like any other metal. */
     private static boolean isFromCombat(ResourceLocation id) {
-        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif") || id.getPath().endsWith("_two_handed_sword") || id.getPath().endsWith("_battle_axe") || id.getPath().endsWith("_spear") || id.getPath().endsWith("_daggers"));
+        return id.getNamespace().equals(RhyMods.COMBAT) && (id.getPath().contains("_chainmail_") || id.getPath().endsWith("_mail_coif") || id.getPath().endsWith("_two_handed_sword") || id.getPath().endsWith("_battle_axe") || id.getPath().endsWith("_spear") || id.getPath().endsWith("_dagger"));
     }
 
     /** What finished gear is made of, so it can be repaired with the same metal. Null for anything else. */

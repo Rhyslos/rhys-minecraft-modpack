@@ -21,7 +21,11 @@
         "rhys_blacksmithing:item/gauntlets",
         "rhys_blacksmithing:item/cuisses",
         "rhys_blacksmithing:item/greaves",
-        "rhys_blacksmithing:item/sabatons"
+        "rhys_blacksmithing:item/sabatons",
+        "rhys_blacksmithing:item/long_blade",
+        "rhys_blacksmithing:item/spearhead",
+        "rhys_blacksmithing:item/dagger_blade",
+        "rhys_blacksmithing:item/battle_axe_head"
       ],
       "permutations": {
         "rhys_copper": "rhys_blacksmithing:palette/copper",

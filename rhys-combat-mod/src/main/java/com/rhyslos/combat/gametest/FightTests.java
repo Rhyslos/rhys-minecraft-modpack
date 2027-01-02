@@ -28,6 +28,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -218,6 +219,9 @@ public class FightTests {
     @GameTest(template = "empty")
     public static void daggers(GameTestHelper helper) {
         ServerPlayer player = player(helper, ModItems.DAGGERS.get(ArmourMetal.IRON).get());
+        helper.assertTrue(Weapons.style(player) == Style.ONE_HANDED, "one dagger alone is a short sword");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.IRON).get()));
+        helper.assertTrue(Weapons.style(player) == Style.DAGGERS, "one in each hand are daggers");
         player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
         look(player, 0);
         player.doTick();
@@ -243,6 +247,66 @@ public class FightTests {
         });
         helper.runAfterDelay(23, () -> {
             helper.assertTrue(lost(front) - first[0] > 6, "the dash did " + (lost(front) - first[0]));
+            helper.succeed();
+        });
+    }
+
+    /** The left sword hits by itself, and both get worn. */
+    @GameTest(template = "empty")
+    public static void dualSwords(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.WOODEN_SWORD);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.NETHERITE_SWORD));
+        helper.assertTrue(Weapons.style(player) == Style.DUAL, "a sword in each hand");
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 1, 3));
+        float[] right = new float[1];
+        Fight.cut(player, false);
+        helper.runAfterDelay(9, () -> {
+            right[0] = lost(front);
+            helper.assertTrue(right[0] > 2 && right[0] < 4, "the wooden sword did " + right[0]);
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 1 && player.getOffhandItem().getDamageValue() == 0, "only the right one should be worn");
+            Fight.cut(player, false);
+            helper.assertTrue(Fighter.of(player).move() == Move.CUT2, "then comes the left one");
+        });
+        helper.runAfterDelay(18, () -> {
+            helper.assertTrue(lost(front) - right[0] > 5.5, "the netherite sword did " + (lost(front) - right[0]));
+            helper.assertTrue(player.getMainHandItem().getDamageValue() == 1 && player.getOffhandItem().getDamageValue() == 1, "now the left one should be worn too");
+            CommonHooks.onItemRightClick(player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(Weapons.isBlocking(player), "you can cross them to block");
+            helper.succeed();
+        });
+    }
+
+    /** With the sword in the left hand and nothing in the right one. */
+    @GameTest(template = "empty")
+    public static void leftHanded(GameTestHelper helper) {
+        ServerPlayer player = player(helper, Items.AIR);
+        helper.assertTrue(Weapons.style(player) == null, "no weapon yet");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+        helper.assertTrue(Weapons.style(player) == Style.ONE_HANDED && Weapons.isMirrored(player), "it should be the other way around");
+        player.setPos(helper.absoluteVec(new BlockPos(3, 0, 1).getCenter().add(0, -0.5, 0)));
+        look(player, 0);
+        player.doTick();
+        LivingEntity front = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 1, 3));
+        for (Move move : new Move[]{Move.CUT1, Move.CUT3}) {
+            for (boolean firstPerson : new boolean[]{true, false}) {
+                Moves.Pose pose = Moves.pose(Style.ONE_HANDED, move, 0.3F, firstPerson);
+                float x = pose.grip.x;
+                float foot = pose.footL.x;
+                pose.mirror();
+                helper.assertTrue(pose.grip.x == -x && pose.footR.x == -foot, "the picture should be mirrored");
+            }
+        }
+        Fight.cut(player, false);
+        helper.runAfterDelay(11, () -> {
+            helper.assertTrue(lost(front) > 5 && lost(front) < 7, "it should hurt as much as in the right hand, and it did " + lost(front));
+            helper.assertTrue(player.getOffhandItem().getDamageValue() == 1, "the sword should be worn");
+            CommonHooks.onItemRightClick(player, InteractionHand.OFF_HAND);
+            helper.assertTrue(Weapons.isBlocking(player), "you can block with it");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
+            helper.assertTrue(Weapons.style(player) == null, "only with a free hand");
             helper.succeed();
         });
     }
@@ -477,6 +541,29 @@ public class FightTests {
         helper.succeedWhen(() -> helper.assertTrue(lost(victim) > 10, "the skeleton should have hit it, and it lost " + lost(victim)));
     }
 
+    /** In with a few slashes, back out, and in again with a dash. */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void skeletonsWithDaggers(GameTestHelper helper) {
+        AbstractSkeleton skeleton = helper.spawn(EntityType.SKELETON, BASE.south(3));
+        hold(skeleton, ModItems.DAGGERS.get(ArmourMetal.IRON).get());
+        skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.IRON).get()));
+        look(skeleton, 0);
+        skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        LivingEntity victim = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, BASE.south(5));
+        java.util.Set<Move> seen = java.util.EnumSet.noneOf(Move.class);
+        int[] sinceJump = {0};
+        helper.onEachTick(() -> {
+            skeleton.setTarget(victim);
+            Move now = Fighter.of(skeleton).move();
+            sinceJump[0] = now == Move.DODGE && !Fighter.of(skeleton).isSwinging() && Fighter.of(skeleton).time() < 0.06F ? 0 : sinceJump[0] + 1;
+            if (now == Move.DASH && !seen.contains(Move.DASH)) {
+                helper.assertTrue(sinceJump[0] >= 10, "you should have time to see it coming, and it took " + sinceJump[0]);
+            }
+            seen.add(now);
+        });
+        helper.succeedWhen(() -> helper.assertTrue(seen.contains(Move.CUT1) && seen.contains(Move.DODGE) && seen.contains(Move.DASH) && lost(victim) > 8, "it lost " + lost(victim) + " and the skeleton did " + seen));
+    }
+
     /** Skeletons come with our bows or a sword, and know how to use both. */
     @GameTest(template = "empty")
     public static void skeletonWeapons(GameTestHelper helper) {
@@ -497,6 +584,7 @@ public class FightTests {
                 helper.assertTrue(bows > 80 && bows < 160, "4 of 10 should have a bow, and " + bows + " of 300 have");
                 helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("battle_axe")), "some should have an axe: " + found);
                 helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("spear")), "some should have a spear: " + found);
+                helper.assertTrue(found.keySet().stream().anyMatch(name -> name.endsWith("dagger")), "some should have daggers: " + found);
                 helper.assertTrue(found.containsKey("iron_sword") || found.containsKey("copper_sword"), "some should have a sword and a shield: " + found);
             }
         }

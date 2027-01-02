@@ -18,13 +18,17 @@ import static com.rhyslos.blacksmithing.metal.Metal.IRON;
 import static com.rhyslos.blacksmithing.metal.Metal.SILVER;
 import static com.rhyslos.blacksmithing.metal.Metal.STEEL;
 
-/** What you can shape hot metal into. The first five are only the shape a tool has on the anvil, and the rest of the parts get a quality and are put together afterwards. */
+/** What you can shape hot metal into. The first ones, up to the blade, are only the shape a tool has on the anvil, and the rest of the parts get a quality and are put together afterwards. */
 public enum Shape {
-    PICKAXE_HEAD(3, 10), AXE_HEAD(3, 10), SHOVEL_HEAD(1, 6), HOE_HEAD(2, 8), BLADE(2, 10),
+    PICKAXE_HEAD(3, 10), AXE_HEAD(3, 10), SHOVEL_HEAD(1, 6), HOE_HEAD(2, 8),
+    // Only for the Combat mod's weapons
+    LONG_BLADE(5, 16), BATTLE_AXE_HEAD(4, 14), SPEARHEAD(2, 8), DAGGER_BLADE(1, 8),
+    BLADE(2, 10),
     SKULL_CAP(3, 10), VISOR(1, 6), PAULDRONS(2, 8), BREASTPLATE(4, 16), GAUNTLETS(2, 8), CUISSES(4, 12), GREAVES(2, 8), SABATONS(4, 12),
     SMITHING_HAMMER(3, 8), NAILS(1, 4), SAW_BLADE(2, 8), GEAR(2, 8), RIVETS(1, 4), PLATES(1, 4), ARROWHEADS(1, 4), HUNTING_ARROWHEADS(1, 4), BODKIN_ARROWHEADS(1, 5), TRIGGERS(1, 5);
 
-    public static final List<Shape> PARTS = List.of(PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE,
+    /** The ones with the longest names come first, because an iron_long_blade also ends with blade. */
+    public static final List<Shape> PARTS = List.of(LONG_BLADE, BATTLE_AXE_HEAD, SPEARHEAD, DAGGER_BLADE, PICKAXE_HEAD, AXE_HEAD, SHOVEL_HEAD, HOE_HEAD, BLADE,
             SKULL_CAP, VISOR, PAULDRONS, BREASTPLATE, GAUNTLETS, CUISSES, GREAVES, SABATONS);
     /** Armour is made in pieces, which are strapped together afterwards. */
     public static final Map<ArmorItem.Type, List<Shape>> ARMOUR = Map.of(
@@ -45,6 +49,11 @@ public enum Shape {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Parts of weapons that only the Combat mod has. */
+    public boolean isForCombat() {
+        return this == LONG_BLADE || this == BATTLE_AXE_HEAD || this == SPEARHEAD || this == DAGGER_BLADE;
     }
 
     public boolean isPart() {

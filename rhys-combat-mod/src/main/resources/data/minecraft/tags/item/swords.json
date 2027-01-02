@@ -1,13 +1,22 @@
 {
   "values": [
     "rhys_combat:copper_two_handed_sword",
+    "rhys_combat:copper_dagger",
     "rhys_combat:bronze_two_handed_sword",
+    "rhys_combat:bronze_dagger",
     "rhys_combat:iron_two_handed_sword",
+    "rhys_combat:iron_dagger",
     "rhys_combat:silver_two_handed_sword",
+    "rhys_combat:silver_dagger",
     "rhys_combat:steel_two_handed_sword",
+    "rhys_combat:steel_dagger",
     "rhys_combat:black_steel_two_handed_sword",
+    "rhys_combat:black_steel_dagger",
     "rhys_combat:mithril_two_handed_sword",
+    "rhys_combat:mithril_dagger",
     "rhys_combat:sinanite_two_handed_sword",
-    "rhys_combat:netherite_two_handed_sword"
+    "rhys_combat:sinanite_dagger",
+    "rhys_combat:netherite_two_handed_sword",
+    "rhys_combat:netherite_dagger"
   ]
 }

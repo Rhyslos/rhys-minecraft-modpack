@@ -10,7 +10,7 @@ import com.rhyslos.combat.archery.CrossbowKind;
 import com.rhyslos.combat.archery.QuiverItem;
 import com.rhyslos.combat.armour.ArmourMetal;
 import com.rhyslos.combat.fight.BattleAxe;
-import com.rhyslos.combat.fight.Daggers;
+import com.rhyslos.combat.fight.Dagger;
 import com.rhyslos.combat.fight.Spear;
 import com.rhyslos.combat.fight.TwoHanded;
 import com.rhyslos.combat.fight.TwoHandedSword;
@@ -103,7 +103,7 @@ public final class ModItems {
     }
 
     public static final Map<ArmourMetal, DeferredItem<TwoHandedSword>> SWORDS = new EnumMap<>(ArmourMetal.class);
-    public static final Map<ArmourMetal, DeferredItem<Daggers>> DAGGERS = new EnumMap<>(ArmourMetal.class);
+    public static final Map<ArmourMetal, DeferredItem<Dagger>> DAGGERS = new EnumMap<>(ArmourMetal.class);
     public static final Map<ShieldKind, DeferredItem<CombatShield>> SHIELDS = new EnumMap<>(ShieldKind.class);
     public static final Map<ArmourMetal, DeferredItem<Spear>> SPEARS = new EnumMap<>(ArmourMetal.class);
     public static final Map<ArmourMetal, DeferredItem<BattleAxe>> BATTLE_AXES = new EnumMap<>(ArmourMetal.class);
@@ -115,7 +115,7 @@ public final class ModItems {
         for (ArmourMetal metal : ArmourMetal.FOR_MAIL) {
             SWORDS.put(metal, ITEMS.register(metal.id() + "_two_handed_sword", () -> new TwoHandedSword(metal)));
             SPEARS.put(metal, ITEMS.register(metal.id() + "_spear", () -> new Spear(metal)));
-            DAGGERS.put(metal, ITEMS.register(metal.id() + "_daggers", () -> new Daggers(metal)));
+            DAGGERS.put(metal, ITEMS.register(metal.id() + "_dagger", () -> new Dagger(metal)));
             BATTLE_AXES.put(metal, ITEMS.register(metal.id() + "_battle_axe", () -> new BattleAxe(metal)));
         }
     }
@@ -181,6 +181,9 @@ public final class ModItems {
         }
         if (item instanceof TwoHanded weapon) {
             return RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(weapon.metal());
+        }
+        if (item instanceof Dagger dagger) {
+            return RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(dagger.metal());
         }
         Made made = made(item);
         return made == null || RhyMods.isInstalled(RhyMods.BLACKSMITHING) || WITHOUT_SMITHING.contains(made.metal);

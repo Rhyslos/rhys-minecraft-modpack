@@ -12,6 +12,10 @@ public class Fighter {
     private Move move = Move.GUARD;
     /** What they hold, or held last. */
     private Style style = Style.SWORD;
+    /** The weapon is in the left hand, and the right one is free. */
+    public boolean mirrored;
+    /** A single dagger, which is shorter than a sword. */
+    public boolean isShort;
     /** Whether this swing hit someone. Then you can go on sooner. */
     public boolean landed;
     /** In ticks, since this move started. */

@@ -591,6 +591,7 @@ public final class ClientScene {
                 Scene.server(player -> {
                     dress(player, SETS[6]);
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.STEEL).get()));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.STEEL).get()));
                 });
             }
             case 1500 -> {
@@ -692,7 +693,121 @@ public final class ClientScene {
                 KeyMapping.click(minecraft.options.keyUse.getKey());
             }
             case 1746 -> Scene.picture("124d-bolt");
-            case 1755 -> minecraft.stop();
+            case 1755 -> {
+                Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8", "effect give @a minecraft:resistance 1000 4 true");
+                minecraft.options.hideGui = true;
+                Scene.server(player -> {
+                    Skeleton skeleton = EntityType.SKELETON.create(player.serverLevel());
+                    skeleton.moveTo(0.5, -60, 2.5, 180, 0);
+                    skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                    skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.BRONZE).get()));
+                    skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.BRONZE).get()));
+                    player.level().addFreshEntity(skeleton);
+                    skeleton.setTarget(player);
+                });
+            }
+            case 1762, 1770, 1778, 1786, 1794, 1802, 1810, 1818, 1826, 1834, 1842, 1850 -> Scene.picture("125-dagger-skeleton-" + ticks);
+            case 1855 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8");
+                minecraft.options.hideGui = false;
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+                });
+            }
+            case 1875 -> {
+                Scene.picture("126-dual-swords");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1882 -> Scene.picture("126-dual-swords-first");
+            case 1885, 1895 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1892 -> Scene.picture("126-dual-swords-second");
+            case 1904 -> Scene.picture("126-dual-swords-third");
+            case 1917 -> minecraft.options.keyUse.setDown(true);
+            case 1925 -> {
+                Scene.picture("126-dual-swords-block");
+                minecraft.options.keyUse.setDown(false);
+            }
+            case 1930 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8");
+                minecraft.options.hideGui = false;
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+                });
+            }
+            case 1950 -> {
+                Scene.picture("127-dual-first-person");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 1957 -> Scene.picture("127-dual-first-person-first");
+            case 1960, 1970 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 1967 -> Scene.picture("127-dual-first-person-second");
+            case 1979 -> Scene.picture("127-dual-first-person-third");
+            case 1992 -> minecraft.options.keyUse.setDown(true);
+            case 2000 -> {
+                Scene.picture("127-dual-first-person-block");
+                minecraft.options.keyUse.setDown(false);
+            }
+            case 2005 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8");
+                minecraft.options.hideGui = false;
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.IRON_SWORD));
+                });
+            }
+            case 2025 -> {
+                Scene.picture("128-left-hand");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 2032 -> Scene.picture("128-left-hand-first");
+            case 2035, 2045 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 2042 -> Scene.picture("128-left-hand-second");
+            case 2054 -> Scene.picture("128-left-hand-third");
+            case 2080 -> {
+                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+                Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8");
+                minecraft.options.hideGui = false;
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DAGGERS.get(ArmourMetal.STEEL).get()));
+                });
+            }
+            case 2100 -> {
+                Scene.picture("129-left-hand-first-person");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 2107 -> Scene.picture("129-left-hand-first-person-first");
+            case 2110, 2120 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 2117 -> Scene.picture("129-left-hand-first-person-second");
+            case 2129 -> Scene.picture("129-left-hand-first-person-third");
+            case 2142 -> minecraft.options.keyUse.setDown(true);
+            case 2150 -> {
+                Scene.picture("129-left-hand-first-person-block");
+                minecraft.options.keyUse.setDown(false);
+            }
+            case 2155 -> {
+                minecraft.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                Scene.run("clear @a", "tp @e[type=!player] 300 -60 0", "tp @a 0.5 -60 0 0 8");
+                minecraft.options.hideGui = false;
+                Scene.server(player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                    player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                });
+            }
+            case 2175 -> {
+                Scene.picture("130-fist");
+                KeyMapping.click(minecraft.options.keyAttack.getKey());
+            }
+            case 2182 -> Scene.picture("130-fist-first");
+            case 2185, 2195 -> KeyMapping.click(minecraft.options.keyAttack.getKey());
+            case 2192 -> Scene.picture("130-fist-second");
+            case 2204 -> Scene.picture("130-fist-third");
+            case 2230 -> minecraft.stop();
             default -> {
             }
         }

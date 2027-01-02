@@ -189,7 +189,7 @@ public final class FightClient {
         if (player == null || !Weapons.isHeldBy(player)) {
             return;
         }
-        if (event.getHand() == InteractionHand.OFF_HAND && Weapons.style(player) == Style.ONE_HANDED) {
+        if (event.getHand() == InteractionHand.OFF_HAND && Weapons.style(player) == Style.ONE_HANDED && !Weapons.isMirrored(player) && Fighter.of(player).move() != Move.CUT3) {
             // A torch, or anything else, the normal way.
             return;
         }
@@ -214,7 +214,7 @@ public final class FightClient {
         float left = Math.max(fighter.shake - partialTick, 0) / 5;
         float shake = left * left * Mth.sin((5 - fighter.shake + partialTick) * 3.7F);
         event.setPitch(event.getPitch() + pose.look.x * 0.5F + shake * 1.3F);
-        event.setRoll(event.getRoll() + pose.look.z * 0.7F + shake * 0.7F);
+        event.setRoll(event.getRoll() + (fighter.mirrored ? -0.7F : 0.7F) * pose.look.z + shake * 0.7F);
     }
 
     /** Stamina is where the experience bar was, for as long as you hold the sword. */

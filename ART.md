@@ -18,7 +18,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-blacksmithing-mod
 
-**0 of 72** placeholder textures replaced.
+**0 of 76** placeholder textures replaced.
 
 - [ ] `block/bellows.png`
 - [ ] `block/black_steel_block.png`
@@ -56,10 +56,12 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `entity/projectiles/explosive_arrow.png`
 - [ ] `entity/projectiles/silver_arrow.png`
 - [ ] `item/arrowhead_mould.png`
+- [ ] `item/battle_axe_head.png`
 - [ ] `item/blazing_rhycorium.png`
 - [ ] `item/breastplate.png`
 - [ ] `item/cooling_inlay.png`
 - [ ] `item/cuisses.png`
+- [ ] `item/dagger_blade.png`
 - [ ] `item/explosive_arrow.png`
 - [ ] `item/explosive_arrowhead.png`
 - [ ] `item/failed_metalwork.png`
@@ -68,6 +70,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/ingot_mould.png`
 - [ ] `item/iron_trigger.png`
 - [ ] `item/leather_straps.png`
+- [ ] `item/long_blade.png`
 - [ ] `item/nails.png`
 - [ ] `item/pauldrons.png`
 - [ ] `item/raw_copper_nugget.png`
@@ -84,6 +87,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/silver_arrowhead.png`
 - [ ] `item/skull_cap.png`
 - [ ] `item/smithing_hammer.png`
+- [ ] `item/spearhead.png`
 - [ ] `item/tongs.png`
 - [ ] `item/tongs_carrying.png`
 - [ ] `item/unfinished_armour.png`
@@ -208,8 +212,8 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `item/crude_bow_pulling_0.png`
 - [ ] `item/crude_bow_pulling_1.png`
 - [ ] `item/crude_bow_pulling_2.png`
-- [ ] `item/daggers.png`
-- [ ] `item/daggers_hilt.png`
+- [ ] `item/dagger.png`
+- [ ] `item/dagger_hilt.png`
 - [ ] `item/dried_sinew.png`
 - [ ] `item/empty_slot_quiver.png`
 - [ ] `item/feather_fletching.png`

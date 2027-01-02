@@ -63,10 +63,11 @@ public final class SkeletonArms {
     }
 
     private static Item melee(RandomSource random, ArmourMetal metal) {
-        return switch (random.nextInt(4)) {
+        return switch (random.nextInt(5)) {
             case 0 -> ModItems.BATTLE_AXES.get(metal).get();
             case 1 -> ModItems.SPEARS.get(metal).get();
-            case 2 -> plainSword(metal);
+            case 2 -> ModItems.DAGGERS.get(metal).get();
+            case 3 -> plainSword(metal);
             default -> ModItems.SWORDS.get(metal).get();
         };
     }
@@ -80,6 +81,11 @@ public final class SkeletonArms {
     private static void give(AbstractSkeleton skeleton, Item weapon, double chance) {
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapon));
         skeleton.setDropChance(EquipmentSlot.MAINHAND, (float) chance);
+        if (weapon instanceof Dagger) {
+            skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(weapon));
+            skeleton.setDropChance(EquipmentSlot.OFFHAND, (float) chance);
+            return;
+        }
         if (!(weapon instanceof TwoHanded) && !(weapon instanceof BowItem)) {
             skeleton.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(ModItems.SHIELDS.get(ShieldKind.values()[skeleton.getRandom().nextInt(3)]).get()));
             skeleton.setDropChance(EquipmentSlot.OFFHAND, (float) chance / 2);

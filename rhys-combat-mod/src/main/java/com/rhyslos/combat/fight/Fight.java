@@ -10,6 +10,9 @@ import com.rhyslos.rhylib.network.PlayerStats;
 import com.rhyslos.rhylib.network.Send;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -25,6 +28,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -64,6 +68,8 @@ public final class Fight {
     /** Your stamina, from 0 to 100. Below zero means you're exhausted, and have that much back. */
     public static final ResourceLocation STAMINA = Combat.id("stamina");
 
+    /** Dodging is for fighters. Nobody can do it with one of these in their hands, and the Magic mod puts its own things here. */
+    public static final TagKey<Item> NO_DODGING = TagKey.create(Registries.ITEM, Combat.id("no_dodging"));
     /** How many ticks after a dodge you can dash back in with daggers. */
     private static final int DASH_TICKS = 22;
     /** The distance of a dodge, tick by tick. */
@@ -125,6 +131,8 @@ public final class Fight {
         Style style = Weapons.style(entity);
         if (style != null) {
             fighter.hold(style);
+            fighter.mirrored = Weapons.isMirrored(entity);
+            fighter.isShort = Weapons.held(entity).getItem() instanceof Dagger;
         }
     }
 
@@ -186,27 +194,30 @@ public final class Fight {
     }
 
     public static boolean canDodge(Player player, Fighter fighter) {
+        if (player.isHolding(held -> held.is(NO_DODGING))) {
+            return false;
+        }
         // With daggers you can slip out of your own attack.
         boolean slips = fighter.style() == Style.DAGGERS && fighter.move().isSwing() && Weapons.style(player) == Style.DAGGERS;
         return (!fighter.isBusy() || slips) && !isExhausted(player) && player.onGround() && !player.isPassenger();
     }
 
     /** @param direction in degrees from where you look: 180 is straight back */
-    public static void dodge(Player player, int direction) {
-        Fighter fighter = Fighter.of(player);
+    public static void dodge(LivingEntity entity, int direction) {
+        Fighter fighter = Fighter.of(entity);
         fighter.dodges = fighter.sinceDodge < 40 ? fighter.dodges + 1 : 1;
-        int free = java.util.stream.StreamSupport.stream(player.getArmorSlots().spliterator(), false).filter(Armour::isMedium).count() >= 3 ? 3 : 1;
-        free += Weapons.style(player) == Style.DAGGERS ? 2 : 0;
+        int free = java.util.stream.StreamSupport.stream(entity.getArmorSlots().spliterator(), false).filter(Armour::isMedium).count() >= 3 ? 3 : 1;
+        free += Weapons.style(entity) == Style.DAGGERS ? 2 : 0;
         fighter.set(Move.DODGE, 1);
         fighter.sinceDodge = 0;
         // Never forwards.
         int turn = Mth.clamp(Math.abs(Mth.wrapDegrees(direction)), 90, 180) * (Mth.wrapDegrees(direction) < 0 ? -1 : 1);
-        fighter.dodge = Vec3.directionFromRotation(0, player.getYRot() + turn);
+        fighter.dodge = Vec3.directionFromRotation(0, entity.getYRot() + turn);
         if (fighter.dodges > free) {
-            spend(player, CombatConfig.DODGE_STAMINA.get().floatValue());
+            spend(entity, CombatConfig.DODGE_STAMINA.get().floatValue());
         }
-        if (!player.level().isClientSide) {
-            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, player.getSoundSource(), 0.6F, 1.5F);
+        if (!entity.level().isClientSide) {
+            entity.level().playSound(null, entity.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, entity.getSoundSource(), 0.6F, 1.5F);
         }
     }
 
@@ -254,9 +265,10 @@ public final class Fight {
         // A player's own game decides where they go.
         boolean here = entity.isControlledByLocalInstance() && !(entity instanceof ServerPlayer);
         Style before = fighter.style();
+        boolean wasMirrored = fighter.mirrored;
         hold(entity, fighter);
         // You can't start with one weapon and go on with another.
-        if (fighter.move().isSwing() && (!Weapons.isHeldBy(entity) || before != fighter.style())) {
+        if (fighter.move().isSwing() && (!Weapons.isHeldBy(entity) || before != fighter.style() || wasMirrored != fighter.mirrored)) {
             fighter.set(Move.GUARD, 1);
         }
         boolean blocking = Weapons.isBlocking(entity);
@@ -327,7 +339,7 @@ public final class Fight {
             return;
         }
         sound(attacker, SoundEvents.PLAYER_ATTACK_SWEEP, move == Move.HEAVY ? 0.6F : move == Move.STAB ? 1.3F : 0.85F);
-        ItemStack sword = attacker.getMainHandItem();
+        ItemStack sword = fighter.style().usesRight(move) ? Weapons.held(attacker) : attacker.getOffhandItem();
         boolean hit = false;
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, attacker.getBoundingBox().inflate(fighter.style().reach(move) + 1), target -> reaches(attacker, target, move));
         if (fighter.style() == Style.DAGGERS && targets.size() > 1) {
@@ -341,11 +353,16 @@ public final class Fight {
             }
         }
         if (hit && fighter.style().isPunch(move)) {
-            sound(attacker, SoundEvents.SHIELD_BLOCK, 0.7F);
+            sound(attacker, fighter.style() == Style.SHIELD ? SoundEvents.SHIELD_BLOCK : SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7F);
         } else if (hit) {
             sound(attacker, move == Move.HEAVY ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, move == Move.HEAVY ? 0.7F : 0.9F);
             if (attacker instanceof Player) {
-                sword.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+                if (fighter.style().usesRight(move)) {
+                    Weapons.held(attacker).hurtAndBreak(1, attacker, Weapons.hand(attacker));
+                }
+                if (fighter.style().usesLeft(move)) {
+                    attacker.getOffhandItem().hurtAndBreak(1, attacker, EquipmentSlot.OFFHAND);
+                }
             }
         }
         if (hit) {
@@ -356,7 +373,7 @@ public final class Fight {
 
     static boolean reaches(LivingEntity attacker, LivingEntity target, Move move) {
         Style style = Fighter.of(attacker).style();
-        float reach = style.reach(move);
+        float reach = style.reach(move) * (Fighter.of(attacker).isShort && !style.isPair() && !style.isPunch(move) ? 0.88F : 1);
         if (target == attacker || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand || attacker.isPassengerOfSameVehicle(target) || attacker.isAlliedTo(target)) {
             return false;
         }
@@ -411,7 +428,7 @@ public final class Fight {
     private static boolean hit(ServerLevel level, LivingEntity attacker, LivingEntity target, ItemStack sword, Fighter fighter) {
         Move move = fighter.move();
         DamageSource source = attacker instanceof Player player ? attacker.damageSources().playerAttack(player) : attacker.damageSources().mobAttack(attacker);
-        float damage = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * fighter.style().damage(move) * (fighter.weak ? 0.5F : 1) * (attacker instanceof Player ? 1 : CombatConfig.SKELETON_DAMAGE.get().floatValue());
+        float damage = strength(attacker, fighter.style(), move) * fighter.style().damage(move) * (fighter.weak ? 0.5F : 1) * (attacker instanceof Player ? 1 : CombatConfig.SKELETON_DAMAGE.get().floatValue());
         if (fighter.style() == Style.SPEAR) {
             damage *= isTooClose(attacker, target) && !fighter.style().goesAround(move) ? CombatConfig.SPEAR_TOO_CLOSE.get().floatValue() : 1;
             damage *= 1 + charge(attacker) * CombatConfig.SPEAR_CHARGE.get().floatValue();
@@ -431,7 +448,7 @@ public final class Fight {
         if (fighter.style() == Style.AXE) {
             breakArmour(target, move == Move.HEAVY ? 12 : 5);
         }
-        EnchantmentHelper.doPostAttackEffects(level, target, source);
+        EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, sword);
         attacker.setLastHurtMob(target);
         Fighter other = Fighter.known(target);
         boolean blocked = other != null && (other.move() == Move.BLOCK || other.isStaggered());
@@ -439,6 +456,24 @@ public final class Fight {
             stagger(target, move == Move.HEAVY ? 14 : 18);
         }
         return true;
+    }
+
+    /** Minecraft only counts what's in the right hand, so this adds the weapon in the left one when that's the one that hits. */
+    private static float strength(LivingEntity attacker, Style style, Move move) {
+        double all = attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        if (Weapons.isMirrored(attacker)) {
+            all += sharpness(attacker.getOffhandItem());
+        } else if (style.usesLeft(move)) {
+            double more = sharpness(attacker.getOffhandItem()) - sharpness(attacker.getMainHandItem());
+            all += style.usesRight(move) ? more / 2 : more;
+        }
+        return (float) all;
+    }
+
+    private static double sharpness(ItemStack weapon) {
+        double[] damage = {0};
+        weapon.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> damage[0] += attribute.is(Attributes.ATTACK_DAMAGE) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? modifier.amount() : 0);
+        return damage[0];
     }
 
     /** Past the point of the spear. */
@@ -567,14 +602,17 @@ public final class Fight {
         }
     }
 
-    /** With an empty other hand you can block with a normal sword. */
+    /** With an empty other hand you can block with a normal sword, and with two you cross them. */
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
-        if (event.getHand() != InteractionHand.MAIN_HAND || Weapons.style(player) != Style.ONE_HANDED || !player.getOffhandItem().isEmpty() || event.getItemStack().getUseDuration(player) > 0) {
+        Style style = Weapons.style(player);
+        boolean mirrored = Weapons.isMirrored(player);
+        boolean free = style == Style.ONE_HANDED && (mirrored || player.getOffhandItem().isEmpty()) || style != null && style.isPair();
+        if (!free || event.getHand() != (mirrored ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND) || event.getItemStack().getUseDuration(player) > 0) {
             return;
         }
-        player.startUsingItem(InteractionHand.MAIN_HAND);
+        player.startUsingItem(event.getHand());
         if (player.isUsingItem()) {
             event.setCancellationResult(InteractionResult.CONSUME);
             event.setCanceled(true);

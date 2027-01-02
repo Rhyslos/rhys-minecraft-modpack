@@ -8,13 +8,12 @@
   "type": "rhys_blacksmithing:assembly",
   "category": "equipment",
   "pattern": [
-    "B ",
-    "B ",
+    "BL",
     "SL"
   ],
   "key": {
     "B": {
-      "item": "rhys_blacksmithing:sinanite_blade"
+      "item": "rhys_blacksmithing:sinanite_long_blade"
     },
     "S": {
       "item": "minecraft:stick"

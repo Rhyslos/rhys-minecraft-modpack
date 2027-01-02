@@ -76,6 +76,7 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 | Sword and shield | Staying alive, holding a line | Lower damage |
 | Two-handed sword | A versatile fighting style of its own, not slow and heavy | No shield |
 | Dual swords | Fast hits and pressure | Little protection |
+| One sword or dagger | Cheap, and a hand free for a torch | Little protection |
 | Spear | Keeping enemies at a distance, and good on horseback | Bad when they get close |
 | Battle axe | Breaking shields and armour | Slow to recover after a miss |
 | Daggers | Very quick, and made for dodging in and out | Low damage, tiny reach |
@@ -84,7 +85,7 @@ Rhycorium burns and explodes, so it's only fuel and explosives, and not armour. 
 
 ### How fighting feels
 
-Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. He has signed off on those too. The normal sword, with a shield (slash, slash, and a punch with the rim of the shield that knocks them off balance) and alone, throwing the spear, and the daggers are built and wait for his word. Daggers are held one in each hand: two quick slashes and a cross with both, a leap with both points for the heavy hit, and a low dash right after a dodge. There is no sneak attack, because there will be no stealth.
+Animations are made one move at a time, and Rhy signs off on each before the next. He has signed off on all the moves of the two-handed sword. He has also signed off on the battle axe, which has the same moves, but slower and heavier. The spear moves in long flowing arcs, inspired by the Nobushi in For Honor: a low stance with the point down, two sweeps that run into each other, a deep lunge, a whole turn for the heavy hit, and a dodge where you lean far back. He has signed off on those too, and on the sword and shield (slash, slash, and a punch with the rim of the shield that knocks them off balance) and the daggers. Dual swords, the punch with one sword, and throwing the spear are built and wait for his word. There are no items for two at once. A dagger in each hand gives the dagger moves, and a sword in each hand gives the dual sword moves. One sword or dagger alone has the moves of the sword and shield, with a punch of the fist as the third hit. In the left hand, with the right one free, everything is mirrored. The dagger moves: two quick slashes and a cross with both, a leap with both points for the heavy hit, and a low dash right after a dodge. There is no sneak attack, because there will be no stealth.
 
 Built for the two-handed sword, the battle axe, the spear, daggers, and every normal sword with or without a shield: everything in this part, and stamina. Blades go through grass, flowers and leaves, and every weapon hits enemies behind grass. Other weapons use Minecraft's own fighting until it's their turn, but everyone can dodge.
 
@@ -107,6 +108,7 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 
 - **Dodging** is a quick step back or to the side, the same for everyone. With three of the four armour pieces medium, you can chain three of them for free. Plate and chainmail both count as heavy.
 - **Out of stamina:** you lose the moves until it's back. You can still do a weak, slow swing. You don't walk slower.
+- **Mages can't dodge.** They get spells to move around with instead. Whatever is in the tag `rhys_combat:no_dodging` stops you from dodging while you hold it, and the Magic mod puts its staffs and tomes there.
 - **Parrying** is only about timing, not about which side the attack comes from. A perfect parry throws the enemy off balance, open for a stronger hit.
 - **Heavy hits can't be parried,** only dodged. They give a clear warning, like a glint on the weapon.
 
@@ -119,11 +121,12 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 
 | Type | Carries | Chance to drop it |
 | --- | --- | --- |
-| Skeleton | Crude or hunting bow. 6 of 10 fight up close with copper, bronze or iron: as many with a two-handed sword, a battle axe, a spear, and a sword and shield | 8% |
+| Skeleton | Crude or hunting bow. 6 of 10 fight up close with copper, bronze or iron: as many with a two-handed sword, a battle axe, a spear, two daggers, and a sword and shield | 8% |
 | Stray | Hunting bow or longbow | 6% |
 | Bogged | Crude bow | 12% |
-| Wither skeleton | Half have a two-handed sword, a battle axe or a spear of black steel | 4% |
+| Wither skeleton | Half have a two-handed sword, a battle axe, a spear or daggers of black steel | 4% |
 
+- **With daggers** they slash, jump back, and dash in again a little later. You always see the jump first, and they pause after the dash.
 - **Strays and bogged** only have bows, because their arrows slow or poison you.
 - **Zombies** are simpler. One is easy, and a swarm is dangerous.
 - **Everyone attacks at once.** They don't wait for their turn, so where you stand matters.
@@ -280,7 +283,7 @@ A proposal from Claude. Each step should be playable before the next one starts.
 3. ~~Quiver and switching arrows, with the bonus from medium armour~~ (done)
 4. ~~Stamina, dodging, blocking and parrying with normal swords~~ (built, waiting for playtesting)
 5. ~~Two-handed sword, battle axe and spear~~ (built, waiting for playtesting)
-6. ~~Daggers~~ (built, waiting for playtesting) and dual swords
+6. ~~Daggers and dual swords~~ (built, waiting for playtesting)
 7. ~~The three shields~~ (built, waiting for playtesting)
 8. Weapon proficiency and the first abilities
 9. ~~Crossbows and bolts~~ (built, waiting for playtesting) and the shot grappling hook
@@ -288,9 +291,8 @@ A proposal from Claude. Each step should be playable before the next one starts.
 
 ## Still to decide
 
-- **Other enemies** than skeletons and zombies haven't been planned yet.
+- **Other enemies** than skeletons and zombies come later.
 - **Abilities:** only shield bash, shield charge and heavy strike are named. Each weapon needs a few, plus a signature move.
 - **Ability slots:** how many does a fighter get at each tier?
-- **Can mages dodge too,** or only fighters?
 - **Animations:** dual wielding, parrying, dodging and abilities need around 10 player animations. Who makes them?
-- **Diamond and netherite weapons:** which of the new weapons get a version, now that diamond tools are gone?
+- **Metals (decided):** every weapon comes in copper, bronze, iron, silver, steel, black steel, mithril, sinanite and netherite. Gold and diamonds are for the Magic mod, and dark silver is only for armour. Each weapon has its own part to forge: a long blade, a battle axe head, a spearhead or a dagger blade.

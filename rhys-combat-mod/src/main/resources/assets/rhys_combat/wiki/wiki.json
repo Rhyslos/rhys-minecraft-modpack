@@ -6,8 +6,13 @@
       "items": [
         "*_two_handed_sword",
         "*_battle_axe",
-        "*_spear",
-        "*_daggers"
+        "*_spear"
+      ]
+    },
+    {
+      "title": "Daggers",
+      "items": [
+        "*_dagger"
       ]
     },
     {
@@ -97,7 +102,7 @@
     "*_shield": "Some skeletons carry one, and now and then they drop it.",
     "light_crossbow": "Archers and hunters sell it.",
     "hand_crossbow": "Archers sell it.",
-    "*_two_handed_sword *_battle_axe *_spear": "Some skeletons and wither skeletons carry one, and now and then they drop it.",
+    "*_two_handed_sword *_battle_axe *_spear *_dagger": "Some skeletons and wither skeletons carry one, and now and then they drop it.",
     "crude_bow": "Skeletons and bogged carry one, and now and then they drop it.",
     "hunting_bow": "Skeletons and strays carry one, and now and then they drop it. Archers and hunters sell it too.",
     "longbow": "Some strays carry one, and now and then they drop it. Archers sell it too.",
@@ -106,7 +111,7 @@
   },
   "use": {
     "*_spear": "Reaches the furthest, but hits only half as hard up close. Hold the button to spin, which pushes everyone around you away. Hits up to twice as hard from a galloping horse. Press <kbd>G</kbd> to throw it, and pick it up again afterwards. See [[guide:fighting]].",
-    "*_daggers": "One in each hand. They do little damage, but they are very quick. Dodge out of any attack, and attack right after a dodge to dash back in. See [[guide:fighting]].",
+    "*_dagger": "Alone it is a very short sword. Hold one in each hand, and you get much quicker: you can dodge out of any attack, and attack right after a dodge to dash back in. See [[guide:fighting]].",
     "round_shield": "The best one to parry with: you have twice as long as with the other shields. It doesn't cover your sides, and blocking with it costs the most stamina.",
     "kite_shield": "A bit of everything. On a horse, blocking with it costs half the stamina.",
     "tower_shield": "Covers almost all of you, and blocking with it costs little stamina. But you walk slower with it, and it is hard to parry with.",

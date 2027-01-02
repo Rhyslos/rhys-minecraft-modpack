@@ -62,6 +62,10 @@ public class EnemyTests {
             float one = all - player.getHealth();
             zombies[1].doHurtTarget(player);
             helper.assertTrue(one > 0 && all - player.getHealth() > one * 1.9, "two zombies should hurt twice as much as one, and it's " + one + " and " + (all - player.getHealth()));
+            for (Zombie each : zombies) {
+                each.setTarget(player);
+            }
+            Swarm.hurry(zombies[0]);
             helper.assertTrue(zombies[0].getAttributeValue(Attributes.MOVEMENT_SPEED) > zombies[0].getAttributeBaseValue(Attributes.MOVEMENT_SPEED) * 1.05, "they should be faster together, and there are " + Swarm.around(player).size());
             helper.succeed();
         });

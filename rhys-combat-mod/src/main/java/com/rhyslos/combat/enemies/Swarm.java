@@ -78,13 +78,18 @@ public final class Swarm {
             return;
         }
         if (event.getEntity() instanceof Zombie zombie && belongs(zombie) && (zombie.tickCount + zombie.getId()) % 20 == 0) {
-            LivingEntity target = zombie.getTarget();
-            int others = target instanceof Player && CombatConfig.ZOMBIE_SWARMS.get() ? around(target).size() - 1 : 0;
-            set(zombie, TOGETHER, others < 2 ? 0 : Math.min(others * 0.05, 0.3));
+            hurry(zombie);
         } else if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
             long holding = CombatConfig.ZOMBIE_SWARMS.get() && !player.hasInfiniteMaterials() ? around(player).stream().filter(zombie -> zombie.getBoundingBox().inflate(0.6, 0, 0.6).intersects(player.getBoundingBox())).count() : 0;
             set(player, HELD, holding < 2 ? 0 : -Math.min(holding * 0.12, 0.5));
         }
+    }
+
+    /** The more there are after the same player, the faster they go. */
+    public static void hurry(Zombie zombie) {
+        LivingEntity target = zombie.getTarget();
+        int others = target instanceof Player && CombatConfig.ZOMBIE_SWARMS.get() ? around(target).size() - 1 : 0;
+        set(zombie, TOGETHER, others < 2 ? 0 : Math.min(others * 0.05, 0.3));
     }
 
     private static void set(LivingEntity entity, ResourceLocation id, double amount) {

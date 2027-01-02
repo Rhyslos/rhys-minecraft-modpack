@@ -351,6 +351,18 @@ public final class Plan {
         return true;
     }
 
+    /** Whether the sea floor is even enough for an ocean monument, which is 58 blocks wide. */
+    public boolean isLevelSeaFloor(int x, int z) {
+        int low = 999;
+        int high = -999;
+        for (int i = 0; i < 25; i++) {
+            int y = groundQuick(x + (i % 5 - 2) * 15, z + (i / 5 - 2) * 15);
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+        }
+        return high - low < 20;
+    }
+
     private double reefQuick(int x, int z) {
         Trenches.Spot reef = land.place(x, z).reef;
         return reef == null ? 999 : reef.out();

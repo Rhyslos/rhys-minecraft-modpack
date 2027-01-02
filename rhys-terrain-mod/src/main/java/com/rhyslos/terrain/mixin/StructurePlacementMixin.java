@@ -23,7 +23,9 @@ abstract class StructurePlacementMixin {
         if (result.getReturnValue() && salt() == 10387312 && world != null) {
             ChunkPos chunk = new ChunkPos(x, z);
             result.setReturnValue(world.allowsVillage(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()));
-        } else if (result.getReturnValue() && world != null && !world.plan().hasRoomBelow((x << 4) + 8, (z << 4) + 8)) {
+        } else if (result.getReturnValue() && world != null && (!world.plan().hasRoomBelow((x << 4) + 8, (z << 4) + 8)
+                // The number that only ocean monuments have.
+                || salt() == 10387313 && !world.plan().isLevelSeaFloor((x << 4) + 8, (z << 4) + 8))) {
             result.setReturnValue(false);
         }
     }

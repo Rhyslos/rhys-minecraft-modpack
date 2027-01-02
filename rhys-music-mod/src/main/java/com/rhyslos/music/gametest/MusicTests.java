@@ -207,6 +207,52 @@ public class MusicTests {
         helper.succeed();
     }
 
+    /** Walking back and forth between biomes doesn't give a new song each time. */
+    @GameTest(template = "empty")
+    public static void discoveriesTakeTime(GameTestHelper helper) {
+        UnlockedSongs songs = new UnlockedSongs();
+        UUID player = UUID.randomUUID();
+        UUID friend = UUID.randomUUID();
+        long rest = 24000;
+        helper.assertTrue(songs.rest(player, 1000, rest) == 0 && songs.discover(player, "a", 1000, rest), "The first one should come right away");
+        helper.assertFalse(songs.discover(player, "b", 1200, rest), "Discovered two songs in ten seconds");
+        helper.assertTrue(songs.rest(player, 1200, rest) == rest - 200 && !songs.has(player, "b"), "Waits " + songs.rest(player, 1200, rest));
+        helper.assertTrue(songs.discover(friend, "b", 1200, rest), "Has to wait for someone else");
+
+        // Leaving and coming back doesn't help, and hearing something you have doesn't make it longer.
+        UnlockedSongs again = UnlockedSongs.load(songs.save(new CompoundTag(), helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
+        helper.assertTrue(again.has(player, "a") && !again.discover(player, "b", 24999, rest) && !again.discover(player, "a", 25000, rest), "Forgot the time after a restart");
+        helper.assertTrue(again.rest(player, 25000, rest) == 0 && again.discover(player, "b", 25000, rest), "Never gets another one");
+        helper.assertTrue(again.discover(player, "c", 25001, 0), "Can't be turned off");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void someSongsAreKnownFromTheStart(GameTestHelper helper) throws IOException {
+        Path root = folder();
+        SongLibrary library = new SongLibrary(root);
+        Files.write(library.folder().resolve("Everyday.ogg"), song(30, 91));
+        library.scan();
+        String id = library.songs().keySet().iterator().next();
+        library.setPlaces(id, List.of("plains", Groups.KNOWN));
+        ServerPlayer player = player(helper, Items.AIR);
+        Messages.Song known = SongServer.list(player, new SongLibraryAgain(root).library(), false).songs().getFirst();
+        helper.assertTrue(known.unlocked() && known.name().equals("Everyday"), "Still a secret: " + known);
+        library.setPlaces(id, List.of("plains"));
+        helper.assertFalse(SongServer.list(player, library, false).songs().getFirst().unlocked(), "Stays known after it's turned off");
+        helper.assertTrue(Groups.isAnywhere(List.of(Groups.KNOWN)) && !Groups.isAnywhere(List.of(Groups.KNOWN, "plains")) && !Groups.isAnywhere(List.of()), "Plays in the wrong places");
+        helper.succeed();
+    }
+
+    /** The same folder after a restart. */
+    private record SongLibraryAgain(Path root) {
+        SongLibrary library() {
+            SongLibrary library = new SongLibrary(root);
+            library.scan();
+            return library;
+        }
+    }
+
     @GameTest(template = "empty")
     public static void onlyOwnersSetUpSongs(GameTestHelper helper) {
         ServerPlayer player = player(helper, Items.AIR);

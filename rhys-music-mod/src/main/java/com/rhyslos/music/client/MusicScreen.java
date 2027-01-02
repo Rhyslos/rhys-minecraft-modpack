@@ -92,6 +92,9 @@ public class MusicScreen extends Screen {
         long unlocked = SongFiles.songs().stream().filter(Messages.Song::unlocked).count();
         Component count = Component.translatable("screen.rhys_music.count", unlocked, SongFiles.songs().size());
         graphics.drawString(font, count, left + WIDTH - 8 - font.width(count), top + 8, Look.GOLD);
+        if (unlocked < SongFiles.songs().size() && SongPlayer.minutesOfRest() > 0) {
+            graphics.drawString(font, Component.translatable("screen.rhys_music.rest", SongPlayer.minutesOfRest()), left + 18 + font.width(title), top + 8, Look.FAINT);
+        }
 
         Messages.Song hovered = songAt(mouseX, mouseY);
         Messages.Song playing = SongPlayer.playing();

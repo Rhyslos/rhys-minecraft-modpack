@@ -52,6 +52,10 @@ public final class SongPlayer {
 
     private static List<String> places = List.of();
     private static List<String> fitting = List.of();
+    /** The ones that fit if only songs you know may play. */
+    private static List<String> familiar = List.of();
+    /** Started while there was nothing new to discover. Then it isn't cut short when that changes. */
+    private static boolean resting;
 
     private SongPlayer() {
     }
@@ -76,6 +80,16 @@ public final class SongPlayer {
 
     public static boolean isPaused() {
         return paused;
+    }
+
+    /** How many minutes it is until you can discover another song, or 0. */
+    public static int minutesOfRest() {
+        return PlayerStats.received(Music.REST, 0) <= 0 ? 0 : (int) Math.ceil(PlayerStats.received(Music.REST, 0) / 1200);
+    }
+
+    /** Until the server has said something, nothing new is played. */
+    private static boolean isResting() {
+        return PlayerStats.received(Music.REST, 1) > 0;
     }
 
     /** What the place you're in counts as, with the most special first. */
@@ -153,6 +167,7 @@ public final class SongPlayer {
         played = 0;
         away = 0;
         toldServer = false;
+        resting = isResting();
         channel = null;
         sound = new SongSound(file, picked ? 10 : FADE);
         Minecraft.getInstance().getSoundManager().play(sound);
@@ -183,6 +198,7 @@ public final class SongPlayer {
         pause = 40;
         places = List.of();
         fitting = List.of();
+        familiar = List.of();
         SongFiles.leave();
     }
 
@@ -212,7 +228,8 @@ public final class SongPlayer {
         }
         if (player.tickCount % 10 == 0) {
             places = findPlaces(player);
-            fitting = findFitting();
+            familiar = findFitting(true);
+            fitting = isResting() ? familiar : findFitting(false);
         }
         SongFiles.tick(fitting);
         if (player.tickCount % 20 == 0) {
@@ -257,7 +274,7 @@ public final class SongPlayer {
             PacketDistributor.sendToServer(new Messages.Heard(playing));
         }
         if (!picked) {
-            away = fitting.contains(playing) ? 0 : away + 1;
+            away = fitting.contains(playing) || resting && familiar.contains(playing) ? 0 : away + 1;
             boolean urgent = places.contains("raid") && !fitting.isEmpty();
             if (away > (urgent ? 10 : AWAY)) {
                 stop(FADE);
@@ -304,16 +321,16 @@ public final class SongPlayer {
         }
     }
 
-    /** Songs you haven't heard yet come up more often. */
+    /** Songs you haven't heard yet come up more often, but not right after you discovered one. */
     private static String choose(RandomSource random) {
         List<String> tickets = new ArrayList<>();
         List<String> here = fitting.stream().filter(SongFiles::isReady).toList();
         for (String id : here) {
-            if (id.equals(last) && here.size() > 1) {
+            Messages.Song song = SongFiles.song(id);
+            if (song == null || id.equals(last) && here.size() > 1 || !song.unlocked() && isResting()) {
                 continue;
             }
-            Messages.Song song = SongFiles.song(id);
-            for (int i = 0; song != null && i < (song.unlocked() ? 1 : 3); i++) {
+            for (int i = 0; i < (song.unlocked() ? 1 : 3); i++) {
                 tickets.add(id);
             }
         }
@@ -360,14 +377,15 @@ public final class SongPlayer {
         return found;
     }
 
-    private static List<String> findFitting() {
+    /** @param onlyKnown skips places where every song is still a secret */
+    private static List<String> findFitting(boolean onlyKnown) {
         for (String place : places) {
-            List<String> songs = SongFiles.songs().stream().filter(song -> song.places().contains(place)).map(Messages.Song::id).toList();
+            List<String> songs = SongFiles.songs().stream().filter(song -> song.places().contains(place) && (song.unlocked() || !onlyKnown)).map(Messages.Song::id).toList();
             if (!songs.isEmpty()) {
                 return songs;
             }
         }
-        return List.of();
+        return SongFiles.songs().stream().filter(song -> Groups.isAnywhere(song.places())).map(Messages.Song::id).toList();
     }
 
     public static void onUnlocked(Messages.Unlocked message) {

@@ -10,6 +10,10 @@ public final class MusicConfig {
             .comment("How many kilobytes of music the server sends each second, shared between everyone who is downloading.",
                     "600 is about 5 Mbit/s. Turn it down if the server lags when someone joins for the first time.")
             .defineInRange("sendingSpeed", 600, 20, 100000);
+    public static final ModConfigSpec.IntValue DISCOVERY_REST = SERVER_BUILDER
+            .comment("How many minutes each player has to wait after discovering a song before they can discover another one.",
+                    "Until then, they only hear songs they know. 20 is one day in Minecraft, and 0 turns it off.")
+            .defineInRange("discoveryRest", 20, 0, 1440);
     public static final ModConfigSpec.DoubleValue VOLUME = CLIENT_BUILDER
             .comment("The volume in the music player. Minecraft's own music volume counts too.")
             .defineInRange("volume", 0.7, 0, 1);

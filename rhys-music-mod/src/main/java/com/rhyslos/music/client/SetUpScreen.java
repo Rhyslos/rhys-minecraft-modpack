@@ -168,7 +168,7 @@ public class SetUpScreen extends Screen {
         heading(items, "screen.rhys_music.kinds");
         add(items, Groups.BIOMES.stream().map(SetUpScreen::place).toList(), columns(72));
         heading(items, "screen.rhys_music.single");
-        List<Item> single = new ArrayList<>(song.places().stream().filter(place -> !place.equals(Groups.MENU) && !Groups.SPECIAL.contains(place) && !Groups.BIOMES.contains(place)).map(SetUpScreen::place).toList());
+        List<Item> single = new ArrayList<>(song.places().stream().filter(place -> !place.equals(Groups.MENU) && !place.equals(Groups.KNOWN) && !Groups.SPECIAL.contains(place) && !Groups.BIOMES.contains(place)).map(SetUpScreen::place).toList());
         single.add(new Item(Kind.ADD, null, Component.translatable("screen.rhys_music.add_biome"), 0, 0, 1));
         add(items, single, columns(104));
         return items;
@@ -213,8 +213,15 @@ public class SetUpScreen extends Screen {
         return left + middle + 6 + item.column * itemWidth(item);
     }
 
-    private boolean overMenuBox(double mouseX, double mouseY) {
-        return !adding && song() != null && mouseX >= left + middle + 4 && mouseX < left + panelWidth - 12 && mouseY >= top + 50 && mouseY < top + 63;
+    /** Where the second of the two boxes at the top begins. */
+    private int knownX() {
+        return left + middle + 4 + (panelWidth - middle - 16) * 2 / 5;
+    }
+
+    /** The main menu, or that everyone knows the song from the start. Null when the mouse isn't on any of them. */
+    private String topBox(double mouseX, double mouseY) {
+        boolean over = !adding && song() != null && mouseX >= left + middle + 4 && mouseX < left + panelWidth - 12 && mouseY >= top + 50 && mouseY < top + 63;
+        return !over ? null : mouseX < knownX() ? Groups.MENU : Groups.KNOWN;
     }
 
     @Override
@@ -250,7 +257,7 @@ public class SetUpScreen extends Screen {
                 boolean over = mouseX >= left + 9 && mouseX < left + 9 + ICON && mouseY >= y && mouseY < y + ROW;
                 Look.playIcon(graphics, left + 13, y + 3, playing, over || playing ? Look.GOLD : Look.TEXT);
             }
-            int places = song.places().size() - (song.places().contains(Groups.MENU) ? 1 : 0);
+            int places = (int) song.places().stream().filter(place -> !place.equals(Groups.MENU) && !place.equals(Groups.KNOWN)).count();
             Component info = !ready ? SongFiles.percent(song) >= 0 ? Component.literal(SongFiles.percent(song) + "%") : Component.translatable("screen.rhys_music.waiting")
                     : song.places().isEmpty() ? Component.translatable("screen.rhys_music.unused") : Component.literal(places == 0 ? "" : String.valueOf(places));
             int x = right - 3 - font.width(info);
@@ -278,10 +285,17 @@ public class SetUpScreen extends Screen {
         if (!adding) {
             String where = Look.places(song.places()).getString();
             graphics.drawString(font, font.width(where) > wide ? font.plainSubstrByWidth(where, wide - 8) + "..." : where, x, top + 40, Look.FAINT);
-            graphics.fill(x - 2, top + 50, left + panelWidth - 12, top + 63, overMenuBox(mouseX, mouseY) ? 0x40FFFFFF : 0x20FFFFFF);
+            String over = topBox(mouseX, mouseY);
+            graphics.fill(x - 2, top + 50, knownX() - 1, top + 63, Groups.MENU.equals(over) ? 0x40FFFFFF : 0x20FFFFFF);
+            graphics.fill(knownX(), top + 50, left + panelWidth - 12, top + 63, Groups.KNOWN.equals(over) ? 0x40FFFFFF : 0x20FFFFFF);
             Look.checkbox(graphics, x + 1, top + 52, song.places().contains(Groups.MENU));
             Look.house(graphics, x + 14, top + 52, Look.TEXT);
-            graphics.drawString(font, Component.translatable("screen.rhys_music.menu"), x + 26, top + 53, Look.TEXT);
+            write(graphics, Component.translatable("place.rhys_music.menu"), x + 26, knownX() - 3);
+            Look.checkbox(graphics, knownX() + 3, top + 52, song.places().contains(Groups.KNOWN));
+            write(graphics, Component.translatable("screen.rhys_music.known"), knownX() + 16, left + panelWidth - 14);
+            if (over != null) {
+                setTooltipForNextRenderPass(Component.translatable("screen.rhys_music." + (over.equals(Groups.MENU) ? "menu" : "known_about")));
+            }
         }
         List<Item> items = items();
         int rows = nextRow(items);
@@ -307,6 +321,10 @@ public class SetUpScreen extends Screen {
             graphics.drawString(font, font.plainSubstrByWidth(item.name.getString(), itemWidth(item) - 14), itemX + 12, y + 2, over ? Look.GOLD : Look.TEXT);
         }
         Look.scrollbar(graphics, left + panelWidth - 11, top + PLACES_TOP + 1, BOTTOM - PLACES_TOP - 2, placeScroll, PLACE_ROWS, rows);
+    }
+
+    private void write(GuiGraphics graphics, Component text, int x, int end) {
+        graphics.drawString(font, font.plainSubstrByWidth(text.getString(), end - x), x, top + 53, Look.TEXT);
     }
 
     /** What's playing, or why nothing can be heard. */
@@ -364,8 +382,9 @@ public class SetUpScreen extends Screen {
             }
             return true;
         }
-        if (overMenuBox(mouseX, mouseY)) {
-            toggle(Groups.MENU);
+        String box = topBox(mouseX, mouseY);
+        if (box != null) {
+            toggle(box);
             return true;
         }
         Item item = item(mouseX, mouseY);

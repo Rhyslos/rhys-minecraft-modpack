@@ -2,11 +2,13 @@ package com.rhyslos.music.gametest;
 
 import com.mojang.logging.LogUtils;
 import com.rhyslos.music.Music;
+import com.rhyslos.music.MusicConfig;
 import com.rhyslos.music.client.MenuSong;
 import com.rhyslos.music.client.MusicScreen;
 import com.rhyslos.music.client.SetUpScreen;
 import com.rhyslos.music.client.SongFiles;
 import com.rhyslos.music.client.SongPlayer;
+import com.rhyslos.music.songs.Groups;
 import com.rhyslos.music.songs.Messages;
 import com.rhyslos.rhylib.scene.Scene;
 import net.minecraft.client.Minecraft;
@@ -95,6 +97,20 @@ public final class ClientScene {
                 });
             }
             case 6 -> {
+                // Just found a song, so the new one for the night has to wait, and the known one goes on.
+                if (waited < 300 && !isPlaying("Beep Plains")) {
+                    throw new IllegalStateException("It should rest after a discovery, but plays " + SongPlayer.playing());
+                }
+                if (waited == 200) {
+                    minecraft.setScreen(new MusicScreen());
+                }
+                if (waited == 210) {
+                    Scene.picture("61-resting");
+                    minecraft.setScreen(null);
+                }
+                if (waited == 300) {
+                    MusicConfig.DISCOVERY_REST.set(0);
+                }
                 if (isPlaying("Beep Night") && SongPlayer.secondsPlayed() == 7) {
                     Scene.picture("68-discovered");
                 }
@@ -150,14 +166,26 @@ public final class ClientScene {
                     minecraft.screen.onClose();
                 });
             }
-            case 12 -> when(waited == 20, "left the world", () -> {
+            case 12 -> {
+                if (waited == 1) {
+                    int wide = Math.min(minecraft.screen.width - 6, 420);
+                    minecraft.screen.mouseClicked((minecraft.screen.width + wide) / 2.0 - 40, Math.max((minecraft.screen.height - 236) / 2, 0) + 56, 0);
+                }
+                if (waited == 18) {
+                    if (!song("Beep Menu").places().contains(Groups.KNOWN)) {
+                        throw new IllegalStateException("It should be known from the start, but has " + song("Beep Menu").places());
+                    }
+                    Scene.picture("67-known-from-start");
+                }
+                when(waited == 20, "left the world", () -> {
                 leaving = true;
                 minecraft.tell(() -> {
                     minecraft.level.disconnect();
                     minecraft.disconnect();
                     minecraft.setScreen(new TitleScreen());
                 });
-            });
+                });
+            }
             default -> {
             }
         }

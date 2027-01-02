@@ -3,6 +3,7 @@ package com.rhyslos.combat.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.rhyslos.combat.Combat;
 import com.rhyslos.combat.CombatClientConfig;
+import com.rhyslos.combat.NoExperience;
 import com.rhyslos.combat.fight.Fight;
 import com.rhyslos.combat.fight.Fighter;
 import com.rhyslos.combat.fight.Move;
@@ -16,9 +17,12 @@ import com.rhyslos.rhylib.network.PlayerStats;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -35,6 +39,7 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.lwjgl.glfw.GLFW;
@@ -217,13 +222,21 @@ public final class FightClient {
         event.setRoll(event.getRoll() + (fighter.mirrored ? -0.7F : 0.7F) * pose.look.z + shake * 0.7F);
     }
 
-    /** Stamina is where the experience bar was, for as long as you hold the sword. */
+    /** Enchanting only costs lapis, so it shouldn't say that it takes levels. */
+    @SubscribeEvent
+    public static void onEnchantTooltip(RenderTooltipEvent.GatherComponents event) {
+        if (Minecraft.getInstance().screen instanceof EnchantmentScreen && NoExperience.isOn()) {
+            event.getTooltipElements().removeIf(line -> line.left().orElse(null) instanceof Component text && text.getContents() instanceof TranslatableContents words && words.getKey().startsWith("container.enchant.level."));
+        }
+    }
+
+    /** Stamina is where the experience bar was. */
     @SubscribeEvent
     public static void onBar(RenderGuiLayerEvent.Pre event) {
         boolean experience = event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR);
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (!experience && !event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || player == null || !Weapons.isHeldBy(player) || player.hasInfiniteMaterials() || player.isSpectator()) {
+        if (!experience && !event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL) || player == null || !Weapons.isHeldBy(player) && !NoExperience.isOn() || player.hasInfiniteMaterials() || player.isSpectator()) {
             return;
         }
         event.setCanceled(true);

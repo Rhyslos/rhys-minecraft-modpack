@@ -128,7 +128,7 @@ Fighting should be hard. You win by timing and by reading the enemy, not by clic
 
 - **With daggers** they slash, jump back, and dash in again a little later. You always see the jump first, and they pause after the dash.
 - **Strays and bogged** only have bows, because their arrows slow or poison you.
-- **Zombies** are simpler. One is easy, and a swarm is dangerous.
+- **Zombies** are simpler. One is easy, and a swarm is dangerous. Built: the one that sees you calls the others, they spread out around you, they are faster the more they are, they all hurt you at the same time, and two or more close to you slow you down.
 - **Everyone attacks at once.** They don't wait for their turn, so where you stand matters.
 
 #### Shield types
@@ -145,7 +145,7 @@ All three are built. The round one doesn't cover your sides, the kite shield cos
 
 XP orbs are removed, so mobs and ores no longer drop them. Normal enchanting costs only lapis, unless the Magic mod replaces it.
 
-For now the stamina bar only takes the place of the XP bar while you hold a two-handed sword. Removing XP itself comes later.
+Built: no orbs and no levels from anything, the stamina bar is always there, and enchanting only takes lapis. Mending no longer does anything, because it used XP. It can be turned off in the settings.
 
 XP is no longer a useful mechanic, since crafting works so differently. The XP bar becomes a stamina bar instead. Enchanting no longer uses XP, and gear is repaired by blacksmiths.
 
@@ -212,7 +212,7 @@ A crafted quiver holds your arrows.
 - Most arrows can be picked up again, including ones that hit a mob.
 - One feather fletches 4 arrows, and one iron nugget makes 2 arrowheads. With the Blacksmithing mod, one ingot makes 16 at the anvil.
 
-Built so far: all five bows, the flint, hunting, bodkin and fire arrows, both quivers and the fletching table. The flint arrow is Minecraft's own arrow with a new name, and the hunting bow takes the place of its bow. The crossbows and the flint, hunting, bodkin and fire bolts are built too. Bolts don't fit bows, and arrows don't fit crossbows, but a quiver holds both. Minecraft's own crossbow can't be made any more, but pillagers still carry it. The grappling hook is left.
+Built so far: all five bows, the flint, hunting, bodkin and fire arrows, both quivers and the fletching table. The flint arrow is Minecraft's own arrow with a new name, and the hunting bow takes the place of its bow. The crossbows and the flint, hunting, bodkin and fire bolts are built too. Bolts don't fit bows, and arrows don't fit crossbows, but a quiver holds both. Minecraft's own crossbow can't be made any more, but pillagers still carry it. With the grappling hook in the left hand, any bow or crossbow shoots it, and then it gets stuck in any wall.
 
 #### Crossbows
 
@@ -286,8 +286,8 @@ A proposal from Claude. Each step should be playable before the next one starts.
 6. ~~Daggers and dual swords~~ (built, waiting for playtesting)
 7. ~~The three shields~~ (built, waiting for playtesting)
 8. Weapon proficiency and the first abilities
-9. ~~Crossbows and bolts~~ (built, waiting for playtesting) and the shot grappling hook
-10. Smarter enemies
+9. ~~Crossbows and bolts~~ (built, waiting for playtesting)
+10. ~~Smarter skeletons and zombies, the shot grappling hook, and no XP~~ (built, waiting for playtesting)
 
 ## Still to decide
 

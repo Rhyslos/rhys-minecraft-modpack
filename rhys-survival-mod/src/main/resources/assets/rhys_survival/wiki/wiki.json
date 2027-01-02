@@ -143,7 +143,7 @@
     "small_pouch backpack": "Put it in its own slot in your inventory, or right-click with it. Press <kbd>B</kbd>, or right-click it in the slot, to open it. Things stay inside when you take it off. It drops when you die.",
     "crude_crate": "Two rows of storage.",
     "salted_barrel": "Food doesn't get older in it, wherever it stands.",
-    "grappling_hook": "Throw it at the top edge of something. Hold jump to climb, sneak to let out rope, and swing by moving. Use it again to leave the rope hanging like a ladder, or sneak and use it to pull it back. It has 16 blocks of rope, and each [[rope]] you craft onto it adds 8, up to 48.",
+    "grappling_hook": "Throw it at the top edge of something. Hold jump to climb, sneak to let out rope, and swing by moving. Use it again to leave the rope hanging like a ladder, or sneak and use it to pull it back. Hold it in your left hand and a bow or a crossbow in the right one, and you shoot it: then it flies further and gets stuck in any wall. It has 16 blocks of rope, and each [[rope]] you craft onto it adds 8, up to 48.",
     "rabbit_fur_* fur_hood fur_cloak bear_*": "Warm clothes. The warmth is shown on the right. More is better in the snow, and worse in the desert.",
     "goat_boots": "Protect your feet, but hardly warm them.",
     "fur_lined_boots": "Warm, and you can walk on powder snow with them."

@@ -85,7 +85,7 @@ Working a hide takes three steps:
 
 ### Grappling hook
 
-An item you can throw by hand. It's also an arrow and bolt type, so bows and crossbows can shoot it further than you can toss it. When shot, it has enough power to embed itself in any wall.
+An item you can throw by hand. It's also an arrow and bolt type, so bows and crossbows can shoot it further than you can toss it. When shot, it has enough power to embed itself in any wall. Built: hold the hook in the left hand and the bow or crossbow in the right.
 
 The rope is attached to the player first, so you can swing on it. You can choose to drop it, which detaches it from you and leaves it hanging for friends to use.
 

@@ -51,6 +51,7 @@ public class GrapplingHook extends ThrowableProjectile {
     private static final Map<UUID, GrapplingHook> THROWN = new ConcurrentHashMap<>();
 
     private ItemStack item = ItemStack.EMPTY;
+    private boolean shot;
 
     public GrapplingHook(EntityType<? extends GrapplingHook> type, Level level) {
         super(type, level);
@@ -76,12 +77,18 @@ public class GrapplingHook extends ThrowableProjectile {
     }
 
     public static GrapplingHook throwFrom(ServerPlayer player, int ropeLength) {
+        return throwFrom(player, ropeLength, 1.4F, false);
+    }
+
+    /** @param shot with a bow or a crossbow, hard enough to get stuck in any wall */
+    public static GrapplingHook throwFrom(ServerPlayer player, int ropeLength, float speed, boolean shot) {
         GrapplingHook hook = new GrapplingHook(ModEntities.GRAPPLING_HOOK.get(), player.level());
         hook.setOwner(player);
         hook.entityData.set(OWNER, player.getId());
         hook.entityData.set(LONGEST, ropeLength);
         hook.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-        hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 1.4F, 0);
+        hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, speed, 0);
+        hook.shot = shot;
         THROWN.put(player.getUUID(), hook);
         player.level().addFreshEntity(hook);
         return hook;
@@ -91,6 +98,11 @@ public class GrapplingHook extends ThrowableProjectile {
     public static GrapplingHook of(Player player) {
         GrapplingHook hook = THROWN.get(player.getUUID());
         return hook == null || hook.isRemoved() || hook.state() == State.HANGING ? null : hook;
+    }
+
+    /** Whether this player's rope is out. Also works in the player's own game. */
+    public static boolean isOut(Player player) {
+        return !player.level().getEntitiesOfClass(GrapplingHook.class, player.getBoundingBox().inflate(GrapplingHookItem.MOST_ROPE + 10), hook -> hook.ownerId() == player.getId() && hook.state() != State.HANGING).isEmpty();
     }
 
     @Override
@@ -141,7 +153,7 @@ public class GrapplingHook extends ThrowableProjectile {
         }
         if (!(getOwner() instanceof ServerPlayer player)) {
             discard();
-        } else if (!canGrab(level(), hit.getBlockPos(), hit.getDirection())) {
+        } else if (!(shot && level().getBlockState(hit.getBlockPos()).isFaceSturdy(level(), hit.getBlockPos(), hit.getDirection())) && !canGrab(level(), hit.getBlockPos(), hit.getDirection())) {
             comeBack(player, "hook_found_no_edge");
         } else {
             // Just outside the block, where there's light and room for the rope.

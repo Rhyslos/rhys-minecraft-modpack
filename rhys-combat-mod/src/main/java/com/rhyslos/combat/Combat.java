@@ -9,6 +9,7 @@ import com.rhyslos.combat.armour.Pattern;
 import com.rhyslos.combat.registry.ModArmor;
 import com.rhyslos.combat.registry.ModAttachments;
 import com.rhyslos.combat.registry.ModComponents;
+import com.rhyslos.combat.enemies.Swarm;
 import com.rhyslos.combat.fight.Fight;
 import com.rhyslos.combat.fight.FightMessage;
 import com.rhyslos.combat.fight.SkeletonArms;
@@ -63,6 +64,8 @@ public class Combat {
         NeoForge.EVENT_BUS.register(Quiver.class);
         NeoForge.EVENT_BUS.register(Fight.class);
         NeoForge.EVENT_BUS.register(SkeletonArms.class);
+        NeoForge.EVENT_BUS.register(Swarm.class);
+        NeoForge.EVENT_BUS.register(NoExperience.class);
     }
 
     public static ResourceLocation id(String path) {

@@ -10,6 +10,7 @@ import com.rhyslos.survival.crafting.FailedWood;
 import com.rhyslos.survival.crafting.Stations;
 import com.rhyslos.survival.food.FoodEvents;
 import com.rhyslos.survival.grapple.GrapplingHook;
+import com.rhyslos.survival.grapple.ShotHook;
 import com.rhyslos.survival.ground.GroundItems;
 import com.rhyslos.survival.hides.HideEvents;
 import com.rhyslos.survival.light.PlantEvents;
@@ -69,6 +70,7 @@ public class Survival {
         Skills.addLeftovers(FailedWood::collect);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> GrapplingHook.forgetAll());
         NeoForge.EVENT_BUS.register(WoodEvents.class);
+        NeoForge.EVENT_BUS.register(ShotHook.class);
         NeoForge.EVENT_BUS.register(StoneEvents.class);
         NeoForge.EVENT_BUS.register(PlantEvents.class);
         NeoForge.EVENT_BUS.register(TemperatureEvents.class);

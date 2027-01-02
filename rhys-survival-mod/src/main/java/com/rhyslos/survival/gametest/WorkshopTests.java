@@ -129,4 +129,32 @@ public class WorkshopTests {
             helper.succeed();
         });
     }
+
+    /** Shot with a bow or a crossbow it gets stuck in the middle of a wall. */
+    @GameTest(template = "empty")
+    public static void hookCanBeShot(GameTestHelper helper) {
+        for (int y = 0; y < 5; y++) {
+            helper.setBlock(BASE.above(y).south(2), Blocks.STONE);
+        }
+        ServerPlayer player = player(helper, Items.CROSSBOW);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.GRAPPLING_HOOK.get()));
+        player.setYRot(0);
+        player.setXRot(0);
+        player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(GrapplingHook.of(player) != null, "the crossbow should shoot the hook");
+        helper.runAfterDelay(10, () -> {
+            GrapplingHook hook = GrapplingHook.of(player);
+            helper.assertTrue(hook != null && hook.state() == GrapplingHook.State.ATTACHED && GrapplingHook.isOut(player), "it should be stuck in the wall");
+            hook.comeBack(player);
+            ItemStack bow = new ItemStack(Items.BOW);
+            player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+            helper.assertTrue(player.getProjectile(bow).is(ModItems.GRAPPLING_HOOK), "a bow can be drawn for it");
+            bow.releaseUsing(helper.getLevel(), player, bow.getUseDuration(player) - 20);
+            helper.assertTrue(GrapplingHook.of(player) != null && player.getOffhandItem().is(ModItems.GRAPPLING_HOOK), "the bow should shoot the hook, and you keep the other end");
+        });
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(GrapplingHook.of(player) != null && GrapplingHook.of(player).state() == GrapplingHook.State.ATTACHED, "it should be stuck in the wall again");
+            helper.succeed();
+        });
+    }
 }

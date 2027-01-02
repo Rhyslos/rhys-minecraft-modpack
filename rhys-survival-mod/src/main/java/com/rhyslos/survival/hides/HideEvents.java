@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import com.rhyslos.survival.Survival;
 import com.rhyslos.survival.registry.ModItems;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,8 +19,8 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 /** Animals drop raw hides that have to be worked, instead of ready-made leather. */
 public final class HideEvents {
     /** Animals from other mods can be added to these. */
-    private static final TagKey<EntityType<?>> FUR = TagKey.create(Registries.ENTITY_TYPE, Survival.id("gives_fur"));
-    private static final TagKey<EntityType<?>> PIG_HIDE = TagKey.create(Registries.ENTITY_TYPE, Survival.id("gives_pig_hide"));
+    private static final TagKey<EntityType<?>> FUR = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "gives_fur"));
+    private static final TagKey<EntityType<?>> PIG_HIDE = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Survival.MOD_ID, "gives_pig_hide"));
 
     private HideEvents() {
     }

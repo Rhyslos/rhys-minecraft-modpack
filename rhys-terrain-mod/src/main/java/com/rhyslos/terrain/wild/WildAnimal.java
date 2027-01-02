@@ -277,11 +277,6 @@ public class WildAnimal extends Animal {
     // Being an animal
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return species.swims();
-    }
-
-    @Override
     public float getVoicePitch() {
         float pitch = (random.nextFloat() - random.nextFloat()) * 0.1F;
         return pitch + switch (species) {

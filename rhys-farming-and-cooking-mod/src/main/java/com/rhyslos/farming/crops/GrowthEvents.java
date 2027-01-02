@@ -1,5 +1,6 @@
 package com.rhyslos.farming.crops;
 
+import com.rhyslos.farming.Farming;
 import com.rhyslos.farming.FarmingConfig;
 import com.rhyslos.farming.registry.ModBlocks;
 import com.rhyslos.farming.registry.ModItems;
@@ -7,12 +8,15 @@ import com.rhyslos.rhylib.shared.Calendar;
 import com.rhyslos.rhylib.shared.Calendar.Month;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -29,6 +33,8 @@ public final class GrowthEvents {
     /** How many ticks pass on average between two chances to grow, at Minecraft's normal speed. */
     private static final float TICKS_BETWEEN_CHANCES = 4096 / 3F;
     private static final int DAY = 24000;
+    /** Land where everything grows a little faster. Mods with biomes of their own can add to it. */
+    private static final TagKey<Biome> FERTILE = TagKey.create(Registries.BIOME, Farming.id("fertile"));
 
     private GrowthEvents() {
     }
@@ -45,7 +51,8 @@ public final class GrowthEvents {
         boolean moist = level.getBlockState(event.getPos().below()).getValue(FarmBlock.MOISTURE) > 0;
         boolean weeds = hasWeedsBeside(level, event.getPos());
         Care.remember(level, event.getPos(), moist && !weeds);
-        event.setResult(level.random.nextFloat() < chance(event.getState(), Calendar.month(level), moist, weeds) ? CropGrowEvent.Pre.Result.GROW : CropGrowEvent.Pre.Result.DO_NOT_GROW);
+        float fertile = level.getBiome(event.getPos()).is(FERTILE) ? FarmingConfig.FERTILE.get().floatValue() : 1;
+        event.setResult(level.random.nextFloat() < chance(event.getState(), Calendar.month(level), moist, weeds) * fertile ? CropGrowEvent.Pre.Result.GROW : CropGrowEvent.Pre.Result.DO_NOT_GROW);
     }
 
     /** The chance to reach the next stage each time Minecraft asks. */

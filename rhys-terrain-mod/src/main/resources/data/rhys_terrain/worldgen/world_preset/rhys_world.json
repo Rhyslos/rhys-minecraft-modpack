@@ -16,7 +16,8 @@
           "snowy": "minecraft:snowy_taiga",
           "maple": "rhys_terrain:maple_forest",
           "lowlands": "rhys_terrain:lowlands",
-          "trench": "rhys_terrain:reef_trench"
+          "trench": "rhys_terrain:reef_trench",
+          "riverlands": "rhys_terrain:riverlands"
         }
       }
     },

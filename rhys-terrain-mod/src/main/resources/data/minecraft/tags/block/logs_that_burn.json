@@ -5,8 +5,12 @@
     "rhys_terrain:yew_wood",
     "rhys_terrain:stripped_yew_wood",
     "rhys_terrain:maple_log",
+    "rhys_terrain:willow_log",
     "rhys_terrain:stripped_maple_log",
+    "rhys_terrain:stripped_willow_log",
     "rhys_terrain:maple_wood",
-    "rhys_terrain:stripped_maple_wood"
+    "rhys_terrain:willow_wood",
+    "rhys_terrain:stripped_maple_wood",
+    "rhys_terrain:stripped_willow_wood"
   ]
 }

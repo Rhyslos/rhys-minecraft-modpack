@@ -318,6 +318,16 @@ public final class Plan {
         return land.place(x, z).lowlands;
     }
 
+    /** How much this is the Riverlands, from 0 to 1. */
+    public double riverlands(int x, int z) {
+        return land.place(x, z).riverlands;
+    }
+
+    /** How much this is wide open plains, from 0 to 1. */
+    public double plains(int x, int z) {
+        return land.place(x, z).plains;
+    }
+
     /** How much of a deep trench in the sea this is, from 0 to 1. */
     public double trench(int x, int z) {
         return inland(x, z) > -0.26 ? 0 : land.place(x, z).trench;
@@ -658,7 +668,8 @@ public final class Plan {
         for (int dx = -64; dx <= 64; dx += 16) {
             for (int dz = -64; dz <= 64; dz += 16) {
                 Land.Place place = land.place(x + dx, z + dz);
-                boolean here = Land.wide(place) < 3 || place.inland < 0;
+                // A stream through a village is only nice, as long as it's small.
+                boolean here = Land.wide(place) < (place.brook ? 1 : 3) || place.inland < 0;
                 for (Rivers.Stretch river : near.rivers()) {
                     for (int p = 0; p < river.x.length && !here; p += 2) {
                         here = Math.hypot(river.x[p] - x - dx, river.z[p] - z - dz) < river.half[p] + 4;

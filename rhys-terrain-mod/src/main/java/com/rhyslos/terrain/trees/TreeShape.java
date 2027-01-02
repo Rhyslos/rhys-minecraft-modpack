@@ -17,7 +17,7 @@ public final class TreeShape {
     private static final int WIDEST = 15;
 
     public enum Kind {
-        OAK, BIRCH, SPRUCE, JUNGLE, ACACIA, DARK_OAK, CHERRY, YEW, OLD_YEW, MAPLE, YOUNG_MAPLE
+        OAK, BIRCH, SPRUCE, JUNGLE, ACACIA, DARK_OAK, CHERRY, YEW, OLD_YEW, MAPLE, YOUNG_MAPLE, WILLOW, YOUNG_WILLOW
     }
 
     public record Spot(int x, int y, int z) {
@@ -58,6 +58,8 @@ public final class TreeShape {
             case OLD_YEW -> tree.yew(true);
             case MAPLE -> tree.maple(between(tree.random, 10, 14));
             case YOUNG_MAPLE -> tree.maple(7);
+            case WILLOW -> tree.willow(between(tree.random, 9, 12));
+            case YOUNG_WILLOW -> tree.willow(7);
         }
         tree.measure();
         return tree;
@@ -205,6 +207,32 @@ public final class TreeShape {
         }
         crown(new Spot(0, (int) (tall * 0.68), 0), 3.1 * Math.max(0.75, size), 2.6 * size);
         crown(new Spot(0, tall - 1, 0), 2.2 * Math.max(0.8, size), 2);
+    }
+
+    /** A short trunk that leans a little, wide arms, and long curtains of leaves that hang almost to the ground. */
+    private void willow(int tall) {
+        double size = tall / 10.0;
+        int fork = (int) Math.round(tall * 0.45);
+        trunk(fork + 1);
+        int arms = tall < 9 ? 3 : 5;
+        double turn = random.nextDouble() * 6.28;
+        for (int i = 0; i <= arms; i++) {
+            boolean middle = i == arms;
+            Spot end = branch(0, fork, 0, turn, middle ? 0.6 : (2.9 + random.nextDouble() * 1.1) * size, tall - fork - (middle ? 1 : 2.4));
+            double wide = (middle ? 2.7 : 2.4) * Math.max(0.8, size);
+            crown(end, wide, 1.5);
+            for (int k = 0; k < 15; k++) {
+                double a = random.nextDouble() * 6.28;
+                int x = end.x + (int) Math.round(Math.cos(a) * wide * 0.9);
+                int z = end.z + (int) Math.round(Math.sin(a) * wide * 0.9);
+                // None of them reach the ground, so you can walk in under it.
+                int down = between(2, 4);
+                for (int y = end.y; y >= Math.max(2, end.y - down); y--) {
+                    leaves.put(new Spot(x, y, z), 0);
+                }
+            }
+            turn += 6.28 / arms + random.nextDouble() * 0.4;
+        }
     }
 
     // Parts of a tree

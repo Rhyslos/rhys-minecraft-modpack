@@ -125,6 +125,21 @@ public final class Climate {
         return plan.inland(x, z) > 0.05 && plan.lowlands(x, z) > 0.5 && !isRiver(x, z);
     }
 
+    /** Whether this is the Riverlands, streams and all. */
+    public boolean isRiverlands(int x, int z) {
+        return plan.inland(x, z) > 0.1 && plan.riverlands(x, z) > 0.5;
+    }
+
+    /** Whether this is wide open plains. */
+    public boolean isPlains(int x, int z) {
+        return plan.inland(x, z) > 0.06 && plan.plains(x, z) > 0.5 && !isRiver(x, z);
+    }
+
+    /** About half of the savannas are plains instead. */
+    public boolean isMild(int x, int z) {
+        return variant.layers(x / 900.0 + 60, z / 900.0 + 60, 2) > 0;
+    }
+
     /** Whether there are maples here. */
     public boolean isMaple(int x, int z) {
         return variant.layers(x / 620.0 + 300, z / 620.0, 2) > 0.3;

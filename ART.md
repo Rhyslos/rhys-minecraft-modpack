@@ -826,9 +826,10 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 
 ## rhys-terrain-mod
 
-**0 of 25** placeholder textures replaced.
+**0 of 37** placeholder textures replaced.
 
 - [ ] `block/fallen_maple_leaves.png`
+- [ ] `block/golden_grass.png`
 - [ ] `block/golden_maple_leaves.png`
 - [ ] `block/maple_door_bottom.png`
 - [ ] `block/maple_door_top.png`
@@ -841,8 +842,18 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/orange_maple_leaves.png`
 - [ ] `block/stripped_maple_log.png`
 - [ ] `block/stripped_maple_log_top.png`
+- [ ] `block/stripped_willow_log.png`
+- [ ] `block/stripped_willow_log_top.png`
 - [ ] `block/stripped_yew_log.png`
 - [ ] `block/stripped_yew_log_top.png`
+- [ ] `block/willow_door_bottom.png`
+- [ ] `block/willow_door_top.png`
+- [ ] `block/willow_leaves.png`
+- [ ] `block/willow_log.png`
+- [ ] `block/willow_log_top.png`
+- [ ] `block/willow_planks.png`
+- [ ] `block/willow_sapling.png`
+- [ ] `block/willow_trapdoor.png`
 - [ ] `block/yew_door_bottom.png`
 - [ ] `block/yew_door_top.png`
 - [ ] `block/yew_leaves.png`
@@ -852,6 +863,7 @@ Made by `build-setup/art_status.py`. Don't edit it by hand.
 - [ ] `block/yew_sapling.png`
 - [ ] `block/yew_trapdoor.png`
 - [ ] `item/maple_door.png`
+- [ ] `item/willow_door.png`
 - [ ] `item/yew_door.png`
 
 ## rhys-villagers-mod

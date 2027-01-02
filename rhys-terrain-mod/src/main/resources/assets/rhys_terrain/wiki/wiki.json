@@ -43,6 +43,32 @@
         "fallen_maple_leaves",
         "maple_sapling"
       ]
+    },
+    {
+      "title": "Willow",
+      "items": [
+        "willow_log",
+        "stripped_willow_log",
+        "willow_wood",
+        "stripped_willow_wood",
+        "willow_planks",
+        "willow_stairs",
+        "willow_slab",
+        "willow_fence",
+        "willow_fence_gate",
+        "willow_door",
+        "willow_trapdoor",
+        "willow_button",
+        "willow_pressure_plate",
+        "willow_leaves",
+        "willow_sapling"
+      ]
+    },
+    {
+      "title": "Plants",
+      "items": [
+        "golden_grass"
+      ]
     }
   ],
   "find": {
@@ -56,7 +82,12 @@
     "golden_maple_leaves": "Cut them from a golden maple with shears.",
     "fallen_maple_leaves": "They lie on the ground in the Maple Forest.",
     "stripped_maple_log": "Use an axe on a maple log.",
-    "stripped_yew_log": "Use an axe on a yew log."
+    "stripped_yew_log": "Use an axe on a yew log.",
+    "willow_log": "Willows stand along the streams in the Riverlands. You can tell them by the long curtains of leaves.",
+    "willow_sapling": "Break the leaves of a willow. Some of them drop one.",
+    "willow_leaves": "Cut them from a willow with shears.",
+    "stripped_willow_log": "Use an axe on a willow log.",
+    "golden_grass": "Cut it with shears in the Lowlands, where it stands in tufts."
   },
   "use": {
     "yew_log": "A tough and springy wood, good for bows."

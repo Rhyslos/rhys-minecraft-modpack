@@ -54,7 +54,9 @@ Two things are never changed on purpose: the zigzag climbs, and how roads find t
 | Mixed Forest | A biome of its own. Mostly oak and birch at the bottom with now and then a yew, and more and more spruce further up. A few spruces also stand in the ordinary forests right below. |
 | How close the trees are | Changes all the time, whatever the biome is: thick, thin, and clearings with grass. Plains get small groves and a few trees along the rivers, and forests thin out before they end. |
 | Maple Forest | Red, orange and golden maples with birch and oak, and leaves on the ground. In mild places, and some maples stand low down in the mixed forests too. |
-| Lowlands | Golden grass, bushes, boulders and small bent trees, with low mounds. No mountains, cliffs or lakes, and the rivers are wide and shallow with banks of gravel. Looks like New Zealand. |
+| Lowlands | Green grass with golden tufts, bushes, boulders and small bent trees, with low mounds. No mountains, cliffs or lakes, and the rivers are wide and shallow with banks of gravel. Looks like New Zealand. |
+| Plains | Long soft waves of grass, mostly 400 to 700 blocks across, without cliffs, holes or mountains. About a tenth of the land. Half of what would have been savanna is plains too. |
+| Riverlands | Low green land, 300 to 500 blocks across, with shallow streams 40 to 90 blocks apart that split up and meet again, and often one large river. Willows, reeds, flowers, sandbanks and stepping stones. Crops grow 20% faster. Not a swamp. |
 | Reef Trench | A winding crack about 110 deep, at least 350 blocks from land. Ore in the walls, with diamonds near the bottom, and a garden of coral and sea pickles down there. |
 | Maple and yew | Full wood sets |
 | Treeline | Most trees get fewer from about 20 blocks up and stop at 45. Spruces go on to about 90. None on cliffs. |
@@ -83,6 +85,7 @@ Everything can be found underground. The ground itself is the poorest, and both 
 | The heart of a mega mountain | Even more of it, with gold, emeralds, a few diamonds and amethyst |
 
 - **Settings:** the numbers are in `serverconfig/rhys_terrain-server.toml`, with one for how big everything is. Change them before the world is used, because new land won't fit the old land afterwards.
+- **Farming:** biomes in the tag `rhys_farming:fertile` make crops grow 20% faster. Only the Riverlands are in it.
 - **Commands** for operators: `/terrain peak`, `waterfall`, `harbour` and `mega` find good places nearby.
 - **On a server:** write `level-type=rhys_terrain\:rhys_world` in `server.properties` before the world is made.
 

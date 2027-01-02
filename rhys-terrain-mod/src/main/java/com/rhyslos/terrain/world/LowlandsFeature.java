@@ -1,6 +1,7 @@
 package com.rhyslos.terrain.world;
 
 import com.rhyslos.terrain.plan.Plan;
+import com.rhyslos.terrain.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -45,7 +46,26 @@ public class LowlandsFeature extends Feature<NoneFeatureConfiguration> {
         if (random.nextDouble() < 0.1 + lush * 0.3) {
             placed |= tree(level, spot(level, plan, chunk, random), random);
         }
+        // The grass itself is green, with tufts that have dried and stay golden.
+        for (int i = random.nextInt(3); i > 0; i--) {
+            placed |= tufts(level, spot(level, plan, chunk, random), random);
+        }
         return placed;
+    }
+
+    private static boolean tufts(WorldGenLevel level, BlockPos middle, RandomSource random) {
+        if (middle == null) {
+            return false;
+        }
+        for (int i = 6 + random.nextInt(14); i > 0; i--) {
+            int x = middle.getX() + random.nextInt(5) - random.nextInt(5);
+            int z = middle.getZ() + random.nextInt(5) - random.nextInt(5);
+            BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1, z);
+            if (level.getBlockState(ground).is(Blocks.GRASS_BLOCK) && level.getBlockState(ground.above()).isAir()) {
+                level.setBlock(ground.above(), ModBlocks.GOLDEN_GRASS.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        return true;
     }
 
     /** The ground at a random place in this chunk, or null if nothing should be there. */

@@ -23,6 +23,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -40,12 +42,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Flies to the best places in a world of our own type and takes pictures. */
 @EventBusSubscriber(modid = Terrain.MOD_ID, value = Dist.CLIENT)
 public final class ClientScene {
-    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down", "91-harbour", "92-harbour-deck", "93-harbour-corals", "94-mega-mountain", "95-mega-top"};
+    private static final String[] NAMES = {"60-mountains", "61-waterfall", "62-lake", "63-ledge", "64-village", "65-bridge", "66-epic", "67-forest", "68-birches", "69-dark-forest", "70-yew", "71-coast", "72-hills", "73-river", "74-gorge", "75-crossroads", "76-stop", "77-monument", "78-shipwreck", "79-cliffs", "80-mixed-forest", "81-river-mouth", "82-spruces", "83-plains", "84-lake-shore", "85-mountain-home", "86-maple-forest", "87-lowlands", "88-reef-trench", "89-trench-bottom", "90-way-down", "91-harbour", "92-harbour-deck", "93-harbour-corals", "94-mega-mountain", "95-mega-top",
+            "96-riverlands", "97-by-a-stream", "98-open-plains", "99-great-hall", "100-great-hall-floor", "101-collapsed-cave", "102-mega-cavern"};
     /** Places that other pictures show well enough. Every one takes half a minute. */
     private static final Set<Integer> SKIPPED = Set.of(1, 5, 8, 11, 12, 13, 18, 19, 21, 22, 23, 24, 25);
     private static final List<int[]> FORESTS = new ArrayList<>();
@@ -144,12 +148,16 @@ public final class ClientScene {
             case 27 -> biome(player.serverLevel(), MountainBiomes.LOWLANDS);
             case 28, 29 -> trench(player, plan);
             case 30 -> wayDown(plan);
-            case 31, 32, 33, 34, 35 -> new int[3];
+            case 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42 -> new int[3];
             // Far away, so the world closes while a lot of land is being made. It used to get stuck then.
             default -> new int[]{9000, 150, 9000};
         };
         if (now >= 31 && now <= 33) {
             harbour(player, now);
+            return;
+        }
+        if (now >= 36 && now <= 42) {
+            view(player, plan, now);
             return;
         }
         if (now == 34 || now == 35) {
@@ -197,6 +205,76 @@ public final class ClientScene {
         }
         double down = y + 1.6 - (now == 1 ? at[1] - 12 : now >= 2 && now <= 5 || now >= 7 ? at[1] + (now == 10 ? 5 : 0) : at[1] - 30);
         player.teleportTo(player.serverLevel(), x, y, z, Set.of(), (float) Math.toDegrees(Math.atan2(-(at[0] - x), at[2] - z)), (float) Math.toDegrees(Math.atan2(down, far)));
+    }
+
+    /** Goes around in larger and larger squares until something fits. */
+    private static int[] nearest(int step, int far, BiPredicate<Integer, Integer> fits) {
+        for (int out = 0; out < far; out += step) {
+            for (int side = -out; side <= out; side += step) {
+                int[][] places = {{side, -out}, {side, out}, {-out, side}, {out, side}};
+                for (int[] place : places) {
+                    if (fits.test(place[0], place[1])) {
+                        return place;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static double hall(Plan plan, int x, int y, int z) {
+        return plan.hall(plan.finished(x, z), x, y, z);
+    }
+
+    /** The Riverlands, the plains, and what's under the ground. */
+    private static void view(ServerPlayer player, Plan plan, int now) {
+        int[] best = null;
+        if (now == 42) {
+            int[] middle = nearest(Shape.DEFAULT.megaApart(), 40000, (x, z) -> plan.megaMountain(x, z) != null);
+            int[] top = plan.megaMountain(middle[0], middle[1]);
+            int[] inside = nearest(6, 420, (x, z) -> hall(plan, top[0] + x, 120, top[1] + z) < -4);
+            best = inside == null ? null : new int[]{top[0] + inside[0], top[1] + inside[1]};
+        } else {
+            best = switch (now) {
+                case 36 -> nearest(60, 8000, (x, z) -> plan.riverlands(x, z) > 0.9 && plan.riverlands(x + 110, z + 110) > 0.9 && plan.riverlands(x - 110, z - 110) > 0.9);
+                case 37 -> nearest(12, 8000, (x, z) -> plan.riverlands(x, z) > 0.95 && plan.shore(x, z) > 2 && plan.shore(x, z) < 4);
+                case 38 -> nearest(60, 8000, (x, z) -> plan.plains(x, z) > 0.95 && plan.plains(x + 150, z) > 0.95 && plan.plains(x - 150, z) > 0.95 && plan.plains(x, z + 150) > 0.95);
+                case 39, 40 -> nearest(12, 8000, (x, z) -> hall(plan, x, -100, z) < -7);
+                default -> nearest(8, 8000, (x, z) -> plan.collapsed(x, z) > 14 && plan.thick(x, z) < 0.3);
+            };
+        }
+        if (best == null) {
+            LogUtils.getLogger().error("rhys_terrain: nothing to take a picture of for {}", now);
+            return;
+        }
+        int x = best[0];
+        int z = best[1];
+        int ground = plan.top(x, z);
+        LogUtils.getLogger().info("rhys_terrain: {} is at {} {} {}", NAMES[now], x, ground, z);
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION));
+        ServerLevel level = player.serverLevel();
+        if (now >= 39 && now != 41) {
+            // Where there's the longest view, along the hall.
+            double[] turn = {0, 0};
+            int y = now == 42 ? 120 : -100;
+            while (now == 40 && hall(plan, x, y - 1, z) < 0) {
+                y--;
+            }
+            for (int t = 0; t < 16; t++) {
+                int far = 0;
+                while (far < 120 && hall(plan, (int) (x + Math.cos(t * Math.PI / 8) * far), y + 3, (int) (z + Math.sin(t * Math.PI / 8) * far)) < 0) {
+                    far += 3;
+                }
+                turn = far > turn[1] ? new double[]{t * Math.PI / 8, far} : turn;
+            }
+            player.teleportTo(level, x + 0.5, y + 1.5, z + 0.5, Set.of(), (float) Math.toDegrees(turn[0]) - 90, now == 40 ? 2 : 14);
+        } else if (now == 36) {
+            player.teleportTo(level, x - 75, ground + 48, z - 75, Set.of(), -45, 30);
+        } else if (now == 41) {
+            player.teleportTo(level, x - 22, ground + 30, z - 22, Set.of(), -45, 42);
+        } else {
+            player.teleportTo(level, x + 0.5, ground + (now == 37 ? 1.5 : 6), z + 0.5, Set.of(), now == 37 ? 40 : 90, now == 37 ? 4 : 5);
+        }
     }
 
     private static int[] harbour;

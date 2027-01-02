@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TallGrassBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
@@ -74,6 +75,27 @@ public final class ModBlocks {
     public static final DeferredBlock<FallenLeavesBlock> FALLEN_MAPLE_LEAVES = BLOCKS.registerBlock("fallen_maple_leaves", FallenLeavesBlock::new, Properties.ofFullCopy(Blocks.PINK_PETALS));
     public static final DeferredBlock<SaplingBlock> MAPLE_SAPLING = BLOCKS.registerBlock("maple_sapling", properties -> new SaplingBlock(grower("maple"), properties), Properties.ofFullCopy(Blocks.OAK_SAPLING));
 
+    // Willow
+
+    public static final DeferredBlock<RotatedPillarBlock> WILLOW_LOG = BLOCKS.registerBlock("willow_log", RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.OAK_LOG));
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_WILLOW_LOG = BLOCKS.registerBlock("stripped_willow_log", RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG));
+    public static final DeferredBlock<RotatedPillarBlock> WILLOW_WOOD = BLOCKS.registerBlock("willow_wood", RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.OAK_WOOD));
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_WILLOW_WOOD = BLOCKS.registerBlock("stripped_willow_wood", RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD));
+    public static final DeferredBlock<Block> WILLOW_PLANKS = BLOCKS.registerSimpleBlock("willow_planks", Properties.ofFullCopy(Blocks.OAK_PLANKS));
+    public static final DeferredBlock<StairBlock> WILLOW_STAIRS = BLOCKS.registerBlock("willow_stairs", properties -> new StairBlock(WILLOW_PLANKS.get().defaultBlockState(), properties), Properties.ofFullCopy(Blocks.OAK_STAIRS));
+    public static final DeferredBlock<SlabBlock> WILLOW_SLAB = BLOCKS.registerBlock("willow_slab", SlabBlock::new, Properties.ofFullCopy(Blocks.OAK_SLAB));
+    public static final DeferredBlock<FenceBlock> WILLOW_FENCE = BLOCKS.registerBlock("willow_fence", FenceBlock::new, Properties.ofFullCopy(Blocks.OAK_FENCE));
+    public static final DeferredBlock<FenceGateBlock> WILLOW_FENCE_GATE = BLOCKS.registerBlock("willow_fence_gate", properties -> new FenceGateBlock(WoodType.OAK, properties), Properties.ofFullCopy(Blocks.OAK_FENCE_GATE));
+    public static final DeferredBlock<DoorBlock> WILLOW_DOOR = BLOCKS.registerBlock("willow_door", properties -> new DoorBlock(BlockSetType.OAK, properties), Properties.ofFullCopy(Blocks.OAK_DOOR));
+    public static final DeferredBlock<TrapDoorBlock> WILLOW_TRAPDOOR = BLOCKS.registerBlock("willow_trapdoor", properties -> new TrapDoorBlock(BlockSetType.OAK, properties), Properties.ofFullCopy(Blocks.OAK_TRAPDOOR));
+    public static final DeferredBlock<ButtonBlock> WILLOW_BUTTON = BLOCKS.registerBlock("willow_button", properties -> new ButtonBlock(BlockSetType.OAK, 30, properties), Properties.ofFullCopy(Blocks.OAK_BUTTON));
+    public static final DeferredBlock<PressurePlateBlock> WILLOW_PRESSURE_PLATE = BLOCKS.registerBlock("willow_pressure_plate", properties -> new PressurePlateBlock(BlockSetType.OAK, properties), Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE));
+    public static final DeferredBlock<LeavesBlock> WILLOW_LEAVES = BLOCKS.registerBlock("willow_leaves", LeavesBlock::new, Properties.ofFullCopy(Blocks.OAK_LEAVES));
+    public static final DeferredBlock<SaplingBlock> WILLOW_SAPLING = BLOCKS.registerBlock("willow_sapling", properties -> new SaplingBlock(grower("willow"), properties), Properties.ofFullCopy(Blocks.OAK_SAPLING));
+
+    /** Dry grass that stays golden, in tufts between the green. */
+    public static final DeferredBlock<TallGrassBlock> GOLDEN_GRASS = BLOCKS.registerBlock("golden_grass", TallGrassBlock::new, Properties.ofFullCopy(Blocks.SHORT_GRASS));
+
     public static final List<DeferredBlock<LeavesBlock>> MAPLE_COLOURS = List.of(MAPLE_LEAVES, ORANGE_MAPLE_LEAVES, GOLDEN_MAPLE_LEAVES);
 
     private ModBlocks() {
@@ -81,6 +103,6 @@ public final class ModBlocks {
 
     /** What an axe makes of a log, or null. */
     public static Block stripped(Block block) {
-        return Map.<Block, Block>of(YEW_LOG.get(), STRIPPED_YEW_LOG.get(), YEW_WOOD.get(), STRIPPED_YEW_WOOD.get(), MAPLE_LOG.get(), STRIPPED_MAPLE_LOG.get(), MAPLE_WOOD.get(), STRIPPED_MAPLE_WOOD.get()).get(block);
+        return Map.<Block, Block>ofEntries(Map.entry(YEW_LOG.get(), STRIPPED_YEW_LOG.get()), Map.entry(YEW_WOOD.get(), STRIPPED_YEW_WOOD.get()), Map.entry(MAPLE_LOG.get(), STRIPPED_MAPLE_LOG.get()), Map.entry(MAPLE_WOOD.get(), STRIPPED_MAPLE_WOOD.get()), Map.entry(WILLOW_LOG.get(), STRIPPED_WILLOW_LOG.get()), Map.entry(WILLOW_WOOD.get(), STRIPPED_WILLOW_WOOD.get())).get(block);
     }
 }

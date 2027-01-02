@@ -37,6 +37,14 @@ final class Land {
         double lake;
         /** How much this is the Lowlands, from 0 to 1: golden open land with mounds, and no mountains or lakes. */
         double lowlands;
+        /** How much this is the Riverlands, from 0 to 1: low green land with many shallow streams. */
+        double riverlands;
+        /** How much this is wide open plains, from 0 to 1. */
+        double plains;
+        /** Whether the nearest river is one of the small streams in the Riverlands. */
+        boolean brook;
+        /** Blocks to the edge of the nearest large river, when a small stream is closer. */
+        double largeRiver;
         /** How much of a deep trench in the sea this is, from 0 to 1. */
         double trench;
         /** From 0 for a pointed mountain to 1 for one with a broad top. */
@@ -76,6 +84,8 @@ final class Land {
     private final Noise golden;
     private final Noise trenches;
     private final Noise megas;
+    private final Noise meadows;
+    private final Noise brooks;
     private final Map<Long, Mega> knownMegas = new ConcurrentHashMap<>();
     private final Map<Long, Flat> known = new ConcurrentHashMap<>();
 
@@ -107,6 +117,8 @@ final class Land {
         golden = new Noise(seed, 37);
         trenches = new Noise(seed, 36);
         megas = new Noise(seed, 38);
+        meadows = new Noise(seed, 44);
+        brooks = new Noise(seed, 45);
     }
 
     /** What the coast is like here: grass down to the water when it's low, then sand, then rocks, and cliffs when it's high. */
@@ -182,9 +194,14 @@ final class Land {
             place.tallest = lerp(place.mega, place.tallest, shape.highest() - 80);
             place.broad *= 1 - place.mega;
             place.lowlands *= 1 - place.mega;
+            place.riverlands *= 1 - place.mega;
+            place.plains *= 1 - place.mega;
         }
-        place.swamp = ease(0.24, 0.34, wet.at(x / 620, z / 620)) * (1 - ease(70, 75, place.floor)) * ease(0.06, 0.1, in) * (1 - ease(0.02, 0.12, place.range));
+        // Low enough for the streams to be level with the sea, like all the large rivers.
+        place.floor = lerp(place.riverlands, place.floor, 63.5 + 0.9 * swells.at(x / 70, z / 70 + 60) + 0.5 * rough.at(x / 16 + 30, z / 16));
+        place.swamp = ease(0.24, 0.34, wet.at(x / 620, z / 620)) * (1 - ease(70, 75, place.floor)) * ease(0.06, 0.1, in) * (1 - ease(0.02, 0.12, place.range)) * (1 - place.riverlands);
         river(place, x, z, windings);
+        brook(place, x, z);
         lake(place, x, z);
         return place;
     }
@@ -198,13 +215,19 @@ final class Land {
         double strong = strength.at(x / (wide * 1.35), z / (wide * 1.35));
         // Ordinary ranges are short, with open land between them. Where the giants are, a range goes on for much longer.
         place.lowlands = place.inland <= 0.1 ? 0 : ease(0.36, 0.46, golden.at(x / 1050, z / 1050) + 0.1 * golden.at(x / 260 + 40, z / 260)) * ease(0.1, 0.17, place.inland);
-        double here = lerp(rare, ease(-0.22, 0.04, strong + 0.35 * strength.at(x / (wide * 0.6) + 50, z / (wide * 0.6))), ease(-0.55, -0.1, strong)) * ease(0.02, 0.28, place.inland) * (1 - place.lowlands);
+        // These two come in patches that are some hundred blocks wide. Nothing else in the land is allowed to cut them up.
+        place.riverlands = place.inland <= 0.1 ? 0 : ease(RIVERLANDS, RIVERLANDS + 0.24, meadows.at(x / 820, z / 820) + 0.09 * meadows.at(x / 190 + 40, z / 190)) * ease(0.1, 0.16, place.inland) * (1 - place.lowlands);
+        place.plains = place.inland <= 0.06 ? 0 : ease(PLAINS, PLAINS + 0.12, meadows.at(x / 1150 + 300, z / 1150) + 0.07 * meadows.at(x / 240, z / 240 + 90)) * ease(0.06, 0.13, place.inland) * (1 - place.lowlands) * (1 - place.riverlands);
+        double here = lerp(rare, ease(-0.22, 0.04, strong + 0.35 * strength.at(x / (wide * 0.6) + 50, z / (wide * 0.6))), ease(-0.55, -0.1, strong)) * ease(0.02, 0.28, place.inland) * (1 - place.lowlands) * (1 - place.riverlands) * (1 - place.plains);
         place.range = near * here;
         double giant = rare * ease(0.5, 0.9, here);
         place.giant = giant;
         place.broad = ease(-0.02, 0.26, kinds.at(x / 800, z / 800)) * (1 - 0.8 * giant);
         place.tallest = lerp(giant, shape.peak() * 1.05, shape.epicPeak() * 1.06);
     }
+
+    private static final double RIVERLANDS = 0.255;
+    private static final double PLAINS = 0.24;
 
     private double inland(double bentX, double bentZ, int layers) {
         double sea = 2500 * shape.size();
@@ -301,7 +324,7 @@ final class Land {
         // Only where there's a lake already, so there are no puddles around it.
         deep += deep <= 0.28 ? 0 : (0.3 * lakes.at(x / 210 + 40, z / 210) + 0.13 * lakes.at(x / 78 + 80, z / 78) + 0.04 * lakes.at(x / 27, z / 27 + 60)) * ease(0.28, 0.5, deep);
         // Not in the mountains, and not so close to the coast that it's only a part of the sea.
-        deep -= 1.2 * ease(0.1, 0.35, place.range) + 1.2 * (1 - ease(0.08, 0.16, place.inland)) + 1.2 * place.lowlands;
+        deep -= 1.2 * ease(0.1, 0.35, place.range) + 1.2 * (1 - ease(0.08, 0.16, place.inland)) + 1.2 * place.lowlands + 1.2 * place.riverlands;
         place.lake = (LAKES - deep) * 420;
         // A lake and a river that nearly touch become one, instead of having a thin strip of land between them.
         double between = Math.max(0, 44 - Math.abs(place.river - place.lake)) / 44;
@@ -328,12 +351,42 @@ final class Land {
         place.half = 2.2 + 15 * ease(-0.35, 0.55, wide) + 7 * (1 - ease(0.0, 0.16, place.inland));
         // Now and then it spreads out into a long lake.
         place.half += 34 * ease(0.3, 0.55, widths.at(x / 420 + 60, z / 420)) * ease(0.1, 0.2, place.inland);
-        place.half *= 1 + 0.8 * place.lowlands;
+        place.half *= 1 + 0.8 * place.lowlands + 0.5 * place.riverlands;
         place.river = distance - place.half;
         if (place.inland >= 0) {
             // About how many blocks it is to the sea. A river widens into a mouth there, and doesn't run along behind the beach.
             place.river -= 20 * (1 - ease(6, 34, place.inland * COAST));
         }
+    }
+
+    /** About how many blocks there are between two streams in the Riverlands. */
+    private static final double BROOKS = 66;
+
+    /** Many small streams that split up and meet again. They follow a line the same way the large rivers do. */
+    private void brook(Place place, double x, double z) {
+        place.largeRiver = place.river;
+        if (place.riverlands < 0.25) {
+            return;
+        }
+        double here = brookLine(x, z);
+        double dx = (brookLine(x + 3, z) - here) / 3;
+        double dz = (brookLine(x, z + 3) - here) / 3;
+        double distance = Math.abs(here) / Math.max(Math.hypot(dx, dz), 0.55 / BROOKS);
+        // Some are only just too wide to jump over, and others are a good deal wider.
+        double half = (1.5 + 2.6 * ease(-0.1, 0.6, widths.at(x / 130 + 20, z / 130))) * ease(0.35, 0.62, place.riverlands);
+        double out = distance - half;
+        if (half > 0.9 && out < place.river) {
+            place.river = out;
+            place.half = half;
+            place.brook = true;
+        }
+    }
+
+    private double brookLine(double x, double z) {
+        double bentX = x + brooks.at(x / 40 + 9, z / 40) * 10 + brooks.at(x / 19, z / 19) * 4;
+        double bentZ = z + brooks.at(x / 40, z / 40 + 70) * 10 + brooks.at(x / 19 + 30, z / 19) * 4;
+        // The slow part makes them longer, so fewer of them only go around in a ring.
+        return 0.72 * brooks.at(bentX / BROOKS, bentZ / BROOKS) + 0.4 * brooks.at(bentX / (BROOKS * 3.1) + 40, bentZ / (BROOKS * 3.1));
     }
 
     private double winding(double x, double z, Windings windings) {
@@ -368,6 +421,10 @@ final class Land {
 
     /** The bottom of a large river, this far outside its edge. Less than zero is in it. */
     static double riverBed(Place place, double out) {
+        if (place.brook) {
+            // Shallow enough to wade through, with a step down at the edge.
+            return Shape.SEA - 0.9 - Math.min(0.5 + place.half * 0.25, -out * 0.5);
+        }
         // Wide and shallow in the Lowlands, with banks of gravel.
         return Shape.SEA - 1 - Math.min(Math.min(1.2 + place.half * 0.33, lerp(place.lowlands, 10, 2.6)), -out * lerp(place.lowlands, 0.5, 0.22));
     }
@@ -385,7 +442,11 @@ final class Land {
 
     /** Opens a valley around the large rivers. The higher the land is, the wider the valley. */
     private double valley(Place place, double height, double x, double z) {
-        double wide = wide(place);
+        if (place.brook && place.inland >= 0) {
+            // Small streams have soft low banks, and don't open a valley of their own.
+            height = Math.min(height, Shape.SEA + 0.4 + Math.max(0, place.river) * (0.34 + 2.2 * (1 - ease(0.42, 0.75, place.riverlands))));
+        }
+        double wide = Math.min(place.largeRiver, place.lake);
         // Level with the water, so you can walk right out of it. In some places the bank is one block high.
         double low = Shape.SEA + 0.1 + 0.9 * ease(0.25, 0.45, rough.at(x / 37, z / 37));
         if (height <= low || place.inland < 0) {
@@ -568,9 +629,12 @@ final class Land {
         // The Lowlands only have low waves and a mound here and there.
         double mound = 11 * ease(0.34, 0.62, golden.at(x / 88 + 20, z / 88)) * ease(-0.3, 0.1, golden.at(x / 330, z / 330 + 60));
         up = lerp(place.lowlands, up, 1.5 + 2.4 * swells.at(x / 210, z / 210) + 0.7 * hills.at(x / 40, z / 40) + mound);
+        // The plains are long soft waves with nothing in the way, and the Riverlands are as good as flat.
+        up = lerp(place.plains, up, 5 + 5.5 * swells.at(x / 185 + 90, z / 185) + 1.8 * hills.at(x / 95, z / 95 + 30));
+        up *= 1 - place.riverlands;
         place.hills = up * coast * lerp(lowland, 0.75, 1);
         // Here and there the land goes down to a lower part. Mostly it's a long soft hillside, and for a short way it can be a wall of rock.
-        double wall = ease(0.24, 0.48, hilly.at(x / 690 + 40, z / 690)) * ease(0.06, 0.16, place.inland) * lowland * (1 - place.lowlands);
+        double wall = ease(0.24, 0.48, hilly.at(x / 690 + 40, z / 690)) * ease(0.06, 0.16, place.inland) * lowland * (1 - place.lowlands) * (1 - place.riverlands) * (1 - place.plains);
         double sharp = ease(0.2, 0.5, hilly.at(x / 150 + 70, z / 150));
         double soft = lerp(sharp, 0.17, 0.02);
         place.hills += (15 + 6 * saddles.at(x / 190 + 50, z / 190)) * wall * ease(-soft, soft, shelves.at(x / 540 + 20, z / 540) + rough.at(x / 31, z / 31) * 0.012 + rough.at(x / 90, z / 90) * 0.03);

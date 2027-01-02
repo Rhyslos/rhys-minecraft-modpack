@@ -181,6 +181,36 @@ public final class TerrainTests {
         helper.succeed();
     }
 
+    /** The plains and the Riverlands cover about as much of the land as they should, and the plains are gentle. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void thereAreOpenPlains(GameTestHelper helper) {
+        int land = 0;
+        int plains = 0;
+        int rivers = 0;
+        int rough = 0;
+        for (long seed : SEEDS) {
+            Plan plan = new Plan(seed, Shape.DEFAULT);
+            for (int x = -5000; x < 5000; x += 100) {
+                for (int z = -5000; z < 5000; z += 100) {
+                    if (plan.groundQuick(x, z) < Shape.SEA) {
+                        continue;
+                    }
+                    land++;
+                    rivers += plan.riverlands(x, z) > 0.5 ? 1 : 0;
+                    if (plan.plains(x, z) > 0.9) {
+                        plains++;
+                        rough += Math.abs(plan.groundQuick(x + 10, z) - plan.groundQuick(x - 10, z)) > 9 ? 1 : 0;
+                    }
+                }
+            }
+        }
+        LogUtils.getLogger().info("Of {} places {} are plains, {} of those are rough, and {} are in the Riverlands", land, plains, rough, rivers);
+        helper.assertTrue(plains > land * 0.05 && plains < land * 0.18, "Plains are " + plains + " of " + land);
+        helper.assertTrue(rivers > land * 0.03 && rivers < land * 0.12, "Riverlands are " + rivers + " of " + land);
+        helper.assertTrue(rough < plains * 0.05, rough + " of " + plains + " places on the plains are steep");
+        helper.succeed();
+    }
+
     /** Monuments stand on the sea floor, also when they're put together again after a world is opened. */
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void monumentsStandOnTheSeaFloor(GameTestHelper helper) {
